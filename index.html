@@ -114,17 +114,25 @@ function authView(msg=""){
  <div class="step"><div class="num">3</div><div><b>수락하면 채팅</b><div class="sub">만남 완료 시 매너온도 +0.1℃</div></div></div></div>`;
 }
 async function signUp(){
+ try{
  const email=$("#email").value.trim(),password=$("#pw").value;
+ if(!email||password.length<6){authView("이메일과 6자 이상 비밀번호를 입력해주세요.");return;}
+ $("#authMsg").innerHTML='<p class="sub">가입 중…</p>';
  const {data,error}=await sb.auth.signUp({email,password});
  if(error) return authView(error.message);
  if(!data.session){authView("가입 메일을 확인한 뒤 로그인해주세요.");return;}
  user=data.user; await loadMe();
+ }catch(e){authView("가입 중 오류: "+e.message)}
 }
 async function signIn(){
+ try{
  const email=$("#email").value.trim(),password=$("#pw").value;
+ if(!email||!password){authView("이메일과 비밀번호를 입력해주세요.");return;}
+ $("#authMsg").innerHTML='<p class="sub">로그인 중…</p>';
  const {data,error}=await sb.auth.signInWithPassword({email,password});
  if(error) return authView("이메일이나 비밀번호를 확인해주세요.");
  user=data.user; await loadMe();
+ }catch(e){authView("로그인 중 오류: "+e.message)}
 }
 async function loadMe(){
  const {data}=await sb.from("profiles").select("*").eq("id",user.id).maybeSingle();
@@ -150,6 +158,8 @@ function profileForm(first=false){
 }
 function toggleInterest(el,i){pickedInterests.has(i)?pickedInterests.delete(i):pickedInterests.add(i);el.classList.toggle("sel")}
 async function saveProfile(){
+ try{
+ $("#formMsg").innerHTML='<p class="sub">저장 중…</p>';
  const payload={id:user.id,nickname:$("#nickname").value.trim(),age:+$("#age").value,gender:$("#gender").value,
  region:$("#region").value,intro:$("#intro").value.trim(),photo_url:$("#photo").value.trim()||null,
  interests:[...pickedInterests],course_type:$("#courseType").value,is_active:true,updated_at:new Date().toISOString()};
@@ -157,6 +167,7 @@ async function saveProfile(){
  const {data,error}=await sb.from("profiles").upsert(payload).select().single();
  if(error){$("#formMsg").innerHTML=`<p class="err">${esc(error.message)}</p>`;return;}
  me=data;$("#nav").classList.remove("hidden");go("home");
+ }catch(e){$("#formMsg").innerHTML='<p class="err">저장 중 오류: '+esc(e.message)+'</p>'}
 }
 async function go(t){
  tab=t;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("sel",b.dataset.tab===t));
