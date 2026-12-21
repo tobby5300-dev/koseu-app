@@ -180,6 +180,13 @@
   .bg-amber{background:var(--amber-soft);color:var(--amber)}
   .bg-slate{background:#e2e8f0;color:#334155}
   .bg-red{background:var(--danger-soft);color:var(--danger)}
+  .bg-gold{background:linear-gradient(135deg,#fef3c7,#fde68a);color:#92400e;border:1px solid #fcd34d}
+  .boost-card{border:1.5px solid #fbbf24 !important;box-shadow:0 8px 22px rgba(245,158,11,.14) !important}
+  .pass-opt{border:1.5px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px;cursor:pointer;background:#fff;transition:.15s}
+  .pass-opt:hover{border-color:var(--brand)}
+  .pass-opt.active{border-color:var(--brand);background:var(--brand-soft)}
+  .pass-opt .row-between b{font-size:13.5px}
+  .pass-opt small{display:block;font-size:11px;color:var(--muted);margin-top:3px}
 
   /* Avatar */
   .ava-sm{width:46px;height:46px;border-radius:14px;object-fit:cover;object-position:center 20%;flex-shrink:0;border:2px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.1)}
@@ -425,6 +432,13 @@
               <button type="button" class="chip" data-pay="현장 협의">현장 협의</button>
             </div>
             <div id="quotaNote" style="font-size:11px;color:var(--teal);font-weight:700;background:var(--teal-soft);padding:7px 10px;border-radius:10px;margin-top:4px"></div>
+            <div class="toggle-row" style="margin-top:6px;padding:6px 2px 0;border-bottom:0">
+              <div>
+                <b style="font-size:12px">상단 노출 부스트</b>
+                <div style="font-size:10.5px;color:var(--muted)" id="boostHint">상대방 받은 초대함 맨 위 고정 + 읽음 확인</div>
+              </div>
+              <button type="button" class="switch" id="btnBoostToggle" aria-label="상단 노출 부스트"></button>
+            </div>
           </div>
 
           <div class="card">
@@ -465,7 +479,7 @@
           </div>
           <div class="card">
             <b style="font-size:14px">안심 혜택 · 에스크로</b>
-            <div class="coupon"><div><b>첫 소개팅 데이트권 무료</b><div style="font-size:10px;color:var(--muted)">베타 기간 수수료 0원</div></div><span class="badge bg-teal">적용중</span></div>
+            <div class="coupon"><div><b id="myPassTitle">무료 플랜 (일 2회 초대)</b><div style="font-size:10px;color:var(--muted)" id="myPassDesc">외부 구매대행 없는 순수 앱 기능</div></div><button type="button" class="cta-mini" id="btnOpenPass">패스·부스트</button></div>
             <div class="coupon"><div><b>매너 보증금 100% 환급제</b><div style="font-size:10px;color:var(--muted)" id="escrowStatLine">누적 환급 0원 · 예치 10,000원</div></div><span class="badge bg-blue">보호중</span></div>
             <div class="coupon"><div><b>위치 숨김 평생 무료</b><div style="font-size:10px;color:var(--muted)">만남 완료 즉시 GPS 자동 파기</div></div><span class="badge bg-teal">보호중</span></div>
           </div>
@@ -705,6 +719,7 @@
   var DEFAULT_DATA = {
     role:"sender", stab:"s-home", rtab:"r-inbox", adminUnlocked:false, adminFilter:"전체",
     areaFilter:"전체", cardIdx:0, targetId:0, sentFilter:"전체", liveStep:1, freeInvites:2,
+    passPlan:"무료", boostCredits:2, useBoost:false, digitalRevenue:0, passRevenue:0, boostRevenue:0,
     bPayMode:"각자 더치페이", weatherIndoor:false, senderTemp:38.7, refundedTotal:0,
     recvEmergency:"", recvStyle:"가볍게 타입",
     recvToggles:{ hideLocation:true, autoAlert:false, blockUnverified:true },
@@ -961,12 +976,19 @@
       '<div class="pay-line"><span style="color:var(--muted)">노쇼 방지 보증금</span><span style="color:var(--accent);font-weight:700">각 10,000원 (만나면 100% 환급)</span></div>';
 
     $$("#bPayChips .chip").forEach(function(b){ b.classList.toggle("sel", b.getAttribute("data-pay") === db.bPayMode); });
+    var maxFree = db.passPlan==="플러스" ? 99 : db.passPlan==="라이트" ? 5 : 2;
     var qn = $("#quotaNote");
     if(qn){
-      qn.textContent = db.freeInvites > 0
-        ? "오늘 무료 초대 " + db.freeInvites + "/2 남음 · 거절 시 차감 없이 자동 복구돼요"
-        : "오늘 무료 초대 2회를 모두 썼어요 · 추가 발송은 소액권(데모 1,000원)";
+      qn.textContent = db.passPlan==="플러스"
+        ? "플러스 패스 활성 · 초대 무제한 & 읽음 확인 켜짐"
+        : (db.freeInvites > 0
+          ? "오늘 초대 " + db.freeInvites + "/" + maxFree + " 남음 · 거절 시 자동 복구돼요"
+          : "오늘 초대 " + maxFree + "회를 모두 썼어요 · [마이 → 패스·부스트]로 확장");
     }
+    var bt = $("#btnBoostToggle");
+    if(bt) bt.classList.toggle("on", !!db.useBoost);
+    var bh = $("#boostHint");
+    if(bh) bh.textContent = "남은 부스트 " + (db.boostCredits||0) + "회 · 받은 초대함 최상단 고정 + 읽음 확인";
     $("#builderTicketPreview").innerHTML =
       '<small>INVITATION TICKET · ' + db.bPayMode + (db.weatherIndoor ? ' · 실내코스' : '') + '</small>' +
       '<h3>' + ($("#bTitle").value || "새 데이트 코스") + '</h3>' +
@@ -1103,6 +1125,10 @@
     $("#senderTempLine").textContent = "IT 프로덕트 매니저 · 성수동 · 매너 " + db.senderTemp.toFixed(1) + "℃";
     var heldAmt = db.invites.filter(function(x){ return x.status==="수락됨"; }).reduce(function(a,x){ return a + x.escrow; }, 0);
     $("#escrowStatLine").textContent = "누적 환급 " + won(db.refundedTotal) + " · 예치 " + won(heldAmt);
+    var mpt = $("#myPassTitle");
+    if(mpt) mpt.textContent = db.passPlan==="플러스" ? "플러스 패스 (무제한 · 읽음 확인)" : db.passPlan==="라이트" ? "라이트 패스 (일 5회 초대)" : "무료 플랜 (일 2회 초대)";
+    var mpd = $("#myPassDesc");
+    if(mpd) mpd.textContent = "보유 상단 노출 부스트 " + (db.boostCredits||0) + "회 · 구매대행 없는 순수 앱 기능";
 
     $("#feedbackHistoryCard").innerHTML = '<b style="font-size:14px">비공개 애프터 기록</b>' +
       (db.feedbacks.length ? db.feedbacks.map(function(f){
@@ -1122,7 +1148,10 @@
       return '<div class="card"><div style="display:flex;gap:10px;align-items:center">' +
         '<img class="ava-sm" src="' + (x.targetPhoto || PROFILES[0].photo) + '" alt="' + x.target + '" />' +
         '<div style="flex:1;min-width:0"><div class="row-between"><b style="font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + x.title + '</b>' + statusBadge(x.status) + '</div>' +
-        '<div style="font-size:11px;color:var(--muted)">상대: ' + x.target + ' · ' + x.when + ' · ' + won(x.total) + '</div></div></div>' +
+        '<div style="font-size:11px;color:var(--muted)">상대: ' + x.target + ' · ' + x.when + ' · ' + won(x.total) +
+          (x.boost ? ' · <span style="color:#b45309;font-weight:700">우선 노출</span>' : '') +
+          ((x.read && (db.passPlan==="플러스" || x.boost)) ? ' · <span style="color:var(--accent);font-weight:700">읽음</span>' : '') +
+        '</div></div></div>' +
         (x.adjustNote ? '<div style="margin-top:8px;padding:7px 9px;border-radius:9px;background:#eff6ff;font-size:11px;color:#1e40af">상대 조율 메모: ' + x.adjustNote + '</div>' : '') +
       '</div>';
     }).join("") || '<div class="card" style="text-align:center;color:var(--muted);font-size:12px">해당 상태의 초대장이 없어요.</div>';
@@ -1130,11 +1159,17 @@
     // Receiver
     $$("[data-rtab]").forEach(function(b){ b.classList.toggle("active", b.getAttribute("data-rtab") === db.rtab); });
     $$("#role-receiver .m-tab-view").forEach(function(v){ v.classList.toggle("active", v.id === db.rtab); });
-    var inbox = db.invites.filter(function(x){ return x.status==="대기중" || x.status==="조율요청"; });
+    var inbox = db.invites.filter(function(x){ return x.status==="대기중" || x.status==="조율요청"; })
+      .sort(function(a,b){ return (b.boost?1:0) - (a.boost?1:0); });
+    if(db.role==="receiver" && db.rtab==="r-inbox"){
+      var marked = false;
+      inbox.forEach(function(x){ if(!x.read){ x.read = true; marked = true; } });
+      if(marked) save();
+    }
     $("#recvInboxList").innerHTML = inbox.map(function(x){
-      return '<div class="card">' +
+      return '<div class="card' + (x.boost?' boost-card':'') + '">' +
         '<img class="recv-photo" src="' + (x.senderPhoto || SENDER_PHOTO) + '" alt="초대자 프로필" />' +
-        '<div class="row-between"><b style="font-size:15px">' + x.sender + '</b>' + statusBadge(x.status) + '</div>' +
+        '<div class="row-between"><b style="font-size:15px">' + x.sender + '</b><div style="display:flex;gap:4px">' + (x.boost?'<span class="badge bg-gold">우선 도착</span>':'') + statusBadge(x.status) + '</div></div>' +
         '<div style="font-size:12px;font-weight:700;color:var(--brand);margin:4px 0">' + x.title + '</div>' +
         '<div style="font-size:11px;color:var(--muted)">' + x.area + ' · ' + x.when + ' · 1인 약 ' + won(x.total) + '</div>' +
         '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px"><span class="badge bg-teal">' + (x.payMode||"각자 더치페이") + '</span><span class="badge bg-amber">보증금 1만원(만나면 100% 환급)</span></div>' +
@@ -1194,7 +1229,7 @@
         '<div class="card" style="margin:0"><span style="font-size:11px;color:var(--muted)">총 발송 초대장</span><div style="font-size:22px;font-weight:900">' + db.invites.length + '건</div></div>' +
         '<div class="card" style="margin:0"><span style="font-size:11px;color:var(--muted)">수락·성사율</span><div style="font-size:22px;font-weight:900;color:var(--teal)">' + rate + '%</div></div>' +
         '<div class="card" style="margin:0"><span style="font-size:11px;color:var(--muted)">현재 보증금 예치</span><div style="font-size:22px;font-weight:900;color:var(--accent)">' + won(escSum) + '</div></div>' +
-        '<div class="card" style="margin:0"><span style="font-size:11px;color:var(--muted)">만남완료 환급액</span><div style="font-size:22px;font-weight:900;color:var(--brand)">' + won(db.refundedTotal) + '</div></div>';
+        '<div class="card" style="margin:0"><span style="font-size:11px;color:var(--muted)">디지털 매출 (패스·노출)</span><div style="font-size:22px;font-weight:900;color:var(--brand)">' + won(db.digitalRevenue||0) + '</div><div style="font-size:10px;color:var(--muted);margin-top:2px">패스 ' + won(db.passRevenue||0) + ' · 부스트 ' + won(db.boostRevenue||0) + '</div></div>';
 
       $("#adminFeedbackList").innerHTML = db.feedbacks.length ? db.feedbacks.map(function(f){
         return '<div style="padding:7px 0;border-bottom:1px solid #f1f5f9"><b>' + f.target + '</b> · ' + f.choice + '<div style="color:var(--muted);font-size:11px">' + f.memo + ' (' + f.date + ')</div></div>';
@@ -1288,6 +1323,33 @@
   });
 
   ["#bTitle","#bArea","#bWhen"].forEach(function(sel){ $(sel).addEventListener("input", renderBuilder); $(sel).addEventListener("change", renderBuilder); });
+  function openPassModal(){
+    openModal(
+      '<h3>초대 패스 &amp; 상단 노출 (데모)</h3>' +
+      '<p style="font-size:11.5px;color:var(--muted);margin:0 0 10px">외부 매장 구매대행 없이 앱 내 순수 디지털 기능으로만 수익을 만드는 구조입니다.</p>' +
+      '<div class="pass-opt' + (db.passPlan==="라이트"?" active":"") + '" data-buy="lite"><div class="row-between"><b>라이트 패스</b><b style="color:var(--brand)">월 4,900원</b></div><small>일 무료 초대 5회 + 거절 시 100% 자동 복구</small></div>' +
+      '<div class="pass-opt' + (db.passPlan==="플러스"?" active":"") + '" data-buy="plus"><div class="row-between"><b>플러스 패스 (추천)</b><b style="color:var(--brand)">월 9,900원</b></div><small>초대 무제한 + 상단 노출 부스트 5회 + 읽음 확인</small></div>' +
+      '<div class="pass-opt" data-buy="boost1"><div class="row-between"><b>상단 노출 부스트 1회권</b><b style="color:var(--accent)">1,900원</b></div><small>상대방 받은 초대함 최상단 고정 + 읽음 확인</small></div>' +
+      '<button type="button" class="btn" style="width:100%;margin-top:4px" id="passClose">닫기</button>'
+    );
+    $("#passClose").addEventListener("click", closeModal);
+    $$("[data-buy]").forEach(function(el){
+      el.addEventListener("click", function(){
+        var k = el.getAttribute("data-buy");
+        if(k==="lite"){ db.passPlan="라이트"; db.freeInvites=Math.max(db.freeInvites,5); db.passRevenue=(db.passRevenue||0)+4900; db.digitalRevenue=(db.digitalRevenue||0)+4900; toast("라이트 패스 적용! (데모 매출 +4,900원)"); }
+        else if(k==="plus"){ db.passPlan="플러스"; db.boostCredits=(db.boostCredits||0)+5; db.passRevenue=(db.passRevenue||0)+9900; db.digitalRevenue=(db.digitalRevenue||0)+9900; toast("플러스 패스 적용! (데모 매출 +9,900원)"); }
+        else if(k==="boost1"){ db.boostCredits=(db.boostCredits||0)+1; db.boostRevenue=(db.boostRevenue||0)+1900; db.digitalRevenue=(db.digitalRevenue||0)+1900; toast("상단 노출 부스트 1회 충전! (데모 매출 +1,900원)"); }
+        save(); closeModal(); renderAll();
+      });
+    });
+  }
+  $("#btnOpenPass").addEventListener("click", openPassModal);
+  $("#btnBoostToggle").addEventListener("click", function(){
+    if(!db.useBoost && (db.boostCredits||0) <= 0){ openPassModal(); return; }
+    db.useBoost = !db.useBoost;
+    save(); renderBuilder();
+    toast(db.useBoost ? "상단 노출 부스트 ON (받은 초대함 맨 위 고정)" : "상단 노출 부스트 해제");
+  });
   $("#btnQuickCreate").addEventListener("click", function(){ db.stab="s-build"; save(); renderAll(); });
   $("#sentNewBtn").addEventListener("click", function(){ db.stab="s-home"; save(); renderAll(); });
 
@@ -1318,9 +1380,11 @@
       area:$("#bArea").value, when:$("#bWhen").value,
       msg:($("#bMsg").value||"").trim(),
       stops:stops.map(function(s){ return s.ico + " " + s.name; }),
-      total:total, escrow:10000, payMode:db.bPayMode, status:"대기중"
+      total:total, escrow:10000, payMode:db.bPayMode, boost:!!db.useBoost, read:false, status:"대기중"
     });
-    if(db.freeInvites > 0) db.freeInvites--;
+    if(db.useBoost && db.boostCredits > 0){ db.boostCredits--; }
+    db.useBoost = false;
+    if(db.passPlan !== "플러스" && db.freeInvites > 0) db.freeInvites--;
     db.stab="s-sent"; save(); renderAll();
     toast(t.name + "님께 초대장을 보냈어요! 상단 [상대방 앱]에서 확인해보세요");
   });
