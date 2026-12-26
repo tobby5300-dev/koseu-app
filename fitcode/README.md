@@ -19,13 +19,14 @@
 | `data/celebrities.json` | ‘나와 비슷한 체형의 스타일 참고’ 공개 프로필 데이터 47명(남 23·여 24, 사진 0장, v1.0.0) — 매칭 규칙·면책 문구 포함 |
 | `docs/celebrity-style-design.md` | 스타일 참고 섹션 매칭 규칙·표현 원칙·법적 안전 체크리스트 설계 문서 |
 | `manifest.json` | PWA 매니페스트 (홈 화면 설치용) |
-| `sw.js` | Service Worker (오프라인 캐시, 캐시 버전 `majorfit-2026-12-26-v4`) — `data/celebrities.json` 포함 |
+| `sw.js` | Service Worker (오프라인 캐시, 캐시 버전 `majorfit-2026-12-26-v7`) — `data/celebrities.json`·`assets/looks-age/` 포함. `index.html`·`data/trends.json`·`data/celebrities.json`·`config.js`는 항상 network-first(no-store)로 받아 옛 캐시가 남지 않습니다 |
 | `icon-192.png` `icon-512.png` `icon-maskable-512.png` | PWA 앱 아이콘 |
 | `apple-touch-icon.png` `favicon.svg` `favicon.png` `favicon-32.png` | iOS 홈 화면 아이콘·파비콘 |
 | `og-image.png` | SNS 공유 이미지 (1200×630) |
 | `assets/logo-majorfit.png` | 확정 로고 2안 가로 락업(투명 배경) |
 | `assets/logo-majorfit-symbol.png` | MF 모노그램 정사각 크롭 |
-| `assets/looks/{season}-{m,f}-{daily,work,date,formal}.{webp,jpg}` | 코디별 AI 생성 참고 이미지 32장 (4계절 × 남/여 × 4상황, 720×960, webp 우선·jpg 대체) |
+| `assets/looks/{season}-{m,f}-{daily,work,date,formal}.{webp,jpg}` | 코디별 AI 생성 참고 이미지 32장 (4계절 × 남/여 × 4상황, 720×960, webp 우선·jpg 대체). 봄·여름·가을에 사용 |
+| `assets/looks-age/{f,m}_20s·30s·40s·50s-{daily,work,date,formal}.{webp,jpg}` · `{f,m}_body-heavy-*` · `{f,m}_height-tall/petite-*` | **겨울 나이대·체형·키별 AI 착장 참고 이미지 60장** (720×960, webp 우선·jpg 대체). 나이→나이대 사진(20대 초반·30대·40대·50대+), BMI≥25→풍채 체형 사진, 장신(남≥186·여≥173)/아담(<150)→키 구간 사진. 키즈(0~14세)·시니어(70세+)는 가장 가까운 나이대 사진으로 대체하며 화면 라벨에 표시. 히어로·코디 카드 사진 모두 `lookImageBase()`가 선택 |
 | `schema/` · `docs/` | 실제 스펙 착장 매칭 설계 스키마·문서, 4단계 예산 설계 문서 |
 | `robots.txt` `sitemap.xml` | 검색엔진용 |
 
@@ -46,6 +47,7 @@
 
 ## 2. 결과 화면 (사진 중심)
 
+- **내 체형 비율**(요약 바로 아래): 키(세로)·BMI(가로)로 그린 인라인 SVG 미니 실루엣 + 어깨·가슴·허리·허벅지·다리 단면 실측 막대. 키·몸무게를 바꾸면 실루엣과 막대가 즉시 달라집니다.
 - **코디 카드 기본 노출**: ① 사진(3:4, 크게) ② 코디명 ③ 아이템 구성 한 줄 ④ 예상 총액 · 아이템별 목표 가격 ⑤ 구매 버튼(플랫폼)
 - **‘자세히 보기’ 접이식**: 추천 이유 · 상의/하의 실측 사이즈 · 소재 · 아이템 구성 전체 · 액세서리(예산 제외) · 상세 체크리스트 · 검색 키워드
 - **추천 이유 분기**: 실제 키 구간(남 ≥186 / ≥179 / ≥170 / 그 미만, 여 ≥168 / ≥161 / 그 미만)과 실제 코디 컬러(`colorLabel`)에 맞춰 문장을 만듭니다. (175cm에 ‘큰 키의 비율’, 캐멀 코트에 ‘무채색 톤온톤’ 같은 불일치 없음)
