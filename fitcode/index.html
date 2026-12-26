@@ -478,7 +478,7 @@
   .hero-advice p{margin:0 0 6px;font-size:14.5px;color:var(--ink-2);line-height:1.6}
   .hero-advice p:last-child{margin-bottom:0}
   .hero-advice .tip{font-weight:700;color:var(--ink)}
-  .hero-occ{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+  .hero-occ{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.hero-occ-top{margin:0 0 8px}
   .hero-chip{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:14px;font-weight:700;cursor:pointer}
   .hero-chip.active{background:var(--ink);color:var(--bg);border-color:var(--ink)}
   .hero-grid{display:grid;grid-template-columns:minmax(0,380px) 1fr;gap:16px;align-items:start}
@@ -834,7 +834,7 @@
   <div class="portal-box">
     <p class="portal-greet">오늘의 무드,<br>정해드릴게요</p>
     <div class="portal-greet-rule"></div>
-    <p class="portal-update">트렌드 반영일 2026-12-26 · 데이터 확인일 기준 큐레이션 · 매일 새벽 3시 자동 갱신은 검증 전 · 버전 2026-12-26 round3</p>
+    <p class="portal-update">트렌드 반영일 2026-12-26 · 데이터 확인일 기준 큐레이션 · 매일 새벽 3시 자동 갱신은 검증 전 · 버전 2026-12-26 round3b</p>
     <p class="portal-greet-sub">나이·키·몸무게만 알려주세요. 딱 맞는 코디로 골라드릴게요.</p>
     <div class="portal-gender" id="genderToggle" role="group" aria-label="성별 선택">
       <button class="gender-btn active" data-g="M" type="button" aria-label="남성">남</button>
@@ -1125,8 +1125,8 @@
   const DEFAULTS = Object.assign({ gender: 'M', age: '', height: '', weight: '', season: 'auto', taste: 'minimal', budgetTier: 'auto' }, CFG.defaults || {});
   const STORE_PROFILE = 'fitcode_profile_v2';
   /* GEMINI_REVIEW_V29: 데이터 파일 캐시 무력화용 버전 쿼리. 데이터 갱신 배포 때 이 값만 올린다. */
-  const DATA_VERSION = '2026-12-26-round3';
-  const APP_VERSION = '2026-12-26 · round3';
+  const DATA_VERSION = '2026-12-26-round3b';
+  const APP_VERSION = '2026-12-26 · round3b';
   const STORE_WARDROBE = 'fitcode_wardrobe_v1';
 
   const SEASONS = ['spring', 'summer', 'fall', 'winter'];
@@ -3571,6 +3571,8 @@ function decadeBonus(x, p) {
     const advice = adviceLines.slice(0,2).map(function(l){ return '<p>'+l+'</p>'; }).join('') +
       (adviceLines.length>2 ? '<details><summary>왜 어울리는지 더 보기</summary>' + adviceLines.slice(2).map(function(l){ return '<p>'+l+'</p>'; }).join('') + '</details>' : '');
     box.innerHTML =
+      '<div class="hero-occ hero-occ-top" role="group" aria-label="상황 선택">' + chips + '</div>' +
+      '<p class="hero-occ-desc">' + escHtml(OCC_KO[look.occ] || '') + ' — ' + escHtml(OCC_DESC[look.occ] || '') + '</p>' +
       '<div class="hero-grid hero-photos-first">' +
         '<div class="hero-figure">' + zones +
           '<div class="hero-fig-cap">' + escHtml(ageLookLabel(p, look.occ)) + ' 착장의 AI 참고 이미지예요. 나이·키·몸무게·예산을 바꾸면 사진과 비율이 함께 달라집니다. 실제 상품은 옆 카드에서 확인하세요.</div>' +
@@ -3582,8 +3584,6 @@ function decadeBonus(x, p) {
       '<h2 class="hero-title">' + look.title + '</h2>' +
       '<p class="hero-sub">' + p.height + 'cm · ' + p.weight + 'kg · ' + d.bodyType + ' (BMI ' + d.bmi + ') 기준으로 준비했습니다. 실제 선택 상품 색상은 ' + pickedColors + ' 조합입니다. 위 아이템을 누르시면 상품을 만나보실 수 있는 곳으로 안내해 드리겠습니다.</p></div>' +
       '<div class="hero-advice"><h3>이 코디, 왜 어울릴까요?</h3>' + advice + '</div>' +
-      '<div class="hero-occ" role="group" aria-label="무드 선택">' + chips + '</div>' +
-      '<p class="hero-occ-desc">' + escHtml(OCC_KO[look.occ] || '') + ' — ' + escHtml(OCC_DESC[look.occ] || '') + '</p>' +
       '<div class="hero-total">한 벌 합계 <strong>'+won(total)+'</strong> · 예산 '+alloc.tier.label+' '+alloc.tier.range+budgetGapText(total, alloc.tier)+(budgetInRange?'':' 범위에서 가장 가까운 구성이에요.')+'</div>' + candHtml +
       '<p class="hero-note">실시간 쇼핑몰 연동이 아닙니다. 테무·알리익스프레스·네이버쇼핑·쿠팡·무신사는 공식 데이터 연동 자격이 확인되지 않아 <strong>미연동</strong> 상태이며, 표시 상품은 확인 시점에 수동으로 확인한 큐레이션 정보입니다. 판매량·판매순을 확인할 수 없어 가장 잘 팔리는 상품이라고 표시하지 않습니다. 정렬 기준은 예산·스펙 적합도와 확인된 상품 정보입니다. 마지막 데이터 확인: '+fmtDateSafe(REAL_CHECKED)+' · 매일 새벽 3시 자동 갱신은 아직 실제 실행이 검증되지 않아 완료로 표시하지 않습니다. 표시 가격은 확인일 기준이며 실시간 가격·재고를 보증하지 않으니, 구매 전 판매처에서 가격과 재고를 확인해 주세요.</p>' +
       '</div>';
