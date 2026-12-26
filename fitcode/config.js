@@ -2,18 +2,18 @@
  * 메이저핏(MAJORFIT) 공개 웹 설정 파일  —  config.js
  * ------------------------------------------------------------------
  * 이 파일 하나만 고치면 사이트 내용이 바뀝니다. (index.html 수정 불필요)
- * 값이 비어 있으면(기본 상태) 모든 버튼은 실제로 작동하는
- * 무신사·쿠팡 "일반 검색 링크"로 연결됩니다.
+ * 값이 비어 있으면(기본 상태) 모든 구매 버튼은 수수료가 없는
+ * "일반 검색 링크"로 연결되며, 사이트에는 "일반 검색 링크"라고 정직하게 표시됩니다.
  *
- * ▶ 제휴 링크 연결 방법 (쿠팡파트너스 / 무신사 큐레이터)
- *   1) 쿠팡파트너스(partners.coupang.com) 로그인 → 링크 생성 → "짧은 링크 복사"
- *      예) https://link.coupang.com/a/AbCdE
- *   2) 무신사 큐레이터(influencer.musinsa.com) → 상품/샵 링크 복사
- *   3) 아래 links 의 해당 코디 ID 자리에 붙여넣기 → 저장 → 재배포
- *      - 예: "daily-1": { musinsaUrl: "https://...", coupangUrl: "https://link.coupang.com/a/..." }
- *      - 비워 둔 코디/판매처는 자동으로 일반 검색 링크로 열립니다.
- *   4) 제휴 ID(COUPANG_PARTNERS_ID / MUSINSA_CURATOR_ID)나 링크가 하나라도 채워지면
- *      공정위(표시광고법) 대가성 안내 문구가 상·하단에 자동으로 표시됩니다.
+ * ▶ 제휴 링크 연결 방법 (쿠팡파트너스 / 무신사 큐레이터 / 네이버 · 테무 · 알리)
+ *   1) 각 플랫폼 제휴 프로그램에서 링크를 만듭니다.
+ *      예) 쿠팡파트너스 → https://link.coupang.com/a/AbCdE
+ *   2) 아래 links 의 해당 코디 ID · 플랫폼 자리에 붙여넣습니다.
+ *      예: "daily-1": { "musinsaUrl": "https://...", "coupangUrl": "https://link.coupang.com/a/..." }
+ *      비워 둔 코디/플랫폼은 자동으로 일반 검색 링크로 열립니다.
+ *   3) links 에 해당 플랫폼 링크가 하나라도 채워지거나, platforms[플랫폼].affiliateId 가
+ *      채워진 플랫폼에 한해서만 "이 링크로 구매하면 수수료를 받을 수 있습니다" 문구가
+ *      버튼 가까이에 표시됩니다. 비어 있는 플랫폼은 "일반 검색 링크"로 표시됩니다.
  *
  * ▶ 코디 ID 목록
  *   남성: daily-1(주말·카페)  work-1(출근·비즈니스)  date-1(소개팅·모임)  formal-1(하객·격식)
@@ -22,55 +22,63 @@
 window.MAJORFIT_CONFIG = {
   /* ── 1. 첫 화면 기본 입력값 (누구나 쉽게 수정) ───────────────── */
   //  나이·키·몸무게는 모두 빈칸("")으로 두어 예시 placeholder만 보입니다. (특정 스펙 고정 금지)
-  //  필요하면 숫자를 넣어 기본값으로 지정할 수 있습니다 — 예: age: 40, height: 175, weight: 70
   defaults: {
     gender: "M",   // "M" 남성 / "F" 여성
     age: "",       // 빈칸 = 선택 입력 (placeholder "예: 32")
     height: "",    // 빈칸 = 필수 입력 (placeholder "예: 175") — cm
     weight: "",    // 빈칸 = 필수 입력 (placeholder "예: 70") — kg
     season: "auto",          // "auto" = 현재 월 기준 자동 선택(12월=겨울) / "spring"·"summer"·"fall"·"winter" 고정
-    taste: "minimal"         // "minimal" 미니멀 / "casual" 캐주얼 / "dandy" 댄디
+    taste: "minimal",        // "minimal" 미니멀 / "casual" 캐주얼 / "dandy" 댄디
+    budgetTier: "basic"      // 예산 등급 기본값: low(알뜰) / basic(기본 7~15만) / solid(든든 15~30만) / premium(프리미엄 30만+)
   },
 
-  /* ── 2. 제휴(어필리에이트) 식별자 ─────────────────────────────
-   *   · 실제 계정 ID가 확인된 경우에만 채워 주세요. 비워 두면 아무 효과 없습니다.
-   *   · 쿠팡파트너스: lptag의 "AF1234567" 형태 / 무신사: 큐레이터 샵 코드
-   *   · 파트너 ID만으로는 검색 결과 추적 링크가 자동 생성되지 않으므로,
-   *     실제 수익 추적은 아래 links 에 링크를 넣는 방식으로 연결됩니다.
-   *     (ID가 채워져 있으면 제휴 활동 중으로 보고 대가성 문구를 표시합니다.) */
+  /* ── 2. 플랫폼별 설정 ─────────────────────────────────────────
+   *   affiliateId : 제휴 프로그램 가입·승인이 확인된 경우에만 채워 주세요. 비워 두면 아무 효과 없습니다.
+   *   searchTemplate : 제휴 링크가 없을 때 연결되는 일반 검색 주소 ({query} 자리에 키워드 삽입) */
+  platforms: {
+    musinsa:  { name: "무신사",  affiliateId: "", searchTemplate: "https://www.musinsa.com/search/goods?keyword={query}" },
+    naver:    { name: "네이버",  affiliateId: "", searchTemplate: "https://search.shopping.naver.com/search/all?query={query}" },
+    coupang:  { name: "쿠팡",    affiliateId: "", searchTemplate: "https://www.coupang.com/np/search?q={query}" },
+    temu:     { name: "테무",    affiliateId: "", searchTemplate: "https://www.temu.com/search_result.html?search_key={query}" },
+    ali:      { name: "알리",    affiliateId: "", searchTemplate: "https://ko.aliexpress.com/wholesale?SearchText={query}" },
+    official: { name: "공식몰",  affiliateId: "", searchTemplate: "https://search.naver.com/search.naver?query={query}" }
+  },
+
+  /* (이전 버전 호환용) 제휴 식별자 — 비어 있으면 아무 효과 없습니다. */
   COUPANG_PARTNERS_ID: "",
   MUSINSA_CURATOR_ID: "",
 
-  /* ── 3. 코디별 제휴 링크 슬롯 ─────────────────────────────────
-   *   비어 있으면 → 일반 검색 링크 사용 (수익 미발생)
-   *   http(s) 주소를 넣으면 → 그 링크로 열림 (rel="sponsored" 자동 적용) */
+  /* ── 3. 코디별 · 플랫폼별 제휴 링크 슬롯 ───────────────────────
+   *   비어 있으면 → 일반 검색 링크 사용 (수수료 없음 · 화면에 "일반 검색 링크" 표시)
+   *   http(s) 주소를 넣으면 → 그 링크로 열림 (rel="sponsored" 자동 적용 + 수수료 안내 표시) */
   links: {
-    "daily-1":   { musinsaUrl: "", coupangUrl: "" },
-    "work-1":    { musinsaUrl: "", coupangUrl: "" },
-    "date-1":    { musinsaUrl: "", coupangUrl: "" },
-    "formal-1":  { musinsaUrl: "", coupangUrl: "" },
-    "f-daily-1": { musinsaUrl: "", coupangUrl: "" },
-    "f-work-1":  { musinsaUrl: "", coupangUrl: "" },
-    "f-date-1":  { musinsaUrl: "", coupangUrl: "" },
-    "f-formal-1":{ musinsaUrl: "", coupangUrl: "" }
+    "daily-1":    { musinsaUrl: "", naverUrl: "", coupangUrl: "", temuUrl: "", aliUrl: "", officialUrl: "" },
+    "work-1":     { musinsaUrl: "", naverUrl: "", coupangUrl: "", temuUrl: "", aliUrl: "", officialUrl: "" },
+    "date-1":     { musinsaUrl: "", naverUrl: "", coupangUrl: "", temuUrl: "", aliUrl: "", officialUrl: "" },
+    "formal-1":   { musinsaUrl: "", naverUrl: "", coupangUrl: "", temuUrl: "", aliUrl: "", officialUrl: "" },
+    "f-daily-1":  { musinsaUrl: "", naverUrl: "", coupangUrl: "", temuUrl: "", aliUrl: "", officialUrl: "" },
+    "f-work-1":   { musinsaUrl: "", naverUrl: "", coupangUrl: "", temuUrl: "", aliUrl: "", officialUrl: "" },
+    "f-date-1":   { musinsaUrl: "", naverUrl: "", coupangUrl: "", temuUrl: "", aliUrl: "", officialUrl: "" },
+    "f-formal-1": { musinsaUrl: "", naverUrl: "", coupangUrl: "", temuUrl: "", aliUrl: "", officialUrl: "" }
   },
 
-  /* ── 4. 제휴 링크가 없을 때 쓰는 "실제 검색" 주소 ──────────────
-   *   {query} 자리에 코디 검색어가 URL 인코딩되어 들어갑니다. */
+  /* ── 4. 일반 검색 주소 템플릿 (제휴 링크가 없을 때) ─────────── */
   searchUrlTemplates: {
     musinsa: "https://www.musinsa.com/search/goods?keyword={query}",
-    coupang: "https://www.coupang.com/np/search?q={query}"
+    naver: "https://search.shopping.naver.com/search/all?query={query}",
+    coupang: "https://www.coupang.com/np/search?q={query}",
+    temu: "https://www.temu.com/search_result.html?search_key={query}",
+    ali: "https://ko.aliexpress.com/wholesale?SearchText={query}",
+    official: "https://search.naver.com/search.naver?query={query}"
   },
 
-  /* ── 5. 공정위 대가성(제휴마케팅) 안내 문구 ───────────────────
-   *   mode: "auto"   → 제휴 ID 또는 링크가 하나라도 채워지면 자동 표시 (기본)
-   *         "always" → 항상 표시
-   *         "never"  → 표시 안 함
-   *   top / bottom: 상단·하단 각각 표시 여부 */
+  /* ── 5. 제휴(대가성) 안내 문구 ───────────────────────────────
+   *   실제 제휴 링크가 연결된 플랫폼의 버튼 가까이에만 자동 표시됩니다.
+   *   제휴 링크가 없는 플랫폼은 "일반 검색 링크"라고 표시합니다.
+   *   mode: "auto"(기본) / "always" / "never" */
   disclosure: {
     mode: "auto",
-    top: true,
-    bottom: true,
-    text: "이 페이지에는 쿠팡파트너스·무신사 큐레이터 등 제휴 마케팅 링크가 포함되어 있으며, 해당 링크를 통해 구매하실 경우 운영자는 일정액의 수수료를 제공받을 수 있습니다. 구매 가격에는 영향이 없습니다."
+    affiliateText: "이 링크로 구매하면 수수료를 받을 수 있습니다",
+    normalText: "일반 검색 링크"
   }
 };
