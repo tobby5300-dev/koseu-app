@@ -2330,7 +2330,9 @@
     out.items = Object.assign({}, look.items);
     out.mood = ab.mood;
     out.silhouette = ab.silhouette;
-    out.title = ab.mood + ' · ' + shortItem(ab.top || ab.outer).split('·')[0].trim();
+    const _segParts = function(txt, n) { return shortItem(txt).split('·').map(function(x) { return x.trim(); }).filter(Boolean).slice(0, n).join('·'); };
+    const _segSuffix = look.occ === 'work' ? _segParts(ab.outer, 1) : look.occ === 'date' ? _segParts(ab.shoes, 1) : look.occ === 'formal' ? _segParts(ab.bottom, 2) : _segParts(ab.top, 2);
+    out.title = ab.mood + ' · ' + (_segSuffix || _segParts(ab.top || ab.outer, 1));
     out.colorLabel = ab.colors.slice(0, 3).join(' · ');
     const hex = ab.colors.map(bucketHex);
     if (hex[0] && hex[1] && hex[2]) {
@@ -2355,7 +2357,7 @@
     out.baseCoupangQuery = [GENDER_KO[p.gender], ageKw[0] || ''].join(' ');
     out.query = out.baseQuery + (extraKw.length ? ' ' + extraKw.join(' ') : '');
     out.coupangQuery = out.baseCoupangQuery + (extraKw.length ? ' ' + extraKw.slice(0, 1).join(' ') : '');
-    out.why = ab.label + ' 무드예요. ' + ab.silhouette + ' ' + (ab.outer ? shortItem(ab.outer) + '·' : '') + shortItem(ab.top) + ' 중심으로 고르고, ' + out.colorLabel + ' 조합으로 ' + (OCC_KO[look.occ] || '') + ' 무드를 살렸어요.' + (hb ? ' 키 구간(' + hb.label + ')은 ' + hb.silhouette + '.' : '');
+    out.why = ab.label + ' 무드예요. ' + ab.silhouette + ' ' + (ab.outer ? shortItem(ab.outer) + '·' : '') + shortItem(ab.top) + ' 중심으로 고르고, ' + out.colorLabel + ' 조합으로 ' + (OCC_KO[look.occ] || '') + '를 살렸어요.' + (hb ? ' 키 구간(' + hb.label + ')은 ' + hb.silhouette + '.' : '');
     const notes = [];
     if (hb && hb.tip) notes.push('[키 ' + hb.label + '] ' + hb.tip);
     if (ab.tip) notes.push('[나이 ' + ab.label + '] ' + ab.tip);
