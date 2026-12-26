@@ -471,7 +471,7 @@
         </div>
       </div>
     </div>
-    <button class="cta-btn" id="calcBtn" type="button">내 코디 찾기</button>
+    <button class="cta-btn" id="calcBtn" type="button">착장 코디 바로 보기</button>
     <a class="portal-line" href="privacy.html">로그인 없이 3초 · 입력값은 기기 안에만 저장됩니다</a>
   </div>
 </main>
@@ -487,6 +487,9 @@
   </header>
 
   <main class="r-main">
+    <!-- MAJORFIT_HERO_V2: 정보 입력 직후 바로 보이는 착장 + 상품 추천 -->
+    <section class="hero-try" id="heroTry" aria-label="내 체형 착장 코디와 추천 상품"></section>
+
     <section class="summary" aria-label="체형 요약">
       <h1 class="summary-spec" id="summarySpec"></h1>
       <p class="summary-sub" id="summarySub"></p>
@@ -1962,6 +1965,121 @@
       '핵심 핏: ' + d.fitRule;
   }
 
+
+  /* ───────────────────────── MAJORFIT_HERO_V2 착장 히어로 ─────────────────────────
+     정보 입력 → 버튼 한 번이면 결과 최상단에 체형 인물 착장 + 아이템별 상품 카드가 바로 뜬다.
+     인물은 코드로 그리는 일러스트(SVG), 상품은 실제 상품 DB가 없어 검색 링크 방식임을 화면에 표시한다. */
+  let heroOcc = 'daily';
+  const HERO_OCC = [['daily','주말·카페'],['work','출근'],['date','소개팅·모임'],['formal','하객']];
+
+  function figureSvg(p, look) {
+    const bmi = p.weight / Math.pow(p.height/100, 2);
+    const w = Math.max(0.76, Math.min(1.38, bmi / 23));           // 체형 폭
+    const tall = Math.max(-1, Math.min(1, (p.height - (p.gender==='M'?175:162)) / 18));
+    const isF = p.gender === 'F';
+    const cx = 160;
+    const shY = 112, waistY = 222 + tall*6, hipY = 252 + tall*8, ankleY = 468 + tall*10;
+    const shW = (isF ? 46 : 54) * w, waistW = (isF ? 31 : 39) * w, hipW = (isF ? 45 : 43) * w;
+    const outer = look.hasOuter;
+    const coatBottom = outer ? (look.sleeves === 'short' ? hipY + 30 : hipY + 96) : waistY + 14;
+    const sleeveCol = outer ? look.outerColor : look.topColor;
+    const skin = '#e8b48f', hair = '#2b2320';
+    const armW = 17 * w;
+    const handY = hipY + 62;
+    function arm(side) { // side -1 왼, +1 오른
+      const sx = cx + side*shW, hx = cx + side*(hipW + 26*w);
+      const elbowY = (shY + handY) / 2 + 8, ex = cx + side*(shW + 14*w);
+      const sleeveEndY = look.sleeves === 'short' ? shY + 52 : handY - 14;
+      const sleeveEndX = look.sleeves === 'short' ? ex : hx;
+      let g = '<path d="M'+sx+' '+shY+' L'+ex+' '+elbowY+' L'+sleeveEndX+' '+sleeveEndY+'" stroke="'+sleeveCol+'" stroke-width="'+armW+'" stroke-linecap="round" fill="none"/>';
+      if (look.sleeves === 'short') g += '<path d="M'+sleeveEndX+' '+sleeveEndY+' L'+hx+' '+handY+'" stroke="'+skin+'" stroke-width="'+(armW*0.72)+'" stroke-linecap="round" fill="none"/>';
+      g += '<circle cx="'+hx+'" cy="'+handY+'" r="'+(8.5*w)+'" fill="'+skin+'"/>';
+      return g;
+    }
+    const legW = 30 * w;
+    const pants = '<path d="M'+(cx-hipW)+' '+hipY+' L'+(cx-hipW+2)+' '+ankleY+' L'+(cx-6)+' '+ankleY+' L'+cx+' '+(hipY+44)+' L'+(cx+6)+' '+ankleY+' L'+(cx+hipW-2)+' '+ankleY+' L'+(cx+hipW)+' '+hipY+' Z" fill="'+look.pantsColor+'"/>';
+    const shoes = '<path d="M'+(cx-hipW)+' '+ankleY+' h'+(legW+4)+' a8 8 0 0 1 8 8 v4 h-'+(legW+12)+' Z" fill="'+look.shoeColor+'" stroke="rgba(0,0,0,.18)"/>' +
+                  '<path d="M'+(cx+hipW-legW-4)+' '+ankleY+' h'+(legW+4)+' a8 8 0 0 1 8 8 v4 h-'+(legW+12)+' Z" fill="'+look.shoeColor+'" stroke="rgba(0,0,0,.18)"/>';
+    const top = '<path d="M'+(cx-shW+6)+' '+shY+' Q'+cx+' '+(shY-10)+' '+(cx+shW-6)+' '+shY+' L'+(cx+waistW)+' '+waistY+' L'+(cx+hipW-4)+' '+(hipY+8)+' L'+(cx-hipW+4)+' '+(hipY+8)+' L'+(cx-waistW)+' '+waistY+' Z" fill="'+look.topColor+'" stroke="rgba(0,0,0,0.10)"/>';
+    let outerSvg = '';
+    if (outer) {
+      const openW = 17 * w;
+      outerSvg =
+        '<path d="M'+(cx-shW-4)+' '+shY+' L'+(cx-openW)+' '+(shY+16)+' L'+(cx-openW-6)+' '+coatBottom+' L'+(cx-hipW-8)+' '+coatBottom+' L'+(cx-waistW-8)+' '+waistY+' Z" fill="'+look.outerColor+'"/>' +
+        '<path d="M'+(cx+shW+4)+' '+shY+' L'+(cx+openW)+' '+(shY+16)+' L'+(cx+openW+6)+' '+coatBottom+' L'+(cx+hipW+8)+' '+coatBottom+' L'+(cx+waistW+8)+' '+waistY+' Z" fill="'+look.outerColor+'"/>' +
+        '<path d="M'+(cx-openW)+' '+(shY+16)+' L'+cx+' '+(shY+44)+' L'+(cx+openW)+' '+(shY+16)+' L'+(cx+openW+8)+' '+shY+' Q'+cx+' '+(shY-14)+' '+(cx-openW-8)+' '+shY+' Z" fill="'+look.outerColor+'" opacity="0.92"/>';
+    }
+    const hairSvg = isF
+      ? '<path d="M'+(cx-30)+' 78 Q'+(cx-34)+' 26 '+cx+' 24 Q'+(cx+34)+' 26 '+(cx+30)+' 78 L'+(cx+34)+' 150 Q'+(cx+20)+' 158 '+(cx+18)+' 132 L'+(cx+18)+' 74 Q'+cx+' 52 '+(cx-18)+' 74 L'+(cx-18)+' 132 Q'+(cx-20)+' 158 '+(cx-34)+' 150 Z" fill="'+hair+'"/>'
+      : '<path d="M'+(cx-27)+' 66 Q'+(cx-28)+' 28 '+cx+' 27 Q'+(cx+28)+' 28 '+(cx+27)+' 66 Q'+(cx+16)+' 48 '+cx+' 47 Q'+(cx-16)+' 48 '+(cx-27)+' 66 Z" fill="'+hair+'"/>';
+    return '<svg viewBox="0 0 320 512" role="img" aria-label="'+look.title+' 착장 일러스트" data-bmi="'+bmi.toFixed(1)+'" data-width-factor="'+w.toFixed(2)+'">' +
+      '<defs><linearGradient id="heroBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+look.outerColor+'" stop-opacity="0.16"/><stop offset="1" stop-color="'+look.pantsColor+'" stop-opacity="0.10"/></linearGradient></defs>' +
+      '<path d="M46 500 V170 Q46 36 160 36 Q274 36 274 170 V500 Z" fill="url(#heroBg)"/>' +
+      '<ellipse cx="160" cy="492" rx="96" ry="12" fill="rgba(0,0,0,0.10)"/>' +
+      arm(-1) + arm(1) + pants + shoes + top + outerSvg +
+      '<rect x="'+(cx-9)+'" y="82" width="18" height="30" rx="8" fill="'+skin+'"/>' +
+      '<circle cx="'+cx+'" cy="62" r="27" fill="'+skin+'"/>' + hairSvg +
+      '<circle cx="'+(cx-9)+'" cy="64" r="2.4" fill="#3a2c24"/><circle cx="'+(cx+9)+'" cy="64" r="2.4" fill="#3a2c24"/>' +
+      '<path d="M'+(cx-6)+' 76 Q'+cx+' 80 '+(cx+6)+' 76" stroke="#b5764f" stroke-width="2.4" fill="none" stroke-linecap="round"/>' +
+      '</svg>';
+  }
+
+  function heroProductCards(p, look, d, ev) {
+    const tierKey = currentProfile.budgetTier || 'basic';
+    const alloc = allocateBudget(tierKey, look.hasOuter, getWardrobe());
+    const owned = getWardrobe();
+    const defs = [
+      ['outer','아우터', look.outerColor, '추천 사이즈 ' + ev.topLabel],
+      ['top','상의', look.topColor, '추천 사이즈 ' + ev.topLabel],
+      ['bottom','하의', look.pantsColor, '추천 사이즈 ' + ev.bottomLabel],
+      ['shoes','신발', look.shoeColor, '발 실측 기준 · 평소 사이즈']
+    ];
+    return defs.filter(function(x){ return !!look.items[x[1]]; }).map(function(x) {
+      const kind = x[0], label = x[1];
+      const name = shortItem(look.items[label]);
+      const q = GENDER_KO[p.gender] + ' ' + name;
+      const amt = alloc.amounts[kind] || 0;
+      const priceLine = owned.indexOf(kind) !== -1 ? '내 옷장 보유 · 새로 살 필요 없어요'
+        : '예산 가격대 <strong>약 ' + formatMan(amt) + '</strong> (' + alloc.tier.label + ' 예산 배분)';
+      const links = [['musinsa','무신사'],['coupang','쿠팡'],['naver','네이버']].map(function(pl) {
+        return '<a href="' + searchUrl(pl[0], q) + '" target="_blank" rel="noopener noreferrer" data-hero-platform="' + pl[0] + '">' + pl[1] + '에서 찾기</a>';
+      }).join('');
+      return '<article class="prod-card" data-hero-kind="' + kind + '">' +
+        '<div class="prod-top"><span class="prod-dot" style="background:' + x[2] + '"></span><span class="prod-kind">' + label + '</span></div>' +
+        '<h3 class="prod-name">' + name + '</h3>' +
+        '<p class="prod-meta">' + x[3] + '<br>' + priceLine + '</p>' +
+        '<div class="prod-links">' + links + '</div></article>';
+    }).join('');
+  }
+
+  function renderHero(p, d, ev, allLooks) {
+    const box = document.getElementById('heroTry');
+    if (!box) return;
+    if (currentOcc !== 'all') heroOcc = currentOcc;
+    const look = allLooks.filter(function(l){ return l.occ === heroOcc; })[0] || allLooks[0];
+    const seasonKo = SEASON_KO[activeSeason()];
+    const chips = HERO_OCC.map(function(o) {
+      return '<button type="button" class="hero-chip' + (o[0] === look.occ ? ' active' : '') + '" data-hero-occ="' + o[0] + '">' + o[1] + '</button>';
+    }).join('');
+    box.innerHTML =
+      '<div class="hero-head"><div>' +
+        '<p class="hero-kicker">내 체형 착장 · ' + seasonKo + ' 추천</p>' +
+        '<h2 class="hero-title">' + look.title + '</h2>' +
+        '<p class="hero-sub">' + p.height + 'cm · ' + p.weight + 'kg · ' + d.bodyType + ' (BMI ' + d.bmi + ') 기준, ' + look.colorLabel + ' 조합이에요. ' + look.why + '</p>' +
+      '</div></div>' +
+      '<div class="hero-occ" role="group" aria-label="착장 상황 선택">' + chips + '</div>' +
+      '<div class="hero-grid">' +
+        '<div class="hero-figure">' + figureSvg(p, look) +
+          '<div class="hero-fig-cap">입력한 체형(키·BMI)에 맞춰 그린 착장 일러스트예요. 실제 사진이 아니며, 옷 색·종류는 아래 추천 상품과 같아요.</div>' +
+        '</div>' +
+        '<div><div class="hero-products">' + heroProductCards(p, look, d, ev) + '</div>' +
+        '<p class="hero-note">상품은 실제 상품 DB가 아니라 <strong>검색 링크</strong>로 연결돼요. 가격대는 선택한 예산을 아이템별로 나눈 참고 금액이며 실제 판매가가 아니에요. 구매 전 실측 사이즈표를 확인하세요.</p></div>' +
+      '</div>';
+    box.querySelectorAll('[data-hero-occ]').forEach(function(btn) {
+      btn.addEventListener('click', function() { heroOcc = btn.dataset.heroOcc; renderResult(); });
+    });
+  }
+
   function renderResult() {
     const p = currentProfile;
     if (!hasResult || !hasSpec(p)) return;
@@ -2003,6 +2121,7 @@
     document.getElementById('affLegend').innerHTML = affLegendHtml();
 
     const allLooks = buildLooks(p, d);
+    renderHero(p, d, ev, allLooks);
     const filtered = currentOcc === 'all' ? allLooks : allLooks.filter(function(l) { return l.occ === currentOcc; });
     document.getElementById('occCountLabel').textContent = filtered.length + '개 추천';
     const grid = document.getElementById('outfitGrid');
@@ -2060,13 +2179,20 @@
     currentProfile = Object.assign({}, currentProfile, { age: age, height: height, weight: weight });
     saveProfile(currentProfile);
     hasResult = true;
+    heroOcc = 'daily';
     showView('result');
     renderResult();
-    window.scrollTo(0, 0);
+    const hero = document.getElementById('heroTry');
+    if (hero) hero.scrollIntoView({ behavior: 'smooth', block: 'start' }); else window.scrollTo(0, 0);
     updatePwaUI();
     toast(age === null ? '나이 없이도 핏·사이즈로 코디를 맞췄어요' : '스펙에 맞는 코디로 맞췄어요');
   });
 
+  ['inAge','inHeight','inWeight'].forEach(function(id) {
+    document.getElementById(id).addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') { e.preventDefault(); document.getElementById('calcBtn').click(); }
+    });
+  });
   document.getElementById('backBtn').addEventListener('click', goPortal);
   // 헤더 로고를 눌러도 첫 화면으로
   document.querySelector('.r-logo').addEventListener('click', goPortal);
