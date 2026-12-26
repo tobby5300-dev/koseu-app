@@ -473,6 +473,9 @@
   .sb-line { font-size: 11.5px; color: var(--ink-2); line-height: 1.45; }
   .sb-k { font-weight: 800; color: var(--ink); margin-right: 4px; }
   .sb-concern { font-size: 11.5px; font-weight: 700; color: var(--accent); line-height: 1.45; }
+  .kw-line { font-size: 11.5px; color: var(--ink-2); line-height: 1.45; padding: 0 2px; }
+  .kw-k { font-weight: 800; color: var(--ink); margin-right: 4px; }
+  .kw-detail { color: var(--accent); font-weight: 700; }
 
   /* 2단계: 단계별 실제 스펙 착장 링크 */
   .spec-try-note { font-size: 11px; color: var(--ink-3); line-height: 1.45; margin-top: 2px; }
@@ -914,12 +917,26 @@
       ? tpls[retailer] : DEFAULT_TPL[retailer];
     return tpl.replace('{query}', encodeURIComponent(query));
   }
+  /* 상품 찾기 버튼용 일반 상품 키워드: 첫 번째 옷 품목 명사까지 (예: '남자 겨울 롱패딩'). 스펙 숫자·취향 키워드는 넣지 않음 */
+  function productKeyword(q) {
+    const tokens = String(q || '').trim().split(/\s+/).filter(Boolean);
+    const nouns = /(패딩|코트|자켓|재킷|니트|셔츠|슬랙스|팬츠|데님|블레이저|수트|정장|트렌치|가디건|블라우스|조끼|바지|스커트|원피스)$/;
+    const out = [];
+    for (let i = 0; i < tokens.length; i++) {
+      out.push(tokens[i]);
+      if (i >= 1 && nouns.test(tokens[i])) break;
+      if (out.length >= 5) break;
+    }
+    return out.join(' ');
+  }
   function shopTarget(retailer, look) {
     const slots = linkSlots(look.id);
     const slot = retailer === 'musinsa' ? slots.musinsaUrl : slots.coupangUrl;
     if (slot) return { url: slot, affiliate: true };
-    const q = retailer === 'coupang' ? (look.coupangQuery || look.query) : look.query;
-    return { url: searchUrl(retailer, q), affiliate: false };
+    const rawQ = retailer === 'coupang'
+      ? (look.baseCoupangQuery || look.coupangQuery || look.query)
+      : (look.baseQuery || look.query);
+    return { url: searchUrl(retailer, productKeyword(rawQ)), affiliate: false };
   }
   function hasAffiliate() {
     if (String(CFG.COUPANG_PARTNERS_ID || '').trim()) return true;
@@ -1337,6 +1354,8 @@
   function applyTaste(look, taste, season) {
     const out = Object.assign({}, look);
     const tk = TASTE_KO[taste];
+    out.baseQuery = look.baseQuery || look.query;
+    out.baseCoupangQuery = look.baseCoupangQuery || look.coupangQuery;
     out.sub = SEASON_KO[season] + ' · ' + tk + ' · ' + look.sub + ' 추천';
     out.why = look.why + ' ' + TASTE_WHY[taste];
     out.query = look.query + ' ' + tk;
@@ -1453,6 +1472,7 @@
       out.coupangQuery = out.coupangQuery + ' ' + kw.slice(0, 1).join(' ');
     }
     if (extras.length) out.why = out.why + ' [선택 반영] ' + extras.join(' · ') + ' 기준으로 조정했어요.';
+    out.keywords = kw.slice();
     return out;
   }
 
@@ -1618,7 +1638,7 @@
     if (!c.length) {
       return '기본 추천 · 상세 항목을 고르지 않아도 체형 진단·사이즈 수치·코디 4종이 완성돼 있어요. ‘더 정확하게 맞추기’에서 고르면 바뀌는 이유가 여기에 한 줄로 표시돼요.';
     }
-    return c.join(' · ') + ' 선택 → ' + e.join(' · ') + '로 조정했어요.';
+    return c.join(' · ') + ' 선택 → ' + e.join(' · ') + ' 반영했어요.';
   }
 
   function renderLookCard(look) {
@@ -1651,6 +1671,7 @@
           '<ul class="item-list">' + itemRows + '</ul>' +
           '<div class="why-box"><strong>추천 이유</strong> ' + look.why + '</div>' +
           sizeBasisHtml(ev) +
+          '<div class="kw-line"><span class="kw-k">검색 키워드</span>' + productKeyword(look.baseQuery || look.query) + ((look.keywords && look.keywords.length) ? ' <span class="kw-detail">+ ' + look.keywords.join(' · ') + '</span>' : '') + '</div>' +
           specTryHtml(currentProfile, seasonKo) +
           '<div class="look-actions">' +
             '<button class="btn-save ' + (saved ? 'saved' : '') + '" data-save="' + look.id + '" type="button">' + (saved ? '저장됨' : '저장') + '</button>' +
@@ -2123,7 +2144,7 @@
       '<div style="font-size:11.5px; font-weight:800; color:var(--ink-3); margin-bottom:4px;">공유용 결과 요약 (길게 눌러 복사)</div>' +
       '[메이저핏 · MAJORFIT] ' + agePrefix + p.height + 'cm · ' + p.weight + 'kg (' + d.bodyType + ' / BMI ' + d.bmi + ')<br>' +
       '추천 무드: ' + seasonKo + ' · ' + tasteKo + ' · ' + d.ageTone + ' · 권장 사이즈 상의 ' + ev.topLabel + ' / 하의 ' + ev.bottomLabel + (p.concern && p.concern !== 'none' ? ' · 고민 ' + CONCERN_KO[p.concern] : '') + '<br>' +
-      '핵심 핏: ' + d.fitRule;
+      '핵심 핏: ' + d.fitRule + (allLooks[0].keywords && allLooks[0].keywords.length ? '<br>검색 키워드: ' + productKeyword(allLooks[0].baseQuery) + ' + ' + allLooks[0].keywords.join(' · ') : '');
 
     // Guide tab
     document.getElementById('guideContent').innerHTML =
