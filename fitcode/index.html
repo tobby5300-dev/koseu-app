@@ -164,6 +164,9 @@
   .summary-spec span { font-size: 15px; font-weight: 700; color: var(--ink-3); margin-left: 8px; }
   .summary-sub { font-size: 15px; color: var(--ink-2); margin: 0 0 12px; }
   .summary-sub strong { color: var(--ink); }
+  .seg-badge { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 12px; padding: 7px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 13px; font-weight: 700; color: var(--ink-2); line-height: 1.35; }
+  .seg-badge.hidden { display: none; }
+  .seg-badge .seg-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex: none; }
   .size-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
   .size-pill {
     font-size: 13.5px; font-weight: 700; padding: 6px 12px; border-radius: 999px;
@@ -810,6 +813,7 @@
     <section class="summary" aria-label="체형 요약">
       <h1 class="summary-spec" id="summarySpec">나이·키·몸무게 코디 추천</h1>
       <p class="summary-sub" id="summarySub">입력하신 스펙 기준으로 코디를 준비해 드립니다.</p>
+      <div class="seg-badge hidden" id="segBadge" role="status" aria-live="polite"></div>
       <div class="size-pills" id="summarySizes"></div>
       <div class="loved-note hidden" id="lovedNote" role="note"></div>
       <div class="summary-actions">
@@ -1361,6 +1365,7 @@
     else if (p.age < 40) { ageTone = '30대 스마트 미니멀'; ageDesc = '군더더기 없는 톤온톤 조합'; }
     else if (p.age < 52) { ageTone = '40대 정제된 미니멀'; ageDesc = '블랙·다크네이비·차콜 위주 고밀도 소재'; }
     else { ageTone = '50대+ 클래식 럭셔리'; ageDesc = '네이비·베이지·그레이의 단정한 품격'; }
+    if (ageKnown) { const abTone = trendBucketAge(p); if (abTone) { ageTone = abTone.mood; ageDesc = abTone.silhouette; } }
 
     let topSize, bottomSize, outerLen, pantsLen;
     if (ageKnown && p.age < 15) {
@@ -1813,8 +1818,9 @@
     };
     const raw = isM ? maleLooks(season, ctx) : femaleLooks(season, ctx);
     return raw.map(function(look) {
-      const l = applyDetails(applyTaste(look, taste, season), p);
-      l.why = whyFor(l, p, d);
+      let l = applyDetails(applyTaste(look, taste, season), p);
+      l = applyTrendSegment(l, p, d, season);
+      if (!l.why) l.why = whyFor(l, p, d);
       return l;
     });
   }
@@ -2253,15 +2259,110 @@
     if (!s || !s.colors || !s.items) { el.classList.add('hidden'); el.textContent = ''; return; }
     const upd = String(trendData.updated_at || '').replace(/-/g, '.');
     const note = trendData.source_note ? ' (' + trendData.source_note + ')' : '';
-    el.innerHTML = '<strong>트렌드 기준 ' + upd + '</strong> · ' + SEASON_KO[season] + ' 컬러: ' + s.colors.join(' · ') + ' / 아이템: ' + s.items.join(' · ') + note;
+    const segCount = (trendData.age_buckets && trendData.height_buckets) ? ' · 구간 데이터 v2(나이 ' + (Object.keys(trendData.age_buckets.m).length + Object.keys(trendData.age_buckets.f).length) + '구간·키 ' + (Object.keys(trendData.height_buckets.m).length + Object.keys(trendData.height_buckets.f).length) + '구간)' : '';
+    el.innerHTML = '<strong>트렌드 기준 ' + upd + '</strong> · ' + SEASON_KO[season] + ' 컬러: ' + s.colors.join(' · ') + ' / 아이템: ' + s.items.join(' · ') + note + segCount;
     el.classList.remove('hidden');
   }
   function loadTrends() {
     if (!window.fetch) return;
     fetch('data/trends.json', { cache: 'no-store' })
       .then(function(r) { return r.ok ? r.json() : null; })
-      .then(function(d) { if (d && d.seasons) trendData = d; if (hasResult) renderTrendLine(); })
+      .then(function(d) { if (d && d.seasons) { trendData = d; if (hasResult) renderResult(); } else if (hasResult) renderTrendLine(); })
       .catch(function() {});
+  }
+
+  /* ───────── MAJORFIT_SEGMENT_V15: 성별 × 나이 5세 × 키 5cm 구간(trends.json v2) ───────── */
+  var BUCKET_HEX = {
+    '블랙': '#151517', '차콜': '#2f3136', '차콜그레이': '#4a4c52', '다크네이비': '#1c2433', '네이비': '#1e2738',
+    '아이보리': '#f1ece2', '크림': '#ede6d9', '화이트': '#f5f3ee', '베이지': '#d9cbb8', '캐멀': '#b58a5f',
+    '카멜': '#a47c55', '브라운': '#5a4030', '그레이': '#8d9096', '라이트그레이': '#b9bcc2', '멜란지차콜': '#55585e',
+    '미디엄그레이': '#7c7f85', '스카이블루': '#9cc3e0', '라이트블루': '#a9c2d9', '더스크블루': '#3d4f63',
+    '민트그레이': '#b8c9c1', '베이비핑크': '#f0c9d2', '핑크': '#e8a7b8', '퍼플': '#7c5cff', '버건디': '#6e1f2a',
+    '와인': '#6a2632', '카키': '#6f6a4f', '다크그린': '#2f4034', '밤색': '#4b2f26', '레드': '#b32a2a',
+    '그린': '#3f6a4d', '블루': '#3d5a80', '애쉬베이지': '#c9bdae', '체스넛': '#8a5a3c',
+    '더스티드코코아': '#8b6a58', '라벤더': '#b9a7d8', '오트밀': '#d8cfbf'
+  };
+  function trendAgeKey(age) {
+    if (age === null || age === undefined || !Number.isFinite(age)) return null;
+    const lo = Math.max(0, Math.min(95, Math.floor(age / 5) * 5));
+    return lo + '-' + (lo + 4);
+  }
+  function trendHeightKey(h) {
+    if (!Number.isFinite(h)) return null;
+    const lo = Math.max(100, Math.min(195, Math.floor(h / 5) * 5));
+    return lo + '-' + (lo + 4);
+  }
+  function trendBucketAge(p) {
+    const g = p.gender === 'F' ? 'f' : 'm';
+    const k = trendAgeKey(p.age);
+    const table = trendData && trendData.age_buckets && trendData.age_buckets[g];
+    return (k && table && table[k]) || null;
+  }
+  function trendBucketHeight(p) {
+    const g = p.gender === 'F' ? 'f' : 'm';
+    const k = trendHeightKey(p.height);
+    const table = trendData && trendData.height_buckets && trendData.height_buckets[g];
+    return (k && table && table[k]) || null;
+  }
+  function bucketHex(name) {
+    const key = String(name || '').replace(/\s+/g, ' ').trim();
+    if (BUCKET_HEX[key]) return BUCKET_HEX[key];
+    const first = key.split(/[·\/]/)[0].trim();
+    return BUCKET_HEX[first] || null;
+  }
+  function trendBadgeText(p) {
+    const ab = trendBucketAge(p), hb = trendBucketHeight(p);
+    if (!ab && !hb) return '';
+    const g = p.gender === 'F' ? '여' : '남';
+    const parts = [];
+    if (ab) parts.push(g + ' ' + trendAgeKey(p.age).replace('-', '~') + '세');
+    if (hb) parts.push(trendHeightKey(p.height).replace('-', '~') + 'cm');
+    const updated = String((trendData && trendData.updated_at) || '').replace(/-/g, '.');
+    return '구간 적용: ' + parts.join(' · ') + ' (매일 03:00 트렌드 갱신' + (updated ? ' · ' + updated + ' 기준' : '') + ' · 일부 플랫폼 큐레이션 보정)';
+  }
+  /* 구간(나이 5세·키 5cm) 데이터를 코디에 반영: 무드·제목·아이템·컬러·키워드·이유 */
+  function applyTrendSegment(look, p, d, season) {
+    const out = Object.assign({}, look);
+    const ab = trendBucketAge(p);
+    const hb = trendBucketHeight(p);
+    if (!ab) return out;
+    out.segAge = ab; out.segHeight = hb;
+    out.items = Object.assign({}, look.items);
+    out.mood = ab.mood;
+    out.silhouette = ab.silhouette;
+    out.title = ab.mood + ' · ' + shortItem(ab.top || ab.outer).split('·')[0].trim();
+    out.colorLabel = ab.colors.slice(0, 3).join(' · ');
+    const hex = ab.colors.map(bucketHex);
+    if (hex[0] && hex[1] && hex[2]) {
+      out.outerColor = hex[0]; out.topColor = hex[1]; out.pantsColor = hex[2];
+      out.colors = [hex[0], hex[1], hex[2]];
+      if (hex[3]) out.shoeColor = hex[3];
+    }
+    const full = ((trendData && trendData.bucket_season) || 'winter') === season;
+    out.segSeasonMatch = full;
+    if (full && ab.outer) {
+      out.hasOuter = true;
+      out.items = { '아우터': ab.outer, '상의': ab.top, '하의': ab.bottom + ' (' + ((d.evidence && d.evidence.bottomNum) || d.bottomSize) + ')', '신발': ab.shoes, '소재': look.items['소재'] || '' };
+    } else if (full) {
+      out.hasOuter = false;
+      out.items = { '상의': ab.top, '하의': ab.bottom + ' (' + ((d.evidence && d.evidence.bottomNum) || d.bottomSize) + ')', '신발': ab.shoes, '소재': look.items['소재'] || '' };
+    }
+    const ageKw = (ab.keywords || []).slice(0, 4);
+    const hKw = (hb && hb.keywords) ? hb.keywords.slice(0, 1) : [];
+    const extraKw = (look.keywords || []).filter(function(k) { return ageKw.indexOf(k) === -1 && hKw.indexOf(k) === -1; });
+    out.keywords = ageKw.concat(hKw, extraKw);
+    out.baseQuery = [GENDER_KO[p.gender], SEASON_KO[season], ageKw.slice(0, 3).join(' ')].join(' ');
+    out.baseCoupangQuery = [GENDER_KO[p.gender], ageKw[0] || ''].join(' ');
+    out.query = out.baseQuery + (extraKw.length ? ' ' + extraKw.join(' ') : '');
+    out.coupangQuery = out.baseCoupangQuery + (extraKw.length ? ' ' + extraKw.slice(0, 1).join(' ') : '');
+    out.why = ab.label + ' 무드예요. ' + ab.silhouette + ' ' + (ab.outer ? shortItem(ab.outer) + '·' : '') + shortItem(ab.top) + ' 중심으로 고르고, ' + out.colorLabel + ' 조합으로 ' + (OCC_KO[look.occ] || '') + ' 무드를 살렸어요.' + (hb ? ' 키 구간(' + hb.label + ')은 ' + hb.silhouette + '.' : '');
+    const notes = [];
+    if (hb && hb.tip) notes.push('[키 ' + hb.label + '] ' + hb.tip);
+    if (ab.tip) notes.push('[나이 ' + ab.label + '] ' + ab.tip);
+    if (ab.avoid) notes.push('[피할 것] ' + ab.avoid);
+    if (look.notes && look.notes.length) notes.push.apply(notes, look.notes);
+    out.notes = notes;
+    return out;
   }
 
   /* ───────────────────────── 결과 렌더 ───────────────────────── */
@@ -2292,10 +2393,14 @@
 
   function renderGuide(d, ev, p, seasonKo, tasteKo) {
     const lovedGuide = lovedNoteText(p, d);
+    const gbAb = trendBucketAge(p), gbHb = trendBucketHeight(p);
+    const segGuide = (gbAb ? '<li><span class="gl-k">나이 구간 · ' + escHtml(gbAb.label) + '</span><span class="gl-v">' + escHtml(gbAb.mood) + ' — ' + escHtml(gbAb.silhouette) + ' / 피할 것: ' + escHtml(gbAb.avoid) + '</span></li>' : '') +
+      (gbHb ? '<li><span class="gl-k">키 구간 · ' + escHtml(gbHb.label) + '</span><span class="gl-v">' + escHtml(gbHb.silhouette) + ' / ' + escHtml(gbHb.tip) + '</span></li>' : '');
     document.getElementById('guideContent').innerHTML =
       '<div class="guide-card">' +
         '<h3>' + d.heightTag + ' · ' + d.bodyType + ' · ' + seasonKo + ' ' + tasteKo + '</h3>' +
         '<ul class="guide-list">' +
+          segGuide +
           '<li><span class="gl-k">상의 사이즈</span><span class="gl-v">' + ev.topLabel + ' · 어깨단면 ' + fmtRange(ev.top.shoulder) + ' · 가슴단면 ' + fmtRange(ev.top.chest) + ' · 총장 ' + fmtRange(ev.top.length) + '</span></li>' +
           '<li><span class="gl-k">하의 사이즈</span><span class="gl-v">' + ev.bottomLabel + ' · 허리단면 ' + fmtRange(ev.bottom.waist) + ' · 허벅지 ' + fmtRange(ev.bottom.thigh) + ' · 밑위 ' + fmtRange(ev.bottom.rise) + ' · 총장 ' + fmtRange(ev.bottom.length) + '</span></li>' +
           '<li><span class="gl-k">아우터 기장</span><span class="gl-v">' + d.outerLen + '</span></li>' +
@@ -2324,6 +2429,10 @@
     const tierKey = p.budgetTier || 'basic';
     const doList = [];
     const noList = [];
+    const tbAb = trendBucketAge(p), tbHb = trendBucketHeight(p);
+    if (tbAb && tbAb.tip) doList.push('나이 ' + escHtml(tbAb.label) + ': ' + escHtml(tbAb.tip));
+    if (tbAb && tbAb.avoid) noList.push(escHtml(tbAb.avoid));
+    if (tbHb && tbHb.tip) doList.push('키 ' + escHtml(tbHb.label) + ': ' + escHtml(tbHb.tip));
     if (p.gender === 'M' && p.height >= 184) {
       doList.push('총장 넉넉한 롱버전 슬랙스(106~110cm)와 롱코트 활용');
       noList.push('발목이 많이 드러나는 짧은 9부 기장이나 지나치게 타이트한 스키니');
@@ -2960,6 +3069,9 @@ function decadeBonus(x, p) {
 
   function personalAdvice(p, d, look) {
     const lines = [];
+    const abAdv = trendBucketAge(p), hbAdv = trendBucketHeight(p);
+    if (abAdv) lines.push('<strong>' + escHtml(abAdv.label) + ' · ' + escHtml(abAdv.mood) + '</strong> — ' + escHtml(abAdv.silhouette) + '. <strong>' + escHtml(shortItem(abAdv.top)) + '</strong>' + (abAdv.outer ? '·' + escHtml(shortItem(abAdv.outer)) : '') + ' 중심으로 골랐어요. 피할 것: ' + escHtml(abAdv.avoid) + '.');
+    if (hbAdv) lines.push('<strong>키 ' + escHtml(hbAdv.label) + '</strong> ' + escHtml(hbAdv.tip || hbAdv.silhouette));
     const who = ((p.age !== null && p.age !== undefined) ? p.age+'세 · ' : '') + p.height+'cm · '+p.weight+'kg, '+d.bodyType+'(BMI '+d.bmi+')';
     lines.push('<strong>'+who+'</strong> 기준으로 골라 드렸습니다. '+d.ageTone+' — '+d.ageDesc+' 방향이 잘 어울리십니다. 핏은 <strong>'+d.fitRule+'</strong>로 잡으시면 실패가 적습니다.');
     if (p.height >= 186) lines.push('키가 크신 편이라 기장이 중요합니다. 코트는 <strong>총장 115cm 이상</strong>, 바지는 <strong>총장 108cm 이상</strong>인지 상세 사이즈표에서 먼저 확인해 주세요. 짧으면 전체 비율이 어색해집니다.');
@@ -3122,6 +3234,12 @@ function decadeBonus(x, p) {
     // 체형 요약
     document.getElementById('summarySpec').innerHTML = p.height + 'cm · ' + p.weight + 'kg · ' + GENDER_KO[p.gender] + '<span>' + seasonKo + ' · ' + tasteKo + (hasAge ? ' · ' + p.age + '세' : '') + '</span>';
     document.getElementById('summarySub').innerHTML = '체형 <strong>' + d.bodyType + '</strong> · BMI <strong>' + d.bmi + '</strong> · 신장 구간 <strong>' + d.heightTag + '</strong>' + (hasAge ? ' · 추천 무드 <strong>' + d.ageTone + '</strong>' : '');
+    const segBadgeEl = document.getElementById('segBadge');
+    if (segBadgeEl) {
+      const segText = trendBadgeText(p);
+      if (segText) { segBadgeEl.innerHTML = '<span class="seg-dot"></span><span>' + escHtml(segText) + '</span>'; segBadgeEl.classList.remove('hidden'); }
+      else { segBadgeEl.innerHTML = ''; segBadgeEl.classList.add('hidden'); }
+    }
     document.getElementById('summarySizes').innerHTML =
       '<span class="size-pill">권장 상의 ' + ev.topLabel + '</span>' +
       '<span class="size-pill">권장 하의 ' + ev.bottomLabel + '</span>' +
