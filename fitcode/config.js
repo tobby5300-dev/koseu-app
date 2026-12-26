@@ -21,11 +21,15 @@
  */
 window.FITCODE_CONFIG = {
   /* ── 1. 첫 화면 기본 입력값 (누구나 쉽게 수정) ───────────────── */
+  //  나이·키·몸무게는 모두 빈칸("")으로 두어 예시 placeholder만 보입니다. (특정 스펙 고정 금지)
+  //  필요하면 숫자를 넣어 기본값으로 지정할 수 있습니다 — 예: age: 40, height: 175, weight: 70
   defaults: {
     gender: "M",   // "M" 남성 / "F" 여성
-    age: "",       // 나이 기본값은 비워 둡니다(비우면 placeholder만 표시). 숫자를 넣으면 그 값이 기본값이 됨 — 예: 40
-    height: 190,   // cm
-    weight: 85     // kg
+    age: "",       // 빈칸 = 선택 입력 (placeholder "예: 32")
+    height: "",    // 빈칸 = 필수 입력 (placeholder "예: 175") — cm
+    weight: "",    // 빈칸 = 필수 입력 (placeholder "예: 70") — kg
+    season: "auto",          // "auto" = 현재 월 기준 자동 선택(12월=겨울) / "spring"·"summer"·"fall"·"winter" 고정
+    taste: "minimal"         // "minimal" 미니멀 / "casual" 캐주얼 / "dandy" 댄디
   },
 
   /* ── 2. 제휴(어필리에이트) 식별자 ─────────────────────────────

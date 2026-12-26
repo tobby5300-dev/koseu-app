@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>핏코드 FITCODE | 나이·키·몸무게 3초 코디 추천 · 핏·사이즈 가이드</title>
-<meta name="description" content="나이·키·몸무게만 입력하면 체형·BMI를 분석해 주말·출근·소개팅·하객 상황별 코디와 상의·하의·기장 사이즈를 추천해 드립니다. 무신사·쿠팡에서 바로 찾아보세요.">
-<meta name="keywords" content="코디 추천, 남자 코디, 여자 코디, 키 190 코디, 장신 코디, 사이즈 추천, 핏 가이드, 무신사 코디, 쿠팡 코디">
+<meta name="description" content="나이·키·몸무게만 입력하면 체형·BMI를 분석해 계절·상황별 코디와 상의·하의·기장 사이즈를 추천해 드립니다. 무신사·쿠팡에서 바로 찾아보세요.">
+<meta name="keywords" content="코디 추천, 남자 코디, 여자 코디, 키 190 코디, 장신 코디, 사이즈 추천, 핏 가이드, 무신사 코디, 쿠팡 코디, 계절 코디, PWA">
 <meta name="author" content="FITCODE">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)">
@@ -15,7 +15,7 @@
 <meta property="og:site_name" content="핏코드 FITCODE">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="핏코드 FITCODE | 나이·키·몸무게 3초 코디 추천">
-<meta property="og:description" content="나이·키·몸무게만 입력하면 체형·BMI를 분석해 상황별 코디와 사이즈를 추천해 드립니다.">
+<meta property="og:description" content="나이·키·몸무게만 입력하면 체형·BMI를 분석해 계절·상황별 코디와 사이즈를 추천해 드립니다.">
 <meta property="og:url" content="https://tobby5300-dev.github.io/koseu-app/fitcode/">
 <meta property="og:image" content="https://tobby5300-dev.github.io/koseu-app/fitcode/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -23,15 +23,23 @@
 <meta property="og:image:alt" content="핏코드 FITCODE — 나이·키·몸무게 3초 코디 추천">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="핏코드 FITCODE | 나이·키·몸무게 3초 코디 추천">
-<meta name="twitter:description" content="나이·키·몸무게만 입력하면 체형·BMI를 분석해 상황별 코디와 사이즈를 추천해 드립니다.">
+<meta name="twitter:description" content="나이·키·몸무게만 입력하면 체형·BMI를 분석해 계절·상황별 코디와 사이즈를 추천해 드립니다.">
 <meta name="twitter:image" content="https://tobby5300-dev.github.io/koseu-app/fitcode/og-image.png">
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="핏코드">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication","name":"핏코드 FITCODE","url":"https://tobby5300-dev.github.io/koseu-app/fitcode/","applicationCategory":"LifestyleApplication","operatingSystem":"Web","inLanguage":"ko","description":"나이·키·몸무게를 입력하면 체형·BMI를 분석해 상황별 코디와 사이즈를 추천하는 무료 웹앱","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}
+{"@context":"https://schema.org","@type":"WebApplication","name":"핏코드 FITCODE","url":"https://tobby5300-dev.github.io/koseu-app/fitcode/","applicationCategory":"LifestyleApplication","operatingSystem":"Web","inLanguage":"ko","description":"나이·키·몸무게를 입력하면 체형·BMI를 분석해 계절·상황별 코디와 사이즈를 추천하는 무료 웹앱","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}
 </script>
 <style>
   /*
@@ -129,8 +137,22 @@
   }
   .gender-btn.active { background: var(--cta-bg); color: var(--cta-ink); }
 
+  .season-row, .taste-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .taste-row { margin-bottom: 12px; }
+  .season-label { font-size: 11px; font-weight: 700; color: var(--ink-3); flex-shrink: 0; width: 26px; }
+  .season-toggle, .taste-toggle {
+    flex: 1; display: grid; gap: 4px; background: var(--surface-2); border-radius: 12px; padding: 3px;
+  }
+  .season-toggle { grid-template-columns: repeat(4, 1fr); }
+  .taste-toggle { grid-template-columns: repeat(3, 1fr); }
+  .season-btn, .taste-btn {
+    min-height: 34px; border: none; border-radius: 9px; background: transparent;
+    color: var(--ink-2); font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+  .season-btn.active, .taste-btn.active { background: var(--cta-bg); color: var(--cta-ink); }
+
   .spec-grid {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px;
   }
   .spec-field {
     background: var(--surface-2); border: 1px solid var(--line);
@@ -179,6 +201,16 @@
     font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 8px;
     background: var(--surface-2); color: var(--ink); border: 1px solid var(--line);
   }
+  .spec-try {
+    margin-top: 12px; padding: 9px 12px; border-radius: 10px;
+    background: var(--surface-2); border: 1px solid var(--line);
+  }
+  .look-body .spec-try { margin-top: 2px; }
+  .spec-try-head { font-size: 12px; font-weight: 800; color: var(--ink); line-height: 1.45; }
+  .spec-try-spec { font-weight: 600; color: var(--ink-3); }
+  .spec-try-links { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 3px; }
+  .spec-try-links a { font-size: 12px; font-weight: 800; color: var(--accent); text-decoration: none; }
+  .spec-try-links a::after { content: ' ↗'; font-weight: 700; }
 
   /* Occasion Tabs */
   .sec-head {
@@ -202,24 +234,39 @@
 
   /* Outfit Cards */
   .outfit-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  .outfit-grid .empty { grid-column: 1 / -1; }
   @media (min-width: 680px) { .outfit-grid { grid-template-columns: repeat(2, 1fr); } }
   .look-card {
     background: var(--surface); border: 1px solid var(--line);
     border-radius: var(--radius); overflow: hidden;
     display: flex; flex-direction: column;
   }
-  .look-visual {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    padding: 16px; background: var(--surface-2); border-bottom: 1px solid var(--line);
+  .look-photo {
+    position: relative; aspect-ratio: 4 / 3; background: var(--surface-2); overflow: hidden;
   }
-  .look-svg { width: 92px; height: 124px; flex-shrink: 0; }
-  .look-visual-info { flex: 1; min-width: 0; }
+  .look-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; display: block; }
   .look-badge {
     display: inline-block; font-size: 11px; font-weight: 800;
-    padding: 2px 8px; border-radius: 6px; background: var(--ink); color: var(--surface);
-    margin-bottom: 6px;
+    padding: 3px 8px; border-radius: 6px; background: var(--ink); color: var(--surface);
   }
-  .look-title { font-size: 17px; font-weight: 800; margin: 0 0 4px; letter-spacing: -0.02em; }
+  .look-photo .look-badge { position: absolute; top: 12px; left: 12px; }
+  .look-photo .look-season {
+    position: absolute; top: 12px; right: 12px;
+    font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 6px;
+    background: rgba(246, 244, 239, 0.92); color: #141414;
+  }
+  .look-photo .look-ref {
+    position: absolute; left: 10px; bottom: 10px;
+    font-size: 10.5px; font-weight: 700; padding: 3px 7px; border-radius: 6px;
+    background: rgba(20, 20, 20, 0.62); color: #fff; letter-spacing: -0.01em;
+  }
+  .look-svg-wrap {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: var(--surface-2);
+  }
+  .look-svg-wrap .look-svg { width: 112px; height: 150px; }
+  .look-info { padding: 14px 16px 4px; }
+  .look-title { font-size: 18px; font-weight: 800; margin: 0 0 4px; letter-spacing: -0.02em; }
   .look-sub { font-size: 12.5px; color: var(--ink-2); margin: 0 0 10px; }
   .swatch-row { display: flex; gap: 6px; align-items: center; }
   .swatch {
@@ -227,7 +274,7 @@
   }
   .swatch-label { font-size: 11px; color: var(--ink-3); font-weight: 600; margin-left: 2px; }
 
-  .look-body { padding: 14px 16px 16px; flex: 1; display: flex; flex-direction: column; gap: 10px; }
+  .look-body { padding: 10px 16px 16px; flex: 1; display: flex; flex-direction: column; gap: 10px; }
   .item-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
   .item-list li {
     display: flex; justify-content: space-between; gap: 8px; font-size: 13px;
@@ -271,6 +318,7 @@
   .tip-tag.do { background: var(--ok-soft); color: var(--ok); }
   .tip-tag.no { background: var(--accent-soft); color: var(--accent); }
   .tip-tag.tip { background: var(--surface-2); color: var(--ink-2); }
+  .tip-tag.season { background: var(--ok-soft); color: var(--ok); }
 
   .share-box {
     background: var(--surface-2); border: 1px solid var(--line);
@@ -278,11 +326,44 @@
     font-size: 13px; color: var(--ink);
     user-select: text; -webkit-user-select: text;
   }
-  .share-link-btn {
-    width: 100%; min-height: 42px; border-radius: 12px; margin-top: 10px;
+  .share-actions { display: grid; grid-template-columns: 1.25fr 1fr; gap: 8px; margin-top: 10px; }
+  .share-btn {
+    min-height: 46px; border-radius: 12px; font-size: 13px; font-weight: 800; cursor: pointer;
     border: 1px solid var(--line); background: var(--surface); color: var(--ink);
-    font-size: 13px; font-weight: 700; cursor: pointer;
   }
+  .share-btn.primary { background: var(--accent); border-color: transparent; color: #fff; }
+
+  /* Wardrobe check (핏 가이드 탭) */
+  .wardrobe {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); margin-top: 14px; overflow: hidden;
+  }
+  .wardrobe summary {
+    list-style: none; cursor: pointer; padding: 15px 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: 15px; font-weight: 800;
+  }
+  .wardrobe summary::-webkit-details-marker { display: none; }
+  .wardrobe summary .chev { color: var(--ink-3); font-size: 11.5px; font-weight: 700; }
+  .wardrobe[open] summary .chev { color: var(--accent); }
+  .wardrobe-body { padding: 0 16px 16px; }
+  .wardrobe-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+  .wardrobe-item {
+    display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 10px;
+    border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line);
+    font-size: 12.5px; font-weight: 700; color: var(--ink); cursor: pointer;
+  }
+  .wardrobe-item input { width: 16px; height: 16px; accent-color: var(--accent); margin: 0; }
+  .wardrobe-item.checked { border-color: var(--accent); background: var(--accent-soft); }
+  .wardrobe-result { font-size: 13px; color: var(--ink-2); background: var(--surface-2); border-radius: 10px; padding: 10px 12px; line-height: 1.55; }
+  .wardrobe-result strong { color: var(--ink); }
+  .wardrobe-links { display: flex; gap: 6px; margin-top: 8px; }
+  .wardrobe-links a {
+    flex: 1; min-height: 36px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 800; text-decoration: none;
+  }
+  .wardrobe-links .wl-m { background: var(--cta-bg); color: var(--cta-ink); }
+  .wardrobe-links .wl-c { background: var(--accent); color: #fff; }
 
   .site-foot {
     margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line);
@@ -367,16 +448,33 @@
         <div class="spec-field">
           <label for="inHeight">키</label>
           <div class="spec-input-wrap">
-            <input type="number" id="inHeight" inputmode="numeric" min="140" max="215" value="190">
+            <input type="number" id="inHeight" inputmode="numeric" min="140" max="215" value="" placeholder="예: 175" autocomplete="off">
             <span class="spec-unit">cm</span>
           </div>
         </div>
         <div class="spec-field">
           <label for="inWeight">몸무게</label>
           <div class="spec-input-wrap">
-            <input type="number" id="inWeight" inputmode="numeric" min="35" max="150" value="85">
+            <input type="number" id="inWeight" inputmode="numeric" min="35" max="150" value="" placeholder="예: 70" autocomplete="off">
             <span class="spec-unit">kg</span>
           </div>
+        </div>
+      </div>
+      <div class="season-row">
+        <span class="season-label">계절</span>
+        <div class="season-toggle" id="seasonToggle" role="group" aria-label="계절 선택">
+          <button class="season-btn" data-season="spring" type="button">봄</button>
+          <button class="season-btn" data-season="summer" type="button">여름</button>
+          <button class="season-btn" data-season="fall" type="button">가을</button>
+          <button class="season-btn" data-season="winter" type="button">겨울</button>
+        </div>
+      </div>
+      <div class="taste-row">
+        <span class="season-label">취향</span>
+        <div class="taste-toggle" id="tasteToggle" role="group" aria-label="취향 선택">
+          <button class="taste-btn" data-taste="minimal" type="button">미니멀</button>
+          <button class="taste-btn" data-taste="casual" type="button">캐주얼</button>
+          <button class="taste-btn" data-taste="dandy" type="button">댄디</button>
         </div>
       </div>
       <button class="cta-btn" id="calcBtn" type="button">어울리는 핏·코디 매칭하기</button>
@@ -401,7 +499,10 @@
     <div class="tips-card" id="tipsCard"></div>
 
     <div class="share-box" id="shareBox"></div>
-    <button class="share-link-btn" id="copyLinkBtn" type="button">이 페이지 링크 복사하기</button>
+    <div class="share-actions">
+      <button class="share-btn primary" id="saveLookbookBtn" type="button">룩북 이미지 저장 (PNG)</button>
+      <button class="share-btn" id="copyLinkBtn" type="button">링크 복사</button>
+    </div>
   </section>
 
   <!-- TAB 2: 핏·기장 가이드 -->
@@ -411,6 +512,11 @@
       <span>실패 줄이는 기준치</span>
     </div>
     <div id="guideContent"></div>
+
+    <details class="wardrobe" id="wardrobe">
+      <summary><span>내 옷장 체크 · 지금 사야 할 핵심 1벌</span><span class="chev">펼치기 ▾</span></summary>
+      <div class="wardrobe-body" id="wardrobeBody"></div>
+    </details>
   </section>
 
   <!-- TAB 3: 저장한 코디 -->
@@ -424,7 +530,8 @@
 
   <footer class="site-foot">
     <div class="aff-note hidden" id="affBottom" role="note"></div>
-    <p>입력한 정보(성별·나이·키·몸무게)와 저장한 코디는 내 브라우저에만 저장되며 서버로 전송되지 않습니다.</p>
+    <p>입력한 정보(성별·나이·키·몸무게·계절·취향)와 저장한 코디는 내 브라우저에만 저장되며 서버로 전송되지 않습니다.</p>
+    <p>코디 사진은 분위기를 참고하는 <strong>참고 룩북</strong>(생성 스타일 이미지)이며, 실제 같은 스펙의 착용 사진은 각 코디의 ‘실제 스펙 착장 보기’ 링크에서 확인할 수 있습니다.</p>
     <p>추천 코디와 사이즈는 일반적인 기준을 바탕으로 한 참고 정보이며, 실제 상품의 실측 사이즈표를 함께 확인해 주세요.</p>
     <p>© 핏코드 FITCODE</p>
   </footer>
@@ -452,28 +559,67 @@
 <script src="config.js"></script>
 <script>
 (function() {
-  /* ───────────────────────── 설정 / 저장소 ───────────────────────── */
+  'use strict';
+
+  /* ───────────────────────── 설정 / 상수 ───────────────────────── */
   const CFG = window.FITCODE_CONFIG || {};
-  const DEFAULTS = Object.assign({ gender: 'M', age: '', height: 190, weight: 85 }, CFG.defaults || {});
+  const DEFAULTS = Object.assign({ gender: 'M', age: '', height: 190, weight: 85, season: 'auto', taste: 'minimal' }, CFG.defaults || {});
   const DEFAULT_TPL = {
     musinsa: 'https://www.musinsa.com/search/goods?keyword={query}',
     coupang: 'https://www.coupang.com/np/search?q={query}'
   };
-  const STORE_PROFILE = 'fitcode_profile_v1';
+  const STORE_PROFILE = 'fitcode_profile_v2';
   const STORE_SAVED = 'fitcode_saved_';
+  const STORE_WARDROBE = 'fitcode_wardrobe_v1';
 
+  const SEASONS = ['spring', 'summer', 'fall', 'winter'];
+  const SEASON_KO = { spring: '봄', summer: '여름', fall: '가을', winter: '겨울' };
+  const TASTES = ['minimal', 'casual', 'dandy'];
+  const TASTE_KO = { minimal: '미니멀', casual: '캐주얼', dandy: '댄디' };
+  const TASTE_WHY = {
+    minimal: '무채색 톤온톤으로 군더더기 없이 매치한 미니멀 취향 버전이에요.',
+    casual: '데님·스니커즈처럼 편하게 입어도 정돈돼 보이는 캐주얼 취향 버전이에요.',
+    dandy: '셔츠·재킷 중심으로 단정하게 잡은 댄디 취향 버전이에요.'
+  };
+  const GENDER_KO = { M: '남성', F: '여성' };
+  const SEASON_TIP = {
+    spring: '낮과 밤 기온 차가 크니 얇은 아우터 한 겹을 챙기세요.',
+    summer: '땀을 많이 타는 날은 린넨·냉감 원단, 밝은 색 위주로 고르세요.',
+    fall: '아침저녁 쌀쌀하니 메리노울 니트와 가벼운 재킷을 레이어드하세요.',
+    winter: '기모 안감·롱기장 아우터로 보온하고, 안쪽은 얇은 니트로 레이어드하세요.'
+  };
+
+  function monthSeason() {
+    const m = new Date().getMonth() + 1;
+    if (m >= 3 && m <= 5) return 'spring';
+    if (m >= 6 && m <= 8) return 'summer';
+    if (m >= 9 && m <= 11) return 'fall';
+    return 'winter';
+  }
+  function resolveSeason(v) { return SEASONS.indexOf(v) !== -1 ? v : monthSeason(); }
+
+  /* ───────────────────────── 프로필 / 저장소 ───────────────────────── */
   function toAge(v) {
     if (v === '' || v === null || v === undefined) return null;
     const n = parseInt(v, 10);
     if (!Number.isFinite(n)) return null;
     return Math.max(15, Math.min(85, n));
   }
+  function toNum(v, min, max) {
+    if (v === '' || v === null || v === undefined) return null;
+    const n = parseInt(v, 10);
+    if (!Number.isFinite(n)) return null;
+    return Math.max(min, Math.min(max, n));
+  }
+  function hasSpec(p) { return Number.isFinite(p.height) && Number.isFinite(p.weight); }
   function defaultProfile() {
     return {
       gender: DEFAULTS.gender === 'F' ? 'F' : 'M',
       age: toAge(DEFAULTS.age),
-      height: Number(DEFAULTS.height) || 190,
-      weight: Number(DEFAULTS.weight) || 85
+      height: toNum(DEFAULTS.height, 140, 215),
+      weight: toNum(DEFAULTS.weight, 35, 150),
+      season: DEFAULTS.season === 'auto' || SEASONS.indexOf(DEFAULTS.season) === -1 ? null : DEFAULTS.season,
+      taste: TASTES.indexOf(DEFAULTS.taste) !== -1 ? DEFAULTS.taste : 'minimal'
     };
   }
   function getProfile() {
@@ -485,8 +631,10 @@
         return {
           gender: p.gender === 'F' ? 'F' : 'M',
           age: toAge(p.age),
-          height: Number(p.height) || d.height,
-          weight: Number(p.weight) || d.weight
+          height: toNum(p.height, 140, 215),
+          weight: toNum(p.weight, 35, 150),
+          season: SEASONS.indexOf(p.season) !== -1 ? p.season : null,
+          taste: TASTES.indexOf(p.taste) !== -1 ? p.taste : 'minimal'
         };
       }
     } catch (e) {}
@@ -503,6 +651,15 @@
     try { localStorage.setItem(STORE_SAVED + id, next); } catch (e) {}
     return next === '1';
   }
+  function getWardrobe() {
+    try {
+      const s = JSON.parse(localStorage.getItem(STORE_WARDROBE) || '[]');
+      return Array.isArray(s) ? s : [];
+    } catch (e) { return []; }
+  }
+  function setWardrobe(list) {
+    try { localStorage.setItem(STORE_WARDROBE, JSON.stringify(list)); } catch (e) {}
+  }
 
   /* ───────────────────────── 제휴 링크 해석 ───────────────────────── */
   function isHttpUrl(u) { return typeof u === 'string' && /^https?:\/\//i.test(u.trim()); }
@@ -515,14 +672,12 @@
       coupangUrl: isHttpUrl(l.coupangUrl) ? l.coupangUrl.trim() : ''
     };
   }
-
   function searchUrl(retailer, query) {
     const tpls = CFG.searchUrlTemplates || {};
     const tpl = (typeof tpls[retailer] === 'string' && tpls[retailer].indexOf('{query}') !== -1)
       ? tpls[retailer] : DEFAULT_TPL[retailer];
     return tpl.replace('{query}', encodeURIComponent(query));
   }
-
   function shopTarget(retailer, look) {
     const slots = linkSlots(look.id);
     const slot = retailer === 'musinsa' ? slots.musinsaUrl : slots.coupangUrl;
@@ -530,7 +685,6 @@
     const q = retailer === 'coupang' ? (look.coupangQuery || look.query) : look.query;
     return { url: searchUrl(retailer, q), affiliate: false };
   }
-
   function hasAffiliate() {
     if (String(CFG.COUPANG_PARTNERS_ID || '').trim()) return true;
     if (String(CFG.MUSINSA_CURATOR_ID || '').trim()) return true;
@@ -540,7 +694,6 @@
       return isHttpUrl(l.musinsaUrl) || isHttpUrl(l.coupangUrl);
     });
   }
-
   function disclosureVisible() {
     const d = CFG.disclosure || {};
     const mode = d.mode || 'auto';
@@ -548,7 +701,6 @@
     if (mode === 'always') return true;
     return hasAffiliate();
   }
-
   function applyDisclosure() {
     const d = CFG.disclosure || {};
     const show = disclosureVisible();
@@ -569,6 +721,8 @@
   let currentOcc = 'all';
   let currentProfile = getProfile();
 
+  function activeSeason() { return currentProfile.season || monthSeason(); }
+
   function toast(msg) {
     const el = document.getElementById('toast');
     el.textContent = msg;
@@ -583,22 +737,11 @@
     const bmi = p.weight / (hm * hm);
     let bodyType = '균형 스탠다드';
     let fitRule = '세미 오버핏 · 스트레이트';
-    if (bmi < 19.5) {
-      bodyType = '슬림 체형';
-      fitRule = '볼륨감 있는 레이어드 · 세미 와이드';
-    } else if (bmi < 22.8) {
-      bodyType = '슬림 탄탄';
-      fitRule = '깔끔한 레귤러 · 세미 테이퍼드';
-    } else if (bmi < 25.0) {
-      bodyType = '균형 스탠다드';
-      fitRule = '정핏 아우터 + 세미 와이드 팬츠';
-    } else if (bmi < 27.5) {
-      bodyType = '탄탄·여유형';
-      fitRule = '드롭숄더 세미오버 + 스트레이트 핏';
-    } else {
-      bodyType = '릴랙스·풍채형';
-      fitRule = '탄탄한 원단 · 일자 와이드 수직 실루엣';
-    }
+    if (bmi < 19.5) { bodyType = '슬림 체형'; fitRule = '볼륨감 있는 레이어드 · 세미 와이드'; }
+    else if (bmi < 22.8) { bodyType = '슬림 탄탄'; fitRule = '깔끔한 레귤러 · 세미 테이퍼드'; }
+    else if (bmi < 25.0) { bodyType = '균형 스탠다드'; fitRule = '정핏 아우터 + 세미 와이드 팬츠'; }
+    else if (bmi < 27.5) { bodyType = '탄탄·여유형'; fitRule = '드롭숄더 세미오버 + 스트레이트 핏'; }
+    else { bodyType = '릴랙스·풍채형'; fitRule = '탄탄한 원단 · 일자 와이드 수직 실루엣'; }
 
     const ageKnown = p.age !== null && p.age !== undefined && Number.isFinite(p.age);
 
@@ -614,31 +757,18 @@
     }
 
     let ageTone, ageDesc;
-    if (!ageKnown) {
-      ageTone = '베이직 미니멀';
-      ageDesc = '무채색·저채도 기본 아이템';
-    } else if (p.age < 30) {
-      ageTone = '20대 트렌디 캐주얼';
-      ageDesc = '여유로운 실루엣과 가벼운 포인트 컬러';
-    } else if (p.age < 40) {
-      ageTone = '30대 스마트 미니멀';
-      ageDesc = '군더더기 없는 톤온톤 조합';
-    } else if (p.age < 52) {
-      ageTone = '40대 정제된 미니멀';
-      ageDesc = '블랙·다크네이비·차콜 위주 고밀도 소재';
-    } else {
-      ageTone = '50대+ 클래식 럭셔리';
-      ageDesc = '네이비·베이지·그레이의 단정한 품격';
-    }
+    if (!ageKnown) { ageTone = '베이직 미니멀'; ageDesc = '무채색·저채도 기본 아이템'; }
+    else if (p.age < 30) { ageTone = '20대 트렌디 캐주얼'; ageDesc = '여유로운 실루엣과 가벼운 포인트 컬러'; }
+    else if (p.age < 40) { ageTone = '30대 스마트 미니멀'; ageDesc = '군더더기 없는 톤온톤 조합'; }
+    else if (p.age < 52) { ageTone = '40대 정제된 미니멀'; ageDesc = '블랙·다크네이비·차콜 위주 고밀도 소재'; }
+    else { ageTone = '50대+ 클래식 럭셔리'; ageDesc = '네이비·베이지·그레이의 단정한 품격'; }
 
-    // Approximate Korean sizes
     let topSize, bottomSize, outerLen, pantsLen;
     if (p.gender === 'M') {
       if (p.height >= 188 || p.weight >= 92) topSize = '110 (2XL)';
       else if (p.height >= 181 || p.weight >= 80) topSize = '105 (XL)';
       else if (p.height >= 174 || p.weight >= 69) topSize = '100 (L)';
       else topSize = '95 (M)';
-
       const waist = Math.round(25 + (p.weight - 55) * 0.27);
       bottomSize = Math.max(28, Math.min(40, waist)) + '~' + Math.max(29, Math.min(41, waist + 1));
       outerLen = p.height >= 186 ? '총장 112~118cm (롱코트 기준)' : p.height >= 178 ? '총장 106~112cm' : '총장 96~104cm';
@@ -653,197 +783,737 @@
       pantsLen = p.height >= 168 ? '총장 103~107cm (롱)' : '총장 95~100cm';
     }
 
-    return {
-      bmi: bmi.toFixed(1),
-      bodyType: bodyType, fitRule: fitRule, heightTag: heightTag,
-      ageKnown: ageKnown, ageTone: ageTone, ageDesc: ageDesc,
-      topSize: topSize, bottomSize: bottomSize, outerLen: outerLen, pantsLen: pantsLen
-    };
+    return { bmi: bmi.toFixed(1), bodyType: bodyType, fitRule: fitRule, heightTag: heightTag, ageKnown: ageKnown, ageTone: ageTone, ageDesc: ageDesc, topSize: topSize, bottomSize: bottomSize, outerLen: outerLen, pantsLen: pantsLen };
   }
 
-  /* ───────────────────────── 룩 일러스트 ───────────────────────── */
-  function makeSvg(outerColor, topColor, pantsColor, shoeColor, hasOuter) {
-    const coat = hasOuter
-      ? '<path d="M26 28 L12 42 L18 76 L26 74 L26 98 L40 98 L40 30 Z" fill="' + outerColor + '" stroke="rgba(0,0,0,0.22)" stroke-width="1"/>' +
-        '<path d="M66 28 L80 42 L74 76 L66 74 L66 98 L52 98 L52 30 Z" fill="' + outerColor + '" stroke="rgba(0,0,0,0.22)" stroke-width="1"/>'
-      : '<path d="M27 28 L14 48 L22 54 L30 38 L30 62 L62 62 L62 38 L70 54 L78 48 L65 28 Z" fill="' + topColor + '" stroke="rgba(0,0,0,0.18)" stroke-width="1"/>';
-    return '' +
-      '<svg class="look-svg" viewBox="0 0 92 124" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="코디 일러스트">' +
-        '<circle cx="46" cy="14" r="9" fill="#d8c3ad"/>' +
-        '<rect x="42" y="22" width="8" height="6" rx="2" fill="#d8c3ad"/>' +
-        '<rect x="30" y="28" width="32" height="35" rx="3" fill="' + topColor + '" stroke="rgba(0,0,0,0.16)" stroke-width="1"/>' +
-        '<path d="M30 62 L62 62 L60 108 L49 108 L46 76 L43 108 L32 108 Z" fill="' + pantsColor + '" stroke="rgba(0,0,0,0.18)" stroke-width="1"/>' +
-        coat +
-        '<rect x="31" y="108" width="12" height="7" rx="3" fill="' + shoeColor + '"/>' +
-        '<rect x="49" y="108" width="12" height="7" rx="3" fill="' + shoeColor + '"/>' +
-      '</svg>';
-  }
+  /* ───────────────────────── 룩 데이터: 남성 ───────────────────────── */
+  function maleLooks(season, c) {
+    const B = c.B, OL = c.OL, PL = c.PL, pf = c.pf, tall = c.tall, d = c.d;
+    const ageWhy = d.ageKnown
+      ? d.ageTone + '에 가장 실패 없는 컬러 배합이에요. 셔츠 대신 이너 니트·고밀도 티를 받치면 과하게 딱딱하지 않습니다.'
+      : '어느 연령대에도 잘 어울리는 가장 실패 없는 컬러 배합이에요. 셔츠 대신 이너 니트·고밀도 티를 받치면 과하게 딱딱하지 않습니다.';
+    const wSub = d.heightTag + ' · ' + d.bodyType;
 
-  /* ───────────────────────── 코디 데이터 ───────────────────────── */
-  function buildLooks(p, d) {
-    const isM = p.gender === 'M';
-    const mature = d.ageKnown ? p.age >= 38 : true;
-    const tall = (isM && p.height >= 184) || (!isM && p.height >= 168);
-    const pantsFit = tall ? '롱 와이드 스트레이트 슬랙스' : '세미 와이드 스트레이트 팬츠';
+    if (season === 'spring') return [
+      { id: 'daily-1', occ: 'daily', badge: 'BEST 데일리', title: '봄 라이트 맥 · 니트 데일리', sub: wSub,
+        outerColor: '#c9bda8', topColor: '#e8e2d6', pantsColor: '#2c2e33', shoeColor: '#f0eee9', colors: ['#c9bda8', '#e8e2d6', '#2c2e33'], colorLabel: '베이지 · 차콜', hasOuter: true, sleeves: 'long',
+        items: { 아우터: '베이지 라이트 트렌치/맥코트', 상의: '오트밀 코튼 니트 또는 셔츠', 하의: '차콜 ' + pf + ' (' + B + ')', 신발: '화이트 레더 스니커즈', 소재: '코튼 · 가벼운 울 혼방' },
+        why: '봄에는 밝은 베이지 아우터로 얼굴을 환하게 살리고 하의를 차콜로 눌러 큰 키가 단정해 보입니다.',
+        query: '남자 봄 베이지 트렌치 차콜 슬랙스', coupangQuery: '남자 봄 트렌치코트' },
+      { id: 'work-1', occ: 'work', badge: '출근·미팅', title: '봄 네이비 재킷 · 아이보리 셔츠', sub: wSub,
+        outerColor: '#1e2738', topColor: '#eceae4', pantsColor: '#1c2433', shoeColor: '#1c1816', colors: ['#1e2738', '#eceae4', '#1c2433'], colorLabel: '네이비 · 아이보리', hasOuter: true, sleeves: 'long',
+        items: { 아우터: '다크네이비 라이트 싱글 블레이저', 상의: '아이보리 코튼 셔츠', 하의: '다크네이비 슬랙스 (' + B + ')', 신발: '블랙 더비 슈즈 또는 로퍼', 소재: '코튼 트윌 · 가벼운 혼방' },
+        why: '봄에는 두꺼운 울 대신 가벼운 블레이저로 같은 셋업 느낌을 살리면서 낮 더위를 줄입니다.',
+        query: '남자 봄 네이비 블레이저 아이보리 셔츠 출근룩', coupangQuery: '남자 봄 네이비 블레이저' },
+      { id: 'date-1', occ: 'date', badge: '호감도 UP', title: '봄 소프트 그레이 가디건 데이트', sub: wSub,
+        outerColor: '#9a9da3', topColor: '#eceae4', pantsColor: '#191a1c', shoeColor: '#e8e5de', colors: ['#9a9da3', '#eceae4', '#191a1c'], colorLabel: '라이트그레이 · 블랙', hasOuter: true, sleeves: 'long',
+        items: { 아우터: '라이트 그레이 가디건', 상의: '화이트 코튼 티 (레이어드)', 하의: '블랙 스트레이트 데님 (' + B + ')', 신발: '오프화이트 미니멀 스니커즈', 소재: '코튼 니트 · 데님' },
+        why: '봄 데이트엔 가벼운 가디건 한 겹으로 부드러운 인상을 주고, 하의는 어둡게 잡아 균형을 맞춥니다.',
+        query: '남자 봄 그레이 가디건 블랙 데님 코디', coupangQuery: '남자 그레이 가디건' },
+      { id: 'formal-1', occ: 'formal', badge: '하객·격식', title: '봄 미드나잇 네이비 수트', sub: wSub,
+        outerColor: '#1c2433', topColor: '#f4f2ee', pantsColor: '#1c2433', shoeColor: '#111111', colors: ['#1c2433', '#f4f2ee', '#1c2433'], colorLabel: '네이비 · 화이트', hasOuter: true, sleeves: 'long',
+        items: { 아우터: '미드나잇 네이비 싱글 수트 재킷', 상의: '화이트 드레스 셔츠 (노타이 가능)', 하의: '네이비 수트 슬랙스 (' + B + ')', 신발: '블랙 옥스포드/더비', 소재: '울 트로피컬 (봄·가을용)' },
+        why: '봄 하객 자리엔 가벼운 울 트로피컬 수트가 낮 시간에도 덥지 않고 격식을 살려 줍니다.',
+        query: '남자 봄 네이비 수트 하객룩', coupangQuery: '남자 봄 네이비 정장' }
+    ];
 
-    if (isM) {
-      return [
-        {
-          id: 'daily-1', occ: 'daily', badge: 'BEST 데일리',
-          title: mature ? '차콜 미니멀 니트 룩' : '크린 스트릿 니트 룩',
-          sub: d.heightTag + ' · ' + d.bodyType + ' 추천',
-          outerColor: '#252629', topColor: '#3a3d42', pantsColor: '#171719', shoeColor: '#1f1f21',
-          colors: ['#252629','#3a3d42','#171719'], colorLabel: '차콜 · 블랙',
-          hasOuter: true,
-          items: {
-            아우터: tall ? '블랙 롱 맥코트 (110+)' : '차콜 세미오버 블루종',
-            상의: '다크차콜 하프집업/라운드 니트',
-            하의: '블랙 ' + pantsFit + ' (' + d.bottomSize + ')',
-            신발: '블랙 미니멀 레더 스니커즈'
-          },
-          why: tall ? '시선을 위아래로 길게 잇는 모노톤 조합이라 큰 키가 한층 단정하고 모델처럼 정돈돼 보입니다.' : '상·하의 톤을 이어 다리가 길어 보이고 군살도 자연스럽게 정리됩니다.',
-          query: '남자 차콜 니트 블랙 와이드 슬랙스 미니멀',
-          coupangQuery: '남자 차콜 니트'
-        },
-        {
-          id: 'work-1', occ: 'work', badge: '출근·미팅',
-          title: '다크네이비 셋업 미니멀',
-          sub: '신뢰감 높이는 정제된 실루엣',
-          outerColor: '#1e2738', topColor: '#eceae4', pantsColor: '#1c2433', shoeColor: '#1c1816',
-          colors: ['#1e2738','#eceae4','#1c2433'], colorLabel: '네이비 · 아이보리',
-          hasOuter: true,
-          items: {
-            아우터: '다크네이비 노치드 싱글 블레이저',
-            상의: '아이보리/오프화이트 고밀도 티 또는 셔츠',
-            하의: '다크네이비 원턱 슬랙스 (' + d.bottomSize + ')',
-            신발: '블랙 더비 슈즈 또는 깔끔한 로퍼'
-          },
-          why: d.ageKnown
-            ? d.ageTone + '에 가장 실패 없는 컬러 배합이에요. 셔츠 대신 이너 니트·고밀도 티를 받치면 과하게 딱딱하지 않습니다.'
-            : '어느 연령대에도 잘 어울리는 가장 실패 없는 컬러 배합이에요. 셔츠 대신 이너 니트·고밀도 티를 받치면 과하게 딱딱하지 않습니다.',
-          query: '남자 다크네이비 싱글 셋업 슬랙스',
-          coupangQuery: '남자 네이비 셋업 슬랙스'
-        },
-        {
-          id: 'date-1', occ: 'date', badge: '호감도 UP',
-          title: '소프트 블랙 · 그레이 데이트 룩',
-          sub: '꾸안꾸 느낌의 담백한 첫인상',
-          outerColor: '#2d2f33', topColor: '#8d9096', pantsColor: '#191a1c', shoeColor: '#e8e5de',
-          colors: ['#2d2f33','#8d9096','#191a1c'], colorLabel: '딥그레이 · 블랙',
-          hasOuter: false,
-          items: {
-            상의: '헤더그레이 캐시미어/메리노울 니트',
-            이너: '화이트 레이어드 티셔츠 (1~2cm 노출)',
-            하의: '블랙 테이퍼드·스트레이트 데님 (' + d.bottomSize + ')',
-            신발: '오프화이트/그레이 미니멀 스니커즈'
-          },
-          why: '블랙 일색보다 얼굴 쪽에 부드러운 그레이 톤을 올리면 인상이 훨씬 따뜻하고 대화하기 편한 분위기가 납니다.',
-          query: '남자 그레이 울니트 블랙 데님 코디',
-          coupangQuery: '남자 그레이 니트'
-        },
-        {
-          id: 'formal-1', occ: 'formal', badge: '하객·격식',
-          title: '올블랙 롱코트 클래식',
-          sub: '중요한 자리에서 기장·비율 완벽 방어',
-          outerColor: '#151517', topColor: '#222428', pantsColor: '#141416', shoeColor: '#111111',
-          colors: ['#151517','#222428','#141416'], colorLabel: '올블랙 톤온톤',
-          hasOuter: true,
-          items: {
-            아우터: '블랙 캐시미어 블렌드 코트 (' + d.outerLen.split(' ')[1] + ')',
-            상의: '차콜·블랙 터틀넥/모크넥 니트',
-            하의: '블랙 울 슬랙스 (' + d.pantsLen.split(' ')[1] + ')',
-            신발: '블랙 플레인토 더비·첼시부츠'
-          },
-          why: '큰 키일수록 무릎 아래로 내려오는 롱코트가 비율과 존재감을 가장 우아하게 살려 줍니다.',
-          query: '남자 블랙 롱코트 터틀넥 슬랙스 하객룩',
-          coupangQuery: '남자 블랙 롱코트'
-        }
-      ];
-    }
+    if (season === 'summer') return [
+      { id: 'daily-1', occ: 'daily', badge: 'BEST 데일리', title: '여름 린넨 셔츠 · 블랙 팬츠', sub: wSub,
+        outerColor: '#f1ece2', topColor: '#f1ece2', pantsColor: '#1b1c1f', shoeColor: '#222326', colors: ['#f1ece2', '#1b1c1f', '#222326'], colorLabel: '아이보리 · 블랙', hasOuter: false, sleeves: 'short',
+        items: { 상의: '아이보리 린넨 반팔 셔츠 (오버핏)', 하의: '블랙 린넨·코튼 세미와이드 팬츠 (' + B + ')', 신발: '블랙/화이트 레더 스니커즈 또는 샌들', 소재: '린넨 · 코튼 (통기성)' },
+        why: '여름엔 아우터 없이 린넨 반팔 셔츠 하나로 시원하게, 어깨선이 살짝 여유 있는 핏이 큰 키를 깔끔하게 살립니다.',
+        query: '남자 여름 린넨 반팔 셔츠 블랙 와이드 팬츠', coupangQuery: '남자 린넨 반팔셔츠' },
+      { id: 'work-1', occ: 'work', badge: '출근·미팅', title: '여름 냉감 셔츠 · 네이비 슬랙스', sub: wSub,
+        outerColor: '#f5f3ee', topColor: '#f5f3ee', pantsColor: '#1c2433', shoeColor: '#1c1816', colors: ['#f5f3ee', '#1c2433', '#1c1816'], colorLabel: '화이트 · 네이비', hasOuter: false, sleeves: 'short',
+        items: { 상의: '화이트 냉감 반팔 셔츠 (구김 적은 원단)', 하의: '네이비 린넨 혼방 슬랙스 (' + B + ')', 신발: '블랙 로퍼 또는 깔끔한 스니커즈', 소재: '냉감 폴리 · 린넨 혼방' },
+        why: '여름 미팅엔 노타이 반팔 셔츠라도 칼라와 어깨선이 잡힌 냉감 원단이면 충분히 단정합니다.',
+        query: '남자 여름 반팔 셔츠 네이비 슬랙스 출근룩', coupangQuery: '남자 냉감 반팔 셔츠' },
+      { id: 'date-1', occ: 'date', badge: '호감도 UP', title: '여름 화이트 반팔 · 그레이 팬츠', sub: wSub,
+        outerColor: '#f3f1ed', topColor: '#f3f1ed', pantsColor: '#9a9892', shoeColor: '#6c6a66', colors: ['#f3f1ed', '#9a9892', '#6c6a66'], colorLabel: '화이트 · 라이트그레이', hasOuter: false, sleeves: 'short',
+        items: { 상의: '화이트 쿨 코튼 반팔 니트 또는 티', 하의: '라이트 그레이 린넨 세미와이드 팬츠 (' + B + ')', 신발: '그레이 스웨이드 스니커즈 또는 슬라이드', 소재: '쿨 코튼 · 린넨' },
+        why: '여름 저녁 데이트엔 화이트 반팔에 밝은 그레이 팬츠로 시원하고 부드러운 첫인상을 만듭니다.',
+        query: '남자 여름 화이트 반팔 린넨 팬츠 데이트룩', coupangQuery: '남자 여름 반팔 니트' },
+      { id: 'formal-1', occ: 'formal', badge: '하객·격식', title: '여름 린넨 셔츠 · 네이비 슬랙스', sub: wSub,
+        outerColor: '#f6f4ef', topColor: '#f6f4ef', pantsColor: '#1c2433', shoeColor: '#3a2c22', colors: ['#f6f4ef', '#1c2433', '#3a2c22'], colorLabel: '화이트 · 네이비', hasOuter: false, sleeves: 'short',
+        items: { 상의: '화이트 린넨 반팔 셔츠 (칼라 셔츠)', 하의: '네이비 린넨 혼방 슬랙스 (' + B + ')', 신발: '브라운 또는 블랙 로퍼', 소재: '린넨 · 냉감 혼방' },
+        why: '여름 격식 자리엔 아우터 대신 깔끔한 린넨 반팔 셔츠와 네이비 슬랙스로 시원하게 격식을 지킵니다.',
+        query: '남자 여름 린넨 반팔 셔츠 네이비 슬랙스 하객룩', coupangQuery: '남자 여름 린넨 셔츠' }
+    ];
 
+    if (season === 'fall') return [
+      { id: 'daily-1', occ: 'daily', badge: 'BEST 데일리', title: c.mature ? '차콜 미니멀 니트 룩' : '크린 스트릿 니트 룩', sub: wSub,
+        outerColor: '#252629', topColor: '#3a3d42', pantsColor: '#171719', shoeColor: '#1f1f21', colors: ['#252629', '#3a3d42', '#171719'], colorLabel: '차콜 · 블랙', hasOuter: true, sleeves: 'long',
+        items: { 아우터: tall ? '블랙 롱 맥코트 (110+)' : '차콜 세미오버 블루종', 상의: '다크차콜 메리노울 하프집업/라운드 니트', 하의: '블랙 ' + pf + ' (' + B + ')', 신발: '블랙 미니멀 레더 스니커즈', 소재: '메리노울 · 캐시미어 혼방' },
+        why: tall ? '시선을 위아래로 길게 잇는 모노톤 조합이라 큰 키가 한층 단정하고 모델처럼 정돈돼 보입니다.' : '상·하의 톤을 이어 다리가 길어 보이고 군살도 자연스럽게 정리됩니다.',
+        query: '남자 가을 차콜 니트 블랙 맥코트 슬랙스', coupangQuery: '남자 차콜 니트' },
+      { id: 'work-1', occ: 'work', badge: '출근·미팅', title: '다크네이비 셋업 미니멀', sub: wSub,
+        outerColor: '#1e2738', topColor: '#eceae4', pantsColor: '#1c2433', shoeColor: '#1c1816', colors: ['#1e2738', '#eceae4', '#1c2433'], colorLabel: '네이비 · 아이보리', hasOuter: true, sleeves: 'long',
+        items: { 아우터: '다크네이비 노치드 싱글 블레이저', 상의: '아이보리/오프화이트 고밀도 티 또는 셔츠', 하의: '다크네이비 원턱 슬랙스 (' + B + ')', 신발: '블랙 더비 슈즈 또는 깔끔한 로퍼', 소재: '울 혼방 · 고밀도 코튼' },
+        why: ageWhy,
+        query: '남자 다크네이비 싱글 셋업 슬랙스', coupangQuery: '남자 네이비 셋업 슬랙스' },
+      { id: 'date-1', occ: 'date', badge: '호감도 UP', title: '소프트 블랙 · 그레이 데이트 룩', sub: wSub,
+        outerColor: '#2d2f33', topColor: '#8d9096', pantsColor: '#191a1c', shoeColor: '#e8e5de', colors: ['#2d2f33', '#8d9096', '#191a1c'], colorLabel: '딥그레이 · 블랙', hasOuter: false, sleeves: 'long',
+        items: { 상의: '헤더그레이 캐시미어/메리노울 니트', 이너: '화이트 레이어드 티셔츠 (1~2cm 노출)', 하의: '블랙 테이퍼드·스트레이트 데님 (' + B + ')', 신발: '오프화이트/그레이 미니멀 스니커즈', 소재: '캐시미어 · 메리노울' },
+        why: '블랙 일색보다 얼굴 쪽에 부드러운 그레이 톤을 올리면 인상이 훨씬 따뜻하고 대화하기 편한 분위기가 납니다.',
+        query: '남자 그레이 울니트 블랙 데님 코디', coupangQuery: '남자 그레이 니트' },
+      { id: 'formal-1', occ: 'formal', badge: '하객·격식', title: '올블랙 롱코트 클래식', sub: wSub,
+        outerColor: '#151517', topColor: '#222428', pantsColor: '#141416', shoeColor: '#111111', colors: ['#151517', '#222428', '#141416'], colorLabel: '올블랙 톤온톤', hasOuter: true, sleeves: 'long',
+        items: { 아우터: '블랙 캐시미어 블렌드 코트 (' + OL + ')', 상의: '차콜·블랙 터틀넥/모크넥 니트', 하의: '블랙 울 슬랙스 (' + PL + ')', 신발: '블랙 플레인토 더비·첼시부츠', 소재: '캐시미어 혼방 · 울' },
+        why: '큰 키일수록 무릎 아래로 내려오는 롱코트가 비율과 존재감을 가장 우아하게 살려 줍니다.',
+        query: '남자 블랙 롱코트 터틀넥 슬랙스 하객룩', coupangQuery: '남자 블랙 롱코트' }
+    ];
+
+    // winter
     return [
-      {
-        id: 'f-daily-1', occ: 'daily', badge: 'BEST 데일리',
-        title: '오트밀 · 차콜 미니멀 룩',
-        sub: d.heightTag + ' · ' + d.bodyType + ' 추천',
-        outerColor: '#cfc6b8', topColor: '#f3f1ed', pantsColor: '#2d2e33', shoeColor: '#f2f0ec',
-        colors: ['#cfc6b8','#f3f1ed','#2d2e33'], colorLabel: '오트밀 · 차콜',
-        hasOuter: true,
-        items: {
-          아우터: '오트밀 울 자켓 / 트렌치',
-          상의: '아이보리 라운드 니트',
-          하의: '차콜 ' + pantsFit + ' (' + d.bottomSize + ')',
-          신발: '화이트 레더 스니커즈'
-        },
-        why: '상체 톤을 밝히고 하체를 차콜로 잡아 어떤 체형에서도 비율이 깔끔하고 단정하게 보입니다.',
-        query: '여자 오트밀 자켓 차콜 와이드 슬랙스',
-        coupangQuery: '여자 오트밀 자켓'
-      },
-      {
-        id: 'f-work-1', occ: 'work', badge: '출근·미팅',
-        title: '다크네이비 테일러드 룩',
-        sub: '신뢰감 있는 모던 오피스 스타일',
-        outerColor: '#1f293c', topColor: '#f5f2ec', pantsColor: '#252c38', shoeColor: '#221d1a',
-        colors: ['#1f293c','#f5f2ec','#252c38'], colorLabel: '네이비 · 크림',
-        hasOuter: true,
-        items: {
-          아우터: '네이비 싱글 테일러드 자켓',
-          상의: '크림 실크/텐셀 블라우스',
-          하의: '네이비 핀턱 슬랙스 (' + d.bottomSize + ')',
-          신발: '블랙/다크브라운 로퍼'
-        },
-        why: '허리선을 과하게 조이지 않으면서 어깨선만 또렷하게 잡으면 세련된 오피스 무드가 살아납니다.',
-        query: '여자 네이비 자켓 슬랙스 출근룩',
-        coupangQuery: '여자 네이비 자켓'
-      },
-      {
-        id: 'f-date-1', occ: 'date', badge: '호감도 UP',
-        title: '크림 니트 · 딥인디고 데이트',
-        sub: '부드럽고 세련된 첫인상',
-        outerColor: '#ede6d9', topColor: '#ede6d9', pantsColor: '#243247', shoeColor: '#2e2520',
-        colors: ['#ede6d9','#243247','#2e2520'], colorLabel: '크림 · 딥인디고',
-        hasOuter: false,
-        items: {
-          상의: '크림 브이넥/보트넥 울 니트',
-          하의: '딥인디고 스트레이트 데님 (' + d.bottomSize + ')',
-          신발: '다크브라운 앵클부츠 또는 로퍼',
-          포인트: '미니 골드/실버 이어링'
-        },
-        why: '얼굴빛을 화사하게 살려 주면서 하의는 어둡고 곧게 떨어져 안정적인 비율을 만듭니다.',
-        query: '여자 크림 니트 생지 스트레이트 데님',
-        coupangQuery: '여자 크림 니트'
-      },
-      {
-        id: 'f-formal-1', occ: 'formal', badge: '하객·격식',
-        title: '블랙 · 실버 포인트 하객 룩',
-        sub: '차분하고 고급스러운 실루엣',
-        outerColor: '#19191c', topColor: '#f0eee8', pantsColor: '#19191c', shoeColor: '#141416',
-        colors: ['#19191c','#f0eee8','#141416'], colorLabel: '블랙 · 아이보리',
-        hasOuter: true,
-        items: {
-          아우터: '블랙 핸드메이드 롱코트',
-          상의: '아이보리/실버 톤 이너 니트',
-          하의: '블랙 와이드 슬랙스 또는 미디 스커트',
-          신발: '블랙 스퀘어토 펌프스/로퍼'
-        },
-        why: '단정한 흑백 대비에 은은한 소재감만 더하면 어떤 격식 자리에서도 무난하게 빛납니다.',
-        query: '여자 블랙 롱코트 하객룩 슬랙스',
-        coupangQuery: '여자 블랙 롱코트'
-      }
+      { id: 'daily-1', occ: 'daily', badge: 'BEST 데일리', title: '겨울 블랙 롱패딩 · 터틀넥', sub: wSub,
+        outerColor: '#151517', topColor: '#222428', pantsColor: '#141416', shoeColor: '#111111', colors: ['#151517', '#222428', '#141416'], colorLabel: '올블랙 · 차콜', hasOuter: true, sleeves: 'long',
+        items: { 아우터: '블랙 롱패딩 또는 캐시미어 롱코트 (' + OL + ')', 상의: '블랙 터틀넥/메리노울 니트', 하의: '블랙 기모 울 슬랙스 (' + B + ')', 신발: '블랙 방수 레더 부츠 또는 첼시부츠', 소재: '캐시미어 · 울 · 발열 기모' },
+        why: '겨울엔 무릎 아래 롱기장 아우터로 상체를 감싸면 큰 키의 비율이 그대로 유지되면서 체감 온도도 확 올라갑니다.',
+        query: '남자 겨울 롱패딩 블랙 터틀넥 기모 슬랙스', coupangQuery: '남자 롱패딩' },
+      { id: 'work-1', occ: 'work', badge: '출근·미팅', title: '겨울 네이비 롱코트 · 셋업', sub: wSub,
+        outerColor: '#1a2233', topColor: '#eceae4', pantsColor: '#1c2433', shoeColor: '#151312', colors: ['#1a2233', '#eceae4', '#1c2433'], colorLabel: '네이비 · 아이보리', hasOuter: true, sleeves: 'long',
+        items: { 아우터: '다크네이비 캐시미어 블렌드 싱글 코트', 상의: '아이보리 메리노울 니트 또는 셔츠+조끼', 하의: '다크네이비 울 슬랙스 (' + B + ')', 신발: '블랙 첼시부츠 또는 더비', 소재: '캐시미어 혼방 · 메리노울' },
+        why: '겨울 출근엔 네이비 롱코트 안에 아이보리 니트를 받치면 어두운 겨울 옷 사이에서도 얼굴이 밝아 보입니다.',
+        query: '남자 겨울 네이비 롱코트 니트 셋업', coupangQuery: '남자 네이비 롱코트' },
+      { id: 'date-1', occ: 'date', badge: '호감도 UP', title: '겨울 캐멀 코트 · 그레이 니트', sub: wSub,
+        outerColor: '#a47c55', topColor: '#8d9096', pantsColor: '#191a1c', shoeColor: '#2e2520', colors: ['#a47c55', '#8d9096', '#191a1c'], colorLabel: '캐멀 · 그레이', hasOuter: true, sleeves: 'long',
+        items: { 아우터: '캐멀 캐시미어 블렌드 울 코트', 상의: '그레이·아이보리 메리노울 니트', 이너: '화이트 레이어드 티', 하의: '블랙 울 슬랙스 또는 데님 (' + B + ')', 신발: '다크브라운 첼시부츠', 소재: '캐시미어 · 메리노울' },
+        why: '겨울 데이트엔 캐멀 코트로 분위기를 따뜻하게 살리고 안에 무채색 니트를 매치하면 과하지 않게 세련돼 보입니다.',
+        query: '남자 겨울 캐멀 코트 그레이 니트 데이트룩', coupangQuery: '남자 캐멀 코트' },
+      { id: 'formal-1', occ: 'formal', badge: '하객·격식', title: '겨울 블랙 롱코트 · 터틀넥', sub: wSub,
+        outerColor: '#151517', topColor: '#222428', pantsColor: '#141416', shoeColor: '#111111', colors: ['#151517', '#222428', '#141416'], colorLabel: '올블랙 톤온톤', hasOuter: true, sleeves: 'long',
+        items: { 아우터: '블랙 캐시미어 블렌드 롱코트 (' + OL + ') + 머플러', 상의: '블랙 캐시미어 터틀넥 니트', 하의: '블랙 울 슬랙스 (' + PL + ')', 신발: '블랙 앵클부츠 또는 더비', 소재: '캐시미어 · 울 · 캐시미어 머플러' },
+        why: '겨울 하객룩은 올블랙 롱코트에 캐시미어 터틀넥만 받쳐도 격식과 보온을 동시에 잡습니다.',
+        query: '남자 겨울 블랙 롱코트 터틀넥 하객룩', coupangQuery: '남자 겨울 롱코트' }
     ];
   }
 
-  /* ───────────────────────── 렌더 ───────────────────────── */
-  function render() {
+  /* ───────────────────────── 룩 데이터: 여성 ───────────────────────── */
+  function femaleLooks(season, c) {
+    const B = c.B, pf = c.pf, d = c.d;
+    const wSub = d.heightTag + ' · ' + d.bodyType;
+
+    if (season === 'spring') return [
+      { id: 'f-daily-1', occ: 'daily', badge: 'BEST 데일리', title: '봄 오트밀 트렌치 · 아이보리 니트', sub: wSub,
+        outerColor: '#cfc6b8', topColor: '#f3f1ed', pantsColor: '#2d2e33', shoeColor: '#f2f0ec', colors: ['#cfc6b8', '#f3f1ed', '#2d2e33'], colorLabel: '오트밀 · 차콜', hasOuter: true, sleeves: 'long',
+        items: { 아우터: '오트밀 라이트 트렌치 자켓', 상의: '아이보리 코튼 니트', 하의: '차콜 ' + pf + ' (' + B + ')', 신발: '화이트 레더 스니커즈', 소재: '코튼 · 가벼운 울 혼방' },
+        why: '상체 톤을 밝히고 하체를 차콜로 잡아 어떤 체형에서도 비율이 깔끔하고 단정하게 보입니다.',
+        query: '여자 봄 오트밀 트렌치 차콜 슬랙스', coupangQuery: '여자 봄 트렌치' },
+      { id: 'f-work-1', occ: 'work', badge: '출근·미팅', title: '봄 네이비 자켓 · 크림 블라우스', sub: wSub,
+        outerColor: '#1f293c', topColor: '#f5f2ec', pantsColor: '#252c38', shoeColor: '#221d1a', colors: ['#1f293c', '#f5f2ec', '#252c38'], colorLabel: '네이비 · 크림', hasOuter: true, sleeves: 'long',
+        items: { 아우터: '네이비 라이트 싱글 자켓', 상의: '크림 코튼·텐셀 블라우스', 하의: '네이비 핀턱 슬랙스 (' + B + ')', 신발: '블랙/다크브라운 로퍼', 소재: '코튼·텐셀 · 가벼운 혼방' },
+        why: '허리선을 과하게 조이지 않으면서 어깨선만 또렷하게 잡으면 세련된 오피스 무드가 살아납니다.',
+        query: '여자 봄 네이비 자켓 크림 블라우스 출근룩', coupangQuery: '여자 봄 네이비 자켓' },
+      { id: 'f-date-1', occ: 'date', badge: '호감도 UP', title: '봄 크림 가디건 · 딥인디고 데님', sub: wSub,
+        outerColor: '#ede6d9', topColor: '#f6f3ee', pantsColor: '#243247', shoeColor: '#2e2520', colors: ['#ede6d9', '#243247', '#2e2520'], colorLabel: '크림 · 딥인디고', hasOuter: true, sleeves: 'long',
+        items: { 아우터: '크림 라이트 가디건', 상의: '화이트 코튼 티 또는 블라우스', 하의: '딥인디고 스트레이트 데님 (' + B + ')', 신발: '다크브라운 로퍼 또는 앵클부츠', 포인트: '미니 골드 이어링', 소재: '코튼 니트 · 데님' },
+        why: '봄 데이트엔 가벼운 크림 가디건으로 부드러운 분위기를 주고 데님으로 밸런스를 맞춥니다.',
+        query: '여자 봄 크림 가디건 딥인디고 데님 데이트룩', coupangQuery: '여자 크림 가디건' },
+      { id: 'f-formal-1', occ: 'formal', badge: '하객·격식', title: '봄 블랙 자켓 · 아이보리 이너', sub: wSub,
+        outerColor: '#19191c', topColor: '#f0eee8', pantsColor: '#19191c', shoeColor: '#141416', colors: ['#19191c', '#f0eee8', '#141416'], colorLabel: '블랙 · 아이보리', hasOuter: true, sleeves: 'long',
+        items: { 아우터: '블랙 라이트 테일러드 자켓', 상의: '아이보리/실버 톤 이너 블라우스', 하의: '블랙 와이드 슬랙스 또는 미디 스커트 (' + B + ')', 신발: '블랙 스퀘어토 펌프스 또는 로퍼', 소재: '가벼운 울 혼방 · 코튼' },
+        why: '봄 하객 자리엔 가벼운 블랙 자켓에 아이보리 이너를 매치하면 낮에도 부담 없이 격식이 살아납니다.',
+        query: '여자 봄 블랙 자켓 하객룩 슬랙스', coupangQuery: '여자 봄 자켓' }
+    ];
+
+    if (season === 'summer') return [
+      { id: 'f-daily-1', occ: 'daily', badge: 'BEST 데일리', title: '여름 린넨 블라우스 · 차콜 팬츠', sub: wSub,
+        outerColor: '#f4efe6', topColor: '#f4efe6', pantsColor: '#2d2e33', shoeColor: '#f2f0ec', colors: ['#f4efe6', '#2d2e33', '#f2f0ec'], colorLabel: '아이보리 · 차콜', hasOuter: false, sleeves: 'short',
+        items: { 상의: '아이보리 린넨 반팔 블라우스/셔츠', 하의: '차콜 린넨 세미와이드 팬츠 (' + B + ')', 신발: '화이트 스니커즈 또는 샌들', 소재: '린넨 · 코튼' },
+        why: '여름엔 아우터 없이 린넨 반팔 블라우스로 시원하게, 밝은 상의·어두운 하의 배색으로 비율이 깔끔해집니다.',
+        query: '여자 여름 린넨 반팔 블라우스 차콜 팬츠', coupangQuery: '여자 린넨 반팔 블라우스' },
+      { id: 'f-work-1', occ: 'work', badge: '출근·미팅', title: '여름 크림 냉감 블라우스 · 네이비 슬랙스', sub: wSub,
+        outerColor: '#f5f2ec', topColor: '#f5f2ec', pantsColor: '#252c38', shoeColor: '#221d1a', colors: ['#f5f2ec', '#252c38', '#221d1a'], colorLabel: '크림 · 네이비', hasOuter: false, sleeves: 'short',
+        items: { 상의: '크림 냉감 반팔 블라우스/셔츠', 하의: '네이비 린넨 혼방 슬랙스 (' + B + ')', 신발: '블랙 로퍼 또는 플랫', 소재: '냉감 · 린넨 혼방' },
+        why: '여름 출근엔 아우터 없이 냉감 반팔 블라우스와 네이비 슬랙스만으로 단정한 오피스 룩이 완성됩니다.',
+        query: '여자 여름 반팔 블라우스 네이비 슬랙스 출근룩', coupangQuery: '여자 냉감 반팔 블라우스' },
+      { id: 'f-date-1', occ: 'date', badge: '호감도 UP', title: '여름 크림 반팔 블라우스 · 인디고 데님', sub: wSub,
+        outerColor: '#ede6d9', topColor: '#ede6d9', pantsColor: '#243247', shoeColor: '#2e2520', colors: ['#ede6d9', '#243247', '#2e2520'], colorLabel: '크림 · 딥인디고', hasOuter: false, sleeves: 'short',
+        items: { 상의: '크림 린넨 반팔 블라우스/니트', 하의: '딥인디고 와이드 데님 (' + B + ')', 신발: '다크브라운 샌들 또는 로퍼', 포인트: '미니 골드 이어링', 소재: '린넨 · 쿨 코튼' },
+        why: '여름 데이트엔 아우터 없이 크림 반팔에 어두운 데님을 매치해 얼굴은 화사하게, 하체는 안정적으로 보이게 합니다.',
+        query: '여자 여름 크림 반팔 블라우스 와이드 데님', coupangQuery: '여자 여름 반팔 블라우스' },
+      { id: 'f-formal-1', occ: 'formal', badge: '하객·격식', title: '여름 아이보리 반팔 블라우스 · 블랙 슬랙스', sub: wSub,
+        outerColor: '#f0eee8', topColor: '#f0eee8', pantsColor: '#19191c', shoeColor: '#141416', colors: ['#f0eee8', '#19191c', '#141416'], colorLabel: '아이보리 · 블랙', hasOuter: false, sleeves: 'short',
+        items: { 상의: '아이보리 실크·린넨 반팔 블라우스', 하의: '블랙 린넨 와이드 슬랙스 또는 미디 스커트 (' + B + ')', 신발: '블랙 스퀘어토 샌들 또는 펌프스', 포인트: '실버 이어링', 소재: '린넨 · 실크 혼방' },
+        why: '여름 격식 자리엔 아우터 없이 아이보리 반팔 블라우스와 블랙 하의만으로 단정하고 시원하게 갖춰 입습니다.',
+        query: '여자 여름 반팔 블라우스 블랙 슬랙스 하객룩', coupangQuery: '여자 여름 하객룩' }
+    ];
+
+    if (season === 'fall') return [
+      { id: 'f-daily-1', occ: 'daily', badge: 'BEST 데일리', title: '오트밀 · 차콜 미니멀 룩', sub: wSub,
+        outerColor: '#cfc6b8', topColor: '#f3f1ed', pantsColor: '#2d2e33', shoeColor: '#f2f0ec', colors: ['#cfc6b8', '#f3f1ed', '#2d2e33'], colorLabel: '오트밀 · 차콜', hasOuter: true, sleeves: 'long',
+        items: { 아우터: '오트밀 울 자켓 / 트렌치', 상의: '아이보리 라운드 니트', 하의: '차콜 ' + pf + ' (' + B + ')', 신발: '화이트 레더 스니커즈', 소재: '울 · 메리노울' },
+        why: '상체 톤을 밝히고 하체를 차콜로 잡아 어떤 체형에서도 비율이 깔끔하고 단정하게 보입니다.',
+        query: '여자 오트밀 자켓 차콜 와이드 슬랙스', coupangQuery: '여자 오트밀 자켓' },
+      { id: 'f-work-1', occ: 'work', badge: '출근·미팅', title: '다크네이비 테일러드 룩', sub: wSub,
+        outerColor: '#1f293c', topColor: '#f5f2ec', pantsColor: '#252c38', shoeColor: '#221d1a', colors: ['#1f293c', '#f5f2ec', '#252c38'], colorLabel: '네이비 · 크림', hasOuter: true, sleeves: 'long',
+        items: { 아우터: '네이비 싱글 테일러드 자켓', 상의: '크림 실크/텐셀 블라우스', 하의: '네이비 핀턱 슬랙스 (' + B + ')', 신발: '블랙/다크브라운 로퍼', 소재: '울 혼방 · 실크/텐셀' },
+        why: '허리선을 과하게 조이지 않으면서 어깨선만 또렷하게 잡으면 세련된 오피스 무드가 살아납니다.',
+        query: '여자 네이비 자켓 슬랙스 출근룩', coupangQuery: '여자 네이비 자켓' },
+      { id: 'f-date-1', occ: 'date', badge: '호감도 UP', title: '크림 니트 · 딥인디고 데이트', sub: wSub,
+        outerColor: '#ede6d9', topColor: '#ede6d9', pantsColor: '#243247', shoeColor: '#2e2520', colors: ['#ede6d9', '#243247', '#2e2520'], colorLabel: '크림 · 딥인디고', hasOuter: false, sleeves: 'long',
+        items: { 상의: '크림 브이넥/보트넥 울 니트', 하의: '딥인디고 스트레이트 데님 (' + B + ')', 신발: '다크브라운 앵클부츠 또는 로퍼', 포인트: '미니 골드/실버 이어링', 소재: '울 · 메리노울' },
+        why: '얼굴빛을 화사하게 살려 주면서 하의는 어둡고 곧게 떨어져 안정적인 비율을 만듭니다.',
+        query: '여자 크림 니트 생지 스트레이트 데님', coupangQuery: '여자 크림 니트' },
+      { id: 'f-formal-1', occ: 'formal', badge: '하객·격식', title: '블랙 · 실버 포인트 하객 룩', sub: wSub,
+        outerColor: '#19191c', topColor: '#f0eee8', pantsColor: '#19191c', shoeColor: '#141416', colors: ['#19191c', '#f0eee8', '#141416'], colorLabel: '블랙 · 아이보리', hasOuter: true, sleeves: 'long',
+        items: { 아우터: '블랙 핸드메이드 롱코트', 상의: '아이보리/실버 톤 이너 니트', 하의: '블랙 와이드 슬랙스 또는 미디 스커트', 신발: '블랙 스퀘어토 펌프스/로퍼', 소재: '울 · 캐시미어 혼방' },
+        why: '단정한 흑백 대비에 은은한 소재감만 더하면 어떤 격식 자리에서도 무난하게 빛납니다.',
+        query: '여자 블랙 롱코트 하객룩 슬랙스', coupangQuery: '여자 블랙 롱코트' }
+    ];
+
+    // winter
+    return [
+      { id: 'f-daily-1', occ: 'daily', badge: 'BEST 데일리', title: '겨울 캐멀 코트 · 아이보리 니트', sub: wSub,
+        outerColor: '#b58a5f', topColor: '#f3f1ed', pantsColor: '#2d2e33', shoeColor: '#2e2520', colors: ['#b58a5f', '#f3f1ed', '#2d2e33'], colorLabel: '캐멀 · 차콜', hasOuter: true, sleeves: 'long',
+        items: { 아우터: '캐멀 캐시미어 블렌드 롱코트', 상의: '아이보리 메리노울 니트', 하의: '차콜 울 슬랙스 또는 기모 팬츠 (' + B + ')', 신발: '다크브라운 앵클부츠', 소재: '캐시미어 · 메리노울' },
+        why: '겨울엔 캐멀 롱코트에 아이보리 니트로 얼굴빛을 밝히면 어두운 계절 옷에서도 존재감이 살아납니다.',
+        query: '여자 겨울 캐멀 롱코트 니트 코디', coupangQuery: '여자 캐멀 코트' },
+      { id: 'f-work-1', occ: 'work', badge: '출근·미팅', title: '겨울 네이비 롱코트 · 크림 니트', sub: wSub,
+        outerColor: '#182033', topColor: '#f5f2ec', pantsColor: '#252c38', shoeColor: '#1c1816', colors: ['#182033', '#f5f2ec', '#252c38'], colorLabel: '네이비 · 크림', hasOuter: true, sleeves: 'long',
+        items: { 아우터: '네이비 캐시미어 블렌드 롱코트', 상의: '크림 메리노울 니트/터틀넥', 하의: '네이비 울 슬랙스 (' + B + ')', 신발: '블랙 앵클부츠 또는 로퍼', 소재: '캐시미어 · 메리노울' },
+        why: '겨울 출근엔 네이비 롱코트로 정돈하고 안에 크림 니트를 받치면 추워도 단정함이 유지됩니다.',
+        query: '여자 겨울 네이비 롱코트 크림 니트 출근룩', coupangQuery: '여자 네이비 롱코트' },
+      { id: 'f-date-1', occ: 'date', badge: '호감도 UP', title: '겨울 캐멀 코트 · 크림 니트 데이트', sub: wSub,
+        outerColor: '#b58a5f', topColor: '#ede6d9', pantsColor: '#243247', shoeColor: '#2e2520', colors: ['#b58a5f', '#ede6d9', '#243247'], colorLabel: '캐멀 · 크림', hasOuter: true, sleeves: 'long',
+        items: { 아우터: '캐멀 캐시미어 블렌드 롱코트', 상의: '크림 메리노울 니트', 하의: '딥인디고 데님 또는 블랙 울 슬랙스 (' + B + ')', 신발: '다크브라운 앵클부츠', 포인트: '미니 골드 이어링', 소재: '캐시미어 · 메리노울' },
+        why: '겨울 데이트엔 캐멀 코트와 크림 니트 조합이 얼굴빛을 화사하게 살리고 포근한 분위기를 만듭니다.',
+        query: '여자 겨울 캐멀 롱코트 크림 니트 데이트룩', coupangQuery: '여자 캐멀 롱코트' },
+      { id: 'f-formal-1', occ: 'formal', badge: '하객·격식', title: '겨울 블랙 롱코트 · 니트 하객룩', sub: wSub,
+        outerColor: '#131315', topColor: '#f0eee8', pantsColor: '#19191c', shoeColor: '#141416', colors: ['#131315', '#f0eee8', '#19191c'], colorLabel: '블랙 · 아이보리', hasOuter: true, sleeves: 'long',
+        items: { 아우터: '블랙 핸드메이드 캐시미어 롱코트', 상의: '아이보리·실버 톤 터틀넥 니트', 하의: '블랙 울 슬랙스 또는 미디 스커트', 신발: '블랙 앵클부츠 또는 스퀘어토 펌프스', 소재: '캐시미어 · 울 · 메리노울' },
+        why: '겨울 하객룩은 캐시미어 롱코트 안에 터틀넥 니트를 받쳐 격식과 보온을 함께 챙깁니다.',
+        query: '여자 겨울 블랙 롱코트 터틀넥 하객룩', coupangQuery: '여자 겨울 롱코트' }
+    ];
+  }
+
+  /* ───────────────────────── 취향 레이어 ───────────────────────── */
+  function parseHex(h) {
+    let s = String(h || '#000000').replace('#', '');
+    if (s.length === 3) s = s[0] + s[0] + s[1] + s[1] + s[2] + s[2];
+    return [parseInt(s.slice(0, 2), 16) || 0, parseInt(s.slice(2, 4), 16) || 0, parseInt(s.slice(4, 6), 16) || 0];
+  }
+  function mixHex(a, b, t) {
+    const pa = parseHex(a), pb = parseHex(b);
+    return '#' + pa.map(function(v, i) { return Math.round(v + (pb[i] - v) * t).toString(16).padStart(2, '0'); }).join('');
+  }
+  function applyTaste(look, taste, season) {
+    const out = Object.assign({}, look);
+    const tk = TASTE_KO[taste];
+    out.sub = SEASON_KO[season] + ' · ' + tk + ' · ' + look.sub + ' 추천';
+    out.why = look.why + ' ' + TASTE_WHY[taste];
+    out.query = look.query + ' ' + tk;
+    out.coupangQuery = look.coupangQuery + ' ' + tk;
+    if (taste === 'casual') {
+      out.outerColor = mixHex(look.outerColor, '#ece6da', 0.24);
+      out.topColor = mixHex(look.topColor, '#f1ece2', 0.22);
+      out.pantsColor = mixHex(look.pantsColor, '#2f3d52', 0.18);
+      out.colors = [out.outerColor, out.topColor, out.pantsColor];
+    } else if (taste === 'dandy') {
+      out.topColor = mixHex(look.topColor, '#ffffff', 0.35);
+      out.pantsColor = mixHex(look.pantsColor, '#1b2233', 0.3);
+      out.shoeColor = '#141416';
+      out.colors = [out.outerColor, out.topColor, out.pantsColor];
+    }
+    return out;
+  }
+
+  function buildLooks(p, d) {
+    const season = activeSeason();
+    const taste = p.taste || 'minimal';
+    const isM = p.gender === 'M';
+    const tall = (isM && p.height >= 184) || (!isM && p.height >= 168);
+    const pantsFit = tall ? '롱 와이드 스트레이트 슬랙스' : '세미 와이드 스트레이트 팬츠';
+    const ctx = {
+      B: d.bottomSize,
+      OL: d.outerLen.split(' ')[1],
+      PL: d.pantsLen.split(' ')[1],
+      pf: pantsFit,
+      tall: tall,
+      mature: d.ageKnown ? p.age >= 38 : true,
+      d: d
+    };
+    const raw = isM ? maleLooks(season, ctx) : femaleLooks(season, ctx);
+    return raw.map(function(look) { return applyTaste(look, taste, season); });
+  }
+
+  function lookImage(look) {
+    const g = look.id.indexOf('f-') === 0 ? 'f' : 'm';
+    return 'assets/look-' + g + '-' + look.occ;
+  }
+
+  /* ───────────────────────── 실제 스펙 착장 보기 링크 ───────────────────────── */
+  function ageBand(age) {
+    if (age === null || age === undefined || !Number.isFinite(age)) return '';
+    if (age < 20) return '10대';
+    if (age >= 60) return '60대+';
+    return (Math.floor(age / 10) * 10) + '대';
+  }
+  function specLabel(p, seasonKo) {
+    const band = ageBand(p.age);
+    return (band ? band + ' · ' : '') + p.height + 'cm · ' + p.weight + 'kg · ' + GENDER_KO[p.gender] + ' · ' + seasonKo;
+  }
+  function specQueryText(p, seasonKo) {
+    const band = ageBand(p.age);
+    return (band ? band + ' ' : '') + p.height + 'cm ' + p.weight + 'kg ' + GENDER_KO[p.gender] + ' ' + seasonKo + ' 코디';
+  }
+  function specTryHtml(p, seasonKo) {
+    const q = specQueryText(p, seasonKo);
+    const eq = encodeURIComponent(q);
+    return '<div class="spec-try">' +
+      '<div class="spec-try-head">실제 스펙 착장 보기 <span class="spec-try-spec">' + specLabel(p, seasonKo) + '</span></div>' +
+      '<div class="spec-try-links">' +
+        '<a href="https://www.musinsa.com/search/goods?keyword=' + eq + '" target="_blank" rel="noopener noreferrer">무신사 검색</a>' +
+        '<a href="https://search.naver.com/search.naver?where=image&query=' + eq + '" target="_blank" rel="noopener noreferrer">네이버 이미지</a>' +
+        '<a href="https://www.google.com/search?tbm=isch&q=' + eq + '" target="_blank" rel="noopener noreferrer">구글 이미지</a>' +
+      '</div>' +
+    '</div>';
+  }
+
+  /* ───────────────────────── 비율 반응형 SVG (사진 로드 실패 시 대체) ───────────────────────── */
+  function makeSvg(look) {
+    const p = currentProfile;
+    const hm = p.height / 100;
+    const bmi = p.weight / (hm * hm);
+    const hF = Math.max(0, Math.min(1, (p.height - 155) / 45));
+    const bF = Math.max(0, Math.min(1, (bmi - 18) / 12));
+    const sx = (0.86 + bF * 0.30).toFixed(3);
+    const sy = (0.90 + hF * 0.18).toFixed(3);
+    const short = look.sleeves === 'short';
+    const skin = '#d8c3ad';
+    const arms = (!look.hasOuter && short)
+      ? '<rect x="15" y="41" width="8" height="25" rx="3" fill="' + skin + '"/><rect x="69" y="41" width="8" height="25" rx="3" fill="' + skin + '"/>'
+      : '';
+    const topD = look.hasOuter ? '' : (short
+      ? '<path d="M28 28 L16 41 L24 47 L30 36 L30 62 L62 62 L62 36 L68 47 L76 41 L64 28 Z" fill="' + look.topColor + '" stroke="rgba(0,0,0,0.18)" stroke-width="1"/>'
+      : '<path d="M27 28 L14 48 L22 54 L30 38 L30 62 L62 62 L62 38 L70 54 L78 48 L65 28 Z" fill="' + look.topColor + '" stroke="rgba(0,0,0,0.18)" stroke-width="1"/>');
+    const coat = look.hasOuter
+      ? '<path d="M26 28 L12 42 L18 76 L26 74 L26 98 L40 98 L40 30 Z" fill="' + look.outerColor + '" stroke="rgba(0,0,0,0.22)" stroke-width="1"/>' +
+        '<path d="M66 28 L80 42 L74 76 L66 74 L66 98 L52 98 L52 30 Z" fill="' + look.outerColor + '" stroke="rgba(0,0,0,0.22)" stroke-width="1"/>'
+      : '';
+    return '<svg class="look-svg" viewBox="0 0 92 124" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="체형 맞춤 실루엣 일러스트">' +
+      '<circle cx="46" cy="14" r="9" fill="' + skin + '"/>' +
+      '<rect x="42" y="22" width="8" height="6" rx="2" fill="' + skin + '"/>' +
+      '<g transform="translate(46 28) scale(' + sx + ' ' + sy + ') translate(-46 -28)">' +
+        arms +
+        '<rect x="30" y="28" width="32" height="35" rx="3" fill="' + look.topColor + '" stroke="rgba(0,0,0,0.16)" stroke-width="1"/>' +
+        topD +
+        '<path d="M30 62 L62 62 L60 108 L49 108 L46 76 L43 108 L32 108 Z" fill="' + look.pantsColor + '" stroke="rgba(0,0,0,0.18)" stroke-width="1"/>' +
+        coat +
+        '<rect x="31" y="108" width="12" height="7" rx="3" fill="' + look.shoeColor + '"/>' +
+        '<rect x="49" y="108" width="12" height="7" rx="3" fill="' + look.shoeColor + '"/>' +
+      '</g></svg>';
+  }
+
+  /* ───────────────────────── 룩 카드 렌더 ───────────────────────── */
+  function shopLinkHtml(retailer, look, label) {
+    const t = shopTarget(retailer, look);
+    const rel = t.affiliate ? 'sponsored noopener noreferrer' : 'noopener noreferrer';
+    return '<a class="btn-shop ' + retailer + '" href="' + t.url + '" target="_blank" rel="' + rel + '"' +
+      (t.affiliate ? ' data-affiliate="1"' : '') + ' aria-label="' + label + '">' + label + '</a>';
+  }
+
+  function renderLookCard(look) {
+    const saved = isSaved(look.id);
+    const season = activeSeason();
+    const seasonKo = SEASON_KO[season];
+    const base = lookImage(look);
+    const itemRows = Object.keys(look.items).map(function(k) {
+      return '<li><span class="item-part">' + k + '</span><span class="item-val">' + look.items[k] + '</span></li>';
+    }).join('');
+    return '' +
+      '<article class="look-card" data-look="' + look.id + '">' +
+        '<div class="look-photo">' +
+          '<img data-src="' + base + '.webp" data-fallback="' + base + '.jpg" alt="' + look.title + ' 참고 룩북" loading="lazy" decoding="async">' +
+          '<span class="look-badge">' + look.badge + '</span>' +
+          '<span class="look-season">' + seasonKo + '</span>' +
+          '<span class="look-ref">참고 룩북</span>' +
+          '<div class="look-svg-wrap hidden" aria-hidden="true">' + makeSvg(look) + '</div>' +
+        '</div>' +
+        '<div class="look-info">' +
+          '<h3 class="look-title">' + look.title + '</h3>' +
+          '<p class="look-sub">' + look.sub + '</p>' +
+          '<div class="swatch-row">' +
+            look.colors.map(function(c) { return '<span class="swatch" style="background:' + c + ';"></span>'; }).join('') +
+            '<span class="swatch-label">' + look.colorLabel + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="look-body">' +
+          '<ul class="item-list">' + itemRows + '</ul>' +
+          '<div class="why-box"><strong>추천 이유</strong> ' + look.why + '</div>' +
+          specTryHtml(currentProfile, seasonKo) +
+          '<div class="look-actions">' +
+            '<button class="btn-save ' + (saved ? 'saved' : '') + '" data-save="' + look.id + '" type="button">' + (saved ? '저장됨' : '저장') + '</button>' +
+            shopLinkHtml('musinsa', look, '무신사 찾기') +
+            shopLinkHtml('coupang', look, '쿠팡 찾기') +
+          '</div>' +
+        '</div>' +
+      '</article>';
+  }
+
+  function bindLookImages(root) {
+    root.querySelectorAll('img[data-src]').forEach(function(img) {
+      img.addEventListener('error', function() {
+        const fallback = img.dataset.fallback;
+        if (fallback) {
+          img.dataset.fallback = '';
+          img.src = fallback;
+          return;
+        }
+        img.style.display = 'none';
+        const wrap = img.parentElement.querySelector('.look-svg-wrap');
+        if (wrap) wrap.classList.remove('hidden');
+      });
+      img.src = img.dataset.src;
+    });
+  }
+
+  function bindLookButtons(allLooks) {
+    document.querySelectorAll('#outfitGrid [data-save]').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        const nowSaved = toggleSaved(btn.dataset.save);
+        btn.classList.toggle('saved', nowSaved);
+        btn.textContent = nowSaved ? '저장됨' : '저장';
+        renderSaved(allLooks);
+        toast(nowSaved ? '코디를 저장함에 담았어요' : '저장을 해제했어요');
+      });
+    });
+  }
+
+  function renderSaved(allLooks) {
+    const saved = allLooks.filter(function(l) { return isSaved(l.id); });
+    document.getElementById('savedCountLabel').textContent = saved.length + '개';
+    const grid = document.getElementById('savedGrid');
+    if (!saved.length) {
+      grid.innerHTML = '<div class="empty">아직 저장한 코디가 없어요.<br>마음에 드는 코디의 <strong>저장</strong> 버튼을 눌러 모아 두세요!</div>';
+      return;
+    }
+    grid.innerHTML = '<div class="outfit-grid">' + saved.map(renderLookCard).join('') + '</div>';
+    bindLookImages(grid);
+    grid.querySelectorAll('[data-save]').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        toggleSaved(btn.dataset.save);
+        render();
+        toast('저장을 해제했어요');
+      });
+    });
+  }
+
+  /* ───────────────────────── 옷장 체크 ───────────────────────── */
+  const WARDROBE = [
+    { id: 'slacks', label: '블랙 슬랙스', q: '블랙 슬랙스' },
+    { id: 'whiteTee', label: '화이트 티', q: '화이트 티' },
+    { id: 'navyJacket', label: '네이비 자켓', q: '네이비 자켓' },
+    { id: 'denim', label: '생지 데님', q: '생지 데님' },
+    { id: 'grayKnit', label: '그레이 니트', q: '그레이 니트' },
+    { id: 'longCoat', label: '롱코트', q: '롱코트' }
+  ];
+  const WARDROBE_PRIORITY = {
+    winter: ['longCoat', 'grayKnit', 'slacks', 'navyJacket', 'whiteTee', 'denim'],
+    spring: ['navyJacket', 'whiteTee', 'slacks', 'denim', 'grayKnit', 'longCoat'],
+    summer: ['whiteTee', 'slacks', 'denim', 'navyJacket', 'grayKnit', 'longCoat'],
+    fall: ['grayKnit', 'navyJacket', 'slacks', 'denim', 'whiteTee', 'longCoat']
+  };
+
+  function renderWardrobe() {
+    const box = document.getElementById('wardrobeBody');
+    if (!box) return;
+    const checked = getWardrobe();
+    const p = currentProfile;
+    const season = activeSeason();
+    const seasonKo = SEASON_KO[season];
+    const gko = GENDER_KO[p.gender];
+
+    const gridHtml = WARDROBE.map(function(item) {
+      const on = checked.indexOf(item.id) !== -1;
+      return '<label class="wardrobe-item' + (on ? ' checked' : '') + '"><input type="checkbox" data-wid="' + item.id + '"' + (on ? ' checked' : '') + '><span>' + item.label + '</span></label>';
+    }).join('');
+
+    const order = WARDROBE_PRIORITY[season];
+    let pick = null;
+    for (let i = 0; i < order.length; i++) {
+      if (checked.indexOf(order[i]) === -1) { pick = WARDROBE.filter(function(w) { return w.id === order[i]; })[0]; break; }
+    }
+
+    let resultHtml;
+    if (pick) {
+      const q = gko + ' ' + seasonKo + ' ' + pick.q;
+      resultHtml =
+        '<div class="wardrobe-result">' +
+          '지금 사야 할 핵심 1벌: <strong>' + seasonKo + ' ' + pick.q + '</strong><br>' +
+          '체크 안 된 기본템 중 <strong>' + seasonKo + '</strong>에 가장 먼저 손이 가는 아이템이에요.' +
+          '<div class="wardrobe-links">' +
+            '<a class="wl-m" href="' + searchUrl('musinsa', q) + '" target="_blank" rel="noopener noreferrer">무신사에서 찾기</a>' +
+            '<a class="wl-c" href="' + searchUrl('coupang', q) + '" target="_blank" rel="noopener noreferrer">쿠팡에서 찾기</a>' +
+          '</div>' +
+        '</div>';
+    } else {
+      const q = gko + ' ' + seasonKo + ' 코디';
+      resultHtml =
+        '<div class="wardrobe-result">' +
+          '기본템 6개를 모두 갖췄어요! 이번 <strong>' + seasonKo + '</strong>엔 포인트 아이템만 더해 보세요.' +
+          '<div class="wardrobe-links">' +
+            '<a class="wl-m" href="' + searchUrl('musinsa', q) + '" target="_blank" rel="noopener noreferrer">무신사에서 찾기</a>' +
+            '<a class="wl-c" href="' + searchUrl('coupang', q) + '" target="_blank" rel="noopener noreferrer">쿠팡에서 찾기</a>' +
+          '</div>' +
+        '</div>';
+    }
+    box.innerHTML = '<div class="wardrobe-grid">' + gridHtml + '</div>' + resultHtml;
+  }
+
+  /* ───────────────────────── 룩북 이미지 (Canvas 1080×1350) ───────────────────────── */
+  function roundRectPath(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function wrapLines(ctx, text, maxWidth) {
+    const lines = [];
+    let cur = '';
+    for (const ch of String(text)) {
+      if (ctx.measureText(cur + ch).width > maxWidth && cur) { lines.push(cur); cur = ch; } else { cur += ch; }
+    }
+    if (cur) lines.push(cur);
+    return lines;
+  }
+  function loadImage(src) {
+    return new Promise(function(resolve) {
+      const im = new Image();
+      im.onload = function() { resolve(im); };
+      im.onerror = function() { resolve(null); };
+      im.src = src;
+    });
+  }
+
+  async function buildLookbookCanvas() {
     const p = currentProfile;
     const d = analyze(p);
-    const hasAge = d.ageKnown;
+    const season = activeSeason();
+    const seasonKo = SEASON_KO[season];
+    const tasteKo = TASTE_KO[p.taste || 'minimal'];
+    const allLooks = buildLooks(p, d);
+    const filtered = currentOcc === 'all' ? allLooks : allLooks.filter(function(l) { return l.occ === currentOcc; });
+    const featured = filtered[0] || allLooks[0];
+    const others = allLooks.filter(function(l) { return l.id !== featured.id; });
+
+    const W = 1080, H = 1350;
+    const canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    const PAPER = '#f6f4ef', INK = '#141414', INK2 = '#52504c', INK3 = '#838079', ACCENT = '#d44c27', LINE = 'rgba(20,20,20,0.14)';
+    const KR = '"Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+    const NUM = '"Barlow Condensed", "Pretendard Variable", sans-serif';
+
+    ctx.fillStyle = PAPER; ctx.fillRect(0, 0, W, H);
+
+    // header
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = INK; ctx.font = '900 58px ' + KR; ctx.fillText('핏코드', 80, 134);
+    ctx.fillStyle = ACCENT; ctx.font = '700 34px ' + NUM; ctx.fillText('FITCODE', 268, 132);
+    ctx.fillStyle = INK3; ctx.font = '600 24px ' + KR; ctx.textAlign = 'right';
+    const now = new Date();
+    ctx.fillText(now.getFullYear() + '.' + String(now.getMonth() + 1).padStart(2, '0') + '.' + String(now.getDate()).padStart(2, '0'), W - 80, 130);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = INK; ctx.fillRect(80, 168, W - 160, 3);
+
+    // spec title
+    ctx.fillStyle = INK; ctx.font = '800 54px ' + KR;
+    ctx.fillText(p.height + 'cm · ' + p.weight + 'kg · ' + GENDER_KO[p.gender] + ' · ' + seasonKo, 80, 264);
+    ctx.fillStyle = INK2; ctx.font = '600 28px ' + KR;
+    const sub1 = d.bodyType + ' · BMI ' + d.bmi + ' · ' + d.heightTag + (d.ageKnown ? ' · ' + p.age + '세' : '');
+    ctx.fillText(sub1, 80, 318);
+    ctx.fillStyle = INK3; ctx.font = '600 26px ' + KR;
+    ctx.fillText('취향 ' + tasteKo + ' · 추천 무드 ' + d.ageTone, 80, 362);
+
+    // size chips
+    const chips = ['상의 ' + d.topSize, '하의 ' + d.bottomSize, d.pantsLen.replace(' (롱버전 필수)', '').replace(' (롱)', ''), season === 'summer' ? '아우터 없음 · 반팔' : d.outerLen.replace(' (롱코트 기준)', '')];
+    let cx = 80;
+    ctx.font = '700 25px ' + KR;
+    chips.forEach(function(t) {
+      const tw = ctx.measureText(t).width + 36;
+      ctx.strokeStyle = INK; ctx.lineWidth = 2.5;
+      roundRectPath(ctx, cx, 398, tw, 52, 26); ctx.stroke();
+      ctx.fillStyle = INK; ctx.fillText(t, cx + 18, 433);
+      cx += tw + 12;
+    });
+
+    ctx.fillStyle = LINE; ctx.fillRect(80, 490, W - 160, 2);
+
+    // photo (right)
+    const photoW = 380, photoH = 505, photoX = W - 80 - photoW, photoY = 520;
+    const img = await loadImage(lookImage(featured) + '.webp');
+    ctx.save();
+    roundRectPath(ctx, photoX, photoY, photoW, photoH, 22);
+    ctx.clip();
+    if (img) {
+      const s = Math.max(photoW / img.width, photoH / img.height);
+      const sw = photoW / s, sh = photoH / s;
+      const sx0 = (img.width - sw) / 2, sy0 = (img.height - sh) * 0.18;
+      ctx.drawImage(img, sx0, sy0, sw, sh, photoX, photoY, photoW, photoH);
+    } else {
+      ctx.fillStyle = '#e6e2d8'; ctx.fillRect(photoX, photoY, photoW, photoH);
+      ctx.fillStyle = INK3; ctx.font = '700 26px ' + KR; ctx.textAlign = 'center';
+      ctx.fillText('LOOKBOOK', photoX + photoW / 2, photoY + photoH / 2);
+      ctx.textAlign = 'left';
+    }
+    ctx.restore();
+    // 참고 스타일 룩북 배지
+    ctx.font = '700 20px ' + KR;
+    const refW = ctx.measureText('참고 룩북').width + 26;
+    ctx.fillStyle = 'rgba(20,20,20,0.62)';
+    roundRectPath(ctx, photoX + 14, photoY + photoH - 48, refW, 32, 8); ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText('참고 룩북', photoX + 27, photoY + photoH - 25);
+
+    // featured look text (left column)
+    const colX = 80, colW = photoX - 80 - 36;
+    let y = 560;
+    ctx.fillStyle = ACCENT; ctx.font = '800 24px ' + KR;
+    ctx.fillText('추천 코디 · ' + featured.badge, colX, y);
+    y += 50;
+    ctx.fillStyle = INK; ctx.font = '800 42px ' + KR;
+    wrapLines(ctx, featured.title, colW).forEach(function(line) { ctx.fillText(line, colX, y); y += 50; });
+    y += 6;
+
+    Object.keys(featured.items).forEach(function(k) {
+      ctx.fillStyle = INK3; ctx.font = '700 24px ' + KR;
+      ctx.fillText(k, colX, y);
+      ctx.fillStyle = INK; ctx.font = '600 25px ' + KR;
+      const lines = wrapLines(ctx, featured.items[k], colW - 76);
+      lines.forEach(function(line, i) {
+        ctx.fillText(line, colX + 76, y);
+        if (i < lines.length - 1) y += 32;
+      });
+      y += 40;
+      ctx.fillStyle = LINE; ctx.fillRect(colX, y - 24, colW, 1.5);
+    });
+
+    // bottom: palette + other looks
+    let by = 1062;
+    ctx.fillStyle = INK; ctx.font = '800 25px ' + KR;
+    ctx.fillText('컬러 팔레트', 80, by);
+    ctx.fillStyle = INK2; ctx.font = '600 24px ' + KR;
+    ctx.fillText(featured.colorLabel, 222, by);
+    featured.colors.forEach(function(c, i) {
+      ctx.beginPath();
+      ctx.arc(80 + 26 + i * 66, by + 48, 24, 0, Math.PI * 2);
+      ctx.fillStyle = c; ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,0.2)'; ctx.lineWidth = 2; ctx.stroke();
+    });
+
+    // other looks (3 rows, right side)
+    let oy = 1062;
+    ctx.fillStyle = INK; ctx.font = '800 25px ' + KR;
+    ctx.fillText('상황별 추천', 520, oy);
+    oy += 40;
+    others.slice(0, 3).forEach(function(l) {
+      ctx.fillStyle = ACCENT; ctx.font = '700 22px ' + KR;
+      ctx.fillText(l.badge, 520, oy);
+      ctx.fillStyle = INK; ctx.font = '700 24px ' + KR;
+      const title = wrapLines(ctx, l.title, 445)[0];
+      ctx.fillText(title, 640, oy);
+      oy += 38;
+    });
+
+    // footer
+    ctx.fillStyle = INK; ctx.fillRect(80, 1252, W - 160, 2);
+    ctx.fillStyle = INK3; ctx.font = '600 22px ' + KR;
+    ctx.fillText('핏코드 FITCODE · 나이·키·몸무게 3초 코디 추천', 80, 1298);
+    ctx.textAlign = 'right';
+    ctx.fillText('tobby5300-dev.github.io/koseu-app/fitcode', W - 80, 1298);
+    ctx.textAlign = 'left';
+
+    return canvas;
+  }
+
+  async function saveLookbook() {
+    if (!hasSpec(currentProfile)) { toast('먼저 키와 몸무게를 입력해 주세요'); return; }
+    try {
+      if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (e) {} }
+      const canvas = await buildLookbookCanvas();
+      const p = currentProfile;
+      const name = 'fitcode-lookbook-' + p.gender.toLowerCase() + '-' + activeSeason() + '-' + p.height + 'cm-' + p.weight + 'kg.png';
+      canvas.toBlob(function(blob) {
+        if (!blob) { toast('이미지 생성에 실패했어요. 다시 시도해 주세요'); return; }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = name;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function() { URL.revokeObjectURL(url); }, 5000);
+        toast('룩북 이미지를 저장했어요');
+      }, 'image/png');
+    } catch (e) {
+      toast('이미지 생성 중 문제가 생겼어요');
+    }
+  }
+
+  /* ───────────────────────── 렌더 ───────────────────────── */
+  function renderEmptyState(seasonKo, tasteKo) {
+    document.getElementById('diagCard').innerHTML =
+      '<div class="m-label">아직 스펙이 비어 있어요</div>' +
+      '<p class="diag-text" style="margin:8px 0 0;"><strong>키와 몸무게</strong>를 입력하고 <strong>어울리는 핏·코디 매칭하기</strong>를 누르면 체형·BMI 분석, 권장 사이즈, ' + seasonKo + ' ' + tasteKo + ' 취향 코디 4가지가 바로 나와요. <span class="age-hint">나이는 선택 입력</span>이에요.</p>';
+    document.getElementById('occCountLabel').textContent = '입력 대기';
+    document.getElementById('outfitGrid').innerHTML = '<div class="empty">키와 몸무게를 입력하면 계절·상황별 추천 코디 4가지가 여기에 표시돼요.<br>나이를 입력하면 연령대별 톤까지 맞춰 드려요.</div>';
+    document.getElementById('tipsCard').innerHTML =
+      '<h3>' + seasonKo + ' 준비 체크리스트</h3>' +
+      '<div class="tip-row"><span class="tip-tag season">' + seasonKo + '</span>' + SEASON_TIP[activeSeason()] + '</div>' +
+      '<div class="tip-row"><span class="tip-tag tip">안내</span>키와 몸무게를 입력하면 체형·기장 체크리스트가 여기에 추가돼요.</div>';
+    document.getElementById('shareBox').innerHTML =
+      '<div style="font-size:11.5px; font-weight:800; color:var(--ink-3); margin-bottom:4px;">공유용 결과 요약 (길게 눌러 복사)</div>' +
+      '스펙을 입력하면 결과 요약이 여기에 표시돼요.';
+    document.getElementById('guideContent').innerHTML =
+      '<div class="empty">키와 몸무게를 입력하면 상의·하의·기장 사이즈 가이드가 여기에 표시돼요.</div>' +
+      '<div class="tips-card"><h3>온라인 쇼핑 실패 줄이는 3가지</h3>' +
+        '<div class="tip-row"><span class="tip-tag do">1</span>내 바지 총장·가슴둘레를 줄자로 재서 쇼핑몰 상세 사이즈표의 실측치와 비교하기</div>' +
+        '<div class="tip-row"><span class="tip-tag do">2</span>키가 크면 총장이 명시된 롱 기장을 우선 보고, 모델 키와 착용 사이즈 함께 확인하기</div>' +
+        '<div class="tip-row"><span class="tip-tag do">3</span>색상은 2~3톤 안에서 고르고, 받은 뒤 7일 내 무료 반품이 가능한지 미리 확인하기</div>' +
+      '</div>';
+  }
+
+  function renderSavedEmpty() {
+    let any = false;
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.indexOf(STORE_SAVED) === 0 && localStorage.getItem(k) === '1') { any = true; break; }
+      }
+    } catch (e) {}
+    document.getElementById('savedCountLabel').textContent = any ? '대기' : '0개';
+    document.getElementById('savedGrid').innerHTML = any
+      ? '<div class="empty">저장한 코디가 있어요.<br><strong>키와 몸무게를 입력하면</strong> 저장한 코디를 여기서 다시 볼 수 있어요.</div>'
+      : '<div class="empty">아직 저장한 코디가 없어요.<br>마음에 드는 코디의 <strong>저장</strong> 버튼을 눌러 모아 두세요!</div>';
+  }
+
+  function render() {
+    const p = currentProfile;
+    const hasAge = !!p.age;
+    const season = activeSeason();
+    const seasonKo = SEASON_KO[season];
+    const tasteKo = TASTE_KO[p.taste || 'minimal'];
+    const gko = GENDER_KO[p.gender];
+
+    // selector UI
+    document.querySelectorAll('.season-btn').forEach(function(b) { b.classList.toggle('active', b.dataset.season === season); });
+    document.querySelectorAll('.taste-btn').forEach(function(b) { b.classList.toggle('active', b.dataset.taste === (p.taste || 'minimal')); });
+
+    if (!hasSpec(p)) {
+      renderEmptyState(seasonKo, tasteKo);
+      applyDisclosure();
+      renderSavedEmpty();
+      renderWardrobe();
+      return;
+    }
+
+    const d = analyze(p);
 
     // Diagnosis
     const diagMain = hasAge
       ? '<strong>' + p.age + '세 · ' + p.height + 'cm · ' + p.weight + 'kg</strong> 기준 추천 방향은 <strong>' + d.ageTone + '</strong> (' + d.fitRule + ')입니다. ' + d.ageDesc + ' 위주로 고르시면 돈 들인 티가 확 나요.'
       : '<strong>' + p.height + 'cm · ' + p.weight + 'kg</strong> 기준 핏은 <strong>' + d.fitRule + '</strong>, 권장 사이즈는 아래 기준 그대로 고르시면 됩니다. <span class="age-hint">나이를 입력하면 연령대별 톤까지 정확히 맞춰 드려요.</span>';
-
     document.getElementById('diagCard').innerHTML =
       '<div class="diag-metrics">' +
         '<div><div class="m-label">체형 판정</div><div class="m-val ko accent">' + d.bodyType + '</div></div>' +
@@ -856,12 +1526,15 @@
         '<span class="size-pill">권장 하의 ' + d.bottomSize + '</span>' +
         '<span class="size-pill">' + d.outerLen + '</span>' +
         '<span class="size-pill">' + d.pantsLen + '</span>' +
-      '</div>';
+      '</div>' +
+      specTryHtml(p, seasonKo);
 
     const allLooks = buildLooks(p, d);
     const filtered = currentOcc === 'all' ? allLooks : allLooks.filter(function(l) { return l.occ === currentOcc; });
     document.getElementById('occCountLabel').textContent = filtered.length + '개 추천';
-    document.getElementById('outfitGrid').innerHTML = filtered.map(renderLookCard).join('');
+    const grid = document.getElementById('outfitGrid');
+    grid.innerHTML = filtered.map(renderLookCard).join('');
+    bindLookImages(grid);
     bindLookButtons(allLooks);
 
     // Tips
@@ -888,6 +1561,7 @@
     const tipsTitle = (hasAge ? p.age + '세 · ' : '') + p.height + 'cm 체크리스트';
     document.getElementById('tipsCard').innerHTML =
       '<h3>' + tipsTitle + '</h3>' +
+      '<div class="tip-row"><span class="tip-tag season">' + seasonKo + '</span>' + SEASON_TIP[season] + '</div>' +
       doList.map(function(t) { return '<div class="tip-row"><span class="tip-tag do">추천</span>' + t + '</div>'; }).join('') +
       noList.map(function(t) { return '<div class="tip-row"><span class="tip-tag no">피하기</span>' + t + '</div>'; }).join('') +
       (hasAge ? '' : '<div class="tip-row"><span class="tip-tag tip">안내</span>나이를 입력하면 연령대별 추천·비추천 톤이 여기에 추가돼요.</div>');
@@ -897,13 +1571,13 @@
     document.getElementById('shareBox').innerHTML =
       '<div style="font-size:11.5px; font-weight:800; color:var(--ink-3); margin-bottom:4px;">공유용 결과 요약 (길게 눌러 복사)</div>' +
       '[핏코드 · FITCODE] ' + agePrefix + p.height + 'cm · ' + p.weight + 'kg (' + d.bodyType + ' / BMI ' + d.bmi + ')<br>' +
-      '추천 무드: ' + d.ageTone + ' · 권장 사이즈 상의 ' + d.topSize + ' / 하의 ' + d.bottomSize + '<br>' +
+      '추천 무드: ' + seasonKo + ' · ' + tasteKo + ' · ' + d.ageTone + ' · 권장 사이즈 상의 ' + d.topSize + ' / 하의 ' + d.bottomSize + '<br>' +
       '핵심 핏: ' + d.fitRule;
 
     // Guide tab
     document.getElementById('guideContent').innerHTML =
       '<div class="diag-card">' +
-        '<p class="diag-text" style="margin-bottom:12px;"><strong>' + d.heightTag + ' · ' + d.bodyType + '</strong> 기준 쇼핑몰에서 상세 사이즈표 볼 때 체크할 숫자예요.</p>' +
+        '<p class="diag-text" style="margin-bottom:12px;"><strong>' + d.heightTag + ' · ' + d.bodyType + '</strong> 기준 · <strong>' + seasonKo + '</strong> ' + tasteKo + ' 취향 기준이에요. 쇼핑몰 상세 사이즈표에서 체크할 숫자입니다.</p>' +
         '<div class="item-list">' +
           '<li><span class="item-part" style="width:88px;">상의 사이즈</span><span class="item-val">' + d.topSize + '</span></li>' +
           '<li><span class="item-part" style="width:88px;">하의 허리</span><span class="item-val">' + d.bottomSize + '</span></li>' +
@@ -921,73 +1595,7 @@
 
     applyDisclosure();
     renderSaved(allLooks);
-  }
-
-  function shopLinkHtml(retailer, look, label) {
-    const t = shopTarget(retailer, look);
-    const rel = t.affiliate ? 'sponsored noopener noreferrer' : 'noopener noreferrer';
-    return '<a class="btn-shop ' + retailer + '" href="' + t.url + '" target="_blank" rel="' + rel + '"' +
-      (t.affiliate ? ' data-affiliate="1"' : '') + ' aria-label="' + label + '">' + label + '</a>';
-  }
-
-  function renderLookCard(look) {
-    const saved = isSaved(look.id);
-    return '' +
-      '<article class="look-card">' +
-        '<div class="look-visual">' +
-          makeSvg(look.outerColor, look.topColor, look.pantsColor, look.shoeColor, look.hasOuter) +
-          '<div class="look-visual-info">' +
-            '<span class="look-badge">' + look.badge + '</span>' +
-            '<h3 class="look-title">' + look.title + '</h3>' +
-            '<p class="look-sub">' + look.sub + '</p>' +
-            '<div class="swatch-row">' +
-              look.colors.map(function(c) { return '<span class="swatch" style="background:' + c + ';"></span>'; }).join('') +
-              '<span class="swatch-label">' + look.colorLabel + '</span>' +
-            '</div>' +
-          '</div>' +
-        '</div>' +
-        '<div class="look-body">' +
-          '<ul class="item-list">' +
-            Object.entries(look.items).map(function(kv) { return '<li><span class="item-part">' + kv[0] + '</span><span class="item-val">' + kv[1] + '</span></li>'; }).join('') +
-          '</ul>' +
-          '<div class="why-box"><strong>추천 이유</strong> ' + look.why + '</div>' +
-          '<div class="look-actions">' +
-            '<button class="btn-save ' + (saved ? 'saved' : '') + '" data-save="' + look.id + '" type="button">' + (saved ? '저장됨' : '저장') + '</button>' +
-            shopLinkHtml('musinsa', look, '무신사 찾기') +
-            shopLinkHtml('coupang', look, '쿠팡 찾기') +
-          '</div>' +
-        '</div>' +
-      '</article>';
-  }
-
-  function bindLookButtons(allLooks) {
-    document.querySelectorAll('[data-save]').forEach(function(btn) {
-      btn.addEventListener('click', function() {
-        const nowSaved = toggleSaved(btn.dataset.save);
-        btn.classList.toggle('saved', nowSaved);
-        btn.textContent = nowSaved ? '저장됨' : '저장';
-        renderSaved(allLooks);
-        toast(nowSaved ? '코디를 저장함에 담았어요' : '저장을 해제했어요');
-      });
-    });
-  }
-
-  function renderSaved(allLooks) {
-    const saved = allLooks.filter(function(l) { return isSaved(l.id); });
-    document.getElementById('savedCountLabel').textContent = saved.length + '개';
-    const grid = document.getElementById('savedGrid');
-    if (!saved.length) {
-      grid.innerHTML = '<div class="empty">아직 저장한 코디가 없어요.<br>마음에 드는 코디의 <strong>저장</strong> 버튼을 눌러 모아 두세요!</div>';
-      return;
-    }
-    grid.innerHTML = '<div class="outfit-grid">' + saved.map(renderLookCard).join('') + '</div>';
-    grid.querySelectorAll('[data-save]').forEach(function(btn) {
-      btn.addEventListener('click', function() {
-        toggleSaved(btn.dataset.save);
-        render();
-        toast('저장을 해제했어요');
-      });
-    });
+    renderWardrobe();
   }
 
   /* ───────────────────────── 이벤트 ───────────────────────── */
@@ -1001,9 +1609,27 @@
     });
   });
 
+  document.getElementById('seasonToggle').querySelectorAll('.season-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      currentProfile.season = btn.dataset.season;
+      saveProfile(currentProfile);
+      render();
+      toast(SEASON_KO[currentProfile.season] + ' 코디로 맞췄어요');
+    });
+  });
+
+  document.getElementById('tasteToggle').querySelectorAll('.taste-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      currentProfile.taste = btn.dataset.taste;
+      saveProfile(currentProfile);
+      render();
+      toast(TASTE_KO[currentProfile.taste] + ' 취향으로 맞췄어요');
+    });
+  });
+
   document.getElementById('inAge').value = currentProfile.age === null ? '' : currentProfile.age;
-  document.getElementById('inHeight').value = currentProfile.height;
-  document.getElementById('inWeight').value = currentProfile.weight;
+  document.getElementById('inHeight').value = currentProfile.height === null ? '' : currentProfile.height;
+  document.getElementById('inWeight').value = currentProfile.weight === null ? '' : currentProfile.weight;
 
   document.getElementById('calcBtn').addEventListener('click', function() {
     const ageRaw = document.getElementById('inAge').value.trim();
@@ -1012,8 +1638,16 @@
       const parsedAge = parseInt(ageRaw, 10);
       if (Number.isFinite(parsedAge) && parsedAge > 0) age = Math.max(15, Math.min(85, parsedAge));
     }
-    const height = Math.max(140, Math.min(215, parseInt(document.getElementById('inHeight').value, 10) || DEFAULTS.height || 190));
-    const weight = Math.max(35, Math.min(150, parseInt(document.getElementById('inWeight').value, 10) || DEFAULTS.weight || 85));
+    const hNum = parseInt(document.getElementById('inHeight').value.trim(), 10);
+    const wNum = parseInt(document.getElementById('inWeight').value.trim(), 10);
+    if (!Number.isFinite(hNum) || !Number.isFinite(wNum)) {
+      toast('키와 몸무게를 입력해 주세요');
+      if (!Number.isFinite(hNum)) document.getElementById('inHeight').focus();
+      else document.getElementById('inWeight').focus();
+      return;
+    }
+    const height = Math.max(140, Math.min(215, hNum));
+    const weight = Math.max(35, Math.min(150, wNum));
     currentProfile = Object.assign({}, currentProfile, { age: age, height: height, weight: weight });
     document.getElementById('inAge').value = age === null ? '' : age;
     document.getElementById('inHeight').value = height;
@@ -1031,11 +1665,22 @@
     });
   });
 
+  document.body.addEventListener('change', function(e) {
+    const t = e.target;
+    if (!t || !t.dataset || !t.dataset.wid) return;
+    const list = getWardrobe();
+    const i = list.indexOf(t.dataset.wid);
+    if (t.checked && i === -1) list.push(t.dataset.wid);
+    if (!t.checked && i !== -1) list.splice(i, 1);
+    setWardrobe(list);
+    renderWardrobe();
+  });
+
   document.querySelectorAll('.tab-btn').forEach(function(btn) {
     btn.addEventListener('click', function() {
-      const t = btn.dataset.tab;
+      const tab = btn.dataset.tab;
       document.querySelectorAll('main section').forEach(function(s) { s.classList.add('hidden'); });
-      document.getElementById('tab-' + t).classList.remove('hidden');
+      document.getElementById('tab-' + tab).classList.remove('hidden');
       document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.toggle('active', b === btn); });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
@@ -1051,6 +1696,16 @@
       } else {
         toast('주소창의 링크를 길게 눌러 복사해 주세요');
       }
+    });
+  }
+
+  const lookbookBtn = document.getElementById('saveLookbookBtn');
+  if (lookbookBtn) lookbookBtn.addEventListener('click', saveLookbook);
+
+  /* ───────────────────────── PWA Service Worker ───────────────────────── */
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', function() {
+      navigator.serviceWorker.register('./sw.js').catch(function() {});
     });
   }
 
