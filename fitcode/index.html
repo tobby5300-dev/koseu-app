@@ -774,6 +774,9 @@
   .portal-budget-chips{display:flex;flex-wrap:wrap;gap:8px}
   .pb-chip{min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-weight:800;font-size:14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25}
   .pb-chip span{font-size:12px;font-weight:600;color:var(--ink-3)}
+  .pb-chip .pb-desc{font-size:11px;font-weight:600;opacity:.75}
+  .budget-chip .bc-desc{font-size:11px;font-weight:600;color:var(--ink-3);line-height:1.3;word-break:keep-all}
+  .budget-chip.active .bc-desc{color:var(--bg);opacity:.75}
   .pb-chip.active{background:#141414;color:#fff;border-color:#141414}
   .pb-chip.active span{color:#fff;opacity:.85}
   .quick-edit{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 14px}
@@ -828,10 +831,10 @@
       <p class="portal-budget-label">예산 <span class="opt">(선택 · 안 골라도 추천해 드려요)</span></p>
       <div class="portal-budget-chips" id="portalBudgetChips">
         <button class="pb-chip active" data-tier="auto" type="button">선택 안 함</button>
-        <button class="pb-chip" data-tier="low" type="button">가볍게<span>22만 이하</span></button>
-        <button class="pb-chip" data-tier="basic" type="button">기본<span>22~32만</span></button>
-        <button class="pb-chip" data-tier="solid" type="button">든든하게<span>32~45만</span></button>
-        <button class="pb-chip" data-tier="premium" type="button">프리미엄<span>45만 이상</span></button>
+        <button class="pb-chip" data-tier="low" type="button">에센셜<span>22만 이하</span><span class="pb-desc">꼭 필요한 것만 스마트하게</span></button>
+        <button class="pb-chip" data-tier="basic" type="button">시그니처<span>22~32만</span><span class="pb-desc">매일 입기 좋은 대표 코디</span></button>
+        <button class="pb-chip" data-tier="solid" type="button">프리미엄<span>32~45만</span><span class="pb-desc">소재와 완성도를 높인 선택</span></button>
+        <button class="pb-chip" data-tier="premium" type="button">럭셔리<span>45만 이상</span><span class="pb-desc">가장 좋은 소재와 브랜드</span></button>
       </div>
     </div>
     <button class="cta-btn" id="calcBtn" type="button">내 코디 보러 가기</button>
@@ -875,10 +878,10 @@
 
     <section class="budget-bar" id="budgetBar" aria-label="예산 선택">
       <div class="budget-chips" id="budgetChips" role="group" aria-label="예산 등급">
-        <button class="budget-chip" data-tier="low" type="button"><b>가볍게</b><span>22만 이하</span></button>
-        <button class="budget-chip active" data-tier="basic" type="button"><b>기본</b><span>22~32만</span></button>
-        <button class="budget-chip" data-tier="solid" type="button"><b>든든하게</b><span>32~45만</span></button>
-        <button class="budget-chip" data-tier="premium" type="button"><b>프리미엄</b><span>45만 이상</span></button>
+        <button class="budget-chip" data-tier="low" type="button"><b>에센셜</b><span>22만 이하</span><span class="bc-desc">꼭 필요한 것만 스마트하게</span></button>
+        <button class="budget-chip active" data-tier="basic" type="button"><b>시그니처</b><span>22~32만</span><span class="bc-desc">매일 입기 좋은 대표 코디</span></button>
+        <button class="budget-chip" data-tier="solid" type="button"><b>프리미엄</b><span>32~45만</span><span class="bc-desc">소재와 완성도를 높인 선택</span></button>
+        <button class="budget-chip" data-tier="premium" type="button"><b>럭셔리</b><span>45만 이상</span><span class="bc-desc">가장 좋은 소재와 브랜드</span></button>
       </div>
       <div class="budget-alloc hidden" id="budgetAlloc"></div>
       <p class="budget-scope"><strong>예산 포함</strong> 아우터 · 상의 · 하의 · 신발 / <strong>제외</strong> 액세서리</p>
@@ -1104,10 +1107,10 @@
 
   const BUDGET_TIERS = {
     auto:    { key: 'auto',    label: '예산 무관', range: '선택 안 함', total: 270000, min: 0,      max: Infinity },
-    low:     { key: 'low',     label: '가볍게',   range: '22만 이하',  total: 170000, min: 0,      max: 220000 },
-    basic:   { key: 'basic',   label: '기본',     range: '22~32만',    total: 270000, min: 220000, max: 320000 },
-    solid:   { key: 'solid',   label: '든든하게', range: '32~45만',    total: 385000, min: 320000, max: 450000 },
-    premium: { key: 'premium', label: '프리미엄', range: '45만 이상',  total: 560000, min: 450000, max: Infinity }
+    low:     { key: 'low',     label: '에센셜',   desc: '꼭 필요한 것만 스마트하게', range: '22만 이하',  total: 170000, min: 0,      max: 220000 },
+    basic:   { key: 'basic',   label: '시그니처', desc: '매일 입기 좋은 대표 코디', range: '22~32만',    total: 270000, min: 220000, max: 320000 },
+    solid:   { key: 'solid',   label: '프리미엄', desc: '소재와 완성도를 높인 선택', range: '32~45만',    total: 385000, min: 320000, max: 450000 },
+    premium: { key: 'premium', label: '럭셔리',   desc: '가장 좋은 소재와 브랜드', range: '45만 이상',  total: 560000, min: 450000, max: Infinity }
   };
   const BUDGET_ORDER = ['low', 'basic', 'solid', 'premium'];
   const ITEM_KO = { outer: '아우터', top: '상의', bottom: '하의', shoes: '신발' };
@@ -2461,7 +2464,7 @@
       .catch(function() { if (hasResult) renderTrendLine(); });
   }
 
-  /* ───────── MAJORFIT_SOURCES_V23: 성별 × 나이 5세 × 키 5cm 구간(trends.json v2) ───────── */
+  /* ───────── MAJORFIT_BUDGET_LABEL_V24: 성별 × 나이 5세 × 키 5cm 구간(trends.json v2) ───────── */
   var BUCKET_HEX = {
     '블랙': '#151517', '차콜': '#2f3136', '차콜그레이': '#4a4c52', '다크네이비': '#1c2433', '네이비': '#1e2738',
     '아이보리': '#f1ece2', '크림': '#ede6d9', '화이트': '#f5f3ee', '베이지': '#d9cbb8', '캐멀': '#b58a5f',
@@ -2658,10 +2661,10 @@
       doList.push('배가 나온 편: 허리단면 ' + fmtRange(ev.bottom.waist) + '·밑위 ' + fmtRange(ev.bottom.rise) + ' 밴딩(하이웨이스트) + 세미오버 상의');
       noList.push('허리 탄성 없는 정핏 슬랙스, 짧은 크롭 상의, 밝은 색 하의');
     }
-    if (tierKey === 'low') doList.push('가볍게 예산(22만 원 이하): 테무와 저가 라인 위주로 가성비 아이템 우선');
-    else if (tierKey === 'solid') doList.push('든든하게 예산(32~45만 원): 브랜드 기본 라인·울 혼합 소재 우선');
-    else if (tierKey === 'premium') doList.push('프리미엄 예산(45만 원 이상): SSF샵·29CM 등 고가 브랜드와 캐시미어·울 고급 소재 우선');
-    else doList.push('기본 예산(22~32만 원): 무신사 데일리 라인 우선');
+    if (tierKey === 'low') doList.push('에센셜 예산(22만 원 이하): 꼭 필요한 것만 스마트하게, 가성비 아이템 우선');
+    else if (tierKey === 'solid') doList.push('프리미엄 예산(32~45만 원): 소재와 완성도를 높인 브랜드 라인·울 혼합 소재 우선');
+    else if (tierKey === 'premium') doList.push('럭셔리 예산(45만 원 이상): 가장 좋은 소재와 브랜드, 캐시미어·울 고급 소재 우선');
+    else doList.push('시그니처 예산(22~32만 원): 매일 입기 좋은 대표 코디, 데일리 라인 우선');
 
     const tipsTitle = (hasAge ? p.age + '세 · ' : '') + p.height + 'cm 체크리스트';
     document.getElementById('tipsCard').innerHTML =
