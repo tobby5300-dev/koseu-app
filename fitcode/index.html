@@ -825,7 +825,7 @@
   <div class="portal-box">
     <p class="portal-greet">오늘의 무드,<br>정해드릴게요</p>
     <div class="portal-greet-rule"></div>
-    <p class="portal-update">데이터 확인일 기준 큐레이션 · 매일 새벽 3시 자동 갱신은 검증 전 · 버전 2026-12-26 gemini-groq1</p>
+    <p class="portal-update">트렌드 반영일 2026-12-26 · 데이터 확인일 기준 큐레이션 · 매일 새벽 3시 자동 갱신은 검증 전 · 버전 2026-12-26 daily1</p>
     <p class="portal-greet-sub">키·몸무게만 알려주세요. 나이와 예산은 선택이에요.</p>
     <div class="portal-gender" id="genderToggle" role="group" aria-label="성별 선택">
       <button class="gender-btn active" data-g="M" type="button" aria-label="남성">남</button>
@@ -1115,8 +1115,8 @@
   const DEFAULTS = Object.assign({ gender: 'M', age: '', height: '', weight: '', season: 'auto', taste: 'minimal', budgetTier: 'auto' }, CFG.defaults || {});
   const STORE_PROFILE = 'fitcode_profile_v2';
   /* GEMINI_REVIEW_V29: 데이터 파일 캐시 무력화용 버전 쿼리. 데이터 갱신 배포 때 이 값만 올린다. */
-  const DATA_VERSION = '2026-12-26-gemini-groq1';
-  const APP_VERSION = '2026-12-26 · gemini-groq1';
+  const DATA_VERSION = '2026-12-26-daily1';
+  const APP_VERSION = '2026-12-26 · daily1';
   const STORE_WARDROBE = 'fitcode_wardrobe_v1';
 
   const SEASONS = ['spring', 'summer', 'fall', 'winter'];
@@ -3290,6 +3290,17 @@ function decadeBonus(x, p) {
     if (/체크/.test(n)) sc += 30;
     if (/롱부츠|어그/.test(n)) sc += 40;
     if (/가디건/.test(n)) sc += 25;
+    // 2026-12-26 저녁 교차 확인: 한파로 롱패딩 반등(무신사 검색 2.4배·판매 +39%, 세계일보 12/26),
+    // 경량패딩은 네이버 쇼핑인사이트 패션의류 1위 유지·에이블리 초경량 급증, 하프코트 34위→6위 상승,
+    // 벨벳 레이스·스팽글(마이크로도징)·자카드/페이즐리/레오파드 패턴, 야상 패딩 증가. 확인 키워드만 가중.
+    if (/경량\s*패딩|경량패딩/.test(n)) sc += 60;
+    if (/롱패딩|롱 패딩/.test(n)) sc += 55;
+    if (/하프코트|하프 코트/.test(n)) sc += 50;
+    if (/벨벳/.test(n)) sc += 45;
+    if (/스팽글|시퀸/.test(n)) sc += 40;
+    if (/자카드|페이즐리|레오파드/.test(n)) sc += 45;
+    if (/야상/.test(n)) sc += 40;
+    if (/패딩/.test(n)) sc += 20;
     return sc;
   }
   function productScore(x, p, look, target, tierKey) {
