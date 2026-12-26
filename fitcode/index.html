@@ -2391,7 +2391,9 @@
     const upd = String(trendData.updated_at || '').replace(/-/g, '.');
     const note = trendData.source_note ? ' (' + trendData.source_note + ')' : '';
     const segCount = (trendData.age_buckets && trendData.height_buckets) ? ' · 구간 데이터 v2(나이 ' + (Object.keys(trendData.age_buckets.m).length + Object.keys(trendData.age_buckets.f).length) + '구간·키 ' + (Object.keys(trendData.height_buckets.m).length + Object.keys(trendData.height_buckets.f).length) + '구간)' : '';
-    el.innerHTML = '<strong>트렌드 기준 ' + upd + '</strong> · 실시간 호출이 아니라 매일 새벽 3시 갱신 데이터예요(네이버·구글 트렌드는 갱신 시점에 확인해 반영) · ' + SEASON_KO[season] + ' 컬러: ' + s.colors.join(' · ') + ' / 아이템: ' + s.items.join(' · ') + note + segCount;
+    const siteCounts = {}; REAL_PRODUCTS.forEach(function(x){ siteCounts[x.site] = (siteCounts[x.site]||0)+1; });
+    const siteText = Object.keys(siteCounts).map(function(k){ return k+' '+siteCounts[k]+'개'; }).join(' · ');
+    el.innerHTML = '<strong>트렌드 기준 ' + upd + '</strong> · 실시간 호출이 아니라 매일 새벽 3시 갱신 데이터예요(네이버·구글 트렌드는 갱신 시점에 확인해 반영) · 현재 상품 출처: ' + siteText + ' (쿠팡·네이버쇼핑·알리익스프레스는 확인된 상품이 아직 없어 매일 갱신 때 추가해요) · ' + SEASON_KO[season] + ' 컬러: ' + s.colors.join(' · ') + ' / 아이템: ' + s.items.join(' · ') + note + segCount;
     el.classList.remove('hidden');
   }
   function loadTrends() {
@@ -2402,7 +2404,7 @@
       .catch(function() { if (hasResult) renderTrendLine(); });
   }
 
-  /* ───────── MAJORFIT_SEGMENT_V17: 성별 × 나이 5세 × 키 5cm 구간(trends.json v2) ───────── */
+  /* ───────── MAJORFIT_SEGMENT_V18: 성별 × 나이 5세 × 키 5cm 구간(trends.json v2) ───────── */
   var BUCKET_HEX = {
     '블랙': '#151517', '차콜': '#2f3136', '차콜그레이': '#4a4c52', '다크네이비': '#1c2433', '네이비': '#1e2738',
     '아이보리': '#f1ece2', '크림': '#ede6d9', '화이트': '#f5f3ee', '베이지': '#d9cbb8', '캐멀': '#b58a5f',
@@ -2764,6 +2766,28 @@
     if (dist === 5) return adjacent;
     return -Math.min(72, dist * 1.15);
   }
+  // V18: 상품에 구간 태그가 없으면 이름·종류로 적합 구간을 부여해 나이·키 구간 점수가 실제로 동작하게 한다.
+  // (판매 순위 근거가 아니라 적합도 태그이며, 화면에도 베스트셀러라고 표시하지 않는다)
+  (function tagProductBands(){
+    if (!Array.isArray(REAL_PRODUCTS)) return;
+    REAL_PRODUCTS.forEach(function(x){
+      const n = x.name || '';
+      if (!x.ageBands) {
+        let lo = 20, hi = 64;
+        if (/후드|스웨트|스니커즈|크롭|데님|청바지|하프집업/.test(n)) { lo = 15; hi = 39; }
+        if (/블레이저|발마칸|캐시미어|더비|첼시|터틀넥|모크넥/.test(n)) { lo = 25; hi = 74; }
+        if (/밴딩|로퍼|가디건/.test(n)) { lo = 30; hi = 99; }
+        x.ageBands = []; for (let a = Math.floor(lo/5)*5; a <= hi; a += 5) x.ageBands.push(a);
+      }
+      if (!x.heightBands) {
+        let lo = 150, hi = 194;
+        if (/롱코트|롱 |슈퍼 와이드|발마칸/.test(n)) { lo = 170; hi = 199; }
+        if (/크롭|미디|숏/.test(n)) { lo = 100; hi = 174; }
+        x.heightBands = []; for (let h = Math.floor(lo/5)*5; h <= hi; h += 5) x.heightBands.push(h);
+      }
+      if (!x.sourceSite) x.sourceSite = x.site;
+    });
+  })();
   function segmentScore(x, p) {
     let sc = bandScore(x.heightBands, heightSegmentStart(p.height), 58, 22);
     if (p.age !== null && p.age !== undefined && Number.isFinite(p.age)) {
