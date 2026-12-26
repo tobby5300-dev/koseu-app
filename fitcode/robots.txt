@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tobby5300-dev.github.io/koseu-app/fitcode/sitemap.xml

@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>핏코드 FITCODE | 나이·키·몸무게 3초 코디 추천 · 핏·사이즈 가이드</title>
+<meta name="description" content="나이·키·몸무게만 입력하면 체형·BMI를 분석해 주말·출근·소개팅·하객 상황별 코디와 상의·하의·기장 사이즈를 추천해 드립니다. 무신사·쿠팡에서 바로 찾아보세요.">
+<meta name="keywords" content="코디 추천, 남자 코디, 여자 코디, 키 190 코디, 장신 코디, 사이즈 추천, 핏 가이드, 무신사 코디, 쿠팡 코디">
+<meta name="author" content="FITCODE">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121214" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://tobby5300-dev.github.io/koseu-app/fitcode/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="핏코드 FITCODE">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="핏코드 FITCODE | 나이·키·몸무게 3초 코디 추천">
+<meta property="og:description" content="나이·키·몸무게만 입력하면 체형·BMI를 분석해 상황별 코디와 사이즈를 추천해 드립니다.">
+<meta property="og:url" content="https://tobby5300-dev.github.io/koseu-app/fitcode/">
+<meta property="og:image" content="https://tobby5300-dev.github.io/koseu-app/fitcode/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="핏코드 FITCODE — 나이·키·몸무게 3초 코디 추천">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="핏코드 FITCODE | 나이·키·몸무게 3초 코디 추천">
+<meta name="twitter:description" content="나이·키·몸무게만 입력하면 체형·BMI를 분석해 상황별 코디와 사이즈를 추천해 드립니다.">
+<meta name="twitter:image" content="https://tobby5300-dev.github.io/koseu-app/fitcode/og-image.png">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"핏코드 FITCODE","url":"https://tobby5300-dev.github.io/koseu-app/fitcode/","applicationCategory":"LifestyleApplication","operatingSystem":"Web","inLanguage":"ko","description":"나이·키·몸무게를 입력하면 체형·BMI를 분석해 상황별 코디와 사이즈를 추천하는 무료 웹앱","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}
+</script>
+<style>
+  /*
+    Editorial Fashion Lookbook — warm gallery paper (#f6f4ef), razor-sharp hairline rules,
+    deep ink (#141414), and measuring-tape vermilion (#d44c27).
+    Dark mode shifts to tailored charcoal (#121214).
+  */
+  :root {
+    --bg: #f6f4ef;
+    --surface: #ffffff;
+    --surface-2: #ece9e1;
+    --ink: #141414;
+    --ink-2: #52504c;
+    --ink-3: #838079;
+    --line: rgba(20, 20, 20, 0.12);
+    --accent: #d44c27;
+    --accent-soft: rgba(212, 76, 39, 0.11);
+    --ok: #1f7a53;
+    --ok-soft: rgba(31, 122, 83, 0.12);
+    --cta-bg: #141414;
+    --cta-ink: #ffffff;
+    --radius: 16px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121214;
+      --surface: #1b1b1f;
+      --surface-2: #24242a;
+      --ink: #f4f2ee;
+      --ink-2: #b8b5ae;
+      --ink-3: #83807a;
+      --line: rgba(244, 242, 238, 0.12);
+      --accent: #f06d48;
+      --accent-soft: rgba(240, 109, 72, 0.15);
+      --ok: #4cc991;
+      --ok-soft: rgba(76, 201, 145, 0.15);
+      --cta-bg: #f4f2ee;
+      --cta-ink: #121214;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--ink);
+    font-family: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    line-height: 1.5;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select { font-family: inherit; }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    max-width: 960px; margin: 0 auto;
+    padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+    background: var(--bg);
+    border-bottom: 1.5px solid var(--ink);
+    display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+  }
+  .brand { display: flex; align-items: baseline; gap: 8px; }
+  .brand-ko { font-size: 24px; font-weight: 900; letter-spacing: -0.04em; line-height: 1; }
+  .brand-en { font-family: 'Barlow Condensed', 'Pretendard Variable', sans-serif; font-size: 18px; font-weight: 700; letter-spacing: 0.06em; color: var(--accent); }
+  .top-meta { font-size: 12px; color: var(--ink-2); font-weight: 600; }
+
+  .app {
+    max-width: 960px; margin: 0 auto;
+    padding: 16px 16px calc(92px + env(safe-area-inset-bottom));
+  }
+
+  /* Affiliate disclosure (공정위 대가성 안내) */
+  .aff-note {
+    font-size: 11.5px; line-height: 1.55; color: var(--ink-2);
+    background: var(--accent-soft); border: 1px solid rgba(212, 76, 39, 0.22);
+    border-radius: 10px; padding: 8px 12px; margin: 0 0 12px;
+  }
+  .aff-note strong { color: var(--accent); font-weight: 800; }
+
+  /* Spec Input Panel */
+  .spec-card {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 16px; margin-bottom: 16px;
+  }
+  .spec-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-bottom: 12px;
+  }
+  .spec-top h1 { font-size: 18px; font-weight: 800; margin: 0; letter-spacing: -0.02em; }
+  .gender-toggle {
+    display: inline-flex; background: var(--surface-2); border-radius: 999px; padding: 3px;
+  }
+  .gender-btn {
+    min-height: 32px; padding: 0 12px; border: none; border-radius: 999px;
+    background: transparent; color: var(--ink-2); font-size: 12.5px; font-weight: 700;
+    cursor: pointer;
+  }
+  .gender-btn.active { background: var(--cta-bg); color: var(--cta-ink); }
+
+  .spec-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;
+  }
+  .spec-field {
+    background: var(--surface-2); border: 1px solid var(--line);
+    border-radius: 12px; padding: 10px 10px 8px;
+  }
+  .spec-field label { display: block; font-size: 11px; font-weight: 700; color: var(--ink-3); margin-bottom: 2px; }
+  .spec-field label .opt { font-weight: 600; color: var(--ink-3); opacity: .8; }
+  .spec-input-wrap { display: flex; align-items: baseline; gap: 3px; }
+  .spec-input-wrap input {
+    width: 100%; border: none; background: transparent; color: var(--ink);
+    font-family: 'Barlow Condensed', 'Pretendard Variable', sans-serif; font-size: 28px; font-weight: 700;
+    line-height: 1.05; padding: 0; outline: none; min-width: 0;
+  }
+  .spec-input-wrap input::placeholder { font-family: 'Pretendard Variable', 'Pretendard', sans-serif; font-size: 17px; font-weight: 600; color: var(--ink-3); opacity: .75; letter-spacing: -0.01em; }
+  .spec-input-wrap input::-webkit-outer-spin-button,
+  .spec-input-wrap input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .spec-input-wrap input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+  .spec-unit { font-size: 12px; font-weight: 700; color: var(--ink-2); flex-shrink: 0; }
+
+  .cta-btn {
+    width: 100%; min-height: 46px; border-radius: 12px; border: none;
+    background: var(--cta-bg); color: var(--cta-ink);
+    font-size: 14.5px; font-weight: 800; cursor: pointer;
+  }
+  .cta-btn:active { transform: scale(0.985); }
+
+  /* Diagnosis Strip */
+  .diag-card {
+    background: var(--surface); border: 1.5px solid var(--ink);
+    border-radius: var(--radius); padding: 16px; margin-bottom: 16px;
+  }
+  .diag-metrics {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    padding-bottom: 12px; border-bottom: 1px solid var(--line); margin-bottom: 12px;
+  }
+  .m-label { font-size: 11px; color: var(--ink-3); font-weight: 600; }
+  .m-val { font-family: 'Barlow Condensed', 'Pretendard Variable', sans-serif; font-size: 22px; font-weight: 700; line-height: 1.15; margin-top: 2px; }
+  .m-val.ko { font-family: 'Pretendard Variable', 'Pretendard', sans-serif; font-size: 15px; font-weight: 800; }
+  .m-val.accent { color: var(--accent); }
+  .diag-text { font-size: 13.5px; color: var(--ink-2); margin: 0 0 10px; line-height: 1.55; }
+  .diag-text strong { color: var(--ink); }
+  .age-hint { color: var(--accent); font-weight: 700; }
+
+  .size-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .size-pill {
+    font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 8px;
+    background: var(--surface-2); color: var(--ink); border: 1px solid var(--line);
+  }
+
+  /* Occasion Tabs */
+  .sec-head {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+    margin: 20px 0 10px;
+  }
+  .sec-head h2 { font-size: 18px; font-weight: 800; margin: 0; letter-spacing: -0.02em; }
+  .sec-head span { font-size: 12px; color: var(--ink-3); }
+
+  .occ-strip {
+    min-width: 0; overflow-x: auto; display: flex; gap: 8px; padding-bottom: 6px; margin-bottom: 12px;
+    scrollbar-width: none;
+  }
+  .occ-strip::-webkit-scrollbar { display: none; }
+  .occ-chip {
+    min-height: 38px; padding: 0 14px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--surface); color: var(--ink-2);
+    font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+  }
+  .occ-chip.active { background: var(--accent); color: #fff; border-color: transparent; }
+
+  /* Outfit Cards */
+  .outfit-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 680px) { .outfit-grid { grid-template-columns: repeat(2, 1fr); } }
+  .look-card {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .look-visual {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 16px; background: var(--surface-2); border-bottom: 1px solid var(--line);
+  }
+  .look-svg { width: 92px; height: 124px; flex-shrink: 0; }
+  .look-visual-info { flex: 1; min-width: 0; }
+  .look-badge {
+    display: inline-block; font-size: 11px; font-weight: 800;
+    padding: 2px 8px; border-radius: 6px; background: var(--ink); color: var(--surface);
+    margin-bottom: 6px;
+  }
+  .look-title { font-size: 17px; font-weight: 800; margin: 0 0 4px; letter-spacing: -0.02em; }
+  .look-sub { font-size: 12.5px; color: var(--ink-2); margin: 0 0 10px; }
+  .swatch-row { display: flex; gap: 6px; align-items: center; }
+  .swatch {
+    width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid rgba(0,0,0,0.18);
+  }
+  .swatch-label { font-size: 11px; color: var(--ink-3); font-weight: 600; margin-left: 2px; }
+
+  .look-body { padding: 14px 16px 16px; flex: 1; display: flex; flex-direction: column; gap: 10px; }
+  .item-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .item-list li {
+    display: flex; justify-content: space-between; gap: 8px; font-size: 13px;
+    padding-bottom: 6px; border-bottom: 1px dashed var(--line);
+  }
+  .item-list li:last-child { border-bottom: none; padding-bottom: 0; }
+  .item-part { font-weight: 700; color: var(--ink-3); flex-shrink: 0; width: 42px; }
+  .item-val { font-weight: 600; color: var(--ink); text-align: right; }
+
+  .why-box {
+    font-size: 12.5px; color: var(--ink-2); background: var(--surface-2);
+    border-radius: 10px; padding: 10px 12px; line-height: 1.5;
+  }
+  .why-box strong { color: var(--ink); }
+
+  .look-actions { display: grid; grid-template-columns: 54px 1fr 1fr; gap: 6px; margin-top: auto; padding-top: 4px; }
+  .btn-save {
+    min-height: 40px; padding: 0 6px; border-radius: 10px;
+    border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+    font-size: 12px; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;
+  }
+  .btn-save.saved { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .btn-shop {
+    min-height: 40px; padding: 0 6px; border-radius: 10px;
+    font-size: 12.5px; font-weight: 800; text-decoration: none; white-space: nowrap;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .btn-shop.musinsa { background: var(--cta-bg); color: var(--cta-ink); }
+  .btn-shop.coupang { background: var(--accent); color: #fff; }
+
+  /* Avoid / Tips */
+  .tips-card {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 16px; margin-top: 14px;
+  }
+  .tips-card h3 { font-size: 15px; font-weight: 800; margin: 0 0 8px; }
+  .tip-row { font-size: 13px; color: var(--ink-2); padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .tip-row:last-child { border-bottom: none; }
+  .tip-tag { display: inline-block; font-size: 11px; font-weight: 800; margin-right: 6px; padding: 1px 6px; border-radius: 4px; }
+  .tip-tag.do { background: var(--ok-soft); color: var(--ok); }
+  .tip-tag.no { background: var(--accent-soft); color: var(--accent); }
+  .tip-tag.tip { background: var(--surface-2); color: var(--ink-2); }
+
+  .share-box {
+    background: var(--surface-2); border: 1px solid var(--line);
+    border-radius: 12px; padding: 12px; margin-top: 14px;
+    font-size: 13px; color: var(--ink);
+    user-select: text; -webkit-user-select: text;
+  }
+  .share-link-btn {
+    width: 100%; min-height: 42px; border-radius: 12px; margin-top: 10px;
+    border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+    font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+
+  .site-foot {
+    margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line);
+    font-size: 11.5px; color: var(--ink-3); line-height: 1.6;
+  }
+  .site-foot p { margin: 0 0 6px; }
+  .site-foot .aff-note { margin: 0 0 10px; }
+
+  /* Bottom Nav */
+  .tabbar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+    background: var(--surface); border-top: 1px solid var(--line);
+    padding: 6px 12px calc(8px + env(safe-area-inset-bottom));
+  }
+  .tabbar-inner {
+    max-width: 960px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+  }
+  .tab-btn {
+    min-height: 46px; border: none; background: transparent;
+    color: var(--ink-3); font-size: 11.5px; font-weight: 700;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    border-radius: 10px; cursor: pointer;
+  }
+  .tab-btn svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 2; }
+  .tab-btn.active { color: var(--ink); background: var(--surface-2); }
+
+  .hidden { display: none !important; }
+  .empty {
+    background: var(--surface); border: 1px dashed var(--line);
+    border-radius: var(--radius); padding: 32px 16px; text-align: center;
+    color: var(--ink-2); font-size: 13.5px;
+  }
+  .toast {
+    position: fixed; left: 50%; bottom: calc(80px + env(safe-area-inset-bottom));
+    transform: translateX(-50%); z-index: 80;
+    background: var(--ink); color: var(--surface);
+    padding: 9px 15px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+
+  @media (max-width: 360px) {
+    .look-actions { grid-template-columns: 48px 1fr 1fr; gap: 5px; }
+    .btn-shop { font-size: 11.5px; }
+    .btn-save { font-size: 11.5px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-ko">핏코드</span>
+    <span class="brand-en">FITCODE</span>
+  </div>
+  <div class="top-meta">나이·키·몸무게 3초 코디</div>
+</header>
+
+<main class="app">
+  <!-- TAB 1: 코디 찾기 -->
+  <section id="tab-match">
+    <div class="aff-note hidden" id="affTop" role="note"></div>
+
+    <div class="spec-card">
+      <div class="spec-top">
+        <h1>내 스펙만 입력하세요</h1>
+        <div class="gender-toggle">
+          <button class="gender-btn active" data-g="M" type="button">남성</button>
+          <button class="gender-btn" data-g="F" type="button">여성</button>
+        </div>
+      </div>
+      <div class="spec-grid">
+        <div class="spec-field">
+          <label for="inAge">나이 <span class="opt">(선택)</span></label>
+          <div class="spec-input-wrap">
+            <input type="number" id="inAge" inputmode="numeric" min="15" max="85" value="" placeholder="예: 32" autocomplete="off">
+            <span class="spec-unit">세</span>
+          </div>
+        </div>
+        <div class="spec-field">
+          <label for="inHeight">키</label>
+          <div class="spec-input-wrap">
+            <input type="number" id="inHeight" inputmode="numeric" min="140" max="215" value="190">
+            <span class="spec-unit">cm</span>
+          </div>
+        </div>
+        <div class="spec-field">
+          <label for="inWeight">몸무게</label>
+          <div class="spec-input-wrap">
+            <input type="number" id="inWeight" inputmode="numeric" min="35" max="150" value="85">
+            <span class="spec-unit">kg</span>
+          </div>
+        </div>
+      </div>
+      <button class="cta-btn" id="calcBtn" type="button">어울리는 핏·코디 매칭하기</button>
+    </div>
+
+    <div class="diag-card" id="diagCard"></div>
+
+    <div class="sec-head">
+      <h2>상황별 추천 코디</h2>
+      <span id="occCountLabel">4가지 상황</span>
+    </div>
+    <div class="occ-strip" id="occStrip">
+      <button class="occ-chip active" data-occ="all" type="button">전체</button>
+      <button class="occ-chip" data-occ="daily" type="button">주말·카페</button>
+      <button class="occ-chip" data-occ="work" type="button">출근·비즈니스</button>
+      <button class="occ-chip" data-occ="date" type="button">소개팅·모임</button>
+      <button class="occ-chip" data-occ="formal" type="button">하객·격식</button>
+    </div>
+
+    <div class="outfit-grid" id="outfitGrid"></div>
+
+    <div class="tips-card" id="tipsCard"></div>
+
+    <div class="share-box" id="shareBox"></div>
+    <button class="share-link-btn" id="copyLinkBtn" type="button">이 페이지 링크 복사하기</button>
+  </section>
+
+  <!-- TAB 2: 핏·기장 가이드 -->
+  <section id="tab-guide" class="hidden">
+    <div class="sec-head">
+      <h2>내 체형 전용 사이즈·기장 가이드</h2>
+      <span>실패 줄이는 기준치</span>
+    </div>
+    <div id="guideContent"></div>
+  </section>
+
+  <!-- TAB 3: 저장한 코디 -->
+  <section id="tab-saved" class="hidden">
+    <div class="sec-head">
+      <h2>저장한 코디</h2>
+      <span id="savedCountLabel">0개</span>
+    </div>
+    <div id="savedGrid"></div>
+  </section>
+
+  <footer class="site-foot">
+    <div class="aff-note hidden" id="affBottom" role="note"></div>
+    <p>입력한 정보(성별·나이·키·몸무게)와 저장한 코디는 내 브라우저에만 저장되며 서버로 전송되지 않습니다.</p>
+    <p>추천 코디와 사이즈는 일반적인 기준을 바탕으로 한 참고 정보이며, 실제 상품의 실측 사이즈표를 함께 확인해 주세요.</p>
+    <p>© 핏코드 FITCODE</p>
+  </footer>
+</main>
+
+<nav class="tabbar">
+  <div class="tabbar-inner">
+    <button class="tab-btn active" data-tab="match" type="button">
+      <svg viewBox="0 0 24 24"><path d="M6 3h12l2 4-4 2v12H8V9L4 7z"/></svg>
+      <span>코디 매칭</span>
+    </button>
+    <button class="tab-btn" data-tab="guide" type="button">
+      <svg viewBox="0 0 24 24"><path d="M3 17 17 3l4 4L7 21zM7 13l2 2M11 9l2 2M15 5l2 2"/></svg>
+      <span>핏 가이드</span>
+    </button>
+    <button class="tab-btn" data-tab="saved" type="button">
+      <svg viewBox="0 0 24 24"><path d="M5 4h14v17l-7-4-7 4z"/></svg>
+      <span>저장함</span>
+    </button>
+  </div>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script src="config.js"></script>
+<script>
+(function() {
+  /* ───────────────────────── 설정 / 저장소 ───────────────────────── */
+  const CFG = window.FITCODE_CONFIG || {};
+  const DEFAULTS = Object.assign({ gender: 'M', age: '', height: 190, weight: 85 }, CFG.defaults || {});
+  const DEFAULT_TPL = {
+    musinsa: 'https://www.musinsa.com/search/goods?keyword={query}',
+    coupang: 'https://www.coupang.com/np/search?q={query}'
+  };
+  const STORE_PROFILE = 'fitcode_profile_v1';
+  const STORE_SAVED = 'fitcode_saved_';
+
+  function toAge(v) {
+    if (v === '' || v === null || v === undefined) return null;
+    const n = parseInt(v, 10);
+    if (!Number.isFinite(n)) return null;
+    return Math.max(15, Math.min(85, n));
+  }
+  function defaultProfile() {
+    return {
+      gender: DEFAULTS.gender === 'F' ? 'F' : 'M',
+      age: toAge(DEFAULTS.age),
+      height: Number(DEFAULTS.height) || 190,
+      weight: Number(DEFAULTS.weight) || 85
+    };
+  }
+  function getProfile() {
+    const d = defaultProfile();
+    try {
+      const s = localStorage.getItem(STORE_PROFILE);
+      if (s) {
+        const p = JSON.parse(s);
+        return {
+          gender: p.gender === 'F' ? 'F' : 'M',
+          age: toAge(p.age),
+          height: Number(p.height) || d.height,
+          weight: Number(p.weight) || d.weight
+        };
+      }
+    } catch (e) {}
+    return d;
+  }
+  function saveProfile(p) {
+    try { localStorage.setItem(STORE_PROFILE, JSON.stringify(p)); } catch (e) {}
+  }
+  function isSaved(id) {
+    try { return localStorage.getItem(STORE_SAVED + id) === '1'; } catch (e) { return false; }
+  }
+  function toggleSaved(id) {
+    const next = isSaved(id) ? '0' : '1';
+    try { localStorage.setItem(STORE_SAVED + id, next); } catch (e) {}
+    return next === '1';
+  }
+
+  /* ───────────────────────── 제휴 링크 해석 ───────────────────────── */
+  function isHttpUrl(u) { return typeof u === 'string' && /^https?:\/\//i.test(u.trim()); }
+
+  function linkSlots(id) {
+    const links = CFG.links || {};
+    const l = links[id] || {};
+    return {
+      musinsaUrl: isHttpUrl(l.musinsaUrl) ? l.musinsaUrl.trim() : '',
+      coupangUrl: isHttpUrl(l.coupangUrl) ? l.coupangUrl.trim() : ''
+    };
+  }
+
+  function searchUrl(retailer, query) {
+    const tpls = CFG.searchUrlTemplates || {};
+    const tpl = (typeof tpls[retailer] === 'string' && tpls[retailer].indexOf('{query}') !== -1)
+      ? tpls[retailer] : DEFAULT_TPL[retailer];
+    return tpl.replace('{query}', encodeURIComponent(query));
+  }
+
+  function shopTarget(retailer, look) {
+    const slots = linkSlots(look.id);
+    const slot = retailer === 'musinsa' ? slots.musinsaUrl : slots.coupangUrl;
+    if (slot) return { url: slot, affiliate: true };
+    const q = retailer === 'coupang' ? (look.coupangQuery || look.query) : look.query;
+    return { url: searchUrl(retailer, q), affiliate: false };
+  }
+
+  function hasAffiliate() {
+    if (String(CFG.COUPANG_PARTNERS_ID || '').trim()) return true;
+    if (String(CFG.MUSINSA_CURATOR_ID || '').trim()) return true;
+    const links = CFG.links || {};
+    return Object.keys(links).some(function(id) {
+      const l = links[id] || {};
+      return isHttpUrl(l.musinsaUrl) || isHttpUrl(l.coupangUrl);
+    });
+  }
+
+  function disclosureVisible() {
+    const d = CFG.disclosure || {};
+    const mode = d.mode || 'auto';
+    if (mode === 'never') return false;
+    if (mode === 'always') return true;
+    return hasAffiliate();
+  }
+
+  function applyDisclosure() {
+    const d = CFG.disclosure || {};
+    const show = disclosureVisible();
+    const text = d.text || '이 페이지에는 제휴 마케팅 링크가 포함되어 있으며, 해당 링크를 통해 구매하실 경우 운영자는 일정액의 수수료를 제공받을 수 있습니다.';
+    const topEl = document.getElementById('affTop');
+    const botEl = document.getElementById('affBottom');
+    if (topEl) {
+      topEl.innerHTML = '<strong>제휴 안내</strong> · ' + text;
+      topEl.classList.toggle('hidden', !(show && d.top !== false));
+    }
+    if (botEl) {
+      botEl.innerHTML = '<strong>제휴 안내</strong> · ' + text;
+      botEl.classList.toggle('hidden', !(show && d.bottom !== false));
+    }
+  }
+
+  /* ───────────────────────── 상태 ───────────────────────── */
+  let currentOcc = 'all';
+  let currentProfile = getProfile();
+
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(window.__fitcodeToast);
+    window.__fitcodeToast = setTimeout(function() { el.classList.remove('show'); }, 1800);
+  }
+
+  /* ───────────────────────── 체형 분석 ───────────────────────── */
+  function analyze(p) {
+    const hm = p.height / 100;
+    const bmi = p.weight / (hm * hm);
+    let bodyType = '균형 스탠다드';
+    let fitRule = '세미 오버핏 · 스트레이트';
+    if (bmi < 19.5) {
+      bodyType = '슬림 체형';
+      fitRule = '볼륨감 있는 레이어드 · 세미 와이드';
+    } else if (bmi < 22.8) {
+      bodyType = '슬림 탄탄';
+      fitRule = '깔끔한 레귤러 · 세미 테이퍼드';
+    } else if (bmi < 25.0) {
+      bodyType = '균형 스탠다드';
+      fitRule = '정핏 아우터 + 세미 와이드 팬츠';
+    } else if (bmi < 27.5) {
+      bodyType = '탄탄·여유형';
+      fitRule = '드롭숄더 세미오버 + 스트레이트 핏';
+    } else {
+      bodyType = '릴랙스·풍채형';
+      fitRule = '탄탄한 원단 · 일자 와이드 수직 실루엣';
+    }
+
+    const ageKnown = p.age !== null && p.age !== undefined && Number.isFinite(p.age);
+
+    let heightTag = '표준 신장';
+    if (p.gender === 'M') {
+      if (p.height >= 186) heightTag = '초장신';
+      else if (p.height >= 179) heightTag = '장신';
+      else if (p.height < 170) heightTag = '아담·비율형';
+    } else {
+      if (p.height >= 170) heightTag = '장신';
+      else if (p.height >= 163) heightTag = '표준·슬림';
+      else heightTag = '아담·비율형';
+    }
+
+    let ageTone, ageDesc;
+    if (!ageKnown) {
+      ageTone = '베이직 미니멀';
+      ageDesc = '무채색·저채도 기본 아이템';
+    } else if (p.age < 30) {
+      ageTone = '20대 트렌디 캐주얼';
+      ageDesc = '여유로운 실루엣과 가벼운 포인트 컬러';
+    } else if (p.age < 40) {
+      ageTone = '30대 스마트 미니멀';
+      ageDesc = '군더더기 없는 톤온톤 조합';
+    } else if (p.age < 52) {
+      ageTone = '40대 정제된 미니멀';
+      ageDesc = '블랙·다크네이비·차콜 위주 고밀도 소재';
+    } else {
+      ageTone = '50대+ 클래식 럭셔리';
+      ageDesc = '네이비·베이지·그레이의 단정한 품격';
+    }
+
+    // Approximate Korean sizes
+    let topSize, bottomSize, outerLen, pantsLen;
+    if (p.gender === 'M') {
+      if (p.height >= 188 || p.weight >= 92) topSize = '110 (2XL)';
+      else if (p.height >= 181 || p.weight >= 80) topSize = '105 (XL)';
+      else if (p.height >= 174 || p.weight >= 69) topSize = '100 (L)';
+      else topSize = '95 (M)';
+
+      const waist = Math.round(25 + (p.weight - 55) * 0.27);
+      bottomSize = Math.max(28, Math.min(40, waist)) + '~' + Math.max(29, Math.min(41, waist + 1));
+      outerLen = p.height >= 186 ? '총장 112~118cm (롱코트 기준)' : p.height >= 178 ? '총장 106~112cm' : '총장 96~104cm';
+      pantsLen = p.height >= 186 ? '총장 106~110cm (롱버전 필수)' : p.height >= 178 ? '총장 102~105cm' : '총장 96~100cm';
+    } else {
+      if (p.weight >= 66 || p.height >= 172) topSize = '66~77 (L)';
+      else if (p.weight >= 54 || p.height >= 163) topSize = '55~66 (M)';
+      else topSize = '44~55 (S)';
+      const w = Math.round(22 + (p.weight - 42) * 0.26);
+      bottomSize = Math.max(24, Math.min(34, w)) + '~' + Math.max(25, Math.min(35, w + 1));
+      outerLen = p.height >= 168 ? '총장 108~116cm' : '총장 96~106cm';
+      pantsLen = p.height >= 168 ? '총장 103~107cm (롱)' : '총장 95~100cm';
+    }
+
+    return {
+      bmi: bmi.toFixed(1),
+      bodyType: bodyType, fitRule: fitRule, heightTag: heightTag,
+      ageKnown: ageKnown, ageTone: ageTone, ageDesc: ageDesc,
+      topSize: topSize, bottomSize: bottomSize, outerLen: outerLen, pantsLen: pantsLen
+    };
+  }
+
+  /* ───────────────────────── 룩 일러스트 ───────────────────────── */
+  function makeSvg(outerColor, topColor, pantsColor, shoeColor, hasOuter) {
+    const coat = hasOuter
+      ? '<path d="M26 28 L12 42 L18 76 L26 74 L26 98 L40 98 L40 30 Z" fill="' + outerColor + '" stroke="rgba(0,0,0,0.22)" stroke-width="1"/>' +
+        '<path d="M66 28 L80 42 L74 76 L66 74 L66 98 L52 98 L52 30 Z" fill="' + outerColor + '" stroke="rgba(0,0,0,0.22)" stroke-width="1"/>'
+      : '<path d="M27 28 L14 48 L22 54 L30 38 L30 62 L62 62 L62 38 L70 54 L78 48 L65 28 Z" fill="' + topColor + '" stroke="rgba(0,0,0,0.18)" stroke-width="1"/>';
+    return '' +
+      '<svg class="look-svg" viewBox="0 0 92 124" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="코디 일러스트">' +
+        '<circle cx="46" cy="14" r="9" fill="#d8c3ad"/>' +
+        '<rect x="42" y="22" width="8" height="6" rx="2" fill="#d8c3ad"/>' +
+        '<rect x="30" y="28" width="32" height="35" rx="3" fill="' + topColor + '" stroke="rgba(0,0,0,0.16)" stroke-width="1"/>' +
+        '<path d="M30 62 L62 62 L60 108 L49 108 L46 76 L43 108 L32 108 Z" fill="' + pantsColor + '" stroke="rgba(0,0,0,0.18)" stroke-width="1"/>' +
+        coat +
+        '<rect x="31" y="108" width="12" height="7" rx="3" fill="' + shoeColor + '"/>' +
+        '<rect x="49" y="108" width="12" height="7" rx="3" fill="' + shoeColor + '"/>' +
+      '</svg>';
+  }
+
+  /* ───────────────────────── 코디 데이터 ───────────────────────── */
+  function buildLooks(p, d) {
+    const isM = p.gender === 'M';
+    const mature = d.ageKnown ? p.age >= 38 : true;
+    const tall = (isM && p.height >= 184) || (!isM && p.height >= 168);
+    const pantsFit = tall ? '롱 와이드 스트레이트 슬랙스' : '세미 와이드 스트레이트 팬츠';
+
+    if (isM) {
+      return [
+        {
+          id: 'daily-1', occ: 'daily', badge: 'BEST 데일리',
+          title: mature ? '차콜 미니멀 니트 룩' : '크린 스트릿 니트 룩',
+          sub: d.heightTag + ' · ' + d.bodyType + ' 추천',
+          outerColor: '#252629', topColor: '#3a3d42', pantsColor: '#171719', shoeColor: '#1f1f21',
+          colors: ['#252629','#3a3d42','#171719'], colorLabel: '차콜 · 블랙',
+          hasOuter: true,
+          items: {
+            아우터: tall ? '블랙 롱 맥코트 (110+)' : '차콜 세미오버 블루종',
+            상의: '다크차콜 하프집업/라운드 니트',
+            하의: '블랙 ' + pantsFit + ' (' + d.bottomSize + ')',
+            신발: '블랙 미니멀 레더 스니커즈'
+          },
+          why: tall ? '시선을 위아래로 길게 잇는 모노톤 조합이라 큰 키가 한층 단정하고 모델처럼 정돈돼 보입니다.' : '상·하의 톤을 이어 다리가 길어 보이고 군살도 자연스럽게 정리됩니다.',
+          query: '남자 차콜 니트 블랙 와이드 슬랙스 미니멀',
+          coupangQuery: '남자 차콜 니트'
+        },
+        {
+          id: 'work-1', occ: 'work', badge: '출근·미팅',
+          title: '다크네이비 셋업 미니멀',
+          sub: '신뢰감 높이는 정제된 실루엣',
+          outerColor: '#1e2738', topColor: '#eceae4', pantsColor: '#1c2433', shoeColor: '#1c1816',
+          colors: ['#1e2738','#eceae4','#1c2433'], colorLabel: '네이비 · 아이보리',
+          hasOuter: true,
+          items: {
+            아우터: '다크네이비 노치드 싱글 블레이저',
+            상의: '아이보리/오프화이트 고밀도 티 또는 셔츠',
+            하의: '다크네이비 원턱 슬랙스 (' + d.bottomSize + ')',
+            신발: '블랙 더비 슈즈 또는 깔끔한 로퍼'
+          },
+          why: d.ageKnown
+            ? d.ageTone + '에 가장 실패 없는 컬러 배합이에요. 셔츠 대신 이너 니트·고밀도 티를 받치면 과하게 딱딱하지 않습니다.'
+            : '어느 연령대에도 잘 어울리는 가장 실패 없는 컬러 배합이에요. 셔츠 대신 이너 니트·고밀도 티를 받치면 과하게 딱딱하지 않습니다.',
+          query: '남자 다크네이비 싱글 셋업 슬랙스',
+          coupangQuery: '남자 네이비 셋업 슬랙스'
+        },
+        {
+          id: 'date-1', occ: 'date', badge: '호감도 UP',
+          title: '소프트 블랙 · 그레이 데이트 룩',
+          sub: '꾸안꾸 느낌의 담백한 첫인상',
+          outerColor: '#2d2f33', topColor: '#8d9096', pantsColor: '#191a1c', shoeColor: '#e8e5de',
+          colors: ['#2d2f33','#8d9096','#191a1c'], colorLabel: '딥그레이 · 블랙',
+          hasOuter: false,
+          items: {
+            상의: '헤더그레이 캐시미어/메리노울 니트',
+            이너: '화이트 레이어드 티셔츠 (1~2cm 노출)',
+            하의: '블랙 테이퍼드·스트레이트 데님 (' + d.bottomSize + ')',
+            신발: '오프화이트/그레이 미니멀 스니커즈'
+          },
+          why: '블랙 일색보다 얼굴 쪽에 부드러운 그레이 톤을 올리면 인상이 훨씬 따뜻하고 대화하기 편한 분위기가 납니다.',
+          query: '남자 그레이 울니트 블랙 데님 코디',
+          coupangQuery: '남자 그레이 니트'
+        },
+        {
+          id: 'formal-1', occ: 'formal', badge: '하객·격식',
+          title: '올블랙 롱코트 클래식',
+          sub: '중요한 자리에서 기장·비율 완벽 방어',
+          outerColor: '#151517', topColor: '#222428', pantsColor: '#141416', shoeColor: '#111111',
+          colors: ['#151517','#222428','#141416'], colorLabel: '올블랙 톤온톤',
+          hasOuter: true,
+          items: {
+            아우터: '블랙 캐시미어 블렌드 코트 (' + d.outerLen.split(' ')[1] + ')',
+            상의: '차콜·블랙 터틀넥/모크넥 니트',
+            하의: '블랙 울 슬랙스 (' + d.pantsLen.split(' ')[1] + ')',
+            신발: '블랙 플레인토 더비·첼시부츠'
+          },
+          why: '큰 키일수록 무릎 아래로 내려오는 롱코트가 비율과 존재감을 가장 우아하게 살려 줍니다.',
+          query: '남자 블랙 롱코트 터틀넥 슬랙스 하객룩',
+          coupangQuery: '남자 블랙 롱코트'
+        }
+      ];
+    }
+
+    return [
+      {
+        id: 'f-daily-1', occ: 'daily', badge: 'BEST 데일리',
+        title: '오트밀 · 차콜 미니멀 룩',
+        sub: d.heightTag + ' · ' + d.bodyType + ' 추천',
+        outerColor: '#cfc6b8', topColor: '#f3f1ed', pantsColor: '#2d2e33', shoeColor: '#f2f0ec',
+        colors: ['#cfc6b8','#f3f1ed','#2d2e33'], colorLabel: '오트밀 · 차콜',
+        hasOuter: true,
+        items: {
+          아우터: '오트밀 울 자켓 / 트렌치',
+          상의: '아이보리 라운드 니트',
+          하의: '차콜 ' + pantsFit + ' (' + d.bottomSize + ')',
+          신발: '화이트 레더 스니커즈'
+        },
+        why: '상체 톤을 밝히고 하체를 차콜로 잡아 어떤 체형에서도 비율이 깔끔하고 단정하게 보입니다.',
+        query: '여자 오트밀 자켓 차콜 와이드 슬랙스',
+        coupangQuery: '여자 오트밀 자켓'
+      },
+      {
+        id: 'f-work-1', occ: 'work', badge: '출근·미팅',
+        title: '다크네이비 테일러드 룩',
+        sub: '신뢰감 있는 모던 오피스 스타일',
+        outerColor: '#1f293c', topColor: '#f5f2ec', pantsColor: '#252c38', shoeColor: '#221d1a',
+        colors: ['#1f293c','#f5f2ec','#252c38'], colorLabel: '네이비 · 크림',
+        hasOuter: true,
+        items: {
+          아우터: '네이비 싱글 테일러드 자켓',
+          상의: '크림 실크/텐셀 블라우스',
+          하의: '네이비 핀턱 슬랙스 (' + d.bottomSize + ')',
+          신발: '블랙/다크브라운 로퍼'
+        },
+        why: '허리선을 과하게 조이지 않으면서 어깨선만 또렷하게 잡으면 세련된 오피스 무드가 살아납니다.',
+        query: '여자 네이비 자켓 슬랙스 출근룩',
+        coupangQuery: '여자 네이비 자켓'
+      },
+      {
+        id: 'f-date-1', occ: 'date', badge: '호감도 UP',
+        title: '크림 니트 · 딥인디고 데이트',
+        sub: '부드럽고 세련된 첫인상',
+        outerColor: '#ede6d9', topColor: '#ede6d9', pantsColor: '#243247', shoeColor: '#2e2520',
+        colors: ['#ede6d9','#243247','#2e2520'], colorLabel: '크림 · 딥인디고',
+        hasOuter: false,
+        items: {
+          상의: '크림 브이넥/보트넥 울 니트',
+          하의: '딥인디고 스트레이트 데님 (' + d.bottomSize + ')',
+          신발: '다크브라운 앵클부츠 또는 로퍼',
+          포인트: '미니 골드/실버 이어링'
+        },
+        why: '얼굴빛을 화사하게 살려 주면서 하의는 어둡고 곧게 떨어져 안정적인 비율을 만듭니다.',
+        query: '여자 크림 니트 생지 스트레이트 데님',
+        coupangQuery: '여자 크림 니트'
+      },
+      {
+        id: 'f-formal-1', occ: 'formal', badge: '하객·격식',
+        title: '블랙 · 실버 포인트 하객 룩',
+        sub: '차분하고 고급스러운 실루엣',
+        outerColor: '#19191c', topColor: '#f0eee8', pantsColor: '#19191c', shoeColor: '#141416',
+        colors: ['#19191c','#f0eee8','#141416'], colorLabel: '블랙 · 아이보리',
+        hasOuter: true,
+        items: {
+          아우터: '블랙 핸드메이드 롱코트',
+          상의: '아이보리/실버 톤 이너 니트',
+          하의: '블랙 와이드 슬랙스 또는 미디 스커트',
+          신발: '블랙 스퀘어토 펌프스/로퍼'
+        },
+        why: '단정한 흑백 대비에 은은한 소재감만 더하면 어떤 격식 자리에서도 무난하게 빛납니다.',
+        query: '여자 블랙 롱코트 하객룩 슬랙스',
+        coupangQuery: '여자 블랙 롱코트'
+      }
+    ];
+  }
+
+  /* ───────────────────────── 렌더 ───────────────────────── */
+  function render() {
+    const p = currentProfile;
+    const d = analyze(p);
+    const hasAge = d.ageKnown;
+
+    // Diagnosis
+    const diagMain = hasAge
+      ? '<strong>' + p.age + '세 · ' + p.height + 'cm · ' + p.weight + 'kg</strong> 기준 추천 방향은 <strong>' + d.ageTone + '</strong> (' + d.fitRule + ')입니다. ' + d.ageDesc + ' 위주로 고르시면 돈 들인 티가 확 나요.'
+      : '<strong>' + p.height + 'cm · ' + p.weight + 'kg</strong> 기준 핏은 <strong>' + d.fitRule + '</strong>, 권장 사이즈는 아래 기준 그대로 고르시면 됩니다. <span class="age-hint">나이를 입력하면 연령대별 톤까지 정확히 맞춰 드려요.</span>';
+
+    document.getElementById('diagCard').innerHTML =
+      '<div class="diag-metrics">' +
+        '<div><div class="m-label">체형 판정</div><div class="m-val ko accent">' + d.bodyType + '</div></div>' +
+        '<div><div class="m-label">BMI 지수</div><div class="m-val">' + d.bmi + '</div></div>' +
+        '<div><div class="m-label">신장 구간</div><div class="m-val ko">' + d.heightTag + '</div></div>' +
+      '</div>' +
+      '<p class="diag-text">' + diagMain + '</p>' +
+      '<div class="size-pills">' +
+        '<span class="size-pill">권장 상의 ' + d.topSize + '</span>' +
+        '<span class="size-pill">권장 하의 ' + d.bottomSize + '</span>' +
+        '<span class="size-pill">' + d.outerLen + '</span>' +
+        '<span class="size-pill">' + d.pantsLen + '</span>' +
+      '</div>';
+
+    const allLooks = buildLooks(p, d);
+    const filtered = currentOcc === 'all' ? allLooks : allLooks.filter(function(l) { return l.occ === currentOcc; });
+    document.getElementById('occCountLabel').textContent = filtered.length + '개 추천';
+    document.getElementById('outfitGrid').innerHTML = filtered.map(renderLookCard).join('');
+    bindLookButtons(allLooks);
+
+    // Tips
+    const doList = [];
+    const noList = [];
+    if (p.gender === 'M' && p.height >= 184) {
+      doList.push('총장 넉넉한 롱버전 슬랙스(106~110cm)와 롱코트 활용');
+      noList.push('발목이 많이 드러나는 짧은 9부 기장이나 지나치게 타이트한 스키니');
+    } else if (p.height < 170) {
+      doList.push('상의를 살짝 짧게 잡거나 바지 안으로 넣어 하이웨이스트 비율 강조');
+      noList.push('엉덩이를 너무 길게 덮는 박시한 상의 + 과한 와이드 팬츠 조합');
+    } else {
+      doList.push('어깨선이 딱 맞고 품만 살짝 여유 있는 레귤러~세미오버 핏');
+      noList.push('광택이 강하거나 원단이 얇아 체형이 그대로 드러나는 소재');
+    }
+    if (!hasAge || p.age >= 38) {
+      doList.push('로고 없는 블랙·네이비·차콜·그레이 등 2~3색 이내 톤온톤');
+      noList.push('원색·형광 포인트나 과한 프린팅 티셔츠');
+    } else {
+      doList.push('기본 모노톤에 신발·가방·이너 중 한 곳만 가벼운 포인트');
+      noList.push('상·하의 모두 흐물거리는 오버핏으로 비율 무너뜨리기');
+    }
+
+    const tipsTitle = (hasAge ? p.age + '세 · ' : '') + p.height + 'cm 체크리스트';
+    document.getElementById('tipsCard').innerHTML =
+      '<h3>' + tipsTitle + '</h3>' +
+      doList.map(function(t) { return '<div class="tip-row"><span class="tip-tag do">추천</span>' + t + '</div>'; }).join('') +
+      noList.map(function(t) { return '<div class="tip-row"><span class="tip-tag no">피하기</span>' + t + '</div>'; }).join('') +
+      (hasAge ? '' : '<div class="tip-row"><span class="tip-tag tip">안내</span>나이를 입력하면 연령대별 추천·비추천 톤이 여기에 추가돼요.</div>');
+
+    // Share text
+    const agePrefix = hasAge ? p.age + '세 · ' : '';
+    document.getElementById('shareBox').innerHTML =
+      '<div style="font-size:11.5px; font-weight:800; color:var(--ink-3); margin-bottom:4px;">공유용 결과 요약 (길게 눌러 복사)</div>' +
+      '[핏코드 · FITCODE] ' + agePrefix + p.height + 'cm · ' + p.weight + 'kg (' + d.bodyType + ' / BMI ' + d.bmi + ')<br>' +
+      '추천 무드: ' + d.ageTone + ' · 권장 사이즈 상의 ' + d.topSize + ' / 하의 ' + d.bottomSize + '<br>' +
+      '핵심 핏: ' + d.fitRule;
+
+    // Guide tab
+    document.getElementById('guideContent').innerHTML =
+      '<div class="diag-card">' +
+        '<p class="diag-text" style="margin-bottom:12px;"><strong>' + d.heightTag + ' · ' + d.bodyType + '</strong> 기준 쇼핑몰에서 상세 사이즈표 볼 때 체크할 숫자예요.</p>' +
+        '<div class="item-list">' +
+          '<li><span class="item-part" style="width:88px;">상의 사이즈</span><span class="item-val">' + d.topSize + '</span></li>' +
+          '<li><span class="item-part" style="width:88px;">하의 허리</span><span class="item-val">' + d.bottomSize + '</span></li>' +
+          '<li><span class="item-part" style="width:88px;">바지 총장</span><span class="item-val">' + d.pantsLen + '</span></li>' +
+          '<li><span class="item-part" style="width:88px;">아우터 기장</span><span class="item-val">' + d.outerLen + '</span></li>' +
+          '<li><span class="item-part" style="width:88px;">추천 실루엣</span><span class="item-val">' + d.fitRule + '</span></li>' +
+        '</div>' +
+      '</div>' +
+      '<div class="tips-card">' +
+        '<h3>온라인 쇼핑 실패 줄이는 3가지</h3>' +
+        '<div class="tip-row"><span class="tip-tag do">1</span>내 바지 총장·가슴둘레를 줄자로 재서 쇼핑몰 상세 사이즈표의 실측치와 비교하기</div>' +
+        '<div class="tip-row"><span class="tip-tag do">2</span>키가 크면 총장이 명시된 롱 기장을 우선 보고, 모델 키와 착용 사이즈 함께 확인하기</div>' +
+        '<div class="tip-row"><span class="tip-tag do">3</span>색상은 2~3색 톤온톤 안에서 고르고, 받은 뒤 7일 내 무료 반품이 가능한지 미리 확인하기</div>' +
+      '</div>';
+
+    applyDisclosure();
+    renderSaved(allLooks);
+  }
+
+  function shopLinkHtml(retailer, look, label) {
+    const t = shopTarget(retailer, look);
+    const rel = t.affiliate ? 'sponsored noopener noreferrer' : 'noopener noreferrer';
+    return '<a class="btn-shop ' + retailer + '" href="' + t.url + '" target="_blank" rel="' + rel + '"' +
+      (t.affiliate ? ' data-affiliate="1"' : '') + ' aria-label="' + label + '">' + label + '</a>';
+  }
+
+  function renderLookCard(look) {
+    const saved = isSaved(look.id);
+    return '' +
+      '<article class="look-card">' +
+        '<div class="look-visual">' +
+          makeSvg(look.outerColor, look.topColor, look.pantsColor, look.shoeColor, look.hasOuter) +
+          '<div class="look-visual-info">' +
+            '<span class="look-badge">' + look.badge + '</span>' +
+            '<h3 class="look-title">' + look.title + '</h3>' +
+            '<p class="look-sub">' + look.sub + '</p>' +
+            '<div class="swatch-row">' +
+              look.colors.map(function(c) { return '<span class="swatch" style="background:' + c + ';"></span>'; }).join('') +
+              '<span class="swatch-label">' + look.colorLabel + '</span>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="look-body">' +
+          '<ul class="item-list">' +
+            Object.entries(look.items).map(function(kv) { return '<li><span class="item-part">' + kv[0] + '</span><span class="item-val">' + kv[1] + '</span></li>'; }).join('') +
+          '</ul>' +
+          '<div class="why-box"><strong>추천 이유</strong> ' + look.why + '</div>' +
+          '<div class="look-actions">' +
+            '<button class="btn-save ' + (saved ? 'saved' : '') + '" data-save="' + look.id + '" type="button">' + (saved ? '저장됨' : '저장') + '</button>' +
+            shopLinkHtml('musinsa', look, '무신사 찾기') +
+            shopLinkHtml('coupang', look, '쿠팡 찾기') +
+          '</div>' +
+        '</div>' +
+      '</article>';
+  }
+
+  function bindLookButtons(allLooks) {
+    document.querySelectorAll('[data-save]').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        const nowSaved = toggleSaved(btn.dataset.save);
+        btn.classList.toggle('saved', nowSaved);
+        btn.textContent = nowSaved ? '저장됨' : '저장';
+        renderSaved(allLooks);
+        toast(nowSaved ? '코디를 저장함에 담았어요' : '저장을 해제했어요');
+      });
+    });
+  }
+
+  function renderSaved(allLooks) {
+    const saved = allLooks.filter(function(l) { return isSaved(l.id); });
+    document.getElementById('savedCountLabel').textContent = saved.length + '개';
+    const grid = document.getElementById('savedGrid');
+    if (!saved.length) {
+      grid.innerHTML = '<div class="empty">아직 저장한 코디가 없어요.<br>마음에 드는 코디의 <strong>저장</strong> 버튼을 눌러 모아 두세요!</div>';
+      return;
+    }
+    grid.innerHTML = '<div class="outfit-grid">' + saved.map(renderLookCard).join('') + '</div>';
+    grid.querySelectorAll('[data-save]').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        toggleSaved(btn.dataset.save);
+        render();
+        toast('저장을 해제했어요');
+      });
+    });
+  }
+
+  /* ───────────────────────── 이벤트 ───────────────────────── */
+  document.querySelectorAll('.gender-btn').forEach(function(btn) {
+    btn.classList.toggle('active', btn.dataset.g === currentProfile.gender);
+    btn.addEventListener('click', function() {
+      currentProfile.gender = btn.dataset.g;
+      document.querySelectorAll('.gender-btn').forEach(function(b) { b.classList.toggle('active', b === btn); });
+      saveProfile(currentProfile);
+      render();
+    });
+  });
+
+  document.getElementById('inAge').value = currentProfile.age === null ? '' : currentProfile.age;
+  document.getElementById('inHeight').value = currentProfile.height;
+  document.getElementById('inWeight').value = currentProfile.weight;
+
+  document.getElementById('calcBtn').addEventListener('click', function() {
+    const ageRaw = document.getElementById('inAge').value.trim();
+    let age = null;
+    if (ageRaw !== '') {
+      const parsedAge = parseInt(ageRaw, 10);
+      if (Number.isFinite(parsedAge) && parsedAge > 0) age = Math.max(15, Math.min(85, parsedAge));
+    }
+    const height = Math.max(140, Math.min(215, parseInt(document.getElementById('inHeight').value, 10) || DEFAULTS.height || 190));
+    const weight = Math.max(35, Math.min(150, parseInt(document.getElementById('inWeight').value, 10) || DEFAULTS.weight || 85));
+    currentProfile = Object.assign({}, currentProfile, { age: age, height: height, weight: weight });
+    document.getElementById('inAge').value = age === null ? '' : age;
+    document.getElementById('inHeight').value = height;
+    document.getElementById('inWeight').value = weight;
+    saveProfile(currentProfile);
+    render();
+    toast(age === null ? '나이 없이도 핏·사이즈로 코디를 맞췄어요' : '스펙에 맞는 코디로 새로 맞췄어요');
+  });
+
+  document.getElementById('occStrip').querySelectorAll('.occ-chip').forEach(function(ch) {
+    ch.addEventListener('click', function() {
+      currentOcc = ch.dataset.occ;
+      document.getElementById('occStrip').querySelectorAll('.occ-chip').forEach(function(x) { x.classList.toggle('active', x === ch); });
+      render();
+    });
+  });
+
+  document.querySelectorAll('.tab-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      const t = btn.dataset.tab;
+      document.querySelectorAll('main section').forEach(function(s) { s.classList.add('hidden'); });
+      document.getElementById('tab-' + t).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.toggle('active', b === btn); });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
+  const copyBtn = document.getElementById('copyLinkBtn');
+  if (copyBtn) {
+    copyBtn.addEventListener('click', function() {
+      const url = location.href.split('#')[0];
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function() { toast('페이지 링크를 복사했어요'); })
+          .catch(function() { toast('주소창의 링크를 길게 눌러 복사해 주세요'); });
+      } else {
+        toast('주소창의 링크를 길게 눌러 복사해 주세요');
+      }
+    });
+  }
+
+  applyDisclosure();
+  render();
+})();
+</script>
+</body>
+</html>
