@@ -767,6 +767,16 @@
   .celeb-foot { margin: 10px 0 0; font-size: 13.5px; color: var(--ink-3); line-height: 1.65; }
   .celeb-notice { margin: 8px 0 0; font-size: 14px; font-weight: 700; color: var(--ink); line-height: 1.55; }
   .celeb-notice button { margin-left: 8px; color: var(--accent); }
+
+  .quick-edit{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 14px}
+  .quick-edit strong{font-size:15px}
+  .quick-edit .qe-g{display:flex;gap:6px}
+  .quick-edit button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-weight:800;cursor:pointer}
+  .quick-edit button.active{background:#141414;color:#fff}
+  .quick-edit label{font-size:13px;font-weight:700;color:var(--ink-2)}
+  .quick-edit input{width:72px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 8px;font-size:16px;font-weight:700}
+  .ai-look-spec{position:absolute;left:10px;top:10px;background:#141414;color:#fff;font-size:13px;font-weight:800;padding:6px 10px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+  .ai-look img{transition:transform .25s ease}
 </style>
 </head>
 <body>
@@ -823,6 +833,14 @@
 
   <main class="r-main">
     <!-- MAJORFIT_SEGMENT_V14: AI 착장 사진 + 실제 상품 출처 표시 + 구매 연결 -->
+    <div class="quick-edit" id="quickEdit" aria-label="성별 나이 키 몸무게 바로 바꾸기">
+      <strong>바로 바꿔보기</strong>
+      <span class="qe-g"><button type="button" data-qg="M">남</button><button type="button" data-qg="F">여</button></span>
+      <label>나이 <input type="number" id="qAge" inputmode="numeric" min="0" max="99"></label>
+      <label>키 <input type="number" id="qHeight" inputmode="numeric" min="100" max="199"></label>
+      <label>몸무게 <input type="number" id="qWeight" inputmode="numeric" min="10" max="180"></label>
+      <span style="font-size:13px;color:var(--ink-3)">바꾸면 사진·상품·체형이 바로 달라져요</span>
+    </div>
     <section class="hero-try" id="heroTry" aria-label="내 체형 착장 코디와 추천 상품"></section>
 
     <section class="summary" aria-label="체형 요약">
@@ -1875,10 +1893,8 @@
     const age = ageKnown ? p.age : 30;
     if (age < 15) return s + '_20s';                 // 키즈 → 가장 가까운 20대 사진
     if (age >= 70) return s + '_50s';                // 시니어 → 가장 가까운 50대 사진
-    const bmi = p.weight / Math.pow(p.height / 100, 2);
-    if (bmi >= 25) return s + '_body-heavy';         // 풍채 체형 전용 사진
-    if (p.gender === 'F' ? p.height >= 173 : p.height >= 186) return s + '_height-tall';
-    if (p.height < 150) return s + '_height-petite';
+    // 체형·키는 사진 파일이 아니라 비율 변환(scaleX/scaleY)+스펙 배지로 반영한다.
+    // (풍채/장신 전용 파일이 나이대 사진을 덮어 나이·성별 변경이 안 보이던 문제 수정 V16)
     if (age < 25) return s + '_20s';
     if (age < 40) return s + '_30s';
     if (age < 50) return s + '_40s';
@@ -2386,7 +2402,7 @@
       .catch(function() {});
   }
 
-  /* ───────── MAJORFIT_SEGMENT_V15: 성별 × 나이 5세 × 키 5cm 구간(trends.json v2) ───────── */
+  /* ───────── MAJORFIT_SEGMENT_V16: 성별 × 나이 5세 × 키 5cm 구간(trends.json v2) ───────── */
   var BUCKET_HEX = {
     '블랙': '#151517', '차콜': '#2f3136', '차콜그레이': '#4a4c52', '다크네이비': '#1c2433', '네이비': '#1e2738',
     '아이보리': '#f1ece2', '크림': '#ede6d9', '화이트': '#f5f3ee', '베이지': '#d9cbb8', '캐멀': '#b58a5f',
@@ -3128,7 +3144,7 @@ function decadeBonus(x, p) {
       if (tierKey === 'premium') sc += Math.min(120, total / 8000);
       // 스펙이 바뀌면 같은 예산 안에서도 큐레이션이 갈린다.
       const key = [p.gender, p.age || 0, p.height, p.weight, look.occ, tierKey].join('|') + '|' + names.join('|');
-      sc += specHash(key) % 19;
+      sc += specHash(key) % 61;
       const cand = { sc: sc, total: total, picks: idx.map(function(v,i){ return candLists[i][v].x; }) };
       if (!best || sc > best.sc) best = cand;
       if (total >= tier.min && total <= tier.max && (!bestInRange || sc > bestInRange.sc)) bestInRange = cand;
@@ -3230,8 +3246,13 @@ function decadeBonus(x, p) {
     }).join('');
     const ai = aiLookFor(p, look.occ);
     const heroImgBase = lookImageBase(look, activeSeason());
+    const bmiNow = p.weight / Math.pow(p.height / 100, 2);
+    const scaleX = Math.max(0.82, Math.min(1.22, 0.82 + (bmiNow - 17) * 0.028));
+    const scaleY = Math.max(0.9, Math.min(1.08, 0.9 + (p.height - 150) * 0.0036));
+    const specBadge = (p.gender === 'F' ? '여성' : '남성') + (p.age !== null && p.age !== undefined ? ' · ' + p.age + '세' : '') + ' · ' + p.height + 'cm · ' + p.weight + 'kg · ' + d.bodyType;
     const zones =
-      '<div class="ai-look" id="aiLookBox"><img id="aiLookImg" src="' + heroImgBase + '.webp" data-fallback="' + heroImgBase + '.jpg" data-look-img="' + heroImgBase + '" alt="' + escHtml(look.title) + ' AI 생성 착장 참고 이미지">' +
+      '<div class="ai-look" id="aiLookBox"><img id="aiLookImg" style="transform:scaleX(' + scaleX.toFixed(3) + ') scaleY(' + scaleY.toFixed(3) + ')" src="' + heroImgBase + '.webp" data-fallback="' + heroImgBase + '.jpg" data-look-img="' + heroImgBase + '" alt="' + escHtml(look.title) + ' AI 생성 착장 참고 이미지">' +
+      '<span class="ai-look-spec">' + escHtml(specBadge) + '</span>' +
       '<span class="ai-look-badge">AI 생성 참고 이미지</span>' +
        '<span class="ai-look-tag">' + escHtml(seasonKo + ' · ' + ageLookLabel(p) + ' · ' + look.badge) + '</span>' +
        '<span class="ai-look-age">' + escHtml(ageLookLabel(p)) + '</span></div>' +
@@ -3311,8 +3332,28 @@ function decadeBonus(x, p) {
     }
   }
 
+  function syncQuickEdit() {
+    const p = currentProfile;
+    document.querySelectorAll('[data-qg]').forEach(function(b){ b.classList.toggle('active', b.dataset.qg === p.gender); });
+    const qa=document.getElementById('qAge'), qh=document.getElementById('qHeight'), qw=document.getElementById('qWeight');
+    if (qa && document.activeElement !== qa) qa.value = (p.age===null||p.age===undefined)?'':p.age;
+    if (qh && document.activeElement !== qh) qh.value = p.height||'';
+    if (qw && document.activeElement !== qw) qw.value = p.weight||'';
+  }
+  function applyQuickEdit() {
+    const qa=document.getElementById('qAge'), qh=document.getElementById('qHeight'), qw=document.getElementById('qWeight');
+    const h=parseInt(qh.value,10), w=parseInt(qw.value,10);
+    if (!Number.isFinite(h) || !Number.isFinite(w)) return;
+    const a=parseInt(qa.value,10);
+    currentProfile = Object.assign({}, currentProfile, {
+      age: Number.isFinite(a) ? Math.max(0,Math.min(99,a)) : null,
+      height: Math.max(100,Math.min(199,h)), weight: Math.max(10,Math.min(180,w))
+    });
+    selectedCelebId = null; saveProfile(currentProfile); syncPortalInputs(); syncGenderButtons(); renderResult();
+  }
   function renderResult() {
     const p = currentProfile;
+    syncQuickEdit();
     if (!hasResult || !hasSpec(p)) return;
     const d = analyze(p);
     const ev = d.evidence;
@@ -3402,9 +3443,7 @@ function decadeBonus(x, p) {
     hasResult = false;
     selectedCelebId = null;
     currentOcc = 'all';
-    document.getElementById('inAge').value = '';
-    document.getElementById('inHeight').value = '';
-    document.getElementById('inWeight').value = '';
+    syncPortalInputs(); // 입력값 유지: 한 가지만 바꿔도 바로 재계산되게 (V16)
     if (location.search) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} }
     showView('portal');
     window.scrollTo(0, 0);
@@ -4104,11 +4143,18 @@ function decadeBonus(x, p) {
   /* ───────────────────────── PWA Service Worker ───────────────────────── */
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
     window.addEventListener('load', function() {
-      navigator.serviceWorker.register('./sw.js').catch(function() {});
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function(r){ if (r && r.update) r.update(); }).catch(function() {});
     });
   }
 
   /* ───────────────────────── 초기화 ───────────────────────── */
+  document.querySelectorAll('[data-qg]').forEach(function(b){
+    b.addEventListener('click', function(){ currentProfile.gender=b.dataset.qg; selectedCelebId=null; saveProfile(currentProfile); syncGenderButtons(); buildLovedBottomOptions(); if (hasResult) renderResult(); });
+  });
+  ['qAge','qHeight','qWeight'].forEach(function(id){
+    const el=document.getElementById(id);
+    if (el) { el.addEventListener('input', applyQuickEdit); el.addEventListener('change', applyQuickEdit); }
+  });
   buildLovedBottomOptions();
   bindCelebEvents();
   syncGenderButtons();
