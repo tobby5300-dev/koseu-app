@@ -809,6 +809,8 @@
   .input-key-bar .ik-label{opacity:.72;font-weight:800}
   .input-key-bar .ik-key{margin-left:auto;background:rgba(255,255,255,.16);border-radius:999px;padding:2px 9px;font-variant-numeric:tabular-nums;white-space:nowrap}
   .input-key-bar.ik-flash{animation:ikFlash .55s ease}
+  .input-key-bar .ik-updated{background:#ff5a3c;color:#fff;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800;white-space:nowrap}
+  .input-key-bar .ik-updated.hidden{display:none}
   .input-key-bar .ik-ver{opacity:.72;font-size:12px;font-weight:700;white-space:nowrap}
   .input-key-bar .ik-reload{min-height:36px;padding:0 12px;border:1px solid rgba(255,255,255,.45);border-radius:999px;background:transparent;color:#fff;font-size:12px;font-weight:800;cursor:pointer}
   @keyframes ikFlash{0%{background:#ff5a3c}100%{background:#141414}}
@@ -832,7 +834,7 @@
   <div class="portal-box">
     <p class="portal-greet">오늘의 무드,<br>정해드릴게요</p>
     <div class="portal-greet-rule"></div>
-    <p class="portal-update">트렌드 반영일 2026-12-26 · 데이터 확인일 기준 큐레이션 · 매일 새벽 3시 자동 갱신은 검증 전 · 버전 2026-12-26 round1</p>
+    <p class="portal-update">트렌드 반영일 2026-12-26 · 데이터 확인일 기준 큐레이션 · 매일 새벽 3시 자동 갱신은 검증 전 · 버전 2026-12-26 round2</p>
     <p class="portal-greet-sub">나이·키·몸무게만 알려주세요. 딱 맞는 코디로 골라드릴게요.</p>
     <div class="portal-gender" id="genderToggle" role="group" aria-label="성별 선택">
       <button class="gender-btn active" data-g="M" type="button" aria-label="남성">남</button>
@@ -900,7 +902,7 @@
       <label>몸무게 <input type="number" id="qWeight" inputmode="numeric" min="1" max="180" step="1"></label>
       <span style="font-size:13px;color:var(--ink-3)">바꾸면 사진·상품·체형이 바로 달라져요</span>
     </div>
-    <div class="input-key-bar" id="inputKeyBar" role="status" aria-live="polite"><span class="ik-label">현재 입력</span><span id="inputKeyText">입력하면 여기에 표시돼요</span><span class="ik-key" id="inputKeyCode"></span><span class="ik-ver" id="appVersion"></span><button type="button" class="ik-reload" id="forceReloadBtn">최신으로 새로고침</button></div>
+    <div class="input-key-bar" id="inputKeyBar" role="status" aria-live="polite"><span class="ik-label">현재 입력</span><span id="inputKeyText">입력하면 여기에 표시돼요</span><span class="ik-updated hidden" id="inputUpdated">업데이트됨</span><span class="ik-key" id="inputKeyCode"></span><span class="ik-ver" id="appVersion"></span><button type="button" class="ik-reload" id="forceReloadBtn">최신으로 새로고침</button></div>
     <section class="hero-try" id="heroTry" aria-label="내 체형 착장 코디와 추천 상품"></section>
 
     <section class="summary" aria-label="체형 요약">
@@ -1123,8 +1125,8 @@
   const DEFAULTS = Object.assign({ gender: 'M', age: '', height: '', weight: '', season: 'auto', taste: 'minimal', budgetTier: 'auto' }, CFG.defaults || {});
   const STORE_PROFILE = 'fitcode_profile_v2';
   /* GEMINI_REVIEW_V29: 데이터 파일 캐시 무력화용 버전 쿼리. 데이터 갱신 배포 때 이 값만 올린다. */
-  const DATA_VERSION = '2026-12-26-ui1';
-  const APP_VERSION = '2026-12-26 · round1';
+  const DATA_VERSION = '2026-12-26-round2';
+  const APP_VERSION = '2026-12-26 · round2';
   const STORE_WARDROBE = 'fitcode_wardrobe_v1';
 
   const SEASONS = ['spring', 'summer', 'fall', 'winter'];
@@ -3448,7 +3450,7 @@ function decadeBonus(x, p) {
     const overlay = document.getElementById('buyOverlay');
     const sheet = document.getElementById('buySheet');
     sheet.innerHTML =
-      '<img src="'+escHtml(x.img)+'" alt="'+escHtml(x.brand+' '+x.name)+'" decoding="async">' +
+      '<img src="'+escHtml(x.img)+'" alt="'+escHtml(x.brand+' '+x.name)+'" decoding="async" referrerpolicy="no-referrer">' +
       '<p class="buy-q">'+'이 상품은 '+escHtml(x.site)+'에서 만나보실 수 있습니다. 연결해 드릴까요?</p>' +
       '<p class="buy-meta"><span class="'+srcClass(x.site)+'">'+escHtml(x.site)+'</span> '+escHtml(x.brand)+'<br>'+escHtml(x.name)+'<br><strong>'+won(x.price)+'</strong> ('+fmtDateSafe(REAL_CHECKED)+' 확인 가격 · 변동 가능) · 배송비 '+(x.shippingFee!==undefined&&x.shippingFee!==null?won(x.shippingFee):'미확인')+' · 색상 '+escHtml(x.color)+'<br>공식 연동이 아닌 수동 확인 큐레이션 정보입니다.</p>' +
       '<div class="buy-size">참고 사이즈입니다. 신체 치수만으로 착용감·사이즈가 확정되지 않습니다<br><b>'+escHtml(sizeLabel)+'</b><br>결제창에 정보를 대신 입력해 드리지는 못합니다. 사이트에서 위 사이즈를 선택해 주세요.</div>' +
@@ -3467,6 +3469,14 @@ function decadeBonus(x, p) {
   }
   function closeBuy(){ document.getElementById('buyOverlay').classList.remove('show'); }
 
+  /* ROUND2(제미나이2 의견): 합계가 예산 범위에서 얼마나 여유/초과인지 금액으로 보여 준다. */
+  function budgetGapText(total, tier) {
+    if (!tier || tier.key === 'auto') return ' · 전체 가격대에서 골랐어요.';
+    if (total < tier.min) return ' · 예산 하한보다 ' + won(tier.min - total) + ' 낮아요.';
+    if (Number.isFinite(tier.max) && total > tier.max) return ' · 예산 상한보다 ' + won(total - tier.max) + ' 높아요.';
+    if (Number.isFinite(tier.max)) return ' · 예산 상한까지 ' + won(tier.max - total) + ' 여유 있어요.';
+    return ' · 예산 범위 안에 맞춰 골랐어요.';
+  }
   function renderHero(p, d, ev, allLooks) {
     const box = document.getElementById('heroTry');
     if (!box) return;
@@ -3563,8 +3573,8 @@ function decadeBonus(x, p) {
       '<div class="hero-advice"><h3>이 코디, 왜 어울릴까요?</h3>' + advice + '</div>' +
       '<div class="hero-occ" role="group" aria-label="무드 선택">' + chips + '</div>' +
       '<p class="hero-occ-desc">' + escHtml(OCC_KO[look.occ] || '') + ' — ' + escHtml(OCC_DESC[look.occ] || '') + '</p>' +
-      '<div class="hero-total">한 벌 합계 <strong>'+won(total)+'</strong> · 예산 '+alloc.tier.label+' '+alloc.tier.range+(budgetInRange?' · 범위 안에 맞춰 골랐어요.':' · 범위에서 가장 가까운 구성이에요.')+'</div>' + candHtml +
-      '<p class="hero-note">실시간 쇼핑몰 연동이 아닙니다. 테무·알리익스프레스·네이버쇼핑·쿠팡·무신사는 공식 데이터 연동 자격이 확인되지 않아 <strong>미연동</strong> 상태이며, 표시 상품은 확인 시점에 수동으로 확인한 큐레이션 정보입니다. 판매량·판매순을 확인할 수 없어 가장 잘 팔리는 상품이라고 표시하지 않습니다. 정렬 기준은 예산·스펙 적합도와 확인된 상품 정보입니다. 마지막 데이터 확인: '+fmtDateSafe(REAL_CHECKED)+' · 매일 새벽 3시 자동 갱신은 아직 실제 실행이 검증되지 않아 완료로 표시하지 않습니다. 가격은 변동될 수 있어요.</p>' +
+      '<div class="hero-total">한 벌 합계 <strong>'+won(total)+'</strong> · 예산 '+alloc.tier.label+' '+alloc.tier.range+budgetGapText(total, alloc.tier)+(budgetInRange?'':' 범위에서 가장 가까운 구성이에요.')+'</div>' + candHtml +
+      '<p class="hero-note">실시간 쇼핑몰 연동이 아닙니다. 테무·알리익스프레스·네이버쇼핑·쿠팡·무신사는 공식 데이터 연동 자격이 확인되지 않아 <strong>미연동</strong> 상태이며, 표시 상품은 확인 시점에 수동으로 확인한 큐레이션 정보입니다. 판매량·판매순을 확인할 수 없어 가장 잘 팔리는 상품이라고 표시하지 않습니다. 정렬 기준은 예산·스펙 적합도와 확인된 상품 정보입니다. 마지막 데이터 확인: '+fmtDateSafe(REAL_CHECKED)+' · 매일 새벽 3시 자동 갱신은 아직 실제 실행이 검증되지 않아 완료로 표시하지 않습니다. 표시 가격은 확인일 기준이며 실시간 가격·재고를 보증하지 않으니, 구매 전 판매처에서 가격과 재고를 확인해 주세요.</p>' +
       '</div>';
     box.querySelectorAll('[data-hero-occ]').forEach(function(btn) {
       btn.addEventListener('click', function() { heroOcc = btn.dataset.heroOcc; lastSpecDim = ''; renderResult(); });
@@ -3671,16 +3681,31 @@ function decadeBonus(x, p) {
   }
   function inputKeyText(p) {
     const tier = BUDGET_TIERS[p.budgetTier || 'auto'];
-    const budgetText = (!p.budgetTier || p.budgetTier === 'auto') ? '예산 선택 안 함' : tier.label + ' ' + tier.range;
+    const budgetText = (!p.budgetTier || p.budgetTier === 'auto') ? '예산 선택 안 함(전체 가격대)' : tier.label + ' ' + tier.range;
     const occText = currentOcc === 'all' ? (OCC_KO[heroOcc] || '데일리 무드') : (SITUATION_KO[currentOcc] || currentOcc);
     return GENDER_KO[p.gender] + ' · ' + (p.age === null || p.age === undefined ? '나이 선택 안 함' : p.age + '세') +
       ' · ' + p.height + 'cm · ' + p.weight + 'kg · ' + budgetText + ' · ' + occText;
   }
-  let _rendering=false, _renderQueued=false;
-  function renderResult() {
+  let _rendering=false, _renderQueued=false, _renderScheduled=false, _renderRaf=null;
+  function renderResultNowGuarded() {
     if (_rendering) { _renderQueued=true; return; }
     _rendering=true;
-    try { renderResultNow(); } finally { _rendering=false; if (_renderQueued) { _renderQueued=false; renderResult(); } }
+    try { renderResultNow(); } finally { _rendering=false; if (_renderQueued) { _renderQueued=false; renderResultNowGuarded(); } }
+  }
+  /* ROUND2(Groq 의견): 칩을 빠르게 연달아 눌러도 한 프레임에 한 번만 전체 재렌더한다(다운 버그 재발 방지).
+     첫 진입·계산 버튼은 immediate로 즉시 그린다. */
+  function renderResult(immediate) {
+    if (immediate) {
+      if (_renderRaf !== null && window.cancelAnimationFrame) cancelAnimationFrame(_renderRaf);
+      _renderRaf = null; _renderScheduled = false;
+      renderResultNowGuarded();
+      return;
+    }
+    if (_renderScheduled) return;
+    _renderScheduled = true;
+    const run = function() { _renderScheduled = false; _renderRaf = null; renderResultNowGuarded(); };
+    if (window.requestAnimationFrame) _renderRaf = requestAnimationFrame(run);
+    else setTimeout(run, 16);
   }
   function renderResultNow() {
     const p = currentProfile;
@@ -3713,7 +3738,10 @@ function decadeBonus(x, p) {
           } catch (e) { location.reload(); }
         });
       }
-      if (_ikChanged) { _bar.classList.remove('ik-flash'); void _bar.offsetWidth; _bar.classList.add('ik-flash'); }
+      if (_ikChanged) { _bar.classList.remove('ik-flash'); void _bar.offsetWidth; _bar.classList.add('ik-flash');
+        const _upd = document.getElementById('inputUpdated');
+        if (_upd) { _upd.classList.remove('hidden'); if (_upd._hideTimer) clearTimeout(_upd._hideTimer);
+          _upd._hideTimer = setTimeout(function(){ _upd.classList.add('hidden'); }, 1600); } }
     }
     const d = analyze(p);
     const ev = d.evidence;
@@ -3964,7 +3992,7 @@ function decadeBonus(x, p) {
     syncGenderButtons();
     hasResult = true;
     showView('result');
-    renderResult();
+    renderResult(true);
     window.scrollTo(0, 0);
     updatePwaUI();
     return true;
@@ -4343,7 +4371,7 @@ function decadeBonus(x, p) {
     hasResult = true;
     heroOcc = 'daily';
     showView('result');
-    renderResult();
+    renderResult(true);
     const hero = document.getElementById('heroTry');
     if (hero) hero.scrollIntoView({ behavior: 'smooth', block: 'start' }); else window.scrollTo(0, 0);
     updatePwaUI();
