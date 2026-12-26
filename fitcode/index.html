@@ -464,6 +464,12 @@
 
   /* MAJORFIT_SEGMENT_V14 AI 착장 사진+실상품 */
   .hero-try{margin:4px 0 18px}
+  /* UI1: 예전 입력창 복구 + 사진 먼저, 설명 나중 */
+  .portal-input-wrap input{min-height:52px}
+  .cta-btn{position:sticky;bottom:12px;z-index:5}
+  .hero-photos-first{margin-bottom:16px}
+  .hero-explain{margin-top:4px}
+
   .hero-kicker{font-size:13px;font-weight:800;letter-spacing:.04em;color:var(--ink-3);margin:0 0 4px}
   .hero-title{font-size:26px;line-height:1.25;margin:0 0 6px}
   .hero-sub{font-size:15px;color:var(--ink-2);line-height:1.6;margin:0}
@@ -825,8 +831,8 @@
   <div class="portal-box">
     <p class="portal-greet">오늘의 무드,<br>정해드릴게요</p>
     <div class="portal-greet-rule"></div>
-    <p class="portal-update">트렌드 반영일 2026-12-26 · 데이터 확인일 기준 큐레이션 · 매일 새벽 3시 자동 갱신은 검증 전 · 버전 2026-12-26 daily1</p>
-    <p class="portal-greet-sub">키·몸무게만 알려주세요. 나이와 예산은 선택이에요.</p>
+    <p class="portal-update">트렌드 반영일 2026-12-26 · 데이터 확인일 기준 큐레이션 · 매일 새벽 3시 자동 갱신은 검증 전 · 버전 2026-12-26 ui1</p>
+    <p class="portal-greet-sub">나이·키·몸무게만 알려주세요. 딱 맞는 코디로 골라드릴게요.</p>
     <div class="portal-gender" id="genderToggle" role="group" aria-label="성별 선택">
       <button class="gender-btn active" data-g="M" type="button" aria-label="남성">남</button>
       <button class="gender-btn" data-g="F" type="button" aria-label="여성">여</button>
@@ -856,17 +862,6 @@
       </div>
     </div>
     <p class="input-error" id="inAgeError" role="alert"></p><p class="input-error" id="inHeightError" role="alert"></p><p class="input-error" id="inWeightError" role="alert"></p>
-    <div class="portal-budget" role="group" aria-label="예산 선택 (선택 사항)">
-      <p class="portal-budget-label">예산 <span class="opt">(선택 · 안 골라도 추천해 드려요)</span></p>
-      <div class="portal-budget-chips" id="portalBudgetChips">
-        <button class="pb-chip active" data-tier="auto" type="button">선택 안 함</button>
-        <button class="pb-chip" data-tier="low" type="button">에센셜<span>22만 이하</span><span class="pb-desc">꼭 필요한 것만 스마트하게</span></button>
-        <button class="pb-chip" data-tier="basic" type="button">시그니처<span>22~32만</span><span class="pb-desc">매일 입기 좋은 대표 코디</span></button>
-        <button class="pb-chip" data-tier="solid" type="button">프리미엄<span>32~45만</span><span class="pb-desc">소재와 완성도를 높인 선택</span></button>
-        <button class="pb-chip" data-tier="premium" type="button">럭셔리<span>45만 이상</span><span class="pb-desc">가장 좋은 소재와 브랜드</span></button>
-      </div>
-      <p class="portal-budget-desc" id="portalBudgetDesc"></p>
-    </div>
     <button class="cta-btn" id="calcBtn" type="button">내 코디 보러 가기</button>
     <a class="portal-line" href="privacy.html">회원 가입 없이 바로 보실 수 있습니다 · 나이·키·몸무게는 저장하지 않으며, 취향 설정만 기기에 저장됩니다 · 삭제는 개인정보 안내 참고</a>
   </div>
@@ -1115,8 +1110,8 @@
   const DEFAULTS = Object.assign({ gender: 'M', age: '', height: '', weight: '', season: 'auto', taste: 'minimal', budgetTier: 'auto' }, CFG.defaults || {});
   const STORE_PROFILE = 'fitcode_profile_v2';
   /* GEMINI_REVIEW_V29: 데이터 파일 캐시 무력화용 버전 쿼리. 데이터 갱신 배포 때 이 값만 올린다. */
-  const DATA_VERSION = '2026-12-26-daily1';
-  const APP_VERSION = '2026-12-26 · daily1';
+  const DATA_VERSION = '2026-12-26-ui1';
+  const APP_VERSION = '2026-12-26 · ui1';
   const STORE_WARDROBE = 'fitcode_wardrobe_v1';
 
   const SEASONS = ['spring', 'summer', 'fall', 'winter'];
@@ -3514,19 +3509,21 @@ function decadeBonus(x, p) {
     const advice = adviceLines.slice(0,2).map(function(l){ return '<p>'+l+'</p>'; }).join('') +
       (adviceLines.length>2 ? '<details><summary>왜 어울리는지 더 보기</summary>' + adviceLines.slice(2).map(function(l){ return '<p>'+l+'</p>'; }).join('') + '</details>' : '');
     box.innerHTML =
+      '<div class="hero-grid hero-photos-first">' +
+        '<div class="hero-figure">' + zones +
+          '<div class="hero-fig-cap">' + escHtml(ageLookLabel(p, look.occ)) + ' 착장의 AI 참고 이미지예요. 나이·키·몸무게·예산을 바꾸면 사진과 비율이 함께 달라집니다. 실제 상품은 옆 카드에서 확인하세요.</div>' +
+        '</div>' +
+        '<div><div class="hero-products">' + cards + '</div></div>' +
+      '</div>' +
+      '<div class="hero-explain">' +
       '<div class="hero-head"><p class="hero-kicker">오늘의 코디 · ' + seasonKo + '</p>' +
       '<h2 class="hero-title">' + look.title + '</h2>' +
-      '<p class="hero-sub">' + p.height + 'cm · ' + p.weight + 'kg · ' + d.bodyType + ' (BMI ' + d.bmi + ') 기준으로 준비했습니다. 실제 선택 상품 색상은 ' + pickedColors + ' 조합입니다. 아래 아이템을 누르시면 상품을 만나보실 수 있는 곳으로 안내해 드리겠습니다.</p></div>' +
+      '<p class="hero-sub">' + p.height + 'cm · ' + p.weight + 'kg · ' + d.bodyType + ' (BMI ' + d.bmi + ') 기준으로 준비했습니다. 실제 선택 상품 색상은 ' + pickedColors + ' 조합입니다. 위 아이템을 누르시면 상품을 만나보실 수 있는 곳으로 안내해 드리겠습니다.</p></div>' +
       '<div class="hero-advice"><h3>이 코디, 왜 어울릴까요?</h3>' + advice + '</div>' +
       '<div class="hero-occ" role="group" aria-label="무드 선택">' + chips + '</div>' +
       '<p class="hero-occ-desc">' + escHtml(OCC_KO[look.occ] || '') + ' — ' + escHtml(OCC_DESC[look.occ] || '') + '</p>' +
-      '<div class="hero-grid">' +
-        '<div class="hero-figure">' + zones +
-          '<div class="hero-fig-cap">' + escHtml(ageLookLabel(p, look.occ)) + ' 착장의 AI 참고 이미지예요. 나이·키·몸무게·예산을 바꾸면 사진과 비율이 함께 달라집니다. 실제 상품은 아래 카드에서 확인하세요.</div>' +
-        '</div>' +
-        '<div><div class="hero-products">' + cards + '</div>' +
-        '<div class="hero-total">한 벌 합계 <strong>'+won(total)+'</strong> · 예산 '+alloc.tier.label+' '+alloc.tier.range+(budgetInRange?' · 범위 안에 맞춰 골랐어요.':' · 범위에서 가장 가까운 구성이에요.')+'</div>' + candHtml +
-        '<p class="hero-note">실시간 쇼핑몰 연동이 아닙니다. 테무·알리익스프레스·네이버쇼핑·쿠팡·무신사는 공식 데이터 연동 자격이 확인되지 않아 <strong>미연동</strong> 상태이며, 표시 상품은 확인 시점에 수동으로 확인한 큐레이션 정보입니다. 판매량·판매순을 확인할 수 없어 가장 잘 팔리는 상품이라고 표시하지 않습니다. 정렬 기준은 예산·스펙 적합도와 확인된 상품 정보입니다. 마지막 데이터 확인: '+fmtDateSafe(REAL_CHECKED)+' · 매일 새벽 3시 자동 갱신은 아직 실제 실행이 검증되지 않아 완료로 표시하지 않습니다. 가격은 변동될 수 있어요.</p></div>' +
+      '<div class="hero-total">한 벌 합계 <strong>'+won(total)+'</strong> · 예산 '+alloc.tier.label+' '+alloc.tier.range+(budgetInRange?' · 범위 안에 맞춰 골랐어요.':' · 범위에서 가장 가까운 구성이에요.')+'</div>' + candHtml +
+      '<p class="hero-note">실시간 쇼핑몰 연동이 아닙니다. 테무·알리익스프레스·네이버쇼핑·쿠팡·무신사는 공식 데이터 연동 자격이 확인되지 않아 <strong>미연동</strong> 상태이며, 표시 상품은 확인 시점에 수동으로 확인한 큐레이션 정보입니다. 판매량·판매순을 확인할 수 없어 가장 잘 팔리는 상품이라고 표시하지 않습니다. 정렬 기준은 예산·스펙 적합도와 확인된 상품 정보입니다. 마지막 데이터 확인: '+fmtDateSafe(REAL_CHECKED)+' · 매일 새벽 3시 자동 갱신은 아직 실제 실행이 검증되지 않아 완료로 표시하지 않습니다. 가격은 변동될 수 있어요.</p>' +
       '</div>';
     box.querySelectorAll('[data-hero-occ]').forEach(function(btn) {
       btn.addEventListener('click', function() { heroOcc = btn.dataset.heroOcc; lastSpecDim = ''; renderResult(); });
