@@ -1887,14 +1887,29 @@
      겨울은 나이대(20/30/40/50대) × 성별 × 상황별 사진을 쓰고, 풍채(BMI>=25)·장신·아담은 전용 사진으로 바꾼다.
      키즈(0~14세)는 가장 가까운 20대, 시니어(70세+)는 가장 가까운 50대 사진을 쓴다(라벨에 표시). */
   const AGE_LOOK_MISSING = { 'f_30s-date': 'f_30s-daily', 'f_40s-formal': 'f_40s-work', 'm_20s-date': 'm_20s-daily', 'm_40s-date': 'm_40s-daily' };
+  let lastSpecDim = ''; // 마지막으로 바꾼 항목(height/weight/age/gender) — 사진 우선순위를 그 항목에 맞춘다 (V19)
+  function ageFileOf(s, age) { return age < 25 ? s + '_20s' : age < 40 ? s + '_30s' : age < 50 ? s + '_40s' : s + '_50s'; }
   function ageLookBase(p) {
     const s = p.gender === 'F' ? 'f' : 'm';
     const ageKnown = p.age !== null && p.age !== undefined && Number.isFinite(p.age);
     const age = ageKnown ? p.age : 30;
     if (age < 15) return s + '_20s';                 // 키즈 → 가장 가까운 20대 사진
     if (age >= 70) return s + '_50s';                // 시니어 → 가장 가까운 50대 사진
-    // 체형·키는 사진 파일이 아니라 비율 변환(scaleX/scaleY)+스펙 배지로 반영한다.
-    // (풍채/장신 전용 파일이 나이대 사진을 덮어 나이·성별 변경이 안 보이던 문제 수정 V16)
+    // V19: 키 구간·체형 전용 사진(assets/looks-age)을 실제로 쓴다.
+    // 마지막으로 바꾼 항목을 우선해, 키를 바꾸면 키 사진으로, 몸무게를 바꾸면 체형 사진으로 파일 자체가 갈린다.
+    const bmiP = (p.height && p.weight) ? p.weight / Math.pow(p.height / 100, 2) : 22;
+    const bandP = (typeof heightBandOf === 'function' && p.height) ? heightBandOf(p) : 'regular';
+    const heightFile = bandP === 'petite' ? s + '_height-petite' : (bandP === 'tall' || bandP === 'xtall') ? s + '_height-tall' : null;
+    const bodyFile = bmiP >= 25 ? s + '_body-heavy' : bmiP < 20 ? s + '_body-slim' : null;
+    if (lastSpecDim === 'height' && heightFile) return heightFile;
+    if (lastSpecDim === 'weight' && bodyFile) return bodyFile;
+    if (lastSpecDim === 'height' && bodyFile) return bodyFile;   // 키 변경으로 체형 구간이 갈린 경우
+    if (lastSpecDim === 'weight' && !bodyFile) return ageFileOf(s, age); // 체형이 균형으로 돌아오면 나이대 사진으로 갈린다
+    if (!lastSpecDim || lastSpecDim === 'gender') {
+      if (bandP === 'petite' || bandP === 'xtall') return heightFile;
+      if (bodyFile) return bodyFile;
+      if (heightFile) return heightFile;
+    }
     if (age < 25) return s + '_20s';
     if (age < 40) return s + '_30s';
     if (age < 50) return s + '_40s';
@@ -1907,6 +1922,7 @@
   function ageLookLabel(p) {
     const b = ageLookBase(p);
     if (b.indexOf('body-heavy') !== -1) return '풍채 체형 전용 사진';
+    if (b.indexOf('body-slim') !== -1) return '슬림 체형 전용 사진';
     if (b.indexOf('height-tall') !== -1) return '장신 전용 사진';
     if (b.indexOf('height-petite') !== -1) return '아담 전용 사진';
     const map = { 'f_20s': '여 20대 초반', 'f_30s': '여 30대', 'f_40s': '여 40대', 'f_50s': '여 50대+', 'm_20s': '남 20대 초반', 'm_30s': '남 30대', 'm_40s': '남 40대', 'm_50s': '남 50대+' };
@@ -2404,7 +2420,7 @@
       .catch(function() { if (hasResult) renderTrendLine(); });
   }
 
-  /* ───────── MAJORFIT_SEGMENT_V18: 성별 × 나이 5세 × 키 5cm 구간(trends.json v2) ───────── */
+  /* ───────── MAJORFIT_SEGMENT_V19: 성별 × 나이 5세 × 키 5cm 구간(trends.json v2) ───────── */
   var BUCKET_HEX = {
     '블랙': '#151517', '차콜': '#2f3136', '차콜그레이': '#4a4c52', '다크네이비': '#1c2433', '네이비': '#1e2738',
     '아이보리': '#f1ece2', '크림': '#ede6d9', '화이트': '#f5f3ee', '베이지': '#d9cbb8', '캐멀': '#b58a5f',
@@ -3117,9 +3133,26 @@ function decadeBonus(x, p) {
     if (/올블랙|블랙/.test(wantColor) && /그레이|베이지|아이보리|화이트|데님 블루|인디고/.test(color) && !/블랙/.test(color)) sc -= 160;
     return sc;
   }
+  // 2026-12-26 추가 출처 확인 트렌드: 지그재그(노르딕가디건·기모·어그/롱부츠, 하이넥 더플·부츠컷 데님 올해의 아이템),
+  // 에이블리(그래놀라 코어: 플리스 셋업·노르딕 가디건·덤블 집업), W컨셉(퍼 아우터 거래액 2배), 핀터레스트 Predicts(레이스·페어아일/포엣코어·쿨블루),
+  // 패션 매체(가지색·퍼/시어링·패턴·퍼넬넥). 확인한 키워드만 가중하고 화면에 실시간이라고 표시하지 않는다.
+  function trendKeywordScore(x) {
+    const n = (x.name || '') + ' ' + (x.color || ''); let sc = 0;
+    if (/노르딕|페어아일|아가일|코위찬/.test(n)) sc += 55;
+    if (/퍼 |퍼자켓|퍼 자켓|시어링|무스탕|덤블|뽀글이|양털/.test(n)) sc += 50;
+    if (/부츠컷/.test(n)) sc += 55;
+    if (/플리스|후리스|기모/.test(n)) sc += 40;
+    if (/하이넥|더플|퍼넬/.test(n)) sc += 45;
+    if (/레이스/.test(n)) sc += 40;
+    if (/가지|퍼플|보라|버건디|와인/.test(n)) sc += 40;
+    if (/체크/.test(n)) sc += 30;
+    if (/롱부츠|어그/.test(n)) sc += 40;
+    if (/가디건/.test(n)) sc += 25;
+    return sc;
+  }
   function productScore(x, p, look, target, tierKey) {
-    return ageScore(x,p) + bodyScore(x,p) + occScore(x, look.occ) + decadeBonus(x, p)
-      + fitScore(x, p, look.occ) + heightScore(x, p) + segmentScore(x, p) + ageBestScore(x, p) + budgetScore(x, tierKey, target)
+    return ageScore(x,p) + bodyScore(x,p) * 3 + occScore(x, look.occ) + decadeBonus(x, p)
+      + fitScore(x, p, look.occ) * 2 + heightScore(x, p) * 2 + trendKeywordScore(x) + segmentScore(x, p) + ageBestScore(x, p) + budgetScore(x, tierKey, target)
       + lookScore(x, look);
   }
   function candidatesFor(kind, p, look, target, tierKey) {
@@ -3171,7 +3204,7 @@ function decadeBonus(x, p) {
       for (let i = 0; i < defs.length; i++) {
         const e = candLists[i][idx[i]];
         const k2 = [p.gender, p.age || 0, p.height, p.weight, look.occ, tierKey, defs[i][0], e.x.name].join('|');
-        sc += specHash(k2) % 260;
+        sc += specHash(k2) % 900;
       }
       const cand = { sc: sc, total: total, picks: idx.map(function(v,i){ return candLists[i][v].x; }) };
       if (!best || sc > best.sc) best = cand;
@@ -3275,8 +3308,8 @@ function decadeBonus(x, p) {
     const ai = aiLookFor(p, look.occ);
     const heroImgBase = lookImageBase(look, activeSeason());
     const bmiNow = p.weight / Math.pow(p.height / 100, 2);
-    const scaleX = Math.max(0.82, Math.min(1.22, 0.82 + (bmiNow - 17) * 0.028));
-    const scaleY = Math.max(0.9, Math.min(1.08, 0.9 + (p.height - 150) * 0.0036));
+    const scaleX = Math.max(0.72, Math.min(1.34, 0.72 + (bmiNow - 16) * 0.038));
+    const scaleY = Math.max(0.84, Math.min(1.16, 0.84 + (p.height - 145) * 0.0058));
     const specBadge = (p.gender === 'F' ? '여성' : '남성') + (p.age !== null && p.age !== undefined ? ' · ' + p.age + '세' : '') + ' · ' + p.height + 'cm · ' + p.weight + 'kg · ' + d.bodyType;
     const zones =
       '<div class="ai-look" id="aiLookBox"><img id="aiLookImg" style="transform:scaleX(' + scaleX.toFixed(3) + ') scaleY(' + scaleY.toFixed(3) + ')" src="' + heroImgBase + '.webp" data-fallback="' + heroImgBase + '.jpg" data-look-img="' + heroImgBase + '" alt="' + escHtml(look.title) + ' AI 생성 착장 참고 이미지">' +
@@ -3321,7 +3354,7 @@ function decadeBonus(x, p) {
         '</div>' +
         '<div><div class="hero-products">' + cards + '</div>' +
         '<div class="hero-total">한 벌 합계 <strong>'+won(total)+'</strong> · 예산 '+alloc.tier.label+' '+alloc.tier.range+(budgetInRange?' · 범위 안에 맞춰 골랐어요.':' · 범위에서 가장 가까운 구성이에요.')+'</div>' +
-        '<p class="hero-note">실시간 연동이 아니라 매일 새벽 3시 갱신 데이터예요 · '+fmtDateSafe(REAL_CHECKED)+' 기준 · 구간별 공개 순위가 확인되지 않은 상품은 인접 구간으로 대체해요 · 가격은 변동될 수 있어요.</p></div>' +
+        '<p class="hero-note">실시간 연동이 아니라 매일 새벽 3시 갱신 데이터예요(무신사·네이버·구글·지그재그·에이블리·W컨셉·핀터레스트·패션 매체 확인 반영) · '+fmtDateSafe(REAL_CHECKED)+' 기준 · 구간별 공개 순위가 확인되지 않은 상품은 인접 구간으로 대체해요 · 가격은 변동될 수 있어요.</p></div>' +
       '</div>';
     box.querySelectorAll('[data-hero-occ]').forEach(function(btn) {
       btn.addEventListener('click', function() { heroOcc = btn.dataset.heroOcc; renderResult(); });
@@ -3373,6 +3406,9 @@ function decadeBonus(x, p) {
     const h=parseInt(qh.value,10), w=parseInt(qw.value,10);
     if (!Number.isFinite(h) || !Number.isFinite(w)) return;
     const a=parseInt(qa.value,10);
+    if (h !== currentProfile.height) lastSpecDim = 'height';
+    else if (w !== currentProfile.weight) lastSpecDim = 'weight';
+    else if (Number.isFinite(a) && a !== currentProfile.age) lastSpecDim = 'age';
     currentProfile = Object.assign({}, currentProfile, {
       age: Number.isFinite(a) ? Math.max(0,Math.min(99,a)) : null,
       height: Math.max(100,Math.min(199,h)), weight: Math.max(10,Math.min(180,w))
@@ -4177,7 +4213,7 @@ function decadeBonus(x, p) {
 
   /* ───────────────────────── 초기화 ───────────────────────── */
   document.querySelectorAll('[data-qg]').forEach(function(b){
-    b.addEventListener('click', function(){ currentProfile.gender=b.dataset.qg; selectedCelebId=null; saveProfile(currentProfile); syncGenderButtons(); buildLovedBottomOptions(); if (hasResult) renderResult(); });
+    b.addEventListener('click', function(){ lastSpecDim='gender'; currentProfile.gender=b.dataset.qg; selectedCelebId=null; saveProfile(currentProfile); syncGenderButtons(); buildLovedBottomOptions(); if (hasResult) renderResult(); });
   });
   ['qAge','qHeight','qWeight'].forEach(function(id){
     const el=document.getElementById(id);
