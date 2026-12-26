@@ -1127,7 +1127,7 @@
   const STORE_PROFILE = 'fitcode_profile_v2';
   /* GEMINI_REVIEW_V29: 데이터 파일 캐시 무력화용 버전 쿼리. 데이터 갱신 배포 때 이 값만 올린다. */
   const DATA_VERSION = '2026-12-26-round4';
-  const APP_VERSION = '2026-12-26 · round6';
+  const APP_VERSION = '2026-12-26 · round7';
   const STORE_WARDROBE = 'fitcode_wardrobe_v1';
 
   const SEASONS = ['spring', 'summer', 'fall', 'winter'];
@@ -2260,6 +2260,25 @@
     return '수선 포인트 · 바지 밑단은 신발 갑피에 살짝 닿는 길이가 기준이에요. (키 기준 일반 가이드)';
   }
 
+  /* ROUND7(제미나이1·2 날씨·TPO + 제미나이1 예산 밀착): 계절·아우터 두께로
+     적정 기온대를 한 줄로 알려 주고, 보유 아이템이 있으면 추가 구매 품목만 짚는다.
+     실시간 날씨 연동이 아니라 계절 기준 가이드임을 명시한다(미연동 정직 표시). */
+  function tempGuide(look) {
+    const season = activeSeason();
+    const t = Object.values(look.items || {}).join(' ') + ' ' + (look.title || '');
+    const heavy = /패딩|롱코트|퍼|무스탕/.test(t);
+    const light = /가디건|셔츠|반팔|린넨/.test(t);
+    if (season === 'winter') return heavy ? '기온 가이드 · 영하~5도 안팎에 맞는 두께예요. 실내에선 이너만으로 버티게 얇은 니트를 추천해요. (계절 기준, 실시간 날씨 미연동)' : '기온 가이드 · 5~12도 안팎에 맞아요. 더 추운 날은 이너에 히트텍을 더하세요. (계절 기준, 실시간 날씨 미연동)';
+    if (season === 'summer') return light ? '기온 가이드 · 25도 이상에 맞는 가벼운 구성이에요. (계절 기준, 실시간 날씨 미연동)' : '기온 가이드 · 20~25도 안팎에 맞아요. 한낮엔 아우터를 벗을 수 있게 하세요. (계절 기준, 실시간 날씨 미연동)';
+    return '기온 가이드 · 12~20도 간절기에 맞는 레이어드예요. 아침저녁 온도차에 아우터로 조절하세요. (계절 기준, 실시간 날씨 미연동)';
+  }
+  function minimalBuyLine(price, owned) {
+    const need = Object.keys(price.amounts || {}).filter(function(k){ return owned.indexOf(k) === -1; });
+    if (!owned.length) return '';
+    if (!need.length) return '추가 구매 없이 내 옷장만으로 완성되는 착장이에요.';
+    return '추가 구매는 ' + need.map(function(k){ return ITEM_KO[k] || k; }).join('·') + '만 하면 돼요. 보유분은 예산에서 뺐어요.';
+  }
+
   function renderLookCard(look, d, ev) {
     const season = activeSeason();
     const seasonKo = SEASON_KO[season];
@@ -2335,6 +2354,8 @@
           '<p class="card-formula">레이어드 공식 · ' + layerFormula(look) + '</p>' +
           (bodyFitTip() ? '<p class="card-formula">' + bodyFitTip() + '</p>' : '') +
           (tailoringTip() ? '<p class="card-formula">' + tailoringTip() + '</p>' : '') +
+          '<p class="card-formula">' + tempGuide(look) + '</p>' +
+          (minimalBuyLine(price, owned) ? '<p class="card-formula">' + minimalBuyLine(price, owned) + '</p>' : '') +
           '<div class="price-block">' +
             '<div class="price-total"><span>목표 총액</span><strong>' + (price.allOwned ? '0원' : formatMan(price.total)) + '</strong></div>' +
             '<div class="price-tier">' + tier.label + ' 예산 · ' + tier.range + (price.allOwned ? ' · 전부 갖고 있어요' : (price.owned.length ? ' · 보유 재배분 반영' : '')) + '</div>' +
