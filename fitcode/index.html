@@ -2482,7 +2482,7 @@
       .catch(function() { if (hasResult) renderTrendLine(); });
   }
 
-  /* ───────── MAJORFIT_BUDGET_CANDIDATES_V26: 성별 × 나이 5세 × 키 5cm 구간(trends.json v2) ───────── */
+  /* ───────── MAJORFIT_RENDER_FIX_V27: 성별 × 나이 5세 × 키 5cm 구간(trends.json v2) ───────── */
   var BUCKET_HEX = {
     '블랙': '#151517', '차콜': '#2f3136', '차콜그레이': '#4a4c52', '다크네이비': '#1c2433', '네이비': '#1e2738',
     '아이보리': '#f1ece2', '크림': '#ede6d9', '화이트': '#f5f3ee', '베이지': '#d9cbb8', '캐멀': '#b58a5f',
@@ -3403,7 +3403,7 @@ function decadeBonus(x, p) {
         '<span class="prod-name" style="display:block">'+escHtml(prod.name)+'</span>' +
         '<span class="prod-brand" style="display:block">'+escHtml(prod.brand)+' · '+escHtml(prod.color)+'</span>' +
          '<span class="prod-price" style="display:block">'+won(prod.price)+(prod.priceNote?' <small>('+escHtml(prod.priceNote)+')</small>':'')+'</span>' +
-         '<span class="prod-meta" style="display:block">'+segmentFitLabel(prod,p)+' · 권해 드리는 사이즈 '+escHtml(sizeLabel)+ownedNote+'</span>' +
+         '<span class="prod-meta" style="display:block">'+segmentFitLabel(prod,p)+' · 권해 드리는 사이즈 '+escHtml(pick.sizeLabel)+ownedNote+'</span>' +
         '<span class="prod-buy">'+escHtml(prod.site)+'에서 만나보기</span></span></button>';
     }).join('');
     const candByKind = {};
