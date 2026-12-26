@@ -2845,7 +2845,7 @@ function decadeBonus(x, p) {
     colorGroups.forEach(function(g){
       if (g[0].test(wantColor) && g[1].test(color + ' ' + name)) sc += 90;
     });
-    if (/세터.*로렌 터틀넥/.test(name)) sc -= 500; // 썸네일 불일치 확인 상품 제외
+    if (/세터.*로렌 터틀넥/.test(name)) sc -= 5000; // 썸네일 불일치 확인 상품 제외 (예산 조합 점수보다 강하게)
     if (/올블랙|블랙/.test(wantColor) && /그레이|베이지|아이보리|화이트|데님 블루|인디고/.test(color) && !/블랙/.test(color)) sc -= 160;
     return sc;
   }
