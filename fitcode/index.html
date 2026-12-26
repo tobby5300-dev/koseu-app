@@ -805,6 +805,7 @@
   .quick-edit label{font-size:13px;font-weight:700;color:var(--ink-2)}
   .quick-edit input{width:72px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 8px;font-size:16px;font-weight:700}
   .quick-edit input[aria-invalid="true"]{border-color:#b3261e;outline:2px solid rgba(179,38,30,.25)}
+  .quick-edit .qe-age{flex-basis:100%}
   /* GEMINI_REVIEW_V29: 입력 변경이 눈에 보이게 — 현재 입력 요약/착장 키 + 갱신 플래시 */
   .input-key-bar{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;background:#141414;color:#fff;border-radius:12px;padding:10px 12px;margin:0 0 14px;font-size:13px;font-weight:700;line-height:1.45}
   .input-key-bar .ik-label{opacity:.72;font-weight:800}
@@ -835,7 +836,7 @@
   <div class="portal-box">
     <p class="portal-greet">오늘의 무드,<br>정해드릴게요</p>
     <div class="portal-greet-rule"></div>
-    <p class="portal-update">트렌드 반영일 2026-12-26 · 데이터 확인일 기준 큐레이션 · 매일 새벽 3시 자동 갱신은 검증 전 · 버전 2026-12-26 round9</p>
+    <p class="portal-update">트렌드 반영일 2026-12-26 · 데이터 확인일 기준 큐레이션 · 매일 새벽 3시 자동 갱신은 검증 전 · 버전 2026-12-26 age-down</p>
     <p class="portal-greet-sub">나이·키·몸무게만 알려주세요. 딱 맞는 코디로 골라드릴게요.</p>
     <div class="portal-gender" id="genderToggle" role="group" aria-label="성별 선택">
       <button class="gender-btn active" data-g="M" type="button" aria-label="남성">남</button>
@@ -898,10 +899,10 @@
     <div class="quick-edit" id="quickEdit" aria-label="성별 나이 키 몸무게 바로 바꾸기">
       <strong>바로 바꿔보기</strong>
       <span class="qe-g"><button type="button" data-qg="M">남</button><button type="button" data-qg="F">여</button></span>
-      <label>나이 <input type="number" id="qAge" inputmode="numeric" min="0" max="99" step="1"></label>
       <label>키 <input type="number" id="qHeight" inputmode="numeric" min="0" max="199" step="1"></label>
       <label>몸무게 <input type="number" id="qWeight" inputmode="numeric" min="1" max="180" step="1"></label>
       <span style="font-size:13px;color:var(--ink-3)">바꾸면 사진·상품·체형이 바로 달라져요</span>
+      <label class="qe-age">나이 <input type="number" id="qAge" inputmode="numeric" min="0" max="99" step="1"></label>
     </div>
     <div class="input-key-bar" id="inputKeyBar" role="status" aria-live="polite"><span class="ik-label">현재 입력</span><span id="inputKeyText">입력하면 여기에 표시돼요</span><span class="ik-updated hidden" id="inputUpdated">업데이트됨</span><span class="ik-key" id="inputKeyCode"></span><span class="ik-ver" id="appVersion"></span><button type="button" class="ik-reload" id="forceReloadBtn">최신으로 새로고침</button></div>
     <section class="hero-try" id="heroTry" aria-label="내 체형 착장 코디와 추천 상품"></section>
@@ -1126,8 +1127,8 @@
   const DEFAULTS = Object.assign({ gender: 'M', age: '', height: '', weight: '', season: 'auto', taste: 'minimal', budgetTier: 'auto' }, CFG.defaults || {});
   const STORE_PROFILE = 'fitcode_profile_v2';
   /* GEMINI_REVIEW_V29: 데이터 파일 캐시 무력화용 버전 쿼리. 데이터 갱신 배포 때 이 값만 올린다. */
-  const DATA_VERSION = '2026-12-26-round9';
-  const APP_VERSION = '2026-12-26 · round9';
+  const DATA_VERSION = '2026-12-26-age-down';
+  const APP_VERSION = '2026-12-26 · age-down';
   const STORE_WARDROBE = 'fitcode_wardrobe_v1';
 
   const SEASONS = ['spring', 'summer', 'fall', 'winter'];
