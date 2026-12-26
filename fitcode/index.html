@@ -2592,7 +2592,37 @@
     else if (dec === 30) { if (has(/프릴 블라우스/)) sc += 38; if (has(/웨이스트밴들리스/)) sc += 22; if (has(/미디 코트/)) sc += 22; }
     else if (dec === 40) { if (has(/프릴 블라우스/)) sc += 34; if (has(/벨트 코튼/)) sc += 34; }
     else { if (has(/프릴 블라우스/)) sc += 30; if (has(/매일 와이드/)) sc += 34; if (has(/미디 코트/)) sc += 16; }
-    return sc;
+    // 5세 단위 구간 규칙: 같은 20대라도 20~24세와 30~34세 착장이 같아지지 않게 강하게 구분
+    const age = (p.age===null||p.age===undefined||!Number.isFinite(p.age)) ? 32 : p.age;
+    const band5 = Math.floor(age/5)*5;
+    if (p.gender === 'F') {
+      if (band5 <= 20) { // 20~24세: 훨씬 어려 보이게 — 크롭·가디건·데님·스니커즈·밝은 색
+        if (has(/크롭|가디건|데님|청바지|스니커즈|미니|플레어|립라인|스퀘어/)) sc += 90;
+        if (has(/프릴 블라우스|레이스 블라우스|벨트 코튼|발마칸|롱코트|로퍼|펌프스/)) sc -= 90;
+        if (x.price >= 90000) sc -= 30;
+      } else if (band5 === 25) {
+        if (has(/가디건|데님|니트|스니커즈|블라우스/)) sc += 45;
+        if (has(/발마칸|벨트 코튼/)) sc -= 40;
+      } else if (band5 === 30) { // 30~34세: 정돈된 미니멀 — 블라우스·슬랙스·로퍼·코트
+        if (has(/블라우스|슬랙스|로퍼|미디 코트|니트|첼시/)) sc += 80;
+        if (has(/크롭|미니 스커트|스웨트|후드|로고/)) sc -= 85;
+      } else if (band5 >= 40) {
+        if (has(/코트|블라우스|슬랙스|로퍼|니트|밴딩/)) sc += 70;
+        if (has(/크롭|미니|후드|로고/)) sc -= 90;
+      }
+    } else {
+      if (band5 <= 20) {
+        if (has(/후드|스웨트|데님|청바지|스니커즈|카고|조거|하프집업|오버/)) sc += 90;
+        if (has(/발마칸|캐시미어|더비|첼시|터틀넥|블레이저/)) sc -= 80;
+      } else if (band5 === 30) {
+        if (has(/블레이저|셔츠|슬랙스|로퍼|니트|첼시/)) sc += 75;
+        if (has(/후드|스웨트팬츠|카고|조거|로고/)) sc -= 80;
+      } else if (band5 >= 45) {
+        if (has(/코트|니트|슬랙스|밴딩|로퍼|터틀넥/)) sc += 75;
+        if (has(/후드|카고|조거|크롭|로고/)) sc -= 90;
+      }
+    }
+    return sc * 4; // 나이 점수가 상황·예산 점수에 묻히지 않게 증폭
   }
   function bodyScore(x, p){
     const bmi = p.weight / Math.pow(p.height/100, 2); const n = x.name; let sc = 0;
