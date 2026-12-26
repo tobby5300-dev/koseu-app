@@ -2391,7 +2391,7 @@
     const upd = String(trendData.updated_at || '').replace(/-/g, '.');
     const note = trendData.source_note ? ' (' + trendData.source_note + ')' : '';
     const segCount = (trendData.age_buckets && trendData.height_buckets) ? ' · 구간 데이터 v2(나이 ' + (Object.keys(trendData.age_buckets.m).length + Object.keys(trendData.age_buckets.f).length) + '구간·키 ' + (Object.keys(trendData.height_buckets.m).length + Object.keys(trendData.height_buckets.f).length) + '구간)' : '';
-    el.innerHTML = '<strong>트렌드 기준 ' + upd + '</strong> · ' + SEASON_KO[season] + ' 컬러: ' + s.colors.join(' · ') + ' / 아이템: ' + s.items.join(' · ') + note + segCount;
+    el.innerHTML = '<strong>트렌드 기준 ' + upd + '</strong> · 실시간 호출이 아니라 매일 새벽 3시 갱신 데이터예요(네이버·구글 트렌드는 갱신 시점에 확인해 반영) · ' + SEASON_KO[season] + ' 컬러: ' + s.colors.join(' · ') + ' / 아이템: ' + s.items.join(' · ') + note + segCount;
     el.classList.remove('hidden');
   }
   function loadTrends() {
@@ -2399,10 +2399,10 @@
     fetch('data/trends.json', { cache: 'no-store' })
       .then(function(r) { return r.ok ? r.json() : null; })
       .then(function(d) { if (d && d.seasons) { trendData = d; if (hasResult) renderResult(); } else if (hasResult) renderTrendLine(); })
-      .catch(function() {});
+      .catch(function() { if (hasResult) renderTrendLine(); });
   }
 
-  /* ───────── MAJORFIT_SEGMENT_V16: 성별 × 나이 5세 × 키 5cm 구간(trends.json v2) ───────── */
+  /* ───────── MAJORFIT_SEGMENT_V17: 성별 × 나이 5세 × 키 5cm 구간(trends.json v2) ───────── */
   var BUCKET_HEX = {
     '블랙': '#151517', '차콜': '#2f3136', '차콜그레이': '#4a4c52', '다크네이비': '#1c2433', '네이비': '#1e2738',
     '아이보리': '#f1ece2', '크림': '#ede6d9', '화이트': '#f5f3ee', '베이지': '#d9cbb8', '캐멀': '#b58a5f',
@@ -3106,7 +3106,7 @@ function decadeBonus(x, p) {
     const scored = cand.map(function(x){ return { x: x, sc: productScore(x, p, look, target, tierKey) }; });
     scored.sort(function(a,b){ return b.sc - a.sc || a.x.price - b.x.price; });
     // 상위권 + 가장 싼/비싼 상품을 함께 후보로 둬 예산 범위를 맞출 수 있게 한다.
-    const picked = scored.slice(0, 7);
+    const picked = scored.slice(0, 10);
     const byPrice = scored.slice().sort(function(a,b){ return a.x.price - b.x.price; });
     byPrice.slice(0,2).concat(byPrice.slice(-2)).forEach(function(e){
       if (!picked.some(function(q){ return q.x === e.x; })) picked.push(e);
@@ -3142,9 +3142,13 @@ function decadeBonus(x, p) {
       sc -= Math.abs(total - tier.total) / tier.total * 90;
       if (tierKey === 'low') sc -= total / 400;
       if (tierKey === 'premium') sc += Math.min(120, total / 8000);
-      // 스펙이 바뀌면 같은 예산 안에서도 큐레이션이 갈린다.
-      const key = [p.gender, p.age || 0, p.height, p.weight, look.occ, tierKey].join('|') + '|' + names.join('|');
-      sc += specHash(key) % 61;
+      // 스펙이 바뀌면 같은 예산 안에서도 큐레이션이 확실히 갈린다.
+      // (V17: 기존 %61 보너스는 상품 점수 차이(수백 점)보다 작아 같은 상품이 계속 이겼음)
+      for (let i = 0; i < defs.length; i++) {
+        const e = candLists[i][idx[i]];
+        const k2 = [p.gender, p.age || 0, p.height, p.weight, look.occ, tierKey, defs[i][0], e.x.name].join('|');
+        sc += specHash(k2) % 260;
+      }
       const cand = { sc: sc, total: total, picks: idx.map(function(v,i){ return candLists[i][v].x; }) };
       if (!best || sc > best.sc) best = cand;
       if (total >= tier.min && total <= tier.max && (!bestInRange || sc > bestInRange.sc)) bestInRange = cand;
@@ -3175,10 +3179,10 @@ function decadeBonus(x, p) {
   function personalAdvice(p, d, look) {
     const lines = [];
     const abAdv = trendBucketAge(p), hbAdv = trendBucketHeight(p);
+    const whoFirst = (p.gender === 'F' ? '여성' : '남성') + ' · ' + ((p.age !== null && p.age !== undefined) ? p.age+'세 · ' : '') + p.height+'cm · '+p.weight+'kg, '+d.bodyType+'(BMI '+d.bmi+')';
+    lines.push('<strong>'+whoFirst+'</strong> 기준으로 골라 드렸습니다. '+d.ageTone+' — '+d.ageDesc+' 방향이 잘 어울리십니다. 핏은 <strong>'+d.fitRule+'</strong>로 잡으시면 실패가 적습니다.');
     if (abAdv) lines.push('<strong>' + escHtml(abAdv.label) + ' · ' + escHtml(abAdv.mood) + '</strong> — ' + escHtml(abAdv.silhouette) + '. <strong>' + escHtml(shortItem(abAdv.top)) + '</strong>' + (abAdv.outer ? '·' + escHtml(shortItem(abAdv.outer)) : '') + ' 중심으로 골랐어요. 피할 것: ' + escHtml(abAdv.avoid) + '.');
     if (hbAdv) lines.push('<strong>키 ' + escHtml(hbAdv.label) + '</strong> ' + escHtml(hbAdv.tip || hbAdv.silhouette));
-    const who = ((p.age !== null && p.age !== undefined) ? p.age+'세 · ' : '') + p.height+'cm · '+p.weight+'kg, '+d.bodyType+'(BMI '+d.bmi+')';
-    lines.push('<strong>'+who+'</strong> 기준으로 골라 드렸습니다. '+d.ageTone+' — '+d.ageDesc+' 방향이 잘 어울리십니다. 핏은 <strong>'+d.fitRule+'</strong>로 잡으시면 실패가 적습니다.');
     if (p.height >= 186) lines.push('키가 크신 편이라 기장이 중요합니다. 코트는 <strong>총장 115cm 이상</strong>, 바지는 <strong>총장 108cm 이상</strong>인지 상세 사이즈표에서 먼저 확인해 주세요. 짧으면 전체 비율이 어색해집니다.');
     else if (p.height >= 179) lines.push('장신이시라 코트 총장 108cm 이상, 바지 총장 104cm 이상을 기준으로 보시면 기장이 안정적입니다.');
     else if (p.height < 170) lines.push('아담하신 편이라 상·하의를 같은 톤으로 이어 입으시고, 아우터 기장을 허벅지 중간까지로 잡으시면 비율이 길어 보입니다.');
@@ -3293,7 +3297,7 @@ function decadeBonus(x, p) {
         '</div>' +
         '<div><div class="hero-products">' + cards + '</div>' +
         '<div class="hero-total">한 벌 합계 <strong>'+won(total)+'</strong> · 예산 '+alloc.tier.label+' '+alloc.tier.range+(budgetInRange?' · 범위 안에 맞춰 골랐어요.':' · 범위에서 가장 가까운 구성이에요.')+'</div>' +
-        '<p class="hero-note">매일 새벽 3시 업데이트 · '+fmtDateSafe(REAL_CHECKED)+' 기준 · 구간별 공개 순위가 확인되지 않은 상품은 인접 구간으로 대체해요 · 가격은 변동될 수 있어요.</p></div>' +
+        '<p class="hero-note">실시간 연동이 아니라 매일 새벽 3시 갱신 데이터예요 · '+fmtDateSafe(REAL_CHECKED)+' 기준 · 구간별 공개 순위가 확인되지 않은 상품은 인접 구간으로 대체해요 · 가격은 변동될 수 있어요.</p></div>' +
       '</div>';
     box.querySelectorAll('[data-hero-occ]').forEach(function(btn) {
       btn.addEventListener('click', function() { heroOcc = btn.dataset.heroOcc; renderResult(); });
