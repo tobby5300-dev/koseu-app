@@ -1,5 +1,5 @@
-/* 핏코드 FITCODE — 경량 Service Worker (오프라인/홈 화면 앱 지원) */
-const CACHE = 'fitcode-2026-12-26b';
+/* 메이저핏 MAJORFIT — 경량 Service Worker (오프라인/홈 화면 앱 지원) */
+const CACHE = 'majorfit-2026-12-26f';
 const ASSETS = [
   './',
   './index.html',
@@ -7,11 +7,13 @@ const ASSETS = [
   './manifest.json',
   './favicon.svg',
   './favicon-32.png',
+  './favicon.png',
   './apple-touch-icon.png',
   './icon-192.png',
   './icon-512.png',
   './icon-maskable-512.png',
   './og-image.png',
+  './assets/logo-majorfit.png',
   './assets/look-m-daily.webp',
   './assets/look-m-work.webp',
   './assets/look-m-date.webp',
