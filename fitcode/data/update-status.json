@@ -1,0 +1,13 @@
+{
+  "last_attempt_kst": "2026-12-26T16:21:58.699135+09:00",
+  "last_success_kst": null,
+  "success": false,
+  "reason": "공식 쇼핑몰 데이터 연동 자격이 확인되지 않아 자동 상품 갱신을 수행하지 않았습니다.",
+  "integrations": {
+    "temu": "미연동",
+    "aliexpress": "미연동",
+    "naver": "미연동",
+    "coupang": "미연동",
+    "musinsa": "미연동"
+  }
+}

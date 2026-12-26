@@ -193,7 +193,7 @@
     background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
     padding: 16px 16px 14px; margin-bottom: 16px;
   }
-  .budget-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .budget-chips { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
   .budget-chip {
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
     min-height: 56px; padding: 6px 4px; border-radius: 12px;
@@ -798,6 +798,13 @@
   .quick-edit input{width:72px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 8px;font-size:16px;font-weight:700}
   .ai-look-spec{position:absolute;left:10px;top:10px;background:#141414;color:#fff;font-size:13px;font-weight:800;padding:6px 10px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
   .ai-look img{transition:transform .25s ease}
+
+  .input-error{color:#b3261e;font-size:13px;font-weight:700;margin:8px 2px 0;text-align:left}
+  .consent-box{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+  .consent-box label{display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:1.5;cursor:pointer}
+  .consent-box input{width:20px;height:20px;flex:0 0 auto;margin-top:2px}
+  .integration-note,.privacy-note{font-size:13px;color:var(--ink-2);line-height:1.6}
+  @media (max-width:420px){.portal-inputs{grid-template-columns:1fr}.budget-chips{grid-template-columns:repeat(2,minmax(0,1fr))!important}.portal-budget-chips{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -807,7 +814,7 @@
   <div class="portal-box">
     <p class="portal-greet">오늘의 무드,<br>정해드릴게요</p>
     <div class="portal-greet-rule"></div>
-    <p class="portal-update">매일 새벽 3시 업데이트 · 나이·키 구간별 공개 순위 확인분만 반영</p>
+    <p class="portal-update">데이터 확인일 기준 큐레이션 · 매일 새벽 3시 자동 갱신은 검증 전</p>
     <p class="portal-greet-sub">키·몸무게만 알려주세요. 나이와 예산은 선택이에요.</p>
     <div class="portal-gender" id="genderToggle" role="group" aria-label="성별 선택">
       <button class="gender-btn active" data-g="M" type="button" aria-label="남성">남</button>
@@ -818,25 +825,26 @@
       <div class="portal-field">
         <label for="inAge">나이 <span class="opt">(선택)</span></label>
         <div class="portal-input-wrap">
-          <input type="number" id="inAge" inputmode="numeric" min="0" max="99" value="" placeholder="예) 30" autocomplete="off">
+          <input type="number" id="inAge" inputmode="numeric" min="0" max="99" step="1" aria-describedby="inAgeError" value="" placeholder="예) 30" autocomplete="off">
           <span class="portal-unit">세</span>
         </div>
       </div>
       <div class="portal-field">
         <label for="inHeight">키</label>
         <div class="portal-input-wrap">
-          <input type="number" id="inHeight" inputmode="numeric" min="0" max="199" value="" placeholder="예) 175" autocomplete="off">
+          <input type="number" id="inHeight" inputmode="numeric" min="0" max="199" step="1" aria-describedby="inHeightError" value="" placeholder="예) 175" autocomplete="off">
           <span class="portal-unit">cm</span>
         </div>
       </div>
       <div class="portal-field">
         <label for="inWeight">몸무게</label>
         <div class="portal-input-wrap">
-          <input type="number" id="inWeight" inputmode="numeric" min="1" max="180" value="" placeholder="예) 77" autocomplete="off">
+          <input type="number" id="inWeight" inputmode="numeric" min="1" max="180" step="1" aria-describedby="inWeightError" value="" placeholder="예) 77" autocomplete="off">
           <span class="portal-unit">kg</span>
         </div>
       </div>
     </div>
+    <p class="input-error" id="inAgeError" role="alert"></p><p class="input-error" id="inHeightError" role="alert"></p><p class="input-error" id="inWeightError" role="alert"></p>
     <div class="portal-budget" role="group" aria-label="예산 선택 (선택 사항)">
       <p class="portal-budget-label">예산 <span class="opt">(선택 · 안 골라도 추천해 드려요)</span></p>
       <div class="portal-budget-chips" id="portalBudgetChips">
@@ -849,7 +857,7 @@
       <p class="portal-budget-desc" id="portalBudgetDesc"></p>
     </div>
     <button class="cta-btn" id="calcBtn" type="button">내 코디 보러 가기</button>
-    <a class="portal-line" href="privacy.html">회원 가입 없이 바로 보실 수 있습니다 · 입력하신 정보는 기기 안에만 저장됩니다</a>
+    <a class="portal-line" href="privacy.html">회원 가입 없이 바로 보실 수 있습니다 · 나이·키·몸무게는 저장하지 않으며, 취향 설정만 기기에 저장됩니다 · 삭제는 개인정보 안내 참고</a>
   </div>
 </main>
 
@@ -868,9 +876,9 @@
     <div class="quick-edit" id="quickEdit" aria-label="성별 나이 키 몸무게 바로 바꾸기">
       <strong>바로 바꿔보기</strong>
       <span class="qe-g"><button type="button" data-qg="M">남</button><button type="button" data-qg="F">여</button></span>
-      <label>나이 <input type="number" id="qAge" inputmode="numeric" min="0" max="99"></label>
-      <label>키 <input type="number" id="qHeight" inputmode="numeric" min="0" max="199"></label>
-      <label>몸무게 <input type="number" id="qWeight" inputmode="numeric" min="1" max="180"></label>
+      <label>나이 <input type="number" id="qAge" inputmode="numeric" min="0" max="99" step="1"></label>
+      <label>키 <input type="number" id="qHeight" inputmode="numeric" min="0" max="199" step="1"></label>
+      <label>몸무게 <input type="number" id="qWeight" inputmode="numeric" min="1" max="180" step="1"></label>
       <span style="font-size:13px;color:var(--ink-3)">바꾸면 사진·상품·체형이 바로 달라져요</span>
     </div>
     <section class="hero-try" id="heroTry" aria-label="내 체형 착장 코디와 추천 상품"></section>
@@ -890,12 +898,13 @@
     <section class="budget-bar" id="budgetBar" aria-label="예산 선택">
       <div class="budget-chips" id="budgetChips" role="group" aria-label="예산 등급">
         <button class="budget-chip" data-tier="low" type="button"><b>에센셜</b><span>22만 이하</span><span class="bc-desc">꼭 필요한 것만 스마트하게</span></button>
-        <button class="budget-chip active" data-tier="basic" type="button"><b>시그니처</b><span>22~32만</span><span class="bc-desc">매일 입기 좋은 대표 코디</span></button>
+        <button class="budget-chip" data-tier="auto" type="button"><b>선택 안 함</b><span>예산 무관</span><span class="bc-desc">전체 가격대에서 추천</span></button>
+        <button class="budget-chip" data-tier="basic" type="button"><b>시그니처</b><span>22~32만</span><span class="bc-desc">매일 입기 좋은 대표 코디</span></button>
         <button class="budget-chip" data-tier="solid" type="button"><b>프리미엄</b><span>32~45만</span><span class="bc-desc">소재와 완성도를 높인 선택</span></button>
         <button class="budget-chip" data-tier="premium" type="button"><b>럭셔리</b><span>45만 이상</span><span class="bc-desc">가장 좋은 소재와 브랜드</span></button>
       </div>
       <div class="budget-alloc hidden" id="budgetAlloc"></div>
-      <p class="budget-scope"><strong>예산 포함</strong> 아우터 · 상의 · 하의 · 신발 / <strong>제외</strong> 액세서리</p>
+      <p class="budget-scope"><strong>예산 포함</strong> 아우터 · 상의 · 하의 · 신발 상품 가격 / 배송비는 상품마다 달라 확인된 경우에만 반영하며, 미확인 배송비는 합계에서 제외됨을 표시합니다 / <strong>제외</strong> 액세서리</p>
       <p class="trend-line hidden" id="trendLine"></p>
     </section>
 
@@ -1091,7 +1100,7 @@
 
   /* ───────────────────────── 설정 / 상수 ───────────────────────── */
   const CFG = window.MAJORFIT_CONFIG || {};
-  const DEFAULTS = Object.assign({ gender: 'M', age: '', height: '', weight: '', season: 'auto', taste: 'minimal', budgetTier: 'basic' }, CFG.defaults || {});
+  const DEFAULTS = Object.assign({ gender: 'M', age: '', height: '', weight: '', season: 'auto', taste: 'minimal', budgetTier: 'auto' }, CFG.defaults || {});
   const STORE_PROFILE = 'fitcode_profile_v2';
   const STORE_WARDROBE = 'fitcode_wardrobe_v1';
 
@@ -1197,7 +1206,7 @@
       taste: TASTES.indexOf(DEFAULTS.taste) !== -1 ? DEFAULTS.taste : 'minimal',
       skin: 'unknown', face: 'unknown', hair: 'unknown', concern: 'none',
       lovedBrand: '', lovedTop: '', lovedBottom: '',
-      budgetTier: BUDGET_TIERS[DEFAULTS.budgetTier] ? DEFAULTS.budgetTier : 'basic'
+      budgetTier: BUDGET_TIERS[DEFAULTS.budgetTier] ? DEFAULTS.budgetTier : 'auto'
     };
   }
   /* 새로고침/첫 방문 시에는 입력값(나이·키·몸무게)을 불러오지 않는다 — 빈 포털에서 남의 스펙 결과가 튀지 않게.
@@ -1220,7 +1229,7 @@
           lovedBrand: LOVED_BRANDS[p.lovedBrand] ? p.lovedBrand : '',
           lovedTop: LOVED_TOPS.indexOf(p.lovedTop) !== -1 ? p.lovedTop : '',
           lovedBottom: /^\d{2}$/.test(String(p.lovedBottom || '')) ? String(p.lovedBottom) : '',
-          budgetTier: BUDGET_TIERS[p.budgetTier] ? p.budgetTier : 'basic'
+          budgetTier: BUDGET_TIERS[p.budgetTier] ? p.budgetTier : 'auto'
         };
       }
     } catch (e) {}
@@ -1351,7 +1360,7 @@
   }
   /* 한 벌 예산을 아우터·상의·하의·신발에 배분. 보유(체크)한 아이템 몫은 나머지에 비례 재배분. */
   function allocateBudget(tierKey, hasOuter, owned) {
-    const tier = BUDGET_TIERS[tierKey] || BUDGET_TIERS.basic;
+    const tier = BUDGET_TIERS[tierKey] || BUDGET_TIERS.auto;
     const base = hasOuter ? { outer: 40, top: 20, bottom: 20, shoes: 20 } : { top: 40, bottom: 35, shoes: 25 };
     const keys = Object.keys(base);
     const ownedArr = (owned || []).filter(function(k) { return keys.indexOf(k) !== -1; });
@@ -2090,14 +2099,15 @@
         '<span class="stage-q">' + s.text + '</span>' +
         '<span class="spec-try-links">' +
           '<a data-stage="' + s.stage + '" data-channel="musinsa-snap" href="' + SNAP_URL + '" target="_blank" rel="noopener noreferrer" title="무신사 스냅 · 열린 뒤 [키/몸무게] 필터에서 직접 선택">무신사 스냅</a>' +
-          '<a data-stage="' + s.stage + '" data-channel="naver-image" href="https://search.naver.com/search.naver?where=image&query=' + eq + '" target="_blank" rel="noopener noreferrer">네이버 이미지</a>' +
-          '<a data-stage="' + s.stage + '" data-channel="google-image" href="https://www.google.com/search?tbm=isch&q=' + eq + '" target="_blank" rel="noopener noreferrer">구글 이미지</a>' +
+          '<a data-stage="' + s.stage + '" data-channel="naver-image" data-external-spec="1" data-url="https://search.naver.com/search.naver?where=image&query=' + eq + '" href="#" target="_blank" rel="noopener noreferrer">네이버 이미지</a>' +
+          '<a data-stage="' + s.stage + '" data-channel="google-image" data-external-spec="1" data-url="https://www.google.com/search?tbm=isch&q=' + eq + '" href="#" target="_blank" rel="noopener noreferrer">구글 이미지</a>' +
         '</span>' +
       '</div>';
     }).join('');
     return '<div class="spec-try" id="specTry">' +
       '<div class="spec-try-head">실제 스펙 착장 보기 <span class="spec-try-spec">' + specLabel(p, seasonKo) + '</span></div>' +
-      '<div class="spec-try-note">AI 생성 룩북이 아닌 실제 같은 스펙 착장은 단계별 검색으로 확인하세요. 무신사 스냅은 열린 뒤 [키/몸무게] 필터에서 ' + p.height + 'cm·' + p.weight + 'kg을 직접 선택하면 됩니다. 스펙 숫자 검색은 이 영역에서만 사용합니다.</div>' +
+      '<div class="spec-try-note">AI 생성 룩북이 아닌 실제 같은 스펙 착장은 단계별 검색으로 확인하세요. 무신사 스냅은 열린 뒤 [키/몸무게] 필터에서 직접 선택하면 됩니다.</div>' +
+      '<div class="consent-box"><label><input type="checkbox" id="externalSpecConsent"> <span>외부 검색 동의: 네이버·구글 이미지 검색을 누르면 검색어에 성별·나이대·키·몸무게·계절이 포함되어 해당 서비스로 전달됩니다. 동의하지 않으면 링크가 열리지 않으며, 정보도 외부로 보내지 않습니다. 무신사 스냅 링크에는 스펙 숫자를 넣지 않습니다.</span></label></div>' +
       rows +
     '</div>';
   }
@@ -2131,14 +2141,14 @@
   function renderLookCard(look, d, ev) {
     const season = activeSeason();
     const seasonKo = SEASON_KO[season];
-    const tierKey = currentProfile.budgetTier || 'basic';
-    const tier = BUDGET_TIERS[tierKey] || BUDGET_TIERS.basic;
+    const tierKey = currentProfile.budgetTier || 'auto';
+    const tier = BUDGET_TIERS[tierKey] || BUDGET_TIERS.auto;
     const owned = getWardrobe();
     const price = allocateBudget(tierKey, look.hasOuter, owned);
     // 코디마다 목표 총액이 달라 보이도록 무드·소재 기준으로 소폭 조정 (예산 범위 안 유지)
     (function(){
       const factor = { daily: 0.94, work: 1.0, date: 0.97, formal: 1.07 }[look.occ] || 1;
-      const tierObj = BUDGET_TIERS[tierKey] || BUDGET_TIERS.basic;
+      const tierObj = BUDGET_TIERS[tierKey] || BUDGET_TIERS.auto;
       let target = Math.round(price.total * factor / 10000) * 10000;
       if (tierObj.min) target = Math.max(tierObj.min, Math.min(tierObj.max || target, target));
       if (price.total > 0 && target !== price.total) {
@@ -2244,8 +2254,8 @@
     const box = document.getElementById('wardrobeBody');
     if (!box) return;
     const owned = getWardrobe();
-    const tierKey = currentProfile.budgetTier || 'basic';
-    const tier = BUDGET_TIERS[tierKey] || BUDGET_TIERS.basic;
+    const tierKey = currentProfile.budgetTier || 'auto';
+    const tier = BUDGET_TIERS[tierKey] || BUDGET_TIERS.auto;
     const hasOuter = activeSeason() !== 'summer';
     const alloc = allocateBudget(tierKey, hasOuter, owned);
     const grid = WARDROBE_ITEMS.map(function(it) {
@@ -2482,7 +2492,7 @@
       .catch(function() { if (hasResult) renderTrendLine(); });
   }
 
-  /* ───────── MAJORFIT_RENDER_FIX_V27: 성별 × 나이 5세 × 키 5cm 구간(trends.json v2) ───────── */
+  /* ───────── MAJORFIT_RENDER_FIX_V27 MAJORFIT_IMPROVEMENTS_BRANCH_V28: 성별 × 나이 5세 × 키 5cm 구간(trends.json v2) ───────── */
   var BUCKET_HEX = {
     '블랙': '#151517', '차콜': '#2f3136', '차콜그레이': '#4a4c52', '다크네이비': '#1c2433', '네이비': '#1e2738',
     '아이보리': '#f1ece2', '크림': '#ede6d9', '화이트': '#f5f3ee', '베이지': '#d9cbb8', '캐멀': '#b58a5f',
@@ -2597,7 +2607,7 @@
     if (currentOcc !== 'all') { c.push(SITUATION_KO[currentOcc]); e.push('해당 상황 코디만 표시'); }
     if (p.season) { c.push(SEASON_KO[p.season] + '(수동)'); e.push(SEASON_KO[p.season] + ' 코디·키워드'); }
     if ((p.taste || 'minimal') !== 'minimal') { c.push(TASTE_KO[p.taste] + ' 취향'); e.push(TASTE_KO[p.taste] + ' 컬러·키워드'); }
-    const tier = BUDGET_TIERS[p.budgetTier] || BUDGET_TIERS.basic;
+    const tier = BUDGET_TIERS[p.budgetTier] || BUDGET_TIERS.auto;
     if (p.lovedTop || p.lovedBottom) { c.push('인생템 보정'); e.push('추천 사이즈 옆 ‘인생템 기준 보정’ 메모'); }
     if (p.budgetTier && p.budgetTier !== 'basic') { c.push('예산 ' + tier.label); e.push(tier.label + '(' + tier.range + ') 배분·플랫폼 우선순위'); }
     if (!c.length) return '기본 추천 · 아무것도 고르지 않아도 체형 진단·사이즈·코디 4종이 완성돼요. ‘조금 더 자세히 알려 주시겠어요?’에서 고르면 바뀌는 이유가 여기에 한 줄로 표시돼요.';
@@ -2639,7 +2649,7 @@
   }
 
   function renderTips(p, d, ev, seasonKo, hasAge) {
-    const tierKey = p.budgetTier || 'basic';
+    const tierKey = p.budgetTier || 'auto';
     const doList = [];
     const noList = [];
     const tbAb = trendBucketAge(p), tbHb = trendBucketHeight(p);
@@ -3242,7 +3252,7 @@ function decadeBonus(x, p) {
 
   // 한 벌 전체를 골라 합계가 선택한 예산 범위 안에 들어오게 한다.
   function pickOutfit(defs, p, look, alloc, tierKey) {
-    const tier = BUDGET_TIERS[tierKey] || BUDGET_TIERS.basic;
+    const tier = BUDGET_TIERS[tierKey] || BUDGET_TIERS.auto;
     const candLists = defs.map(function(d){ return candidatesFor(d[0], p, look, alloc.amounts[d[0]] || 0, tierKey); });
     // 큐레이션 해시는 후보마다 한 번만 계산한다(조합마다 재계산하지 않음).
     candLists.forEach(function(list, i){
@@ -3330,8 +3340,8 @@ function decadeBonus(x, p) {
     sheet.innerHTML =
       '<img src="'+escHtml(x.img)+'" alt="'+escHtml(x.brand+' '+x.name)+'" decoding="async">' +
       '<p class="buy-q">'+'이 상품은 '+escHtml(x.site)+'에서 만나보실 수 있습니다. 연결해 드릴까요?</p>' +
-      '<p class="buy-meta"><span class="'+srcClass(x.site)+'">'+escHtml(x.site)+'</span> '+escHtml(x.brand)+'<br>'+escHtml(x.name)+'<br><strong>'+won(x.price)+'</strong> ('+fmtDateSafe(REAL_CHECKED)+' 확인 가격 · 변동 가능) · 색상 '+escHtml(x.color)+'</p>' +
-      '<div class="buy-size">고객님께 권해 드리는 사이즈입니다<br><b>'+escHtml(sizeLabel)+'</b><br>결제창에 정보를 대신 입력해 드리지는 못합니다. 사이트에서 위 사이즈를 선택해 주세요.</div>' +
+      '<p class="buy-meta"><span class="'+srcClass(x.site)+'">'+escHtml(x.site)+'</span> '+escHtml(x.brand)+'<br>'+escHtml(x.name)+'<br><strong>'+won(x.price)+'</strong> ('+fmtDateSafe(REAL_CHECKED)+' 확인 가격 · 변동 가능) · 배송비 '+(x.shippingFee!==undefined&&x.shippingFee!==null?won(x.shippingFee):'미확인')+' · 색상 '+escHtml(x.color)+'<br>공식 연동이 아닌 수동 확인 큐레이션 정보입니다.</p>' +
+      '<div class="buy-size">참고 사이즈입니다. 신체 치수만으로 착용감·사이즈가 확정되지 않습니다<br><b>'+escHtml(sizeLabel)+'</b><br>결제창에 정보를 대신 입력해 드리지는 못합니다. 사이트에서 위 사이즈를 선택해 주세요.</div>' +
       '<button type="button" class="buy-copy" id="buyCopy">사이즈와 상품 정보 복사해 두기</button>' +
       '<div class="buy-actions"><button type="button" class="buy-cancel" id="buyCancel">취소</button>' +
       '<a class="buy-go" id="buyGo" href="'+escHtml(x.url)+'" target="_blank" rel="noopener noreferrer">'+escHtml(x.site)+'에서 만나보기</a></div>';
@@ -3354,7 +3364,7 @@ function decadeBonus(x, p) {
     const look = allLooks.filter(function(l){ return l.occ === heroOcc; })[0] || allLooks[0];
     const seasonKo = SEASON_KO[activeSeason()];
     evTop = ev.topLabel; evBottom = ev.bottomLabel;
-    const tierKey = currentProfile.budgetTier || 'basic';
+    const tierKey = currentProfile.budgetTier || 'auto';
     const alloc = allocateBudget(tierKey, look.hasOuter, getWardrobe());
     const owned = getWardrobe();
     const defs = [['outer','아우터'],['top','상의'],['bottom','하의'],['shoes','신발']]
@@ -3403,7 +3413,7 @@ function decadeBonus(x, p) {
         '<span class="prod-name" style="display:block">'+escHtml(prod.name)+'</span>' +
         '<span class="prod-brand" style="display:block">'+escHtml(prod.brand)+' · '+escHtml(prod.color)+'</span>' +
          '<span class="prod-price" style="display:block">'+won(prod.price)+(prod.priceNote?' <small>('+escHtml(prod.priceNote)+')</small>':'')+'</span>' +
-         '<span class="prod-meta" style="display:block">'+segmentFitLabel(prod,p)+' · 권해 드리는 사이즈 '+escHtml(pick.sizeLabel)+ownedNote+'</span>' +
+         '<span class="prod-meta" style="display:block">'+segmentFitLabel(prod,p)+' · 참고 사이즈 '+escHtml(pick.sizeLabel)+' (신체 치수만으로 확정되지 않으니 상세 실측 확인) · '+fmtDateSafe(REAL_CHECKED)+' 확인 · 배송비 '+(prod.shippingFee!==undefined&&prod.shippingFee!==null?won(prod.shippingFee):'미확인(합계 제외)')+' · 큐레이션 추천'+ownedNote+'</span>' +
         '<span class="prod-buy">'+escHtml(prod.site)+'에서 만나보기</span></span></button>';
     }).join('');
     const candByKind = {};
@@ -3442,7 +3452,7 @@ function decadeBonus(x, p) {
         '</div>' +
         '<div><div class="hero-products">' + cards + '</div>' +
         '<div class="hero-total">한 벌 합계 <strong>'+won(total)+'</strong> · 예산 '+alloc.tier.label+' '+alloc.tier.range+(budgetInRange?' · 범위 안에 맞춰 골랐어요.':' · 범위에서 가장 가까운 구성이에요.')+'</div>' + candHtml +
-        '<p class="hero-note">실시간 연동이 아니라 매일 새벽 3시 갱신 데이터예요(무신사·네이버·구글·지그재그·에이블리·W컨셉·핀터레스트·패션 매체 확인 반영) · '+fmtDateSafe(REAL_CHECKED)+' 기준 · 상품 출처는 무신사·SSF샵·29CM·테무·알리익스프레스·쿠팡·네이버쇼핑을 골고루 섞었고, 구간별 공개 순위가 확인되지 않은 상품은 인접 구간으로 대체해요 · 가격은 변동될 수 있어요.</p></div>' +
+        '<p class="hero-note">실시간 쇼핑몰 연동이 아닙니다. 테무·알리익스프레스·네이버쇼핑·쿠팡·무신사는 공식 데이터 연동 자격이 확인되지 않아 <strong>미연동</strong> 상태이며, 표시 상품은 확인 시점에 수동으로 확인한 큐레이션 정보입니다. 판매량·판매순을 확인할 수 없어 가장 잘 팔리는 상품이라고 표시하지 않습니다. 정렬 기준은 예산·스펙 적합도와 확인된 상품 정보입니다. 마지막 데이터 확인: '+fmtDateSafe(REAL_CHECKED)+' · 매일 새벽 3시 자동 갱신은 아직 실제 실행이 검증되지 않아 완료로 표시하지 않습니다. 가격은 변동될 수 있어요.</p></div>' +
       '</div>';
     box.querySelectorAll('[data-hero-occ]').forEach(function(btn) {
       btn.addEventListener('click', function() { heroOcc = btn.dataset.heroOcc; lastSpecDim = ''; renderResult(); });
@@ -3503,15 +3513,27 @@ function decadeBonus(x, p) {
   }
   function applyQuickEdit() {
     const qe = getQuickEls(), qa = qe.qa, qh = qe.qh, qw = qe.qw;
-    const h=parseInt(qh.value,10), w=parseInt(qw.value,10);
-    if (!Number.isFinite(h) || !Number.isFinite(w)) return;
-    const a=parseInt(qa.value,10);
+    function strictInt(el, min, max, required) {
+      const raw = el.value.trim();
+      if (raw === '') return required ? null : undefined;
+      if (!/^-?\d+$/.test(raw)) return null;
+      const n = Number(raw);
+      return (n >= min && n <= max) ? n : null;
+    }
+    const h = strictInt(qh, 0, 199, true);
+    const w = strictInt(qw, 1, 180, true);
+    const aRaw = qa.value.trim();
+    const a = aRaw === '' ? undefined : strictInt(qa, 0, 99, false);
+    if (h === null || w === null || a === null) {
+      toast('나이 0~99, 키 0~199, 몸무게 1~180 범위에서 소수점 없이 입력해 주세요. 입력값을 임의로 바꾸지 않았습니다.');
+      return;
+    }
     if (h !== currentProfile.height) lastSpecDim = 'height';
     else if (w !== currentProfile.weight) lastSpecDim = 'weight';
-    else if (Number.isFinite(a) && a !== currentProfile.age) lastSpecDim = 'age';
+    else if (a !== undefined && a !== currentProfile.age) lastSpecDim = 'age';
     currentProfile = Object.assign({}, currentProfile, {
-      age: Number.isFinite(a) ? Math.max(0,Math.min(99,a)) : null,
-      height: Math.max(0,Math.min(199,h)), weight: Math.max(1,Math.min(180,w))
+      age: a === undefined ? null : a,
+      height: h, weight: w
     });
     selectedCelebId = null; saveProfile(currentProfile); syncPortalInputs(); syncGenderButtons(); renderResult();
   }
@@ -3551,7 +3573,7 @@ function decadeBonus(x, p) {
 
     // 예산 칩
     document.querySelectorAll('#budgetChips .budget-chip').forEach(function(b) {
-      b.classList.toggle('active', b.dataset.tier === (p.budgetTier || 'basic'));
+      b.classList.toggle('active', b.dataset.tier === (p.budgetTier || 'auto'));
     });
     // 조금 더 자세히 알려 주시겠어요? 칩
     document.querySelectorAll('#skinToggle .rchip').forEach(function(b) { b.classList.toggle('active', b.dataset.skin === (p.skin || 'unknown')); });
@@ -3676,8 +3698,8 @@ function decadeBonus(x, p) {
   function renderBudgetAlloc() {
     const el = document.getElementById('budgetAlloc');
     if (!el) return;
-    const tierKey = currentProfile.budgetTier || 'basic';
-    const tier = BUDGET_TIERS[tierKey] || BUDGET_TIERS.basic;
+    const tierKey = currentProfile.budgetTier || 'auto';
+    const tier = BUDGET_TIERS[tierKey] || BUDGET_TIERS.auto;
     const hasOuter = activeSeason() !== 'summer';
     const owned = getWardrobe();
     const alloc = allocateBudget(tierKey, hasOuter, owned);
@@ -3724,7 +3746,7 @@ function decadeBonus(x, p) {
     const h = parseInt(q.get('h'), 10), w = parseInt(q.get('w'), 10);
     if (!Number.isFinite(h) || !Number.isFinite(w)) return null;
     if (h < 100 || h > 199 || w < 10 || w > 180) return null;
-    const out = { gender: g === 'f' ? 'F' : 'M', height: h, weight: w, age: null, budgetTier: 'basic', taste: '', season: null, occ: 'all' };
+    const out = { gender: g === 'f' ? 'F' : 'M', height: h, weight: w, age: null, budgetTier: 'auto', taste: '', season: null, occ: 'all' };
     const a = parseInt(q.get('a'), 10);
     if (Number.isFinite(a) && a >= 0) out.age = Math.max(0, Math.min(99, a));
     const b = String(q.get('b') || '').toLowerCase();
@@ -4096,23 +4118,45 @@ function decadeBonus(x, p) {
     });
   });
 
-  document.getElementById('calcBtn').addEventListener('click', function() {
-    const ageRaw = document.getElementById('inAge').value.trim();
-    let age = null;
-    if (ageRaw !== '') {
-      const parsedAge = parseInt(ageRaw, 10);
-      if (Number.isFinite(parsedAge) && parsedAge >= 0) age = Math.max(0, Math.min(99, parsedAge));
-    }
-    const hNum = parseInt(document.getElementById('inHeight').value.trim(), 10);
-    const wNum = parseInt(document.getElementById('inWeight').value.trim(), 10);
-    if (!Number.isFinite(hNum) || !Number.isFinite(wNum)) {
-      toast('키와 몸무게를 입력해 주세요');
-      if (!Number.isFinite(hNum)) document.getElementById('inHeight').focus();
-      else document.getElementById('inWeight').focus();
+  document.addEventListener('click', function(e) {
+    const a = e.target.closest && e.target.closest('a[data-external-spec]');
+    if (!a) return;
+    const consent = document.getElementById('externalSpecConsent');
+    if (!consent || !consent.checked) {
+      e.preventDefault();
+      toast('외부 검색에 동의한 뒤 눌러 주세요. 동의 전에는 정보를 보내지 않습니다.');
+      if (consent) consent.focus();
       return;
     }
-    const height = Math.max(0, Math.min(199, hNum));
-    const weight = Math.max(1, Math.min(180, wNum));
+    a.href = a.dataset.url;
+  });
+  function validateIntegerInput(id, label, min, max, required) {
+    const el = document.getElementById(id);
+    const err = document.getElementById(id + 'Error');
+    const raw = el.value.trim();
+    function fail(msg) { if (err) err.textContent = msg; el.setAttribute('aria-invalid','true'); el.focus(); return { ok:false }; }
+    if (raw === '') {
+      if (err) err.textContent = '';
+      el.removeAttribute('aria-invalid');
+      return required ? fail(label + '을(를) 입력해 주세요. 허용 범위: ' + min + '~' + max + ' 정수') : { ok:true, value:null };
+    }
+    if (!/^-?\d+$/.test(raw)) return fail(label + '은(는) 소수점 없이 정수만 입력해 주세요. 허용 범위: ' + min + '~' + max);
+    const n = Number(raw);
+    if (n < min || n > max) return fail(label + '은(는) ' + min + '~' + max + ' 범위에서 입력해 주세요. 입력값을 임의로 바꾸지 않았습니다.');
+    if (err) err.textContent = '';
+    el.removeAttribute('aria-invalid');
+    return { ok:true, value:n };
+  }
+  document.getElementById('calcBtn').addEventListener('click', function() {
+    const ageV = validateIntegerInput('inAge', '나이', 0, 99, false);
+    if (!ageV.ok) return;
+    const heightV = validateIntegerInput('inHeight', '키', 0, 199, true);
+    if (!heightV.ok) return;
+    const weightV = validateIntegerInput('inWeight', '몸무게', 1, 180, true);
+    if (!weightV.ok) return;
+    const age = ageV.value;
+    const height = heightV.value;
+    const weight = weightV.value;
     currentProfile = Object.assign({}, currentProfile, { age: age, height: height, weight: weight, budgetTier: portalBudgetTier });
     selectedCelebId = null;
     saveProfile(currentProfile);
