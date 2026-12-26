@@ -831,7 +831,7 @@
   <div class="portal-box">
     <p class="portal-greet">오늘의 무드,<br>정해드릴게요</p>
     <div class="portal-greet-rule"></div>
-    <p class="portal-update">트렌드 반영일 2026-12-26 · 데이터 확인일 기준 큐레이션 · 매일 새벽 3시 자동 갱신은 검증 전 · 버전 2026-12-26 ui3</p>
+    <p class="portal-update">트렌드 반영일 2026-12-26 · 데이터 확인일 기준 큐레이션 · 매일 새벽 3시 자동 갱신은 검증 전 · 버전 2026-12-26 trial1</p>
     <p class="portal-greet-sub">나이·키·몸무게만 알려주세요. 딱 맞는 코디로 골라드릴게요.</p>
     <div class="portal-gender" id="genderToggle" role="group" aria-label="성별 선택">
       <button class="gender-btn active" data-g="M" type="button" aria-label="남성">남</button>
@@ -3315,6 +3315,9 @@ function decadeBonus(x, p) {
     if (/스팽글|시퀸/.test(n)) sc += 40;
     if (/자카드|페이즐리|레오파드/.test(n)) sc += 45;
     if (/야상/.test(n)) sc += 40;
+    // 구글 트렌드 관련 보도 신호(공식 API 수치 아님, 플랫폼·매체 교차 확인): 벨벳 레이스 스커트 검색 급증, 레드 상의 증가, 오베르진(짙은 가지색), 예티 코어(퍼), 마이크로도징 시퀸.
+    if (/레드|빨강/.test(n)) sc += 35;
+    if (/오베르진|가지색/.test(n)) sc += 45;
     if (/패딩/.test(n)) sc += 20;
     return sc;
   }
