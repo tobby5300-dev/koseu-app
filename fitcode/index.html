@@ -831,7 +831,7 @@
   <div class="portal-box">
     <p class="portal-greet">오늘의 무드,<br>정해드릴게요</p>
     <div class="portal-greet-rule"></div>
-    <p class="portal-update">트렌드 반영일 2026-12-26 · 데이터 확인일 기준 큐레이션 · 매일 새벽 3시 자동 갱신은 검증 전 · 버전 2026-12-26 trial1</p>
+    <p class="portal-update">트렌드 반영일 2026-12-26 · 데이터 확인일 기준 큐레이션 · 매일 새벽 3시 자동 갱신은 검증 전 · 버전 2026-12-26 fix1</p>
     <p class="portal-greet-sub">나이·키·몸무게만 알려주세요. 딱 맞는 코디로 골라드릴게요.</p>
     <div class="portal-gender" id="genderToggle" role="group" aria-label="성별 선택">
       <button class="gender-btn active" data-g="M" type="button" aria-label="남성">남</button>
@@ -1123,7 +1123,7 @@
   const STORE_PROFILE = 'fitcode_profile_v2';
   /* GEMINI_REVIEW_V29: 데이터 파일 캐시 무력화용 버전 쿼리. 데이터 갱신 배포 때 이 값만 올린다. */
   const DATA_VERSION = '2026-12-26-ui1';
-  const APP_VERSION = '2026-12-26 · ui3';
+  const APP_VERSION = '2026-12-26 · fix1';
   const STORE_WARDROBE = 'fitcode_wardrobe_v1';
 
   const SEASONS = ['spring', 'summer', 'fall', 'winter'];
@@ -2302,8 +2302,11 @@
       '</article>';
   }
 
+  let _lookImgObserver = null;
   function bindLookImages(root) {
-    root.querySelectorAll('img[data-src]').forEach(function(img) {
+    if (_lookImgObserver) { _lookImgObserver.disconnect(); _lookImgObserver = null; }
+    const imgs = root.querySelectorAll('img[data-src]');
+    imgs.forEach(function(img) {
       img.addEventListener('error', function() {
         const fallback = img.dataset.fallback;
         if (fallback) {
@@ -2315,8 +2318,22 @@
         const wrap = img.parentElement.querySelector('.swatch-fallback');
         if (wrap) wrap.classList.remove('hidden');
       });
-      img.src = img.dataset.src;
     });
+    /* FIX1: 그리드 이미지를 한꺼번에 디코딩하지 않고 화면에 가까워질 때만 불러온다 (iPhone 메모리 보호) */
+    if ('IntersectionObserver' in window) {
+      _lookImgObserver = new IntersectionObserver(function(entries) {
+        entries.forEach(function(en) {
+          if (en.isIntersecting) {
+            const img = en.target;
+            if (img.dataset.src) { img.src = img.dataset.src; img.removeAttribute('data-src'); }
+            if (_lookImgObserver) _lookImgObserver.unobserve(img);
+          }
+        });
+      }, { rootMargin: '400px' });
+      imgs.forEach(function(img){ _lookImgObserver.observe(img); });
+    } else {
+      imgs.forEach(function(img){ img.src = img.dataset.src; img.removeAttribute('data-src'); });
+    }
   }
 
   /* ───────────────────────── 옷장 체크 ───────────────────────── */
@@ -3605,7 +3622,7 @@ function decadeBonus(x, p) {
     if (qh && document.activeElement !== qh) qh.value = p.height||'';
     if (qw && document.activeElement !== qw) qw.value = p.weight||'';
   }
-  function applyQuickEdit() {
+  function applyQuickEditNow() {
     const qe = getQuickEls(), qa = qe.qa, qh = qe.qh, qw = qe.qw;
     function strictInt(el, min, max, required) {
       const raw = el.value.trim();
@@ -3626,6 +3643,8 @@ function decadeBonus(x, p) {
       toast('나이 0~99, 키 0~199, 몸무게 1~180 범위에서 소수점 없이 입력해 주세요. 입력값을 임의로 바꾸지 않았습니다.');
       return;
     }
+    const _newAge = a === undefined ? null : a;
+    if (h === currentProfile.height && w === currentProfile.weight && _newAge === (currentProfile.age === undefined ? null : currentProfile.age)) return;
     if (h !== currentProfile.height) lastSpecDim = 'height';
     else if (w !== currentProfile.weight) lastSpecDim = 'weight';
     else if (a !== undefined && a !== currentProfile.age) lastSpecDim = 'age';
@@ -3634,6 +3653,12 @@ function decadeBonus(x, p) {
       height: h, weight: w
     });
     selectedCelebId = null; saveProfile(currentProfile); syncPortalInputs(); syncGenderButtons(); renderResult();
+  }
+  /* FIX1: 결과 화면 반복 변경 다운 방지 — 키 입력마다 전체 재렌더하지 않고 300ms 디바운스로 합친다. */
+  let _quickEditTimer = null;
+  function applyQuickEdit() {
+    if (_quickEditTimer) clearTimeout(_quickEditTimer);
+    _quickEditTimer = setTimeout(function(){ _quickEditTimer = null; applyQuickEditNow(); }, 300);
   }
   /* GEMINI_REVIEW_V29: 입력 키 — 성별·나이·키·몸무게·예산·상황이 바뀌면 키가 바뀌고, 결과 상단에 그대로 보여 준다.
      이전 결과는 갱신 표시(흐림+aria-busy)로 비운 것처럼 보이게 한 뒤 새 결과로 교체한다. */
