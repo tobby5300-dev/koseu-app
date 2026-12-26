@@ -838,7 +838,7 @@
   <div class="portal-box">
     <p class="portal-greet">오늘의 무드,<br>정해드릴게요</p>
     <div class="portal-greet-rule"></div>
-    <p class="portal-update">트렌드 반영일 2026-12-26 · 데이터 확인일 기준 큐레이션 · 매일 새벽 3시 자동 갱신은 검증 전 · 버전 2026-12-26 round10b</p>
+    <p class="portal-update">트렌드 반영일 2026-12-26 · 데이터 확인일 기준 큐레이션 · 매일 새벽 3시 자동 갱신은 검증 전 · 버전 2026-12-26 round11</p>
     <p class="portal-greet-sub">나이·키·몸무게만 알려주세요. 딱 맞는 코디로 골라드릴게요.</p>
     <div class="portal-gender" id="genderToggle" role="group" aria-label="성별 선택">
       <button class="gender-btn active" data-g="M" type="button" aria-label="남성">남</button>
@@ -1126,8 +1126,8 @@
   const DEFAULTS = Object.assign({ gender: 'M', age: '', height: '', weight: '', season: 'auto', taste: 'minimal', budgetTier: 'auto' }, CFG.defaults || {});
   const STORE_PROFILE = 'fitcode_profile_v2';
   /* GEMINI_REVIEW_V29: 데이터 파일 캐시 무력화용 버전 쿼리. 데이터 갱신 배포 때 이 값만 올린다. */
-  const DATA_VERSION = '2026-12-26-round10b';
-  const APP_VERSION = '2026-12-26 · round10b';
+  const DATA_VERSION = '2026-12-26-round11';
+  const APP_VERSION = '2026-12-26 · round11';
   const STORE_WARDROBE = 'fitcode_wardrobe_v1';
 
   const SEASONS = ['spring', 'summer', 'fall', 'winter'];
@@ -3151,20 +3151,20 @@ function occScore(x, occ) {
     const has = function(re){ return re.test(n); };
     const bright = /아이보리|크림|베이지|화이트|그레이/.test(c);
     if (occ === 'daily') { // 주말·카페: 가디건/니트 + 편한 팬츠 + 스니커즈
-      if (x.kind==='outer') { if (has(/가디건/)) sc += 70; else if (has(/트렌치|미디 코트/)) sc += 10; else sc -= 45; }
-      if (x.kind==='top') { if (has(/케이블|크루 넥|슬림 스퀘어|하프집업|크롭 니트/)) sc += 55; else if (has(/데님 셔츠/)) sc += 25; else if (has(/터틀넥|블라우스|반소매 셔츠/)) sc -= 50; }
+      if (x.kind==='outer') { if (has(/가디건|패딩/)) sc += 70; else if (has(/트렌치|미디 코트/)) sc += 10; else sc -= 45; }
+      if (x.kind==='top') { if (has(/케이블|크루 넥|슬림 스퀘어|하프집업|크롭 니트/)) sc += 55; else if (has(/데님 셔츠/)) sc += 25; else if (has(/터틀넥|블라우스|반소매 셔츠/)) sc -= 340; }
       if (x.kind==='bottom') { if (has(/스웨트팬츠|청바지|데님 팬츠/)) sc += 65; else if (has(/슈퍼 와이드|매일 와이드|속기모/)) sc += 40; else if (has(/테이퍼드|벨트 코튼/)) sc -= 45; }
-      if (x.kind==='shoes') { if (has(/스니커즈/)) sc += 70; else sc -= 55; }
+      if (x.kind==='shoes') { if (has(/스니커즈/)) sc += 70; else if (has(/롱 ?부츠/)) sc -= 140; else sc -= 55; }
     } else if (occ === 'work') { // 출근: 블레이저 + 셔츠/블라우스 + 슬랙스 + 로퍼/첼시
       if (x.kind==='outer') { if (has(/베이식 블레이저|블레이저 코트/)) sc += 85; else if (has(/블레이저/)) sc += 45; else if (has(/가디건|트렌치/)) sc -= 55; else sc -= 55; }
-      if (x.kind==='top') { if (has(/반소매/)) sc -= 35; else if (has(/데님 셔츠|블라우스/)) sc += 75; else if (has(/셔츠/)) sc += 65; else if (has(/터틀넥|모크넥|케이블|크롭|하프집업|슬림 스퀘어/)) sc -= 50; }
+      if (x.kind==='top') { if (has(/프릴/)) sc -= 170; else if (has(/반소매/)) sc -= 35; else if (has(/데님 셔츠|블라우스/)) sc += 75; else if (has(/셔츠/)) sc += 65; else if (has(/터틀넥|모크넥|케이블|크롭|하프집업|슬림 스퀘어/)) sc -= 50; }
       if (x.kind==='bottom') { if (has(/테이퍼드|웨이스트밴들리스/)) sc += 60; else if (has(/벨트 코튼/)) sc += 25; else if (has(/스웨트|청바지|데님|슈퍼 와이드|매일 와이드/)) sc -= 55; }
-      if (x.kind==='shoes') { if (has(/로퍼|첼시/)) sc += 60; else if (has(/스니커즈/)) sc -= 55; }
+      if (x.kind==='shoes') { if (has(/로퍼|첼시/)) sc += 60; else if (has(/롱 ?부츠/)) sc -= 45; else if (has(/스니커즈/)) sc -= 55; }
     } else if (occ === 'date') { // 소개팅·모임: 밝은 코트/가디건 + 밝은 니트 + 와이드 슬랙스
       if (x.kind==='outer') { if (has(/미디 코트|롱코트|발마칸|트렌치/) && bright) sc += 65; else if (has(/롱코트|발마칸/)) sc += 45; else if (has(/가디건/)) sc += 15; else if (has(/블레이저/)) sc -= 40; }
       if (x.kind==='top') { if (has(/모크넥/) && bright) sc += 70; else if (has(/프릴 블라우스|크롭 니트/)) sc += 55; else if (has(/케이블|슬림 스퀘어/)) sc += 20; else if (has(/데님|하프집업|터틀넥|셔츠/)) sc -= 50; }
       if (x.kind==='bottom') { if (has(/슈퍼 와이드|웨이스트밴들리스/)) sc += 60; else if (has(/속기모|벨트 코튼/)) sc += 20; else if (has(/청바지|데님 팬츠|스웨트/)) sc -= 35; }
-      if (x.kind==='shoes') { if (has(/첼시|로퍼/)) sc += 55; else if (has(/스니커즈/)) sc -= 25; }
+      if (x.kind==='shoes') { if (has(/롱 ?부츠/)) sc += 45; else if (has(/첼시|로퍼/)) sc += 55; else if (has(/스니커즈/)) sc -= 25; }
     } else if (occ === 'formal') { // 하객: 코트/블레이저 + 블랙 터틀넥/레이스 블라우스 + 단정한 슬랙스 + 첼시/로퍼
       if (x.kind==='outer') { if (has(/볼드 울 블레이저|캐시미어|롱코트|발마칸|블레이저 코트/)) sc += 65; else if (has(/가디건|미디 코트|트렌치/)) sc -= 55; else sc += 10; }
       if (x.kind==='top') { if (has(/터틀넥|레이스 블라우스/)) sc += 75; else sc -= 60; }
@@ -3177,7 +3177,7 @@ function occScore(x, occ) {
     const seasonNow = (typeof activeSeason === 'function') ? activeSeason() : 'winter';
     if (seasonNow === 'winter' && has(/반소매|반팔|린넨|샌들|슬리퍼|민소매/)) sc -= 220;
     if (seasonNow === 'summer' && has(/패딩|기모|터틀넥|캐시미어|울 코트|롱코트/)) sc -= 220;
-    sc += (4 - Math.min(4, x.occ.length)) * 2; // 상황 전용 상품 우대
+    sc += (4 - Math.min(4, x.occ.length)) * 18; // 상황 전용 상품 우대 (round11: 상황 바꿔도 같은 착장 방지)
     return sc;
   }
 function decadeBonus(x, p) {
