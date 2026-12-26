@@ -1921,6 +1921,18 @@
     const tier = BUDGET_TIERS[tierKey] || BUDGET_TIERS.basic;
     const owned = getWardrobe();
     const price = allocateBudget(tierKey, look.hasOuter, owned);
+    // 코디마다 목표 총액이 달라 보이도록 무드·소재 기준으로 소폭 조정 (예산 범위 안 유지)
+    (function(){
+      const factor = { daily: 0.94, work: 1.0, date: 0.97, formal: 1.07 }[look.occ] || 1;
+      const tierObj = BUDGET_TIERS[tierKey] || BUDGET_TIERS.basic;
+      let target = Math.round(price.total * factor / 10000) * 10000;
+      if (tierObj.min) target = Math.max(tierObj.min, Math.min(tierObj.max || target, target));
+      if (price.total > 0 && target !== price.total) {
+        const ratio = target / price.total;
+        Object.keys(price.amounts).forEach(function(k){ price.amounts[k] = Math.round(price.amounts[k] * ratio / 1000) * 1000; });
+        price.total = Object.keys(price.amounts).reduce(function(a,k){ return a + price.amounts[k]; }, 0);
+      }
+    })();
     const imgBase = lookImageBase(look, season);
 
     const kinds = ['outer', 'top', 'bottom', 'shoes'].filter(function(k) { return Object.prototype.hasOwnProperty.call(price.amounts, k); });
@@ -1974,7 +1986,7 @@
           '<h3 class="card-title">' + look.title + '</h3>' +
           '<p class="card-items">' + itemSummary(look) + '</p>' +
           '<div class="price-block">' +
-            '<div class="price-total"><span>예상 총액</span><strong>' + (price.allOwned ? '0원' : formatMan(price.total)) + '</strong></div>' +
+            '<div class="price-total"><span>목표 총액</span><strong>' + (price.allOwned ? '0원' : formatMan(price.total)) + '</strong></div>' +
             '<div class="price-tier">' + tier.label + ' 예산 · ' + tier.range + (price.allOwned ? ' · 전부 갖고 있어요' : (price.owned.length ? ' · 보유 재배분 반영' : '')) + '</div>' +
             '<ul class="price-list">' + priceRows + '</ul>' +
             (hasTemuLink ? '<p class="temu-note">테무·알리 버튼은 배송 기간이 더 길 수 있으니 배송 기간과 상세 사이즈표를 꼭 확인하세요.</p>' : '') +
@@ -2787,9 +2799,59 @@ function decadeBonus(x, p) {
     }
     return sc;
   }
+  function lookScore(x, look) {
+    // 대표 코디 제목·아이템 구성·색상과 상품이 실제로 일치하도록 강하게 가중한다.
+    // (기존에는 상황 점수만으로 골라 '블랙 롱패딩' 코디에 회색 가디건이 붙는 문제가 있었다)
+    const kindKo = { outer:'아우터', top:'상의', bottom:'하의', shoes:'신발' }[x.kind] || '';
+    const want = ((look.items && look.items[kindKo]) || '') + ' ' + (look.title || '');
+    const name = x.name || '';
+    const color = x.color || '';
+    let sc = 0;
+    const groups = [
+      [/롱패딩|패딩/, /패딩|푸퍼/],
+      [/롱코트|코트/, /코트/],
+      [/가디건/, /가디건/],
+      [/블레이저|자켓|재킷/, /블레이저|자켓|재킷/],
+      [/터틀넥|모크넥/, /터틀넥|모크넥/],
+      [/니트/, /니트|스웨터/],
+      [/셔츠/, /셔츠/],
+      [/블라우스/, /블라우스/],
+      [/후드/, /후드/],
+      [/슬랙스|팬츠/, /슬랙스|팬츠/],
+      [/데님|청바지/, /데님|청바지/],
+      [/스커트|치마/, /스커트/],
+      [/부츠/, /부츠/],
+      [/스니커즈/, /스니커즈/],
+      [/로퍼/, /로퍼/],
+      [/더비/, /더비/],
+      [/샌들/, /샌들/]
+    ];
+    groups.forEach(function(g){
+      const wanted = g[0].test(want);
+      const has = g[1].test(name);
+      if (wanted && has) sc += 180;
+      else if (wanted && !has) sc -= 60;
+    });
+    // 색상 일치: 코디 색상 표기와 상품 색상이 맞으면 우대, 정반대면 감점
+    const wantColor = (look.colorLabel || '') + ' ' + want;
+    const colorGroups = [
+      [/블랙|올블랙/, /블랙|검정/],
+      [/네이비/, /네이비/],
+      [/캐멀|카멜/, /캐멀|카멜|브라운/],
+      [/그레이|차콜/, /그레이|차콜|회색/],
+      [/아이보리|크림|화이트|오트밀/, /아이보리|크림|화이트|오트밀|베이지/],
+      [/베이지/, /베이지|오트밀|크림/]
+    ];
+    colorGroups.forEach(function(g){
+      if (g[0].test(wantColor) && g[1].test(color + ' ' + name)) sc += 90;
+    });
+    if (/올블랙|블랙/.test(wantColor) && /그레이|베이지|아이보리|화이트|데님 블루|인디고/.test(color) && !/블랙/.test(color)) sc -= 160;
+    return sc;
+  }
   function productScore(x, p, look, target, tierKey) {
     return ageScore(x,p) + bodyScore(x,p) + occScore(x, look.occ) + decadeBonus(x, p)
-      + fitScore(x, p, look.occ) + heightScore(x, p) + segmentScore(x, p) + ageBestScore(x, p) + budgetScore(x, tierKey, target);
+      + fitScore(x, p, look.occ) + heightScore(x, p) + segmentScore(x, p) + ageBestScore(x, p) + budgetScore(x, tierKey, target)
+      + lookScore(x, look);
   }
   function candidatesFor(kind, p, look, target, tierKey) {
     const pool = REAL_PRODUCTS.filter(function(x){ return x.kind===kind && x.gender===p.gender; });
@@ -2935,13 +2997,12 @@ function decadeBonus(x, p) {
       return '<button type="button" class="hero-chip' + (o[0] === look.occ ? ' active' : '') + '" data-hero-occ="' + o[0] + '">' + o[1] + '</button>';
     }).join('');
     const ai = aiLookFor(p, look.occ);
+    const heroImgBase = lookImageBase(look, activeSeason());
     const zones =
-      '<div class="ai-look" id="aiLookBox"><img id="aiLookImg" src="' + ai.src + '" alt="' + ai.dec + '대 ' + (p.gender==='F'?'여성':'남성') + ' AI 생성 착장 참고 이미지" style="transform:scale(' + ai.scaleX + ',' + ai.scaleY + ');filter:' + ai.filter + '">' +
+      '<div class="ai-look" id="aiLookBox"><img id="aiLookImg" src="' + heroImgBase + '.webp" data-fallback="' + heroImgBase + '.jpg" alt="' + escHtml(look.title) + ' AI 생성 착장 참고 이미지">' +
       '<span class="ai-look-badge">AI 생성 참고 이미지</span>' +
-       '<span class="ai-look-tag">' + escHtml(ai.tag || (ai.dec + '대 · ' + ai.occKo + ' · ' + ai.bodyKo)) + (ai.frames.length>1?' · 360° 돌려보실 수 있습니다':' · 정면') + '</span></div>' +
-      (ai.frames.length>1
-        ? '<div class="ai-rot-bar"><span class="ai-rot-label">↔ 천천히 돌려보세요 · 360° 회전</span><input type="range" id="aiRotRange" min="0" max="360" step="1" value="0" aria-label="착장 회전 각도"><span class="ai-rot-deg" id="aiRotDeg">0°</span></div>'
-        : '<div class="ai-rot-bar"><span class="ai-rot-label">정면으로 소개해 드리는 착장입니다</span></div>') +
+       '<span class="ai-look-tag">' + escHtml(seasonKo + ' · ' + look.badge + ' · ' + look.title) + '</span></div>' +
+      '<div class="ai-rot-bar"><span class="ai-rot-label">대표 코디와 같은 계절·무드의 착장입니다</span></div>' +
       '<div class="worn-legend">' + defs.map(function(x){
         const pick = heroPicks[x[0]]; if (!pick) return '';
         const prod = pick.product;
@@ -2992,7 +3053,8 @@ function decadeBonus(x, p) {
       const range = document.getElementById('aiRotRange');
       const degEl = document.getElementById('aiRotDeg');
       const lookBox = document.getElementById('aiLookBox');
-      if (!img || ai.frames.length < 2) return;
+      if (img && img.dataset.fallback) { img.addEventListener('error', function(){ if (img.dataset.fallback) { img.src = img.dataset.fallback; img.dataset.fallback=''; } }); }
+      if (!img || ai.frames.length < 2 || img.dataset.fallback) return;
       const angles = [0,45,90,180,270];
       ai.frames.forEach(function(f){ const im = new Image(); im.src = f; });
       function setDeg(deg){
@@ -3305,9 +3367,9 @@ function decadeBonus(x, p) {
   }
   function celebAgeBonus(pAgeGroup, reqAgeGroup) {
     if (!reqAgeGroup) return 0;
-    if (pAgeGroup === reqAgeGroup) return 15;
+    if (pAgeGroup === reqAgeGroup) return 34;
     const diff = Math.abs(parseInt(pAgeGroup, 10) - parseInt(reqAgeGroup, 10));
-    return diff <= 10 ? 7 : 0;
+    return diff <= 10 ? 12 : -28;
   }
   function celebScore(profile, req) {
     const dh = Math.abs(profile.height_cm - req.height);
