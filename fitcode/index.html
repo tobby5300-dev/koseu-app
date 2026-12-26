@@ -232,7 +232,11 @@
   .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 6px 0 10px; }
   .sec-head h2 { font-size: 22px; font-weight: 800; margin: 0; letter-spacing: -0.02em; }
   .sec-head span { font-size: 14px; color: var(--ink-3); font-weight: 600; }
-  .occ-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px; scrollbar-width: none; }
+  .occ-strip {
+    display: flex; gap: 8px; overflow-x: auto;
+    margin: 0 -22px 12px; padding: 2px 22px 6px; scroll-padding-left: 22px;
+    scroll-snap-type: x proximity; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
   .occ-strip::-webkit-scrollbar { display: none; }
   .occ-chip {
     min-height: 40px; padding: 0 16px; border-radius: 999px; flex-shrink: 0; white-space: nowrap;
@@ -418,13 +422,16 @@
     border-radius: var(--radius); padding: 28px 16px; text-align: center; color: var(--ink-2); font-size: 15px;
   }
   .toast {
-    position: fixed; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom));
-    transform: translateX(-50%); z-index: 80;
+    position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(8px); z-index: 80;
     background: var(--ink); color: var(--bg);
     padding: 10px 16px; border-radius: 999px; font-size: 14px; font-weight: 700;
-    opacity: 0; pointer-events: none; transition: opacity 0.2s; white-space: nowrap;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s;
+    white-space: normal; text-align: center; line-height: 1.4;
+    width: max-content; max-width: min(92vw, 520px);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
   }
-  .toast.show { opacity: 1; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
   @media (max-width: 420px) {
     .r-main { padding: 18px 14px 48px; }
@@ -611,6 +618,136 @@
   .hero-kicker{color:#ff5a3c!important;font-weight:800;letter-spacing:.06em}
   .gender-btn.active{background:#141414!important;color:#fff!important}
   input[type=number]{border-radius:14px!important}
+
+  /* ───────────────── 2회차 폴리싱 (MAJORFIT_TRENDY_V9 토큰: Pretendard 볼드·코랄 #ff5a3c·바이올렛 #7c5cff·둥근 20px) ───────────────── */
+  .toast { border-radius: 999px; border: none; box-shadow: 0 12px 30px rgba(30, 20, 60, .24); }
+  .occ-chip { scroll-snap-align: start; border-radius: 99px; }
+  .look-card { transition: box-shadow .28s ease, transform .28s ease, border-color .28s ease; }
+  .card-img { transition: transform .55s cubic-bezier(.2, .7, .2, 1); }
+  @media (hover: hover) and (min-width: 1024px) {
+    .look-card:hover { box-shadow: 0 16px 36px rgba(60, 24, 90, .16); transform: translateY(-4px); border-color: var(--accent); }
+    .look-card:hover .card-img { transform: scale(1.04); }
+  }
+  @media (hover: hover) {
+    .celeb-card:hover { border-color: var(--accent); box-shadow: 0 14px 30px rgba(255, 90, 60, .14); transform: translateY(-2px); }
+  }
+  /* 자세히 보기 열림/닫힘 부드러운 전환 (지원 브라우저) */
+  :root { interpolate-size: allow-keywords; }
+  .card-details::details-content { block-size: 0; overflow: clip; transition: block-size .26s ease, content-visibility .26s allow-discrete; }
+  .card-details[open]::details-content { block-size: auto; }
+  .card-details .detail-body { animation: detailIn .24s ease; }
+  @keyframes detailIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+  .summary-spec, .size-pill, .price-total strong, .price-tier, .pr-amount, .alloc-legend, .celeb-spec { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+  .pr-amount { display: inline-flex; align-items: baseline; gap: 5px; }
+  .pr-amount small { font-size: 13px; font-weight: 600; color: var(--ink-3); }
+  .pr-bar { height: 5px; border-radius: 99px; background: var(--line-soft); overflow: hidden; }
+  .pr-bar > span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width .3s ease; }
+
+  .budget-chip b { font-size: 15.5px; }
+  .budget-chip span { font-size: 13.5px; font-weight: 600; color: var(--ink-2); }
+  .budget-chip.active span { color: var(--bg); opacity: .9; }
+  .budget-chip { transition: background .18s ease, border-color .18s ease, transform .12s ease; }
+  .budget-chip:active { transform: scale(.985); }
+  .budget-alloc { margin-top: 12px; }
+  .alloc-bar { display: flex; gap: 2px; height: 7px; border-radius: 99px; overflow: hidden; background: var(--line-soft); }
+  .alloc-seg { display: block; height: 100%; min-width: 4px; }
+  .alloc-seg.k-outer, .alloc-leg i.k-outer { background: var(--ink); opacity: 1; }
+  .alloc-seg.k-top, .alloc-leg i.k-top { background: var(--accent); opacity: 1; }
+  .alloc-seg.k-bottom, .alloc-leg i.k-bottom { background: var(--accent2); opacity: .9; }
+  .alloc-seg.k-shoes, .alloc-leg i.k-shoes { background: var(--accent); opacity: .4; }
+  .alloc-seg.owned { opacity: .12; }
+  .alloc-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: 13.5px; font-weight: 500; color: var(--ink-2); }
+  .alloc-leg { display: inline-flex; align-items: center; gap: 6px; }
+  .alloc-leg i { width: 10px; height: 10px; border-radius: 99px; display: inline-block; flex-shrink: 0; }
+
+  .summary-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: -4px 0 16px; }
+  .link-copy-btn {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px;
+    border-radius: 99px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+    font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+  .link-copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .loved-note {
+    margin: -2px 0 14px; padding: 12px 16px; border-radius: 16px;
+    background: var(--surface); border: 1px solid var(--line-soft); border-left: 4px solid var(--accent);
+    font-size: 14px; line-height: 1.65; color: var(--ink-2);
+  }
+  .loved-tag { display: inline-block; margin-right: 8px; padding: 2px 10px; border-radius: 99px; background: linear-gradient(92deg, var(--accent), var(--accent2)); color: #fff; font-size: 12.5px; font-weight: 800; }
+
+  /* 인생템 보정 (더 정확하게 맞추기 내부) */
+  .chip-toggle.cols-6 { grid-template-columns: repeat(6, 1fr); }
+  .loved-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+  .loved-group { display: flex; flex-direction: column; gap: 4px; }
+  .loved-k { font-size: 13px; font-weight: 700; letter-spacing: .02em; color: var(--accent); }
+  .loved-hint { margin: 0; font-size: 13.5px; color: var(--ink-3); line-height: 1.6; }
+  #lovedBrandToggle, #lovedTopToggle, #lovedBottomToggle { border-radius: 14px; }
+  #lovedBrandToggle .rchip, #lovedTopToggle .rchip, #lovedBottomToggle .rchip { border-radius: 10px; }
+
+  /* 무드 적용 칩 */
+  .mood-bar { margin: 0 0 12px; }
+  .mood-chip {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px;
+    border-radius: 99px; border: 1.5px solid var(--accent); background: var(--surface); color: var(--ink);
+    font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+  .mood-chip b { font-weight: 600; color: var(--ink-3); }
+  .mood-dot { width: 8px; height: 8px; border-radius: 50%; background: linear-gradient(92deg, var(--accent), var(--accent2)); }
+
+  /* 나와 비슷한 체형의 스타일 참고 (사진 0장 · 인라인 SVG 실루엣) */
+  .celeb-block { margin-top: 26px; }
+  .celeb-block .sec-head { margin: 0 0 10px; flex-wrap: wrap; gap: 2px 10px; }
+  .celeb-block .sec-head h2 { font-size: 21px; font-weight: 800; letter-spacing: -.03em; word-break: keep-all; }
+  .celeb-block .sec-head span { white-space: nowrap; font-size: 13px; font-weight: 600; }
+  @media (min-width: 640px) { .celeb-block .sec-head h2 { font-size: 24px; } }
+  .celeb-disclaimer { font-size: 14px; color: var(--ink-2); background: var(--surface); border: 1px solid var(--line-soft); border-radius: 16px; padding: 11px 16px; margin: 0 0 12px; line-height: 1.65; }
+  .celeb-scroller { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 720px) { .celeb-scroller { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
+  @media (max-width: 719px) {
+    .celeb-scroller { display: flex; gap: 12px; overflow-x: auto; margin: 0 -22px; padding: 2px 22px 10px; scroll-snap-type: x mandatory; scroll-padding-left: 22px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .celeb-scroller::-webkit-scrollbar { display: none; }
+    .celeb-card { flex: 0 0 84vw; max-width: calc(100vw - 48px); scroll-snap-align: start; }
+  }
+  .celeb-card {
+    position: relative; display: flex; flex-direction: column; gap: 8px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 16px 16px 18px; cursor: pointer; text-align: left; box-shadow: 0 8px 24px rgba(30, 20, 60, .06);
+    transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+  }
+  .celeb-card.selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent), 0 14px 30px rgba(255, 90, 60, .16); }
+  .celeb-fig { height: 150px; border-radius: 16px; background: var(--surface-2); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .celeb-fig svg { height: 132px; width: auto; color: var(--ink); }
+  .sil-body { fill: currentColor; fill-opacity: .14; stroke: currentColor; stroke-opacity: .58; stroke-width: 1.5; stroke-linejoin: round; }
+  .sil-limb { fill: currentColor; fill-opacity: .08; stroke: currentColor; stroke-opacity: .4; stroke-width: 1.4; stroke-linejoin: round; }
+  .sil-head { fill: currentColor; fill-opacity: .14; stroke: currentColor; stroke-opacity: .58; stroke-width: 1.5; }
+  .sil-ground { stroke: var(--accent); stroke-opacity: .85; stroke-width: 2; stroke-linecap: round; }
+  .celeb-badges { display: flex; flex-wrap: wrap; gap: 4px; }
+  .celeb-basis, .celeb-relaxed, .celeb-nullw { font-size: 12.5px; font-weight: 700; padding: 3px 10px; border-radius: 99px; }
+  .celeb-basis { background: var(--surface-2); color: var(--ink-2); border: 1px solid var(--line-soft); }
+  .celeb-relaxed { background: linear-gradient(92deg, var(--accent), var(--accent2)); color: #fff; }
+  .celeb-nullw { background: var(--surface-2); color: var(--ink-2); border: 1px solid var(--line-soft); }
+  .celeb-name { margin: 2px 0 0; font-size: 21px; font-weight: 800; letter-spacing: -.02em; line-height: 1.3; }
+  .celeb-name span { font-size: 13.5px; font-weight: 600; color: var(--ink-3); margin-left: 8px; }
+  .celeb-spec { margin: 0; font-size: 15px; font-weight: 700; color: var(--ink); }
+  .celeb-spec .celeb-nullw { margin-left: 6px; }
+  .celeb-tags, .celeb-items { display: flex; flex-wrap: wrap; gap: 5px; }
+  .celeb-tag { font-size: 12.5px; font-weight: 700; padding: 4px 11px; border-radius: 99px; background: var(--ink); color: var(--bg); }
+  .celeb-item { font-size: 12.5px; font-weight: 600; padding: 4px 11px; border-radius: 99px; border: 1px solid var(--line); color: var(--ink-2); background: var(--surface); }
+  .celeb-palette { display: flex; flex-direction: column; gap: 4px; }
+  .pal-row { display: flex; gap: 6px; align-items: center; }
+  .pal-sw { width: 24px; height: 24px; border-radius: 8px; border: 1px solid var(--line); display: inline-block; }
+  .pal-names { font-size: 13px; font-weight: 600; color: var(--ink-3); }
+  .celeb-note { margin: 2px 0 0; font-size: 14px; line-height: 1.65; color: var(--ink-2); }
+  .celeb-mood { align-self: flex-start; font-size: 12.5px; font-weight: 700; color: var(--ink-2); background: var(--surface-2); border-radius: 99px; padding: 5px 12px; }
+  .celeb-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 4px; }
+  .celeb-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 13.5px; font-weight: 700; text-decoration: none; }
+  .celeb-link::after { content: ' ↗'; font-weight: 700; }
+  .celeb-link:hover { border-color: var(--accent); color: var(--accent); }
+  .celeb-apply { min-height: 44px; width: 100%; border-radius: 99px; border: 1px solid var(--ink); background: var(--ink); color: var(--bg); font-size: 14px; font-weight: 800; cursor: pointer; }
+  .celeb-card.selected .celeb-apply { background: var(--surface); color: var(--accent); border-color: var(--accent); }
+  .celeb-foot { margin: 10px 0 0; font-size: 13.5px; color: var(--ink-3); line-height: 1.65; }
+  .celeb-notice { margin: 8px 0 0; font-size: 14px; font-weight: 700; color: var(--ink); line-height: 1.55; }
+  .celeb-notice button { margin-left: 8px; color: var(--accent); }
 </style>
 </head>
 <body>
@@ -673,6 +810,10 @@
       <h1 class="summary-spec" id="summarySpec"></h1>
       <p class="summary-sub" id="summarySub"></p>
       <div class="size-pills" id="summarySizes"></div>
+      <div class="loved-note hidden" id="lovedNote" role="note"></div>
+      <div class="summary-actions">
+        <button class="link-copy-btn" id="copyShareTopBtn" type="button">결과 링크 복사</button>
+      </div>
     </section>
 
     <section class="budget-bar" id="budgetBar" aria-label="예산 선택">
@@ -682,6 +823,7 @@
         <button class="budget-chip" data-tier="solid" type="button"><b>든든하게</b><span>15~30만</span></button>
         <button class="budget-chip" data-tier="premium" type="button"><b>프리미엄</b><span>30만 이상</span></button>
       </div>
+      <div class="budget-alloc hidden" id="budgetAlloc"></div>
       <p class="budget-scope"><strong>예산 포함</strong> 아우터 · 상의 · 하의 · 신발 / <strong>제외</strong> 액세서리</p>
       <p class="trend-line hidden" id="trendLine"></p>
     </section>
@@ -755,6 +897,36 @@
             <button class="rchip taste-btn" data-taste="dandy" type="button">댄디</button>
           </div>
         </div>
+        <div class="refine-row">
+          <span class="refine-label">인생템 보정</span>
+          <div class="loved-wrap" id="lovedBox">
+            <div class="loved-group">
+              <span class="loved-k">잘 맞는 브랜드 (선택)</span>
+              <div class="chip-toggle cols-4" id="lovedBrandToggle" role="group" aria-label="잘 맞는 옷 브랜드 (선택)">
+                <button class="rchip active" data-brand="" type="button">없음</button>
+                <button class="rchip" data-brand="musinsa" type="button">무신사 스탠다드</button>
+                <button class="rchip" data-brand="uniqlo" type="button">유니클로</button>
+                <button class="rchip" data-brand="general" type="button">일반 브랜드</button>
+              </div>
+            </div>
+            <div class="loved-group">
+              <span class="loved-k">잘 맞는 상의 사이즈</span>
+              <div class="chip-toggle cols-6" id="lovedTopToggle" role="group" aria-label="잘 맞는 상의 사이즈 (선택)">
+                <button class="rchip active" data-top="" type="button">없음</button>
+                <button class="rchip" data-top="S" type="button">S</button>
+                <button class="rchip" data-top="M" type="button">M</button>
+                <button class="rchip" data-top="L" type="button">L</button>
+                <button class="rchip" data-top="XL" type="button">XL</button>
+                <button class="rchip" data-top="2XL" type="button">2XL</button>
+              </div>
+            </div>
+            <div class="loved-group">
+              <span class="loved-k">잘 맞는 하의 사이즈 (인치)</span>
+              <div class="chip-toggle cols-5" id="lovedBottomToggle" role="group" aria-label="잘 맞는 하의 사이즈 (선택)"></div>
+            </div>
+            <p class="loved-hint">잘 맞는 기존 옷의 사이즈를 고르면 추천 사이즈 옆에 ‘인생템 기준 보정’ 참고 메모가 붙어요. (선택 사항 · 결과 화면의 ‘더 정확하게 맞추기’ 안에 있어요)</p>
+          </div>
+        </div>
       </div>
     </details>
 
@@ -772,10 +944,13 @@
       </div>
       <p class="ai-note" id="aiNote">코디 사진은 <strong>AI 생성 참고 이미지</strong>이며 실제 사용자·모델의 착용 사진이 아닙니다. 실제 같은 스펙의 착장은 아래 ‘실제 스펙 착장 보기’에서 확인하세요.</p>
       <p class="aff-legend" id="affLegend"></p>
+      <div class="mood-bar hidden" id="moodBar"></div>
       <div class="outfit-grid" id="outfitGrid"></div>
     </section>
 
     <section id="specTryBlock" aria-label="실제 스펙 착장 보기"></section>
+
+    <section id="celebBlock" class="celeb-block hidden" aria-label="나와 비슷한 체형의 스타일 참고"></section>
 
     <details class="panel" id="wardrobe" style="margin-top:16px;">
       <summary><span>이미 가지고 계신 옷이 있으신가요?</span><span class="chev">펼치기 ▾</span></summary>
@@ -798,7 +973,7 @@
         <div class="share-box" id="shareBox"></div>
         <div class="share-actions">
           <button class="share-btn primary" id="saveLookbookBtn" type="button">룩북 이미지 저장 (PNG)</button>
-          <button class="share-btn" id="copyLinkBtn" type="button">링크 복사</button>
+          <button class="share-btn" id="copyLinkBtn" type="button">결과 링크 복사</button>
         </div>
       </div>
     </details>
@@ -825,12 +1000,13 @@
       </div>
       <p>입력한 정보(성별·나이·키·몸무게·상세 선택·옷장 체크)는 이 브라우저(기기) 안에만 저장되며 서버로 전송되지 않습니다.</p>
       <p>추천 코디와 사이즈는 일반적인 기준을 바탕으로 한 참고 정보이며, 실제 상품의 실측 사이즈표를 함께 확인해 주세요.</p>
+      <p>‘나와 비슷한 체형의 스타일 참고’의 수치는 공개 프로필 기준입니다. 본인·소속사에서 정정·삭제를 요청하시면 48시간 내 반영 또는 삭제합니다. (<a href="https://github.com/tobby5300-dev/koseu-app/issues" target="_blank" rel="noopener noreferrer">요청 창구</a>)</p>
       <p>© 메이저핏 MAJORFIT</p>
     </footer>
   </main>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <div class="buy-overlay" id="buyOverlay" role="dialog" aria-modal="true" aria-label="상품 구매 연결 확인">
   <div class="buy-sheet" id="buySheet"></div>
@@ -887,6 +1063,8 @@
     { id: 'shoes',  label: '신발 (부츠·스니커즈)' }
   ];
   const WARDROBE_IDS = WARDROBE_ITEMS.map(function(w) { return w.id; });
+  const LOVED_BRANDS = { musinsa: '무신사 스탠다드', uniqlo: '유니클로', general: '일반 브랜드' };
+  const LOVED_TOPS = ['S', 'M', 'L', 'XL', '2XL'];
 
   const PLACEHOLDER = {
     M: { age: '예) 30', height: '예) 175', weight: '예) 77' },
@@ -945,6 +1123,7 @@
       season: DEFAULTS.season === 'auto' || SEASONS.indexOf(DEFAULTS.season) === -1 ? null : DEFAULTS.season,
       taste: TASTES.indexOf(DEFAULTS.taste) !== -1 ? DEFAULTS.taste : 'minimal',
       skin: 'unknown', face: 'unknown', hair: 'unknown', concern: 'none',
+      lovedBrand: '', lovedTop: '', lovedBottom: '',
       budgetTier: BUDGET_TIERS[DEFAULTS.budgetTier] ? DEFAULTS.budgetTier : 'basic'
     };
   }
@@ -965,6 +1144,9 @@
           face: FACES.indexOf(p.face) !== -1 ? p.face : 'unknown',
           hair: HAIRS.indexOf(p.hair) !== -1 ? p.hair : 'unknown',
           concern: CONCERNS.indexOf(p.concern) !== -1 ? p.concern : 'none',
+          lovedBrand: LOVED_BRANDS[p.lovedBrand] ? p.lovedBrand : '',
+          lovedTop: LOVED_TOPS.indexOf(p.lovedTop) !== -1 ? p.lovedTop : '',
+          lovedBottom: /^\d{2}$/.test(String(p.lovedBottom || '')) ? String(p.lovedBottom) : '',
           budgetTier: BUDGET_TIERS[p.budgetTier] ? p.budgetTier : 'basic'
         };
       }
@@ -1723,8 +1905,10 @@
       }
       const plats = platformsFor(k, tierKey);
       if (plats.indexOf('temu') !== -1 || plats.indexOf('ali') !== -1) hasTemuLink = true;
-      return '<li class="price-row" data-kind="' + k + '" data-amount="' + amt + '" data-owned="0">' +
-        '<div class="pr-head"><span class="pr-label">' + ITEM_KO[k] + '</span><span class="pr-amount">' + formatMan(amt) + '</span></div>' +
+      const pct = price.total > 0 ? Math.round(amt / price.total * 100) : 0;
+      return '<li class="price-row" data-kind="' + k + '" data-amount="' + amt + '" data-owned="0" data-pct="' + pct + '">' +
+        '<div class="pr-head"><span class="pr-label">' + ITEM_KO[k] + '</span><span class="pr-amount">' + formatMan(amt) + '<small>' + pct + '%</small></span></div>' +
+        '<div class="pr-bar" aria-hidden="true"><span style="width:' + pct + '%"></span></div>' +
         '<div class="pr-links">' + shopLinksHtml(plats, look, tierKey, k) + '</div>' +
       '</li>';
     }).join('');
@@ -2057,12 +2241,14 @@
     if (p.season) { c.push(SEASON_KO[p.season] + '(수동)'); e.push(SEASON_KO[p.season] + ' 코디·키워드'); }
     if ((p.taste || 'minimal') !== 'minimal') { c.push(TASTE_KO[p.taste] + ' 취향'); e.push(TASTE_KO[p.taste] + ' 컬러·키워드'); }
     const tier = BUDGET_TIERS[p.budgetTier] || BUDGET_TIERS.basic;
+    if (p.lovedTop || p.lovedBottom) { c.push('인생템 보정'); e.push('추천 사이즈 옆 ‘인생템 기준 보정’ 메모'); }
     if (p.budgetTier && p.budgetTier !== 'basic') { c.push('예산 ' + tier.label); e.push(tier.label + '(' + tier.range + ') 배분·플랫폼 우선순위'); }
     if (!c.length) return '기본 추천 · 아무것도 고르지 않아도 체형 진단·사이즈·코디 4종이 완성돼요. ‘조금 더 자세히 알려 주시겠어요?’에서 고르면 바뀌는 이유가 여기에 한 줄로 표시돼요.';
     return c.join(' · ') + ' 선택 → ' + e.join(' · ') + ' 반영했어요.';
   }
 
   function renderGuide(d, ev, p, seasonKo, tasteKo) {
+    const lovedGuide = lovedNoteText(p, d);
     document.getElementById('guideContent').innerHTML =
       '<div class="guide-card">' +
         '<h3>' + d.heightTag + ' · ' + d.bodyType + ' · ' + seasonKo + ' ' + tasteKo + '</h3>' +
@@ -2071,6 +2257,7 @@
           '<li><span class="gl-k">하의 사이즈</span><span class="gl-v">' + ev.bottomLabel + ' · 허리단면 ' + fmtRange(ev.bottom.waist) + ' · 허벅지 ' + fmtRange(ev.bottom.thigh) + ' · 밑위 ' + fmtRange(ev.bottom.rise) + ' · 총장 ' + fmtRange(ev.bottom.length) + '</span></li>' +
           '<li><span class="gl-k">아우터 기장</span><span class="gl-v">' + d.outerLen + '</span></li>' +
           '<li><span class="gl-k">추천 실루엣</span><span class="gl-v">' + d.fitRule + '</span></li>' +
+          (lovedGuide ? '<li><span class="gl-k">인생템 보정</span><span class="gl-v">' + escHtml(lovedGuide) + '</span></li>' : '') +
         '</ul>' +
       '</div>' +
       '<div class="guide-card">' +
@@ -2608,6 +2795,12 @@ function decadeBonus(x, p) {
       '<span class="size-pill">권장 하의 ' + ev.bottomLabel + '</span>' +
       '<span class="size-pill">' + d.outerLen + '</span>' +
       '<span class="size-pill">' + d.pantsLen + '</span>';
+    const lovedText = lovedNoteText(p, d);
+    const lovedEl = document.getElementById('lovedNote');
+    if (lovedEl) {
+      if (lovedText) { lovedEl.innerHTML = '<span class="loved-tag">인생템 기준 보정</span>' + escHtml(lovedText); lovedEl.classList.remove('hidden'); }
+      else { lovedEl.innerHTML = ''; lovedEl.classList.add('hidden'); }
+    }
 
     // 예산 칩
     document.querySelectorAll('#budgetChips .budget-chip').forEach(function(b) {
@@ -2625,18 +2818,28 @@ function decadeBonus(x, p) {
     });
     document.querySelectorAll('#tasteToggle .rchip').forEach(function(b) { b.classList.toggle('active', b.dataset.taste === (p.taste || 'minimal')); });
     document.querySelectorAll('#occStrip .occ-chip').forEach(function(b) { b.classList.toggle('active', b.dataset.occ === currentOcc); });
+    document.querySelectorAll('#lovedBrandToggle .rchip').forEach(function(b) { b.classList.toggle('active', (b.dataset.brand || '') === (p.lovedBrand || '')); });
+    document.querySelectorAll('#lovedTopToggle .rchip').forEach(function(b) { b.classList.toggle('active', (b.dataset.top || '') === (p.lovedTop || '')); });
+    document.querySelectorAll('#lovedBottomToggle .rchip').forEach(function(b) { b.classList.toggle('active', (b.dataset.bottom || '') === (p.lovedBottom || '')); });
 
     document.getElementById('changeReason').textContent = changeReasonText(p, d);
     renderTrendLine();
+    renderBudgetAlloc();
     document.getElementById('affLegend').innerHTML = affLegendHtml();
+
+    const celebHits = currentCelebHits();
+    if (celebData && selectedCelebId && !celebHits.some(function(h) { return h.p.id === selectedCelebId; })) selectedCelebId = null;
 
     const allLooks = buildLooks(p, d);
     renderHero(p, d, ev, allLooks);
-    const filtered = currentOcc === 'all' ? allLooks : allLooks.filter(function(l) { return l.occ === currentOcc; });
+    let filtered = currentOcc === 'all' ? allLooks : allLooks.filter(function(l) { return l.occ === currentOcc; });
+    const selCeleb = (selectedCelebId && celebData && celebData.profiles) ? celebData.profiles.filter(function(c) { return c.id === selectedCelebId; })[0] : null;
+    if (selCeleb) filtered = sortLooksByCeleb(filtered, selCeleb);
     document.getElementById('occCountLabel').textContent = filtered.length + '개 추천';
     const grid = document.getElementById('outfitGrid');
     grid.innerHTML = filtered.map(function(l) { return renderLookCard(l, d, ev); }).join('');
     bindLookImages(grid);
+    renderMoodBar(selCeleb);
 
     document.getElementById('specTryBlock').innerHTML = specTryHtml(p, seasonKo);
 
@@ -2644,6 +2847,7 @@ function decadeBonus(x, p) {
     renderTips(p, d, ev, seasonKo, hasAge);
     renderShare(p, d, ev, seasonKo, tasteKo, allLooks, hasAge);
     renderWardrobe();
+    renderCelebSection();
   }
 
   function showView(v) {
@@ -2654,18 +2858,485 @@ function decadeBonus(x, p) {
 
   function goPortal() {
     hasResult = false;
+    selectedCelebId = null;
+    currentOcc = 'all';
     document.getElementById('inAge').value = '';
     document.getElementById('inHeight').value = '';
     document.getElementById('inWeight').value = '';
+    if (location.search) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} }
     showView('portal');
     window.scrollTo(0, 0);
+  }
+
+  /* ───────────────────────── 인생템(잘 맞는 기존 옷) 사이즈 보정 ───────────────────────── */
+  const SIZE_RANK = { S: 1, M: 2, L: 3, XL: 4, '2XL': 5 };
+  const BRAND_BIAS = {
+    musinsa: '무신사 스탠다드는 라인마다 여유가 달라 오버핏은 한 치수 작게 고르는 편이 안전해요.',
+    uniqlo: '유니클로 기본 라인은 여유 있게 나오는 편이라 한 치수 작게 고르면 딱 맞는 경우가 많아요.',
+    general: '일반 브랜드는 매장마다 표기가 달라 상세 사이즈표의 어깨·가슴 실측을 함께 확인하세요.'
+  };
+  function lovedBottomRange(gender) {
+    return gender === 'F'
+      ? ['24', '25', '26', '27', '28', '29', '30', '31', '32']
+      : ['28', '29', '30', '31', '32', '33', '34', '35', '36'];
+  }
+  function recTopLetter(topSize) {
+    const m = String(topSize || '').match(/\(([SML]|XL|2XL)\)/);
+    return m ? m[1] : '';
+  }
+  function lovedNoteText(p, d) {
+    if (!p.lovedTop && !p.lovedBottom) return '';
+    const brand = LOVED_BRANDS[p.lovedBrand] || '';
+    const ev = (d && d.evidence) || {};
+    const parts = [];
+    if (p.lovedTop) {
+      const rec = recTopLetter(d.topSize);
+      const recLabel = ev.topLabel || d.topSize;
+      if (rec && SIZE_RANK[p.lovedTop] && SIZE_RANK[rec]) {
+        const diff = SIZE_RANK[rec] - SIZE_RANK[p.lovedTop];
+        const where = brand ? brand + '에서는 ' : '';
+        if (diff === 0) parts.push('잘 맞는 상의 ' + p.lovedTop + '는 추천 ' + recLabel + '와 같은 치수예요.');
+        else if (diff === 1) parts.push('잘 맞는 상의 ' + p.lovedTop + '가 추천 ' + recLabel + '보다 한 치수 작으니 ' + where + '한 치수 크게(' + rec + ') 고르는 편이 좋아요.');
+        else if (diff > 1) parts.push('잘 맞는 상의 ' + p.lovedTop + '가 추천 ' + recLabel + '보다 ' + diff + '치수 작으니 ' + where + '여유 있게 ' + rec + ' 쪽을 권해요.');
+        else if (diff === -1) parts.push('잘 맞는 상의 ' + p.lovedTop + '가 추천 ' + recLabel + '보다 한 치수 크니 ' + where + '한 치수 작게(' + rec + ') 고르는 편이 좋아요.');
+        else parts.push('잘 맞는 상의 ' + p.lovedTop + '가 추천 ' + recLabel + '보다 ' + Math.abs(diff) + '치수 크니 ' + where + rec + ' 쪽부터 비교해 보세요.');
+      }
+    }
+    if (p.lovedBottom) {
+      const seg = String(d.bottomSize || '').split('~');
+      const lo = parseInt(seg[0], 10), hi = parseInt(seg[1], 10), lb = parseInt(p.lovedBottom, 10);
+      if (Number.isFinite(lo) && Number.isFinite(hi) && Number.isFinite(lb)) {
+        if (lb >= lo && lb <= hi) parts.push('잘 맞는 하의 ' + lb + '인치는 추천 ' + d.bottomSize + ' 안에 들어요.');
+        else if (lb < lo) parts.push('잘 맞는 하의 ' + lb + '인치는 추천 ' + d.bottomSize + '보다 ' + (lo - lb) + '인치 작으니 여유 있게 ' + lo + '인치 쪽을 함께 비교해 보세요.');
+        else parts.push('잘 맞는 하의 ' + lb + '인치는 추천 ' + d.bottomSize + '보다 ' + (lb - hi) + '인치 크니 허리 실측을 확인하고 ' + hi + '인치도 함께 비교해 보세요.');
+      }
+    }
+    if (!parts.length) return '';
+    const head = (brand ? brand + ' ' : '') + '잘 맞는 ' +
+      [p.lovedTop ? '상의 ' + p.lovedTop : '', p.lovedBottom ? '하의 ' + p.lovedBottom + '인치' : ''].filter(Boolean).join(' · ') + ' 기준 — ';
+    return head + parts.join(' ') + (brand && BRAND_BIAS[p.lovedBrand] ? ' ' + BRAND_BIAS[p.lovedBrand] : '');
+  }
+  function buildLovedBottomOptions() {
+    const box = document.getElementById('lovedBottomToggle');
+    if (!box) return;
+    const opts = lovedBottomRange(currentProfile.gender);
+    if (currentProfile.lovedBottom && opts.indexOf(currentProfile.lovedBottom) === -1) currentProfile.lovedBottom = '';
+    box.innerHTML = '<button class="rchip' + (!currentProfile.lovedBottom ? ' active' : '') + '" data-bottom="" type="button">없음</button>' +
+      opts.map(function(n) {
+        return '<button class="rchip' + (currentProfile.lovedBottom === n ? ' active' : '') + '" data-bottom="' + n + '" type="button">' + n + '</button>';
+      }).join('');
+  }
+
+  /* ───────────────────────── 예산 배분 한 줄 시각화 ───────────────────────── */
+  function renderBudgetAlloc() {
+    const el = document.getElementById('budgetAlloc');
+    if (!el) return;
+    const tierKey = currentProfile.budgetTier || 'basic';
+    const tier = BUDGET_TIERS[tierKey] || BUDGET_TIERS.basic;
+    const hasOuter = activeSeason() !== 'summer';
+    const owned = getWardrobe();
+    const alloc = allocateBudget(tierKey, hasOuter, owned);
+    const keys = ['outer', 'top', 'bottom', 'shoes'].filter(function(k) { return Object.prototype.hasOwnProperty.call(alloc.amounts, k); });
+    if (!keys.length || alloc.total === 0) { el.classList.add('hidden'); el.innerHTML = ''; return; }
+    const segs = keys.map(function(k) {
+      const isOwned = alloc.owned.indexOf(k) !== -1;
+      const amt = alloc.amounts[k] || 0;
+      const pct = Math.round(amt / alloc.total * 100);
+      return '<span class="alloc-seg k-' + k + (isOwned ? ' owned' : '') + '" style="flex:' + Math.max(1, pct) + ' 1 0"></span>';
+    }).join('');
+    const legend = keys.map(function(k) {
+      const isOwned = alloc.owned.indexOf(k) !== -1;
+      return '<span class="alloc-leg"><i class="k-' + k + '"></i>' + ITEM_KO[k] + ' ' + (isOwned ? '보유' : formatMan(alloc.amounts[k])) + '</span>';
+    }).join('');
+    el.innerHTML = '<div class="alloc-bar" role="img" aria-label="' + tier.label + ' 예산(' + tier.range + ') 아우터·상의·하의·신발 배분 비율">' + segs + '</div>' +
+      '<div class="alloc-legend">' + legend + '</div>';
+    el.classList.remove('hidden');
+  }
+
+  /* ───────────────────────── 공유 링크 (?g=&h=&w=&a=&b=) ───────────────────────── */
+  const BUDGET_PARAM_TO_KEY = { low: 'low', mid: 'basic', basic: 'basic', solid: 'solid', high: 'solid', premium: 'premium' };
+  const BUDGET_KEY_TO_PARAM = { low: 'low', basic: 'mid', solid: 'solid', premium: 'premium' };
+
+  function buildShareUrl() {
+    const p = currentProfile;
+    const q = new URLSearchParams();
+    q.set('g', p.gender === 'F' ? 'f' : 'm');
+    q.set('h', String(p.height));
+    q.set('w', String(p.weight));
+    if (p.age) q.set('a', String(p.age));
+    q.set('b', BUDGET_KEY_TO_PARAM[p.budgetTier] || 'mid');
+    if (p.taste && p.taste !== 'minimal') q.set('t', p.taste);
+    if (p.season) q.set('s', p.season);
+    if (currentOcc && currentOcc !== 'all') q.set('o', currentOcc);
+    return location.origin + location.pathname + '?' + q.toString();
+  }
+  function parseShareUrl() {
+    let q;
+    try { q = new URLSearchParams(location.search || ''); } catch (e) { return null; }
+    if (!q.toString()) return null;
+    const g = String(q.get('g') || '').toLowerCase();
+    if (g !== 'm' && g !== 'f') return null;
+    const h = parseInt(q.get('h'), 10), w = parseInt(q.get('w'), 10);
+    if (!Number.isFinite(h) || !Number.isFinite(w)) return null;
+    if (h < 140 || h > 215 || w < 35 || w > 150) return null;
+    const out = { gender: g === 'f' ? 'F' : 'M', height: h, weight: w, age: null, budgetTier: 'basic', taste: '', season: null, occ: 'all' };
+    const a = parseInt(q.get('a'), 10);
+    if (Number.isFinite(a) && a > 0) out.age = Math.max(15, Math.min(85, a));
+    const b = String(q.get('b') || '').toLowerCase();
+    if (BUDGET_PARAM_TO_KEY[b]) out.budgetTier = BUDGET_PARAM_TO_KEY[b];
+    const t = String(q.get('t') || '').toLowerCase();
+    if (TASTES.indexOf(t) !== -1) out.taste = t;
+    const s = String(q.get('s') || '').toLowerCase();
+    if (SEASONS.indexOf(s) !== -1) out.season = s;
+    const o = String(q.get('o') || '').toLowerCase();
+    if (['daily', 'work', 'date', 'formal'].indexOf(o) !== -1) out.occ = o;
+    return out;
+  }
+  function openFromShareUrl() {
+    const sh = parseShareUrl();
+    if (!sh) return false;
+    currentProfile = Object.assign({}, currentProfile, {
+      gender: sh.gender, age: sh.age, height: sh.height, weight: sh.weight, budgetTier: sh.budgetTier,
+      taste: sh.taste || 'minimal', season: sh.season || null
+    });
+    currentOcc = sh.occ || 'all';
+    selectedCelebId = null;
+    saveProfile(currentProfile);
+    buildLovedBottomOptions();
+    syncGenderButtons();
+    hasResult = true;
+    showView('result');
+    renderResult();
+    window.scrollTo(0, 0);
+    updatePwaUI();
+    return true;
+  }
+  function copyResultLink() {
+    if (!hasResult || !hasSpec(currentProfile)) { toast('먼저 키와 몸무게를 입력해 주세요'); return; }
+    const url = buildShareUrl();
+    const ok = function() { toast('결과 링크를 복사해 두었어요'); };
+    const fallback = function() {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = url; ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.left = '0'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, url.length);
+        const done = document.execCommand('copy');
+        ta.remove();
+        toast(done ? '결과 링크를 복사해 두었어요' : '주소창의 링크를 길게 눌러 복사해 주세요');
+      } catch (e) { toast('주소창의 링크를 길게 눌러 복사해 주세요'); }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(ok).catch(fallback);
+    } else fallback();
+  }
+
+  /* ───────────────────────── 나와 비슷한 체형의 스타일 참고 (공개 프로필 · 사진 0장) ───────────────────────── */
+  let celebData = null;
+  let celebLoading = false;
+  let celebFailed = false;
+  let selectedCelebId = null;
+
+  const CELEB_DISCLAIMER = '공개 프로필 기준이며 실제와 다를 수 있습니다. 사진은 저장·사용하지 않으며, 각 스타일은 무드 참고용입니다.';
+  const SILHOUETTE_SPEC = {
+    tall_frame:  { top: 6,  headR: 8,   shoulderY: 30, shoulderHalf: 17,   waistHalf: 12,   hipHalf: 13.5, armW: 7,   armLen: 62, hipY: 76, legW: 9,   legGap: 4 },
+    tall_slim:   { top: 6,  headR: 7.5, shoulderY: 29, shoulderHalf: 13,   waistHalf: 9.5,  hipHalf: 10.5, armW: 5.5, armLen: 64, hipY: 76, legW: 7,   legGap: 4 },
+    standard:    { top: 18, headR: 8,   shoulderY: 40, shoulderHalf: 15,   waistHalf: 11,   hipHalf: 12,   armW: 6.5, armLen: 56, hipY: 82, legW: 8.5, legGap: 4 },
+    slim:        { top: 18, headR: 7.5, shoulderY: 40, shoulderHalf: 12,   waistHalf: 9.5,  hipHalf: 10,   armW: 5.5, armLen: 58, hipY: 82, legW: 7,   legGap: 4 },
+    short_frame: { top: 30, headR: 8,   shoulderY: 50, shoulderHalf: 16,   waistHalf: 12.5, hipHalf: 13.5, armW: 7,   armLen: 48, hipY: 88, legW: 9,   legGap: 4 },
+    petite:      { top: 34, headR: 7.5, shoulderY: 52, shoulderHalf: 12.5, waistHalf: 9.5,  hipHalf: 10.5, armW: 5.5, armLen: 48, hipY: 90, legW: 7,   legGap: 3.5 }
+  };
+  const KEY_ITEM_TOKENS = ['니트', '셔츠', '슬랙스', '데님', '재킷', '스니커즈', '로퍼', '부츠', '코트', '패딩', '터틀넥', '블라우스', '스커트', '팬츠', '조거', '스웻', '바람막이', '카고', '블레이저', '가디건', '원피스', '더비', '펌프스', '이어링', '머플러', '셋업', '수트', '반팔'];
+
+  function ageGroupForMatch(age) {
+    if (age === null || age === undefined || !Number.isFinite(age)) return '';
+    if (age >= 60) return '60대';
+    return (Math.floor(age / 10) * 10) + '대';
+  }
+  function celebAgeBonus(pAgeGroup, reqAgeGroup) {
+    if (!reqAgeGroup) return 0;
+    if (pAgeGroup === reqAgeGroup) return 15;
+    const diff = Math.abs(parseInt(pAgeGroup, 10) - parseInt(reqAgeGroup, 10));
+    return diff <= 10 ? 7 : 0;
+  }
+  function celebScore(profile, req) {
+    const dh = Math.abs(profile.height_cm - req.height);
+    const dw = profile.weight_kg == null ? 0 : Math.abs(profile.weight_kg - req.weight);
+    return 100 - dh * 10 - dw * 5 + celebAgeBonus(profile.age_group, req.age_group);
+  }
+  function celebStrict(profile, req) {
+    if (profile.gender !== req.gender) return false;
+    if (Math.abs(profile.height_cm - req.height) > 3) return false;
+    if (profile.weight_kg != null && Math.abs(profile.weight_kg - req.weight) > 5) return false;
+    return true;
+  }
+  function matchCelebrities(profiles, req) {
+    const cmp = function(a, b) {
+      return b.score - a.score ||
+        Math.abs(a.p.height_cm - req.height) - Math.abs(b.p.height_cm - req.height) ||
+        String(a.p.id).localeCompare(String(b.p.id));
+    };
+    let hits = profiles.filter(function(p) { return celebStrict(p, req); })
+      .map(function(p) { return { p: p, score: celebScore(p, req), relaxed: false }; })
+      .sort(cmp);
+    if (hits.length < 3) {
+      const seen = {};
+      hits.forEach(function(h) { seen[h.p.id] = true; });
+      /* 단계적 완화: ① 몸무게 ±8kg (키 ±3cm 유지) → ② 키 ±5cm */
+      const stages = [
+        function(p) { return Math.abs(p.height_cm - req.height) <= 3 && (p.weight_kg == null || Math.abs(p.weight_kg - req.weight) <= 8); },
+        function(p) { return Math.abs(p.height_cm - req.height) <= 5 && (p.weight_kg == null || Math.abs(p.weight_kg - req.weight) <= 8); }
+      ];
+      for (let s = 0; s < stages.length && hits.length < 3; s++) {
+        const loose = profiles.filter(function(p) {
+          return p.gender === req.gender && !seen[p.id] && stages[s](p);
+        }).map(function(p) {
+          return { p: p, score: celebScore(p, req) - 20, relaxed: true };
+        }).sort(cmp);
+        loose.forEach(function(l) {
+          if (hits.length >= 3 || seen[l.p.id]) return;
+          hits.push(l); seen[l.p.id] = true;
+        });
+      }
+    }
+    return hits.slice(0, 3);
+  }
+  function silhouetteSvg(type) {
+    const s = SILHOUETTE_SPEC[type] || SILHOUETTE_SPEC.standard;
+    const waistY = s.shoulderY + (s.hipY - s.shoulderY) * 0.42;
+    const headCy = s.top + s.headR;
+    const neckTop = headCy + s.headR - 3;
+    const neckH = Math.max(4, s.shoulderY - neckTop + 3);
+    const torso = 'M' + (50 - s.shoulderHalf) + ' ' + s.shoulderY +
+      ' L' + (50 + s.shoulderHalf) + ' ' + s.shoulderY +
+      ' L' + (50 + s.waistHalf) + ' ' + waistY.toFixed(1) +
+      ' L' + (50 + s.hipHalf) + ' ' + s.hipY +
+      ' L' + (50 - s.hipHalf) + ' ' + s.hipY +
+      ' L' + (50 - s.waistHalf) + ' ' + waistY.toFixed(1) + ' Z';
+    const armY = s.shoulderY + 1;
+    const leftArmX = 50 - s.shoulderHalf - s.armW + 2;
+    const rightArmX = 50 + s.shoulderHalf - 2;
+    const legY = s.hipY - 4;
+    const legH = 142 - legY;
+    const leftLegX = 50 - s.legGap / 2 - s.legW;
+    const rightLegX = 50 + s.legGap / 2;
+    return '<svg viewBox="0 0 100 150" aria-hidden="true" focusable="false">' +
+      '<line class="sil-ground" x1="14" y1="142" x2="86" y2="142"/>' +
+      '<rect class="sil-limb" x="' + leftArmX.toFixed(1) + '" y="' + armY + '" width="' + s.armW + '" height="' + s.armLen + '" rx="' + (s.armW / 2) + '" transform="rotate(6 50 ' + armY + ')"/>' +
+      '<rect class="sil-limb" x="' + rightArmX.toFixed(1) + '" y="' + armY + '" width="' + s.armW + '" height="' + s.armLen + '" rx="' + (s.armW / 2) + '" transform="rotate(-6 50 ' + armY + ')"/>' +
+      '<rect class="sil-limb" x="' + leftLegX.toFixed(1) + '" y="' + legY + '" width="' + s.legW + '" height="' + legH + '" rx="' + (s.legW / 2) + '"/>' +
+      '<rect class="sil-limb" x="' + rightLegX.toFixed(1) + '" y="' + legY + '" width="' + s.legW + '" height="' + legH + '" rx="' + (s.legW / 2) + '"/>' +
+      '<rect class="sil-limb" x="46" y="' + neckTop + '" width="8" height="' + neckH.toFixed(1) + '" rx="3"/>' +
+      '<path class="sil-body" d="' + torso + '"/>' +
+      '<circle class="sil-head" cx="50" cy="' + headCy + '" r="' + s.headR + '"/>' +
+    '</svg>';
+  }
+  function colorFamily(name) {
+    const n = String(name || '');
+    if (/블랙|차콜/.test(n)) return 'black';
+    if (/화이트|아이보리|크림/.test(n)) return 'white';
+    if (/네이비|인디고/.test(n)) return 'navy';
+    if (/블루/.test(n)) return 'blue';
+    if (/베이지|카멜|샌드/.test(n)) return 'beige';
+    if (/브라운|테라코타|모카/.test(n)) return 'brown';
+    if (/그레이/.test(n)) return 'gray';
+    if (/그린/.test(n)) return 'green';
+    if (/실버/.test(n)) return 'silver';
+    if (/레드|버건디|와인/.test(n)) return 'red';
+    return '';
+  }
+  function lookText(look) {
+    if (look.__celebText) return look.__celebText;
+    const items = look.items || {};
+    const parts = [look.title || '', look.colorLabel || '', look.badge || ''];
+    Object.keys(items).forEach(function(k) { parts.push(items[k]); });
+    look.__celebText = parts.join(' ');
+    return look.__celebText;
+  }
+  function lookStyleTagCounts(look) {
+    const text = lookText(look);
+    const rules = {
+      '캐주얼': [/데님/g, /스니커즈/g, /카디건/g, /패딩/g, /후드/g, /반팔/g, /티셔츠/g, /린넨/g, /기모/g, /조거/g],
+      '스트릿': [/와이드/g, /오버핏/g, /세미와이드/g, /카고/g, /스웻/g, /스트레이트/g],
+      '미니멀': [/터틀넥/g, /니트/g, /슬랙스/g, /미니멀/g, /톤온톤/g, /모노톤/g],
+      '댄디': [/셔츠/g, /블레이저/g, /재킷/g, /더비/g, /로퍼/g, /수트/g, /셋업/g],
+      '클래식': [/코트/g, /캐시미어/g, /트렌치/g, /첼시/g, /옥스포드/g, /펌프스/g, /스퀘어토/g, /머플러/g],
+      '페미닌': [/블라우스/g, /스커트/g, /원피스/g, /펌프스/g, /이어링/g, /하이웨이스트/g],
+      '스포티': [/스니커즈/g, /스포티/g, /러닝/g, /트레이닝/g, /반팔/g, /스웻/g]
+    };
+    const out = {};
+    Object.keys(rules).forEach(function(tag) {
+      let n = 0;
+      rules[tag].forEach(function(re) { const m = text.match(re); if (m) n += m.length; });
+      if (n) out[tag] = n;
+    });
+    return out;
+  }
+  function lookColorFamilies(look) {
+    const fams = [];
+    String(look.colorLabel || '').split(/[·,\/]/).forEach(function(part) {
+      const f = colorFamily(part.trim());
+      if (f && fams.indexOf(f) === -1) fams.push(f);
+    });
+    return fams;
+  }
+  function celebMoodScore(look, celeb) {
+    let score = 0;
+    const tagCounts = lookStyleTagCounts(look);
+    (celeb.style_tags || []).forEach(function(tag) { score += (tagCounts[tag] || 0) * 10; });
+    const fams = lookColorFamilies(look);
+    (celeb.palette_names || []).forEach(function(nm) {
+      const f = colorFamily(nm);
+      if (f && fams.indexOf(f) !== -1) score += 8;
+    });
+    const text = lookText(look);
+    (celeb.key_items || []).forEach(function(item) {
+      KEY_ITEM_TOKENS.forEach(function(tok) {
+        if (item.indexOf(tok) !== -1 && text.indexOf(tok) !== -1) score += 4;
+      });
+    });
+    return score;
+  }
+  function sortLooksByCeleb(looks, celeb) {
+    return looks.map(function(l, i) { return { l: l, i: i, s: celebMoodScore(l, celeb) }; })
+      .sort(function(a, b) { return b.s - a.s || a.i - b.i; })
+      .map(function(x) { return x.l; });
+  }
+  function celebCardHtml(hit, selected) {
+    const p = hit.p;
+    const links = p.links || {};
+    const instaOfficial = links.instagram_official || '';
+    const instaHref = instaOfficial || links.instagram_search || '#';
+    const instaLabel = instaOfficial ? '인스타그램' : '인스타그램 검색';
+    const weightHtml = p.weight_kg == null ? '<span class="celeb-nullw">체중 미공개</span>' : (p.weight_kg + 'kg');
+    const tags = (p.style_tags || []).map(function(t) { return '<span class="celeb-tag">' + escHtml(t) + '</span>'; }).join('');
+    const swatches = (p.palette_hex || []).map(function(hex, i) {
+      const nm = (p.palette_names || [])[i] || '';
+      return '<span class="pal-sw" style="background:' + escHtml(hex) + '" title="' + escHtml(nm) + '"></span>';
+    }).join('');
+    const items = (p.key_items || []).map(function(it) { return '<span class="celeb-item">' + escHtml(it) + '</span>'; }).join('');
+    return '<article class="celeb-card' + (selected ? ' selected' : '') + '" data-id="' + escHtml(p.id) + '">' +
+      '<div class="celeb-fig" role="img" aria-label="' + escHtml(p.name_ko) + ' 체형 실루엣 도식">' + silhouetteSvg(p.silhouette_type) + '</div>' +
+      '<div class="celeb-badges">' +
+        '<span class="celeb-basis">' + escHtml(p.spec_basis || '공개 프로필 기준') + '</span>' +
+        (hit.relaxed ? '<span class="celeb-relaxed">근접 체형</span>' : '') +
+      '</div>' +
+      '<h3 class="celeb-name">' + escHtml(p.name_ko) + '<span>' + escHtml(p.age_group) + '</span></h3>' +
+      '<p class="celeb-spec">' + p.height_cm + 'cm · ' + weightHtml + '</p>' +
+      '<div class="celeb-tags">' + tags + '</div>' +
+      '<div class="celeb-palette">' +
+        '<div class="pal-row">' + swatches + '</div>' +
+        '<div class="pal-names">' + escHtml((p.palette_names || []).join(' · ')) + '</div>' +
+      '</div>' +
+      '<div class="celeb-items">' + items + '</div>' +
+      '<p class="celeb-note">' + escHtml(p.translation_note) + '</p>' +
+      '<div class="celeb-mood">' + escHtml(p.package_mood_name) + '</div>' +
+      '<div class="celeb-links">' +
+        '<a class="celeb-link" href="' + escHtml(links.naver_image_search || '#') + '" target="_blank" rel="noopener noreferrer">사진 보기</a>' +
+        '<a class="celeb-link" href="' + escHtml(instaHref) + '" target="_blank" rel="noopener noreferrer">' + instaLabel + '</a>' +
+      '</div>' +
+      '<button class="celeb-apply" type="button" data-apply="' + escHtml(p.id) + '" aria-pressed="' + (selected ? 'true' : 'false') + '">' + (selected ? '선택됨 · 다시 누르면 해제' : '이 무드로 코디 보기 →') + '</button>' +
+    '</article>';
+  }
+  function currentCelebHits() {
+    if (!celebData || !Array.isArray(celebData.profiles) || !hasSpec(currentProfile)) return [];
+    const p = currentProfile;
+    const req = { gender: p.gender === 'F' ? 'f' : 'm', height: p.height, weight: p.weight, age_group: ageGroupForMatch(p.age) };
+    return matchCelebrities(celebData.profiles, req);
+  }
+  function renderCelebSection() {
+    const block = document.getElementById('celebBlock');
+    if (!block) return;
+    if (!celebData) { block.classList.add('hidden'); block.innerHTML = ''; loadCelebrities(); return; }
+    if (!Array.isArray(celebData.profiles) || !hasSpec(currentProfile)) { block.classList.add('hidden'); block.innerHTML = ''; return; }
+    const hits = currentCelebHits();
+    if (!hits.length) { block.classList.add('hidden'); block.innerHTML = ''; return; }
+    if (selectedCelebId && !hits.some(function(h) { return h.p.id === selectedCelebId; })) selectedCelebId = null;
+    const anyRelaxed = hits.some(function(h) { return h.relaxed; });
+    const selHit = hits.filter(function(h) { return h.p.id === selectedCelebId; })[0];
+    const disclaimer = celebData.disclaimer || CELEB_DISCLAIMER;
+    const basis = celebData.spec_basis || '공개 프로필 기준';
+    let html = '<div class="sec-head"><h2>나와 비슷한 체형의 스타일 참고</h2><span>' + hits.length + '명 · ' + escHtml(basis) + '</span></div>';
+    html += '<p class="celeb-disclaimer">' + escHtml(disclaimer) + '</p>';
+    html += '<div class="celeb-scroller" id="celebCards">' + hits.map(function(h) { return celebCardHtml(h, h.p.id === selectedCelebId); }).join('') + '</div>';
+    html += '<p class="celeb-foot">' + (anyRelaxed ? '정확히 일치하는 체형이 적어 가까운 스펙을 함께 보여 드려요. ' : '') +
+      '수치는 ' + escHtml(basis) + '이며 사진은 저장·사용하지 않습니다. 마음에 드시는 카드를 눌러 주시면 그 스타일 무드에 어울리는 코디를 앞쪽으로 모아 드립니다.</p>';
+    if (selHit) html += '<p class="celeb-notice" role="status">' + escHtml(selHit.p.name_ko) + ' 스타일 무드 참고 기준으로 코디 순서를 조정했어요.<button class="link-btn" type="button" data-unapply="1">해제</button></p>';
+    block.innerHTML = html;
+    block.classList.remove('hidden');
+  }
+  function renderMoodBar(selCeleb) {
+    const bar = document.getElementById('moodBar');
+    if (!bar) return;
+    if (!selCeleb) { bar.classList.add('hidden'); bar.innerHTML = ''; return; }
+    bar.innerHTML = '<button class="mood-chip" id="moodChip" type="button" aria-label="' + escHtml(selCeleb.name_ko) + ' 무드 적용 해제"><span class="mood-dot" aria-hidden="true"></span>' + escHtml(selCeleb.name_ko) + ' 무드 적용됨 <b>· 해제</b></button>';
+    bar.classList.remove('hidden');
+  }
+  function toggleCelebMood(id) {
+    selectedCelebId = selectedCelebId === id ? null : id;
+    renderResult();
+  }
+  function loadCelebrities() {
+    if (celebLoading || celebData || celebFailed) return;
+    if (!window.fetch) { celebFailed = true; return; }
+    celebLoading = true;
+    fetch('data/celebrities.json', { cache: 'force-cache' })
+      .then(function(r) { return r.ok ? r.json() : null; })
+      .then(function(d) {
+        celebLoading = false;
+        if (!d || !Array.isArray(d.profiles)) { celebFailed = true; return; }
+        celebData = d;
+        if (hasResult) renderCelebSection();
+      })
+      .catch(function() { celebLoading = false; celebFailed = true; });
+  }
+  function bindCelebEvents() {
+    const block = document.getElementById('celebBlock');
+    if (block) {
+      block.addEventListener('click', function(e) {
+        if (e.target.closest('a')) return;
+        if (e.target.closest('[data-unapply]')) { selectedCelebId = null; renderResult(); return; }
+        const card = e.target.closest('.celeb-card');
+        if (!card) return;
+        toggleCelebMood(card.dataset.id);
+      });
+    }
+    const bar = document.getElementById('moodBar');
+    if (bar) {
+      bar.addEventListener('click', function(e) {
+        if (e.target.closest('#moodChip')) { selectedCelebId = null; renderResult(); }
+      });
+    }
+    const brand = document.getElementById('lovedBrandToggle');
+    if (brand) brand.addEventListener('click', function(e) {
+      const b = e.target.closest('.rchip'); if (!b) return;
+      currentProfile.lovedBrand = b.dataset.brand || '';
+      saveProfile(currentProfile); renderResult();
+      toast(currentProfile.lovedBrand ? LOVED_BRANDS[currentProfile.lovedBrand] + ' 기준으로 보정해 드렸어요' : '브랜드 기준을 해제했어요');
+    });
+    const top = document.getElementById('lovedTopToggle');
+    if (top) top.addEventListener('click', function(e) {
+      const b = e.target.closest('.rchip'); if (!b) return;
+      currentProfile.lovedTop = b.dataset.top || '';
+      saveProfile(currentProfile); renderResult();
+      toast(currentProfile.lovedTop ? '잘 맞는 상의 ' + currentProfile.lovedTop + ' 기준으로 보정해 드렸어요' : '상의 보정을 해제했어요');
+    });
+    const bottom = document.getElementById('lovedBottomToggle');
+    if (bottom) bottom.addEventListener('click', function(e) {
+      const b = e.target.closest('.rchip'); if (!b) return;
+      currentProfile.lovedBottom = b.dataset.bottom || '';
+      saveProfile(currentProfile); renderResult();
+      toast(currentProfile.lovedBottom ? '잘 맞는 하의 ' + currentProfile.lovedBottom + '인치 기준으로 보정해 드렸어요' : '하의 보정을 해제했어요');
+    });
   }
 
   /* ───────────────────────── 이벤트 ───────────────────────── */
   document.querySelectorAll('.gender-btn').forEach(function(btn) {
     btn.addEventListener('click', function() {
       currentProfile.gender = btn.dataset.g;
+      selectedCelebId = null;
       syncGenderButtons();
+      buildLovedBottomOptions();
     });
   });
 
@@ -2687,6 +3358,7 @@ function decadeBonus(x, p) {
     const height = Math.max(140, Math.min(215, hNum));
     const weight = Math.max(35, Math.min(150, wNum));
     currentProfile = Object.assign({}, currentProfile, { age: age, height: height, weight: weight });
+    selectedCelebId = null;
     saveProfile(currentProfile);
     hasResult = true;
     heroOcc = 'daily';
@@ -2788,17 +3460,9 @@ function decadeBonus(x, p) {
   });
 
   const copyBtn = document.getElementById('copyLinkBtn');
-  if (copyBtn) {
-    copyBtn.addEventListener('click', function() {
-      const url = location.href.split('#')[0];
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(url).then(function() { toast('페이지 링크를 복사했어요'); })
-          .catch(function() { toast('주소창의 링크를 길게 눌러 복사해 주세요'); });
-      } else {
-        toast('주소창의 링크를 길게 눌러 복사해 주세요');
-      }
-    });
-  }
+  if (copyBtn) copyBtn.addEventListener('click', copyResultLink);
+  const copyTopBtn = document.getElementById('copyShareTopBtn');
+  if (copyTopBtn) copyTopBtn.addEventListener('click', copyResultLink);
   const lookbookBtn = document.getElementById('saveLookbookBtn');
   if (lookbookBtn) lookbookBtn.addEventListener('click', saveLookbook);
 
@@ -2892,8 +3556,10 @@ function decadeBonus(x, p) {
   }
 
   /* ───────────────────────── 초기화 ───────────────────────── */
+  buildLovedBottomOptions();
+  bindCelebEvents();
   syncGenderButtons();
-  showView('portal');
+  if (!openFromShareUrl()) showView('portal');
   updatePwaUI();
   loadTrends();
 })();

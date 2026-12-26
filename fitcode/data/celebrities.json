@@ -1,0 +1,2032 @@
+{
+  "version": "1.0.0",
+  "updated_at": "2026-12-26",
+  "disclaimer": "공개 프로필 기준이며 실제와 다를 수 있습니다. 사진은 저장·사용하지 않으며, 각 스타일은 무드 참고용입니다.",
+  "photo_policy": "NO_PHOTOS_STORED",
+  "spec_basis": "공개 프로필 기준",
+  "usage_note": "모든 수치는 언론·공식 프로필 등에 공개된 값을 정리한 것으로 실제 신체와 다를 수 있습니다. 체중이 공개되지 않은 인물은 weight_kg=null 로 두었습니다. 본 데이터에는 사진·이미지 파일 경로가 없으며, links 는 외부 검색 페이지로 이동하는 링크만 담습니다.",
+  "matching_rules": {
+    "gender_must_match": true,
+    "height_tolerance_cm": 3,
+    "weight_tolerance_kg": 5,
+    "weight_null_policy": "체중 미공개(null) 인물은 몸무게 조건을 적용하지 않고 키·성별·나이대만으로 매칭",
+    "age_group_weight": {
+      "same": 15,
+      "adjacent_decade": 7,
+      "other": 0
+    },
+    "score_formula": "100 - (abs(height_cm - req.height) * 10 + abs(weight_kg - req.weight) * 5) + age_group_bonus  (weight_kg가 null이면 몸무게 항목 0 처리)",
+    "relaxation_order": [
+      "age_group",
+      "weight",
+      "height"
+    ],
+    "relaxation_note": "엄격 매칭 결과가 3명 미만이면 나이대 가중치 제거 → 몸무게 ±8kg → 키 ±5cm 순으로 완화(성별 고정)하고 UI에서 ‘근접 체형’ 배지로 구분한다."
+  },
+  "counts": {
+    "total": 47,
+    "male": 23,
+    "female": 24,
+    "weight_disclosed": 45,
+    "weight_null": 2,
+    "male_height_range_cm": [
+      167,
+      190
+    ],
+    "female_height_range_cm": [
+      154,
+      175
+    ],
+    "male_age_groups": {
+      "20대": 2,
+      "30대": 5,
+      "40대": 10,
+      "50대": 5,
+      "60대": 1
+    },
+    "female_age_groups": {
+      "20대": 2,
+      "30대": 9,
+      "40대": 8,
+      "50대": 5
+    },
+    "instagram_official_verified": 10,
+    "instagram_official_null": 37
+  },
+  "profiles": [
+    {
+      "id": "yoo-jae-suk",
+      "name_ko": "유재석",
+      "gender": "m",
+      "birth_year": 1972,
+      "age_group": "50대",
+      "height_cm": 178,
+      "weight_kg": 65,
+      "weight_note": null,
+      "spec_basis": "공개 프로필 기준",
+      "source_url": "https://namu.wiki/w/%EC%9C%A0%EC%9E%AC%EC%84%9D",
+      "source_note": "나무위키 신체 178cm·62.35kg(2026년 방송 측정), 포털 프로필 178cm·65kg. 프로필 값(65kg)으로 기재.",
+      "silhouette_type": "slim",
+      "style_tags": [
+        "캐주얼",
+        "미니멀"
+      ],
+      "silhouette_note": "178cm·65kg 슬림 체형에 오버핏을 얹지 않고 몸에 맞게 떨어지는 재킷과 일자 팬츠로 단정한 선을 살림",
+      "palette_hex": [
+        "#1F1F1F",
+        "#E8E4DC",
+        "#4A4A4A"
+      ],
+      "palette_names": [
+        "블랙",
+        "아이보리",
+        "차콜"
+      ],
+      "key_items": [
+        "싱글 재킷",
+        "옥스퍼드 셔츠",
+        "일자 슬랙스",
+        "스니커즈"
+      ],
+      "translation_note": "유재석 스타일 무드 참고 — 178cm·65kg의 슬림한 체형은 컬러를 흑·백·무채색으로 좁히고 재킷과 셔츠를 몸에 맞게 입어 키보다 정돈된 인상을 만드는 스타일입니다.",
+      "package_mood_name": "슬림 핏 클린 캐주얼 무드 패키지",
+      "links": {
+        "naver_image_search": "https://search.naver.com/search.naver?where=image&query=%EC%9C%A0%EC%9E%AC%EC%84%9D%20%EC%82%AC%EB%B3%B5%20%EC%BD%94%EB%94%94",
+        "instagram_official": null,
+        "instagram_search": "https://search.naver.com/search.naver?query=%EC%9C%A0%EC%9E%AC%EC%84%9D%20%EA%B3%B5%EC%8B%9D%20%EC%9D%B8%EC%8A%A4%ED%83%80%EA%B7%B8%EB%9E%A8"
+      }
+    },
+    {
+      "id": "lee-kwang-soo",
+      "name_ko": "이광수",
+      "gender": "m",
+      "birth_year": 1985,
+      "age_group": "40대",
+      "height_cm": 190,
+      "weight_kg": 78,
+      "weight_note": null,
+      "spec_basis": "공개 프로필 기준",
+      "source_url": "https://host.cine21.com/db/person/info/?person_id=71308",
+      "source_note": "씨네21 신장 190cm, 드라마 프로필 190cm·78kg, 나무위키 193cm·82kg(본인 193cm 밝힘). 포털 프로필 값(190cm·78kg)으로 기재.",
+      "silhouette_type": "tall_slim",
+      "style_tags": [
+        "스트릿",
+        "캐주얼"
+      ],
+      "silhouette_note": "190cm 장신에 루즈 핏 상의와 와이드 하의를 매치해 여유 있는 세로 라인을 만드는 실루엣",
+      "palette_hex": [
+        "#2B2B2B",
+        "#F2F0EB",
+        "#7A8B99"
+      ],
+      "palette_names": [
+        "차콜",
+        "오프화이트",
+        "스모키블루"
+      ],
+      "key_items": [
+        "오버핏 후드",
+        "와이드 데님",
+        "트렌치 코트",
+        "볼캡"
+      ],
+      "translation_note": "이광수 스타일 무드 참고 — 190cm의 긴 팔·다리 비율을 숨기지 않도록 상의 기장을 힙선에 맞추고 와이드 하의로 실루엣을 가볍게 떨어뜨리는 방식이 핵심입니다.",
+      "package_mood_name": "롱실루엣 스트릿 캐주얼 무드 패키지",
+      "links": {
+        "naver_image_search": "https://search.naver.com/search.naver?where=image&query=%EC%9D%B4%EA%B4%91%EC%88%98%20%EC%82%AC%EB%B3%B5%20%EC%BD%94%EB%94%94",
+        "instagram_official": "https://www.instagram.com/masijacoke850714/",
+        "instagram_search": "https://search.naver.com/search.naver?query=%EC%9D%B4%EA%B4%91%EC%88%98%20%EA%B3%B5%EC%8B%9D%20%EC%9D%B8%EC%8A%A4%ED%83%80%EA%B7%B8%EB%9E%A8"
+      }
+    },
+    {
+      "id": "kim-min-jae",
+      "name_ko": "김민재",
+      "gender": "m",
+      "birth_year": 1996,
+      "age_group": "30대",
+      "height_cm": 190,
+      "weight_kg": 81,
+      "weight_note": null,
+      "spec_basis": "공개 프로필 기준",
+      "source_url": "https://sports.daum.net/player/bundesliga/1663754/record",
+      "source_note": "Daum 스포츠 선수 프로필 1996.11.15생·190cm·81kg(수비수).",
+      "silhouette_type": "tall_frame",
+      "style_tags": [
+        "스포티",
+        "캐주얼"
+      ],
+      "silhouette_note": "190cm 탄탄한 프레임에 레귤러 핏 상의와 스트레이트 하의로 각 잡힌 어깨선을 살림",
+      "palette_hex": [
+        "#1A1A1A",
+        "#FFFFFF",
+        "#2F4A6B"
+      ],
+      "palette_names": [
+        "블랙",
+        "화이트",
+        "네이비"
+      ],
+      "key_items": [
+        "트레이닝 재킷",
+        "반팔 티셔츠",
+        "스트레이트 조거",
+        "러닝화"
+      ],
+      "translation_note": "김민재 스타일 무드 참고 — 190cm·81kg의 탄탄한 체격은 핏을 과하게 키우지 않고 어깨·가슴선에 맞는 레귤러 핏을 골라야 룩이 무르지 않습니다.",
+      "package_mood_name": "애슬레저 스포티 무드 패키지",
+      "links": {
+        "naver_image_search": "https://search.naver.com/search.naver?where=image&query=%EA%B9%80%EB%AF%BC%EC%9E%AC%20%EC%82%AC%EB%B3%B5%20%EC%BD%94%EB%94%94",
+        "instagram_official": null,
+        "instagram_search": "https://search.naver.com/search.naver?query=%EA%B9%80%EB%AF%BC%EC%9E%AC%20%EA%B3%B5%EC%8B%9D%20%EC%9D%B8%EC%8A%A4%ED%83%80%EA%B7%B8%EB%9E%A8"
+      }
+    },
+    {
+      "id": "cho-gue-sung",
+      "name_ko": "조규성",
+      "gender": "m",
+      "birth_year": 1998,
+      "age_group": "20대",
+      "height_cm": 188,
+      "weight_kg": 82,
+      "weight_note": null,
+      "spec_basis": "공개 프로필 기준",
+      "source_url": "https://namu.wiki/w/%EC%A1%B0%EA%B7%9C%EC%84%B1",
+      "source_note": "나무위키 1998.01.25생·188cm·82kg, JTBC 월드컵 프로필 189cm·82kg.",
+      "silhouette_type": "tall_frame",
+      "style_tags": [
+        "스포티",
+        "스트릿"
+      ],
+      "silhouette_note": "188cm 넓은 어깨에 짧은 기장의 크루넥과 와이드 팬츠로 비율을 나누는 실루엣",
+      "palette_hex": [
+        "#101010",
+        "#D9D9D9",
+        "#2F4F4F"
+      ],
+      "palette_names": [
+        "블랙",
+        "라이트그레이",
+        "포레스트그린"
+      ],
+      "key_items": [
+        "크루넥 스웻",
+        "와이드 카고",
+        "바람막이",
+        "캡"
+      ],
+      "translation_note": "조규성 스타일 무드 참고 — 188cm·82kg의 큰 골격은 상의를 짧게 끊고 하의를 넓게 입어 허리선을 올려야 멋스러운 비율이 나옵니다.",
+      "package_mood_name": "하이브리드 스트리트 스포티 무드 패키지",
+      "links": {
+        "naver_image_search": "https://search.naver.com/search.naver?where=image&query=%EC%A1%B0%EA%B7%9C%EC%84%B1%20%EC%82%AC%EB%B3%B5%20%EC%BD%94%EB%94%94",
+        "instagram_official": null,
+        "instagram_search": "https://search.naver.com/search.naver?query=%EC%A1%B0%EA%B7%9C%EC%84%B1%20%EA%B3%B5%EC%8B%9D%20%EC%9D%B8%EC%8A%A4%ED%83%80%EA%B7%B8%EB%9E%A8"
+      }
+    },
+    {
+      "id": "lee-min-ho",
+      "name_ko": "이민호",
+      "gender": "m",
+      "birth_year": 1987,
+      "age_group": "30대",
+      "height_cm": 187,
+      "weight_kg": 73,
+      "weight_note": null,
+      "spec_basis": "공개 프로필 기준",
+      "source_url": "https://www.leeminho.kr/main/html.php?htmid=proc%2Fprofile.html",
+      "source_note": "이민호 공식 사이트 프로필 1987.6.22생·키 187cm·몸무게 73kg.",
+      "silhouette_type": "tall_slim",
+      "style_tags": [
+        "클래식",
+        "미니멀"
+      ],
+      "silhouette_note": "187cm 마른 장신에 긴 기장 코트와 슬림 터틀넥으로 세로선을 길게 뻗는 실루엣",
+      "palette_hex": [
+        "#141414",
+        "#C8C2B8",
+        "#6E6E6E"
+      ],
+      "palette_names": [
+        "블랙",
+        "그레이시베이지",
+        "스톤그레이"
+      ],
+      "key_items": [
+        "롱 코트",
+        "터틀넥 니트",
+        "슬림 슬랙스",
+        "첼시부츠"
+      ],
+      "translation_note": "이민호 스타일 무드 참고 — 187cm·73kg의 슬림 장신형은 긴 기장 코트와 터틀넥으로 목선과 다리선을 연결해 주면 더 길고 정제된 인상이 됩니다.",
+      "package_mood_name": "롱코트 클래식 미니멀 무드 패키지",
+      "links": {
+        "naver_image_search": "https://search.naver.com/search.naver?where=image&query=%EC%9D%B4%EB%AF%BC%ED%98%B8%20%EC%82%AC%EB%B3%B5%20%EC%BD%94%EB%94%94",
+        "instagram_official": "https://www.instagram.com/actorleeminho/",
+        "instagram_search": "https://search.naver.com/search.naver?query=%EC%9D%B4%EB%AF%BC%ED%98%B8%20%EA%B3%B5%EC%8B%9D%20%EC%9D%B8%EC%8A%A4%ED%83%80%EA%B7%B8%EB%9E%A8"
+      }
+    },
+    {
+      "id": "jung-woo-sung",
+      "name_ko": "정우성",
+      "gender": "m",
+      "birth_year": 1973,
+      "age_group": "50대",
+      "height_cm": 187,
+      "weight_kg": 80,
+      "weight_note": null,
+      "spec_basis": "공개 프로필 기준",
+      "source_url": "https://namu.wiki/w/%EC%A0%95%EC%9A%B0%EC%84%B1",
+      "source_note": "나무위키 187cm·80kg(본인이 187cm라고 밝힘), 포털 프로필 186cm·79~80kg. 187cm·80kg으로 기재.",
+      "silhouette_type": "tall_frame",
+      "style_tags": [
+        "댄디",
+        "클래식"
+      ],
+      "silhouette_note": "187cm·80kg의 골격에 셋업 재킷을 정확히 어깨선에 맞춰 남성적인 실루엣을 강조",
+      "palette_hex": [
+        "#1B1B1B",
+        "#2C3E50",
+        "#B8B0A1"
+      ],
+      "palette_names": [
+        "블랙",
+        "네이비",
+        "샌드베이지"
+      ],
+      "key_items": [
+        "테일러드 재킷",
+        "드레스 셔츠",
+        "울 트라우저",
+        "로퍼"
+      ],
+      "translation_note": "정우성 스타일 무드 참고 — 187cm·80kg의 곧은 프레임은 재킷 어깨선을 정확히 맞추고 무채색 셋업으로 정돈하면 체격의 장점이 그대로 살아납니다.",
+      "package_mood_name": "테일러드 골격 댄디 무드 패키지",
+      "links": {
+        "naver_image_search": "https://search.naver.com/search.naver?where=image&query=%EC%A0%95%EC%9A%B0%EC%84%B1%20%EC%82%AC%EB%B3%B5%20%EC%BD%94%EB%94%94",
+        "instagram_official": null,
+        "instagram_search": "https://search.naver.com/search.naver?query=%EC%A0%95%EC%9A%B0%EC%84%B1%20%EA%B3%B5%EC%8B%9D%20%EC%9D%B8%EC%8A%A4%ED%83%80%EA%B7%B8%EB%9E%A8"
+      }
+    },
+    {
+      "id": "kim-woo-bin",
+      "name_ko": "김우빈",
+      "gender": "m",
+      "birth_year": 1989,
+      "age_group": "30대",
+      "height_cm": 188,
+      "weight_kg": 74,
+      "weight_note": null,
+      "spec_basis": "공개 프로필 기준",
+      "source_url": "https://www.mksports.co.kr/news/entertainment/12153354",
+      "source_note": "MK스포츠 2026-09 기사 ‘188cm·74kg’, 나무위키·위키백과 188~189cm.",
+      "silhouette_type": "tall_slim",
+      "style_tags": [
+        "미니멀",
+        "스트릿"
+      ],
+      "silhouette_note": "188cm·74kg의 가늘고 긴 몸에 오버사이즈 재킷의 볼륨감으로 상체를 채우는 실루엣",
+      "palette_hex": [
+        "#0F0F0F",
+        "#F5F5F0",
+        "#5E6B75"
+      ],
+      "palette_names": [
+        "블랙",
+        "오프화이트",
+        "슬레이트그레이"
+      ],
+      "key_items": [
+        "오버핏 블레이저",
+        "로퍼",
+        "와이드 슬랙스",
+        "볼륨 선글라스"
+      ],
+      "translation_note": "김우빈 스타일 무드 참고 — 188cm·74kg의 마른 장신은 재킷·상의 어깨에 약간의 볼륨을 얹고 팬츠를 일자로 떨어뜨려 왜소해 보이지 않게 채우는 것이 포인트입니다.",
+      "package_mood_name": "오버핏 슬림 장신 미니멀 무드 패키지",
+      "links": {
+        "naver_image_search": "https://search.naver.com/search.naver?where=image&query=%EA%B9%80%EC%9A%B0%EB%B9%88%20%EC%82%AC%EB%B3%B5%20%EC%BD%94%EB%94%94",
+        "instagram_official": null,
+        "instagram_search": "https://search.naver.com/search.naver?query=%EA%B9%80%EC%9A%B0%EB%B9%88%20%EA%B3%B5%EC%8B%9D%20%EC%9D%B8%EC%8A%A4%ED%83%80%EA%B7%B8%EB%9E%A8"
+      }
+    },
+    {
+      "id": "gang-dong-won",
+      "name_ko": "강동원",
+      "gender": "m",
+      "birth_year": 1981,
+      "age_group": "40대",
+      "height_cm": 186,
+      "weight_kg": null,
+      "weight_note": "미공개(공개 프로필에 체중 미기재)",
+      "spec_basis": "공개 프로필 기준",
+      "source_url": "https://namu.wiki/w/%EA%B0%95%EB%8F%99%EC%9B%90",
+      "source_note": "나무위키 186cm(체중 미표기), 씨네21 신장 186cm. 2024년 인터뷰에서 4kg 감량 후 68kg이라고 밝힘(감량 전 체중 비공개).",
+      "silhouette_type": "tall_slim",
+      "style_tags": [
+        "미니멀",
+        "댄디"
+      ],
+      "silhouette_note": "186cm 슬림 체형에 무채색 셔츠와 스트레이트 팬츠로 담백한 실루엣",
+      "palette_hex": [
+        "#111111",
+        "#DAD7D0",
+        "#3A3F47"
+      ],
+      "palette_names": [
+        "블랙",
+        "웜그레이",
+        "차콜블루"
+      ],
+      "key_items": [
+        "옥스퍼드 셔츠",
+        "스트레이트 팬츠",
+        "미니멀 재킷",
+        "더비슈즈"
+      ],
+      "translation_note": "강동원 스타일 무드 참고 — 186cm의 마른 골격은 장식을 덜어낸 무채색 셔츠·재킷으로 핏을 깔끔하게 유지할 때 분위기가 가장 또렷해집니다.",
+      "package_mood_name": "무채색 스트레이트 미니멀 무드 패키지",
+      "links": {
+        "naver_image_search": "https://search.naver.com/search.naver?where=image&query=%EA%B0%95%EB%8F%99%EC%9B%90%20%EC%82%AC%EB%B3%B5%20%EC%BD%94%EB%94%94",
+        "instagram_official": null,
+        "instagram_search": "https://search.naver.com/search.naver?query=%EA%B0%95%EB%8F%99%EC%9B%90%20%EA%B3%B5%EC%8B%9D%20%EC%9D%B8%EC%8A%A4%ED%83%80%EA%B7%B8%EB%9E%A8"
+      }
+    },
+    {
+      "id": "gong-yoo",
+      "name_ko": "공유",
+      "gender": "m",
+      "birth_year": 1979,
+      "age_group": "40대",
+      "height_cm": 184,
+      "weight_kg": 74,
+      "weight_note": null,
+      "spec_basis": "공개 프로필 기준",
+      "source_url": "https://host.cine21.com/db/person/info/?person_id=18123",
+      "source_note": "씨네21 1979-07-10생·신장/체중 184cm, 74kg.",
+      "silhouette_type": "tall_slim",
+      "style_tags": [
+        "미니멀",
+        "캐주얼"
+      ],
+      "silhouette_note": "184cm·74kg에 라운드넥 니트와 일자 팬츠의 단순한 조합으로 어깨선을 자연스럽게 살림",
+      "palette_hex": [
+        "#222222",
+        "#EDE9E1",
+        "#8C7B6B"
+      ],
+      "palette_names": [
+        "차콜",
+        "아이보리",
+        "카멜그레이"
+      ],
+      "key_items": [
+        "라운드 니트",
+        "일자 팬츠",
+        "오버셔츠",
+        "톤온톤 스니커즈"
+      ],
+      "translation_note": "공유 스타일 무드 참고 — 184cm·74kg의 균형 잡힌 체형은 유행을 덜 타는 단색 니트와 일자 팬츠로 색을 2~3개 안에서 묶는 것이 핵심입니다.",
+      "package_mood_name": "톤온톤 클린 미니멀 무드 패키지",
+      "links": {
+        "naver_image_search": "https://search.naver.com/search.naver?where=image&query=%EA%B3%B5%EC%9C%A0%20%EC%82%AC%EB%B3%B5%20%EC%BD%94%EB%94%94",
+        "instagram_official": null,
+        "instagram_search": "https://search.naver.com/search.naver?query=%EA%B3%B5%EC%9C%A0%20%EA%B3%B5%EC%8B%9D%20%EC%9D%B8%EC%8A%A4%ED%83%80%EA%B7%B8%EB%9E%A8"
+      }
+    },
+    {
+      "id": "hyun-bin",
+      "name_ko": "현빈",
+      "gender": "m",
+      "birth_year": 1982,
+      "age_group": "40대",
+      "height_cm": 184,
+      "weight_kg": 74,
+      "weight_note": null,
+      "spec_basis": "공개 프로필 기준",
+      "source_url": "https://host.cine21.com/db/person/info/?person_id=20745",
+      "source_note": "씨네21 184cm·74kg, 나무위키 185cm·74kg, 소속사(VAST) 프로필 185cm. 184cm·74kg으로 기재.",
+      "silhouette_type": "tall_slim",
+      "style_tags": [
+        "클래식",
+        "댄디"
+      ],
+      "silhouette_note": "184cm·74kg의 넓은 어깨에 더블 브레스티드 재킷으로 상체 프레임을 정돈하는 실루엣",
+      "palette_hex": [
+        "#1C1C1C",
+        "#3D4C5C",
+        "#CBBFAE"
+      ],
+      "palette_names": [
+        "블랙",
+        "네이비그레이",
+        "테이프베이지"
+      ],
+      "key_items": [
+        "더블 재킷",
+        "울 팬츠",
+        "크루넥 니트",
+        "첼시부츠"
+      ],
+      "translation_note": "현빈 스타일 무드 참고 — 184cm·74kg의 각 진 어깨는 재킷 한 벌로 상체 비율을 정리하면 어떤 각도에서도 흐트러짐이 없습니다.",
+      "package_mood_name": "더블브레스트 클래식 무드 패키지",
+      "links": {
+        "naver_image_search": "https://search.naver.com/search.naver?where=image&query=%ED%98%84%EB%B9%88%20%EC%82%AC%EB%B3%B5%20%EC%BD%94%EB%94%94",
+        "instagram_official": null,
+        "instagram_search": "https://search.naver.com/search.naver?query=%ED%98%84%EB%B9%88%20%EA%B3%B5%EC%8B%9D%20%EC%9D%B8%EC%8A%A4%ED%83%80%EA%B7%B8%EB%9E%A8"
+      }
+    },
+    {
+      "id": "park-seo-joon",
+      "name_ko": "박서준",
+      "gender": "m",
+      "birth_year": 1988,
+      "age_group": "30대",
+      "height_cm": 185,
+      "weight_kg": 69,
+      "weight_note": null,
+      "spec_basis": "공개 프로필 기준",
+      "source_url": "https://www.elle.co.kr/article/18336",
+      "source_note": "엘르 코리아 프로필 185cm·69kg, Kprofiles 185cm·69kg(최신 자료 중 71kg 표기도 있음). 185cm·69kg으로 기재.",
+      "silhouette_type": "tall_slim",
+      "style_tags": [
+        "캐주얼",
+        "댄디"
+      ],
+      "silhouette_note": "185cm·69kg의 슬림 골격에 셔츠 자켓과 슬랙스로 가벼운 남성미를 더하는 실루엣",
+      "palette_hex": [
+        "#2D2D2D",
+        "#F4F1EA",
+        "#A98B6F"
+      ],
+      "palette_names": [
+        "차콜",
+        "오프화이트",
+        "카멜"
+      ],
+      "key_items": [
+        "셔츠 자켓",
+        "크롭 슬랙스",
+        "화이트 티셔츠",
+        "로퍼"
+      ],
+      "translation_note": "박서준 스타일 무드 참고 — 185cm·69kg의 마른 장신은 셔츠 자켓을 열어 입어 상하의 경계를 흐리지 않고, 어깨가 딱 맞는 핏을 고르면 균형이 살아납니다.",
+      "package_mood_name": "셔츠자켓 캐주얼 댄디 무드 패키지",
+      "links": {
+        "naver_image_search": "https://search.naver.com/search.naver?where=image&query=%EB%B0%95%EC%84%9C%EC%A4%80%20%EC%82%AC%EB%B3%B5%20%EC%BD%94%EB%94%94",
+        "instagram_official": "https://www.instagram.com/bn_sj2013/",
+        "instagram_search": "https://search.naver.com/search.naver?query=%EB%B0%95%EC%84%9C%EC%A4%80%20%EA%B3%B5%EC%8B%9D%20%EC%9D%B8%EC%8A%A4%ED%83%80%EA%B7%B8%EB%9E%A8"
+      }
+    },
+    {
+      "id": "so-ji-sub",
+      "name_ko": "소지섭",
+      "gender": "m",
+      "birth_year": 1977,
+      "age_group": "40대",
+      "height_cm": 182,
+      "weight_kg": 70,
+      "weight_note": null,
+      "spec_basis": "공개 프로필 기준",
+      "source_url": "https://host.cine21.com/db/person/info/?person_id=16580",
+      "source_note": "씨네21 182cm·70kg(네이버 영화 프로필은 182cm·73kg). 182cm·70kg으로 기재.",
+      "silhouette_type": "standard",
+      "style_tags": [
+        "스트릿",
+        "미니멀"
+      ],
+      "silhouette_note": "182cm·70kg의 근육질 체형에 박시한 상의와 조거 팬츠로 어깨·가슴선을 강조",
+      "palette_hex": [
+        "#0E0E0E",
+        "#4B4B4B",
+        "#D6D2C9"
+      ],
+      "palette_names": [
+        "블랙",
+        "그레이",
+        "애쉬화이트"
+      ],
+      "key_items": [
+        "박시 후드",
+        "조거 팬츠",
+        "레더 재킷",
+        "스니커즈"
+      ],
+      "translation_note": "소지섭 스타일 무드 참고 — 182cm·70kg의 탄탄한 상체는 어깨선이 살아 있는 박시 핏으로 감싸고 하의를 단정하게 내려 균형을 잡는 스타일입니다.",
+      "package_mood_name": "박시애슬레틱 스트릿 무드 패키지",
+      "links": {
+        "naver_image_search": "https://search.naver.com/search.naver?where=image&query=%EC%86%8C%EC%A7%80%EC%84%AD%20%EC%82%AC%EB%B3%B5%20%EC%BD%94%EB%94%94",
+        "instagram_official": null,
+        "instagram_search": "https://search.naver.com/search.naver?query=%EC%86%8C%EC%A7%80%EC%84%AD%20%EA%B3%B5%EC%8B%9D%20%EC%9D%B8%EC%8A%A4%ED%83%80%EA%B7%B8%EB%9E%A8"
+      }
+    },
+    {
+      "id": "son-heung-min",
+      "name_ko": "손흥민",
+      "gender": "m",
+      "birth_year": 1992,
+      "age_group": "30대",
+      "height_cm": 183,
+      "weight_kg": 78,
+      "weight_note": null,
+      "spec_basis": "공개 프로필 기준",
+      "source_url": "https://sports.daum.net/player/epl/1156992",
+      "source_note": "Daum 스포츠 프로필 1992.07.08생·183cm·78kg, 대한축구협회 183cm·78kg.",
+      "silhouette_type": "standard",
+      "style_tags": [
+        "스포티",
+        "캐주얼"
+      ],
+      "silhouette_note": "183cm·78kg의 탄탄한 하체·어깨에 짧은 상의와 스트레이트 팬츠로 선수다운 실루엣",
+      "palette_hex": [
+        "#151515",
+        "#FFFFFF",
+        "#D32F2F"
+      ],
+      "palette_names": [
+        "블랙",
+        "화이트",
+        "레드"
+      ],
+      "key_items": [
+        "트랙 재킷",
+        "크루넥 티셔츠",
+        "스트레이트 팬츠",
+        "스포츠 스니커즈"
+      ],
+      "translation_note": "손흥민 스타일 무드 참고 — 183cm·78kg의 운동선수 체형은 상의를 힙선에 맞게 짧게 입고 하의를 스트레이트로 떨어뜨려 다리 라인을 그대로 살립니다.",
+      "package_mood_name": "애슬레틱 캐주얼 스포티 무드 패키지",
+      "links": {
+        "naver_image_search": "https://search.naver.com/search.naver?where=image&query=%EC%86%90%ED%9D%A5%EB%AF%BC%20%EC%82%AC%EB%B3%B5%20%EC%BD%94%EB%94%94",
+        "instagram_official": null,
+        "instagram_search": "https://search.naver.com/search.naver?query=%EC%86%90%ED%9D%A5%EB%AF%BC%20%EA%B3%B5%EC%8B%9D%20%EC%9D%B8%EC%8A%A4%ED%83%80%EA%B7%B8%EB%9E%A8"
+      }
+    },
+    {
+      "id": "lee-jung-jae",
+      "name_ko": "이정재",
+      "gender": "m",
+      "birth_year": 1972,
+      "age_group": "50대",
+      "height_cm": 180,
+      "weight_kg": 70,
+      "weight_note": null,
+      "spec_basis": "공개 프로필 기준",
+      "source_url": "https://www.mk.co.kr/news/entertain/11409446",
+      "source_note": "매일경제 2025-09 기사 180cm·70kg, 나무위키 180cm·71kg.",
+      "silhouette_type": "standard",
+      "style_tags": [
+        "클래식",
+        "미니멀"
+      ],
+      "silhouette_note": "180cm·70kg에 슈트를 몸에 붙게 입고 어깨선을 세워 깔끔한 수트 실루엣을 만듦",
+      "palette_hex": [
+        "#111111",
+        "#23303F",
+        "#E9E6DF"
+      ],
+      "palette_names": [
+        "블랙",
+        "네이비",
+        "아이보리"
+      ],
+      "key_items": [
+        "슬림 슈트",
+        "셔츠",
+        "실크 타이",
+        "옥스퍼드 구두"
+      ],
+      "translation_note": "이정재 스타일 무드 참고 — 180cm·70kg처럼 군더더기 없는 체형은 수트 핏을 정확하게 맞추고 색을 블랙·네이비로 좁힐수록 존재감이 또렷해집니다.",
+      "package_mood_name": "슬림수트 클래식 무드 패키지",
+      "links": {
+        "naver_image_search": "https://search.naver.com/search.naver?where=image&query=%EC%9D%B4%EC%A0%95%EC%9E%AC%20%EC%82%AC%EB%B3%B5%20%EC%BD%94%EB%94%94",
+        "instagram_official": null,
+        "instagram_search": "https://search.naver.com/search.naver?query=%EC%9D%B4%EC%A0%95%EC%9E%AC%20%EA%B3%B5%EC%8B%9D%20%EC%9D%B8%EC%8A%A4%ED%83%80%EA%B7%B8%EB%9E%A8"
+      }
+    },
+    {
+      "id": "lee-je-hoon",
+      "name_ko": "이제훈",
+      "gender": "m",
+      "birth_year": 1984,
+      "age_group": "40대",
+      "height_cm": 177,
+      "weight_kg": 64,
+      "weight_note": null,
+      "spec_basis": "공개 프로필 기준",
+      "source_url": "https://www.sportschosun.com/entertainment/2024-06-20/202406200100149440020689",
+      "source_note": "스포츠조선 2024 인터뷰 177cm(촬영 시 58~60kg 감량), 텐아시아 2025-03 인터뷰 현재 64kg. 177cm·64kg으로 기재.",
+      "silhouette_type": "slim",
+      "style_tags": [
+        "미니멀",
+        "캐주얼"
+      ],
+      "silhouette_note": "177cm·64kg의 마른 체형에 크롭 기장 상의와 테이퍼드 팬츠로 다리를 길게 보이게 함",
+      "palette_hex": [
+        "#1E1E1E",
+        "#EFEDE8",
+        "#55606B"
+      ],
+      "palette_names": [
+        "블랙",
+        "오프화이트",
+        "쿨그레이"
+      ],
+      "key_items": [
+        "크롭 니트",
+        "테이퍼드 팬츠",
+        "무지 티",
+        "로퍼"
+      ],
+      "translation_note": "이제훈 스타일 무드 참고 — 177cm·64kg의 마른 체형은 상의를 짧게, 하의를 어느 정도 볼륨 있는 테이퍼드로 입어 허리 위치를 높이는 스타일입니다.",
+      "package_mood_name": "크롭테이퍼드 슬림 미니멀 무드 패키지",
+      "links": {
+        "naver_image_search": "https://search.naver.com/search.naver?where=image&query=%EC%9D%B4%EC%A0%9C%ED%9B%88%20%EC%82%AC%EB%B3%B5%20%EC%BD%94%EB%94%94",
+        "instagram_official": null,
+        "instagram_search": "https://search.naver.com/search.naver?query=%EC%9D%B4%EC%A0%9C%ED%9B%88%20%EA%B3%B5%EC%8B%9D%20%EC%9D%B8%EC%8A%A4%ED%83%80%EA%B7%B8%EB%9E%A8"
+      }
+    },
+    {
+      "id": "lee-byung-hun",
+      "name_ko": "이병헌",
+      "gender": "m",
+      "birth_year": 1970,
+      "age_group": "50대",
+      "height_cm": 177,
+      "weight_kg": 72,
+      "weight_note": null,
+      "spec_basis": "공개 프로필 기준",
+      "source_url": "https://namu.wiki/w/%EC%9D%B4%EB%B3%91%ED%97%8C",
+      "source_note": "나무위키 177cm·72kg(네이버 프로필 기준), 씨네21 신장 177cm.",
+      "silhouette_type": "standard",
+      "style_tags": [
+        "댄디",
+        "클래식"
+      ],
+      "silhouette_note": "177cm·72kg의 탄탄한 상체에 셔츠와 재킷을 어깨선에 맞춰 반듯하게 떨어뜨림",
+      "palette_hex": [
+        "#141414",
+        "#2F3B45",
+        "#B5A692"
+      ],
+      "palette_names": [
+        "블랙",
+        "딥네이비",
+        "브라운베이지"
+      ],
+      "key_items": [
+        "재킷",
+        "셔츠",
+        "슬랙스",
+        "더비슈즈"
+      ],
+      "translation_note": "이병헌 스타일 무드 참고 — 177cm·72kg의 탄탄한 몸은 어깨를 살려 주는 구조적인 재킷과 셔츠 조합으로 남성적인 실루엣을 만듭니다.",
+      "package_mood_name": "구조적 댄디 클래식 무드 패키지",
+      "links": {
+        "naver_image_search": "https://search.naver.com/search.naver?where=image&query=%EC%9D%B4%EB%B3%91%ED%97%8C%20%EC%82%AC%EB%B3%B5%20%EC%BD%94%EB%94%94",
+        "instagram_official": null,
+        "instagram_search": "https://search.naver.com/search.naver?query=%EC%9D%B4%EB%B3%91%ED%97%8C%20%EA%B3%B5%EC%8B%9D%20%EC%9D%B8%EC%8A%A4%ED%83%80%EA%B7%B8%EB%9E%A8"
+      }
+    },
+    {
+      "id": "song-joong-ki",
+      "name_ko": "송중기",
+      "gender": "m",
+      "birth_year": 1985,
+      "age_group": "40대",
+      "height_cm": 178,
+      "weight_kg": 65,
+      "weight_note": null,
+      "spec_basis": "공개 프로필 기준",
+      "source_url": "https://host.cine21.com/db/person/info/?person_id=69997",
+      "source_note": "씨네21 178cm·65kg, 나무위키 178cm·65kg.",
+      "silhouette_type": "slim",
+      "style_tags": [
+        "캐주얼",
+        "미니멀"
+      ],
+      "silhouette_note": "178cm·65kg의 날렵한 체형에 셔츠·니트를 단정히 챙겨 입고 일자 팬츠로 마무리",
+      "palette_hex": [
+        "#1A1A1A",
+        "#F1EFE9",
+        "#7D6E5D"
+      ],
+      "palette_names": [
+        "블랙",
+        "아이보리",
+        "모카브라운"
+      ],
+      "key_items": [
+        "크루넥 니트",
+        "셔츠",
+        "일자 팬츠",
+        "스니커즈"
+      ],
+      "translation_note": "송중기 스타일 무드 참고 — 178cm·65kg의 슬림 체형은 크루넥 니트와 셔츠를 단독으로 깔끔하게 매치하고 무채색으로 통일하면 정돈된 인상이 살아납니다.",
+      "package_mood_name": "클린슬림 캐주얼 무드 패키지",
+      "links": {
+        "naver_image_search": "https://search.naver.com/search.naver?where=image&query=%EC%86%A1%EC%A4%91%EA%B8%B0%20%EC%82%AC%EB%B3%B5%20%EC%BD%94%EB%94%94",
+        "instagram_official": null,
+        "instagram_search": "https://search.naver.com/search.naver?query=%EC%86%A1%EC%A4%91%EA%B8%B0%20%EA%B3%B5%EC%8B%9D%20%EC%9D%B8%EC%8A%A4%ED%83%80%EA%B7%B8%EB%9E%A8"
+      }
+    },
+    {
+      "id": "yang-se-chan",
+      "name_ko": "양세찬",
+      "gender": "m",
+      "birth_year": 1986,
+      "age_group": "40대",
+      "height_cm": 172,
+      "weight_kg": 70,
+      "weight_note": null,
+      "spec_basis": "공개 프로필 기준",
+      "source_url": "https://namu.wiki/w/%EC%96%91%EC%84%B8%EC%B0%AC",
+      "source_note": "나무위키 172.2cm·프로필 70kg(방송 측정 70.7kg).",
+      "silhouette_type": "standard",
+      "style_tags": [
+        "캐주얼",
+        "스트릿"
+      ],
+      "silhouette_note": "172cm·70kg의 보통 체형에 이너 티와 박시 셔츠를 오픈해 상체의 두께를 가볍게 보이게 함",
+      "palette_hex": [
+        "#232323",
+        "#F3F3F1",
+        "#6B7C6A"
+      ],
+      "palette_names": [
+        "차콜",
+        "화이트",
+        "세이지그린"
+      ],
+      "key_items": [
+        "오버 셔츠",
+        "무지 티",
+        "와이드 데님",
+        "스니커즈"
+      ],
+      "translation_note": "양세찬 스타일 무드 참고 — 172cm·70kg은 상의를 밝은 이너와 오픈 셔츠로 겹쳐 입어 세로선을 만들고, 하의를 너무 넓히지 않아 키를 깎지 않는 것이 포인트입니다.",
+      "package_mood_name": "레이어드 캐주얼 스트릿 무드 패키지",
+      "links": {
+        "naver_image_search": "https://search.naver.com/search.naver?where=image&query=%EC%96%91%EC%84%B8%EC%B0%AC%20%EC%82%AC%EB%B3%B5%20%EC%BD%94%EB%94%94",
+        "instagram_official": null,
+        "instagram_search": "https://search.naver.com/search.naver?query=%EC%96%91%EC%84%B8%EC%B0%AC%20%EA%B3%B5%EC%8B%9D%20%EC%9D%B8%EC%8A%A4%ED%83%80%EA%B7%B8%EB%9E%A8"
+      }
+    },
+    {
+      "id": "gary",
+      "name_ko": "개리",
+      "gender": "m",
+      "birth_year": 1978,
+      "age_group": "40대",
+      "height_cm": 172,
+      "weight_kg": 68,
+      "weight_note": null,
+      "spec_basis": "공개 프로필 기준",
+      "source_url": "https://celebinsight.org/search/1331",
+      "source_note": "나무위키 원문 기준 172cm·68kg(2026-11 수집), 씨네21은 174cm·63kg 표기. 나무위키 값으로 기재.",
+      "silhouette_type": "standard",
+      "style_tags": [
+        "스트릿",
+        "캐주얼"
+      ],
+      "silhouette_note": "172cm·68kg의 슬림한 체형에 보이시한 셔츠·재킷과 일자 팬츠로 각을 세우는 실루엣",
+      "palette_hex": [
+        "#111111",
+        "#3E3E3E",
+        "#C9B79C"
+      ],
+      "palette_names": [
+        "블랙",
+        "그레이",
+        "샌드베이지"
+      ],
+      "key_items": [
+        "래글런 셔츠",
+        "레더 재킷",
+        "일자 팬츠",
+        "비니"
+      ],
+      "translation_note": "개리 스타일 무드 참고 — 172cm·68kg은 어깨선이 또렷한 재킷과 일자 팬츠로 각을 살리고, 상의 기장을 짧게 가져가 다리 비율을 챙기는 스타일입니다.",
+      "package_mood_name": "보이시 스트릿 캐주얼 무드 패키지",
+      "links": {
+        "naver_image_search": "https://search.naver.com/search.naver?where=image&query=%EA%B0%9C%EB%A6%AC%20%EC%82%AC%EB%B3%B5%20%EC%BD%94%EB%94%94",
+        "instagram_official": null,
+        "instagram_search": "https://search.naver.com/search.naver?query=%EA%B0%9C%EB%A6%AC%20%EA%B3%B5%EC%8B%9D%20%EC%9D%B8%EC%8A%A4%ED%83%80%EA%B7%B8%EB%9E%A8"
+      }
+    },
+    {
+      "id": "park-myung-soo",
+      "name_ko": "박명수",
+      "gender": "m",
+      "birth_year": 1970,
+      "age_group": "50대",
+      "height_cm": 171,
+      "weight_kg": 65,
+      "weight_note": null,
+      "spec_basis": "공개 프로필 기준",
+      "source_url": "https://namu.wiki/w/%EB%B0%95%EB%AA%85%EC%88%98",
+      "source_note": "나무위키 171.3cm·65kg(2025년 건강검진 키). 포털 프로필은 172~173cm 표기.",
+      "silhouette_type": "short_frame",
+      "style_tags": [
+        "캐주얼",
+        "스트릿"
+      ],
+      "silhouette_note": "171cm·65kg의 마른 체형에 발목이 보이는 기장과 깔끔한 상의로 키를 보완",
+      "palette_hex": [
+        "#1C1C1C",
+        "#FFFFFF",
+        "#2E4A6B"
+      ],
+      "palette_names": [
+        "블랙",
+        "화이트",
+        "데님블루"
+      ],
+      "key_items": [
+        "재킷",
+        "티셔츠",
+        "크롭 팬츠",
+        "스니커즈"
+      ],
+      "translation_note": "박명수 스타일 무드 참고 — 171cm·65kg은 허리선이 보이는 짧은 재킷과 발목이 드러나는 팬츠로 무게감을 덜고 세로로 긴 인상을 만드는 스타일입니다.",
+      "package_mood_name": "숏프레임 클린 캐주얼 무드 패키지",
+      "links": {
+        "naver_image_search": "https://search.naver.com/search.naver?where=image&query=%EB%B0%95%EB%AA%85%EC%88%98%20%EC%82%AC%EB%B3%B5%20%EC%BD%94%EB%94%94",
+        "instagram_official": null,
+        "instagram_search": "https://search.naver.com/search.naver?query=%EB%B0%95%EB%AA%85%EC%88%98%20%EA%B3%B5%EC%8B%9D%20%EC%9D%B8%EC%8A%A4%ED%83%80%EA%B7%B8%EB%9E%A8"
+      }
+    },
+    {
+      "id": "lee-kang-in",
+      "name_ko": "이강인",
+      "gender": "m",
+      "birth_year": 2001,
+      "age_group": "20대",
+      "height_cm": 174,
+      "weight_kg": 66,
+      "weight_note": null,
+      "spec_basis": "공개 프로필 기준",
+      "source_url": "https://sports.daum.net/player/ligue1/1620681",
+      "source_note": "Daum 스포츠 프로필 2001.02.19생·174cm·66kg(대한축구협회 174cm·72kg).",
+      "silhouette_type": "short_frame",
+      "style_tags": [
+        "스트릿",
+        "스포티"
+      ],
+      "silhouette_note": "174cm·66kg의 탄탄한 체형에 짧은 상의와 와이드 팬츠로 활기찬 실루엣",
+      "palette_hex": [
+        "#0D0D0D",
+        "#F2F2F2",
+        "#1F5C99"
+      ],
+      "palette_names": [
+        "블랙",
+        "화이트",
+        "로열블루"
+      ],
+      "key_items": [
+        "후드",
+        "와이드 팬츠",
+        "트랙 재킷",
+        "스니커즈"
+      ],
+      "translation_note": "이강인 스타일 무드 참고 — 174cm·66kg의 탄탄한 체형은 상의를 크롭·짧은 기장으로 가고 하의를 와이드로 입어 허리선을 높이는 비율 보정이 핵심입니다.",
+      "package_mood_name": "크롭와이드 스트리트 스포티 무드 패키지",
+      "links": {
+        "naver_image_search": "https://search.naver.com/search.naver?where=image&query=%EC%9D%B4%EA%B0%95%EC%9D%B8%20%EC%82%AC%EB%B3%B5%20%EC%BD%94%EB%94%94",
+        "instagram_official": null,
+        "instagram_search": "https://search.naver.com/search.naver?query=%EC%9D%B4%EA%B0%95%EC%9D%B8%20%EA%B3%B5%EC%8B%9D%20%EC%9D%B8%EC%8A%A4%ED%83%80%EA%B7%B8%EB%9E%A8"
+      }
+    },
+    {
+      "id": "ji-seok-jin",
+      "name_ko": "지석진",
+      "gender": "m",
+      "birth_year": 1966,
+      "age_group": "60대",
+      "height_cm": 177,
+      "weight_kg": 72,
+      "weight_note": null,
+      "spec_basis": "공개 프로필 기준",
+      "source_url": "https://namu.wiki/w/%EC%A7%80%EC%84%9D%EC%A7%84",
+      "source_note": "나무위키 177cm·프로필 72kg(2024년 방송 측정 75.3kg). 프로필 값으로 기재.",
+      "silhouette_type": "standard",
+      "style_tags": [
+        "캐주얼",
+        "미니멀"
+      ],
+      "silhouette_note": "177cm·72kg의 균형 잡힌 체형에 단정한 니트·셔츠와 일자 팬츠로 깔끔한 실루엣",
+      "palette_hex": [
+        "#1B1B1B",
+        "#EFEDE8",
+        "#4C5B6B"
+      ],
+      "palette_names": [
+        "블랙",
+        "아이보리",
+        "스틸블루"
+      ],
+      "key_items": [
+        "라운드 니트",
+        "셔츠",
+        "일자 팬츠",
+        "로퍼"
+      ],
+      "translation_note": "지석진 스타일 무드 참고 — 177cm·72kg은 어깨선이 자연스러운 니트와 셔츠를 겹쳐 입고 밝은 색을 얼굴 가까이에 둬 단정하면서 젊게 보이는 스타일입니다.",
+      "package_mood_name": "뉴트럴 클린 캐주얼 무드 패키지",
+      "links": {
+        "naver_image_search": "https://search.naver.com/search.naver?where=image&query=%EC%A7%80%EC%84%9D%EC%A7%84%20%EC%82%AC%EB%B3%B5%20%EC%BD%94%EB%94%94",
+        "instagram_official": null,
+        "instagram_search": "https://search.naver.com/search.naver?query=%EC%A7%80%EC%84%9D%EC%A7%84%20%EA%B3%B5%EC%8B%9D%20%EC%9D%B8%EC%8A%A4%ED%83%80%EA%B7%B8%EB%9E%A8"
+      }
+    },
+    {
+      "id": "jo-se-ho",
+      "name_ko": "조세호",
+      "gender": "m",
+      "birth_year": 1982,
+      "age_group": "40대",
+      "height_cm": 167,
+      "weight_kg": 70,
+      "weight_note": null,
+      "spec_basis": "공개 프로필 기준",
+      "source_url": "https://face-k.com/profile/5258/",
+      "source_note": "Face-K 프로필 167cm·70kg, 방송에서 실제 키 166.9cm라고 언급(2024).",
+      "silhouette_type": "short_frame",
+      "style_tags": [
+        "캐주얼",
+        "스트릿"
+      ],
+      "silhouette_note": "167cm·70kg의 체형에 상의 기장을 짧게, 하의를 와이드로 입어 비율을 만드는 스타일",
+      "palette_hex": [
+        "#202020",
+        "#FFFFFF",
+        "#8E9AAF"
+      ],
+      "palette_names": [
+        "차콜",
+        "화이트",
+        "미스트블루"
+      ],
+      "key_items": [
+        "크롭 재킷",
+        "와이드 팬츠",
+        "후드",
+        "스니커즈"
+      ],
+      "translation_note": "조세호 스타일 무드 참고 — 167cm·70kg은 상의를 짧게, 하의를 와이드로 입어 다리 라인을 길게 만들고 어두운 하의로 무게감을 잡는 방식이 잘 맞습니다.",
+      "package_mood_name": "숏레그 와이드 캐주얼 무드 패키지",
+      "links": {
+        "naver_image_search": "https://search.naver.com/search.naver?where=image&query=%EC%A1%B0%EC%84%B8%ED%98%B8%20%EC%82%AC%EB%B3%B5%20%EC%BD%94%EB%94%94",
+        "instagram_official": null,
+        "instagram_search": "https://search.naver.com/search.naver?query=%EC%A1%B0%EC%84%B8%ED%98%B8%20%EA%B3%B5%EC%8B%9D%20%EC%9D%B8%EC%8A%A4%ED%83%80%EA%B7%B8%EB%9E%A8"
+      }
+    },
+    {
+      "id": "kim-hye-soo",
+      "name_ko": "김혜수",
+      "gender": "f",
+      "birth_year": 1970,
+      "age_group": "50대",
+      "height_cm": 170,
+      "weight_kg": 50,
+      "weight_note": null,
+      "spec_basis": "공개 프로필 기준",
+      "source_url": "https://www.osen.co.kr/article/G1111643915",
+      "source_note": "OSEN 2021 기사 ‘프로필상 170cm·50kg’, 2026년 기사에서도 170cm.",
+      "silhouette_type": "tall_slim",
+      "style_tags": [
+        "클래식",
+        "페미닌"
+      ],
+      "silhouette_note": "170cm·50kg의 긴 선에 허리를 강조한 재킷과 스트레이트 스커트로 세련된 실루엣",
+      "palette_hex": [
+        "#0F0F0F",
+        "#C9A227",
+        "#F0EDE6"
+      ],
+      "palette_names": [
+        "블랙",
+        "골드",
+        "아이보리"
+      ],
+      "key_items": [
+        "테일러드 재킷",
+        "미디 스커트",
+        "실크 블라우스",
+        "포인트 힐"
+      ],
+      "translation_note": "김혜수 스타일 무드 참고 — 170cm·50kg의 긴 라인은 허리선이 드러나는 재킷과 무릎 아래 스커트로 비율을 나눠 주면 기품 있는 실루엣이 살아납니다.",
+      "package_mood_name": "테일러드 페미닌 클래식 무드 패키지",
+      "links": {
+        "naver_image_search": "https://search.naver.com/search.naver?where=image&query=%EA%B9%80%ED%98%9C%EC%88%98%20%EC%82%AC%EB%B3%B5%20%EC%BD%94%EB%94%94",
+        "instagram_official": null,
+        "instagram_search": "https://search.naver.com/search.naver?query=%EA%B9%80%ED%98%9C%EC%88%98%20%EA%B3%B5%EC%8B%9D%20%EC%9D%B8%EC%8A%A4%ED%83%80%EA%B7%B8%EB%9E%A8"
+      }
+    },
+    {
+      "id": "jun-ji-hyun",
+      "name_ko": "전지현",
+      "gender": "f",
+      "birth_year": 1981,
+      "age_group": "40대",
+      "height_cm": 173,
+      "weight_kg": 52,
+      "weight_note": null,
+      "spec_basis": "공개 프로필 기준",
+      "source_url": "https://www.tenasia.co.kr/article/2026051607094",
+      "source_note": "텐아시아 2026-05 기사 ‘프로필상 173cm·52kg’, 나무위키 173cm.",
+      "silhouette_type": "tall_slim",
+      "style_tags": [
+        "클래식",
+        "미니멀"
+      ],
+      "silhouette_note": "173cm·52kg의 긴 팔다리에 긴 코트와 크롭 상의를 매치해 라인을 최대로 살리는 실루엣",
+      "palette_hex": [
+        "#141414",
+        "#E8E2D6",
+        "#3B4A5A"
+      ],
+      "palette_names": [
+        "블랙",
+        "아이보리",
+        "네이비"
+      ],
+      "key_items": [
+        "롱 코트",
+        "크롭 니트",
+        "와이드 슬랙스",
+        "부츠"
+      ],
+      "translation_note": "전지현 스타일 무드 참고 — 173cm·52kg의 장신 슬림형은 긴 기장 아우터를 허리선이 보이게 열어 입고 하의를 일자로 내려야 세로 라인이 그대로 장점이 됩니다.",
+      "package_mood_name": "롱코트 미니멀 클래식 무드 패키지",
+      "links": {
+        "naver_image_search": "https://search.naver.com/search.naver?where=image&query=%EC%A0%84%EC%A7%80%ED%98%84%20%EC%82%AC%EB%B3%B5%20%EC%BD%94%EB%94%94",
+        "instagram_official": null,
+        "instagram_search": "https://search.naver.com/search.naver?query=%EC%A0%84%EC%A7%80%ED%98%84%20%EA%B3%B5%EC%8B%9D%20%EC%9D%B8%EC%8A%A4%ED%83%80%EA%B7%B8%EB%9E%A8"
+      }
+    },
+    {
+      "id": "lee-young-ae",
+      "name_ko": "이영애",
+      "gender": "f",
+      "birth_year": 1971,
+      "age_group": "50대",
+      "height_cm": 165,
+      "weight_kg": 48,
+      "weight_note": null,
+      "spec_basis": "공개 프로필 기준",
+      "source_url": "https://movie.naver.com/movie/bi/pi/basic.naver?code=1906",
+      "source_note": "네이버 인물정보 165cm·48kg(본인참여 2023-07), 씨네21 165cm·48kg.",
+      "silhouette_type": "slim",
+      "style_tags": [
+        "클래식",
+        "페미닌"
+      ],
+      "silhouette_note": "165cm·48kg에 허리선을 정돈한 원피스로 단아한 실루엣",
+      "palette_hex": [
+        "#F4F1EA",
+        "#0E0E0E",
+        "#7A6A5A"
+      ],
+      "palette_names": [
+        "아이보리",
+        "블랙",
+        "모카"
+      ],
+      "key_items": [
+        "셔츠 원피스",
+        "트렌치 코트",
+        "타이 블라우스",
+        "미디 힐"
+      ],
+      "translation_note": "이영애 스타일 무드 참고 — 165cm·48kg의 가는 체형은 허리 벨트·셔츠 원피스로 중심선을 잡고 밝은 색을 상체에 두면 단아한 인상이 살아납니다.",
+      "package_mood_name": "단아한 셔츠원피스 클래식 무드 패키지",
+      "links": {
+        "naver_image_search": "https://search.naver.com/search.naver?where=image&query=%EC%9D%B4%EC%98%81%EC%95%A0%20%EC%82%AC%EB%B3%B5%20%EC%BD%94%EB%94%94",
+        "instagram_official": null,
+        "instagram_search": "https://search.naver.com/search.naver?query=%EC%9D%B4%EC%98%81%EC%95%A0%20%EA%B3%B5%EC%8B%9D%20%EC%9D%B8%EC%8A%A4%ED%83%80%EA%B7%B8%EB%9E%A8"
+      }
+    },
+    {
+      "id": "song-hye-kyo",
+      "name_ko": "송혜교",
+      "gender": "f",
+      "birth_year": 1982,
+      "age_group": "40대",
+      "height_cm": 161,
+      "weight_kg": 45,
+      "weight_note": null,
+      "spec_basis": "공개 프로필 기준",
+      "source_url": "https://host.cine21.com/db/person/info/?person_id=44263",
+      "source_note": "씨네21 161cm·45kg, 멜론 아티스트 정보 161cm·45kg.",
+      "silhouette_type": "petite",
+      "style_tags": [
+        "페미닌",
+        "미니멀"
+      ],
+      "silhouette_note": "161cm·45kg의 작은 체구에 짧은 재킷과 하이웨이스트 팬츠로 다리 길이를 보완",
+      "palette_hex": [
+        "#FAF7F2",
+        "#1A1A1A",
+        "#A7B6C2"
+      ],
+      "palette_names": [
+        "화이트",
+        "블랙",
+        "파우더블루"
+      ],
+      "key_items": [
+        "크롭 재킷",
+        "하이웨이스트 팬츠",
+        "니트",
+        "스트랩 슈즈"
+      ],
+      "translation_note": "송혜교 스타일 무드 참고 — 161cm·45kg은 상의를 짧게, 하의를 하이웨이스트로 올려 허리선을 높이는 스타일이 가장 분명하게 비율을 개선해 줍니다.",
+      "package_mood_name": "하이웨이스트 크롭 페미닌 무드 패키지",
+      "links": {
+        "naver_image_search": "https://search.naver.com/search.naver?where=image&query=%EC%86%A1%ED%98%9C%EA%B5%90%20%EC%82%AC%EB%B3%B5%20%EC%BD%94%EB%94%94",
+        "instagram_official": "https://www.instagram.com/kyo1122/",
+        "instagram_search": "https://search.naver.com/search.naver?query=%EC%86%A1%ED%98%9C%EA%B5%90%20%EA%B3%B5%EC%8B%9D%20%EC%9D%B8%EC%8A%A4%ED%83%80%EA%B7%B8%EB%9E%A8"
+      }
+    },
+    {
+      "id": "kim-tae-hee",
+      "name_ko": "김태희",
+      "gender": "f",
+      "birth_year": 1980,
+      "age_group": "40대",
+      "height_cm": 162,
+      "weight_kg": 45,
+      "weight_note": null,
+      "spec_basis": "공개 프로필 기준",
+      "source_url": "https://namu.wiki/w/%EA%B9%80%ED%83%9C%ED%9D%AC",
+      "source_note": "나무위키 162cm·45kg(방송에서 본인이 162cm라고 밝힘), 소속사 프로필 163cm.",
+      "silhouette_type": "petite",
+      "style_tags": [
+        "페미닌",
+        "클래식"
+      ],
+      "silhouette_note": "162cm·45kg의 가는 체형에 A라인 스커트와 단정한 블라우스로 부드러운 실루엣",
+      "palette_hex": [
+        "#FFFFFF",
+        "#1C1C1C",
+        "#C6B7A5"
+      ],
+      "palette_names": [
+        "화이트",
+        "블랙",
+        "베이지"
+      ],
+      "key_items": [
+        "타이 블라우스",
+        "A라인 스커트",
+        "트위드 재킷",
+        "플랫"
+      ],
+      "translation_note": "김태희 스타일 무드 참고 — 162cm·45kg의 마른 체형은 A라인 스커트로 하체에 볼륨을 주고 밝은 블라우스로 얼굴빛을 살리는 스타일이 잘 맞습니다.",
+      "package_mood_name": "A라인 페미닌 클래식 무드 패키지",
+      "links": {
+        "naver_image_search": "https://search.naver.com/search.naver?where=image&query=%EA%B9%80%ED%83%9C%ED%9D%AC%20%EC%82%AC%EB%B3%B5%20%EC%BD%94%EB%94%94",
+        "instagram_official": null,
+        "instagram_search": "https://search.naver.com/search.naver?query=%EA%B9%80%ED%83%9C%ED%9D%AC%20%EA%B3%B5%EC%8B%9D%20%EC%9D%B8%EC%8A%A4%ED%83%80%EA%B7%B8%EB%9E%A8"
+      }
+    },
+    {
+      "id": "shin-min-ah",
+      "name_ko": "신민아",
+      "gender": "f",
+      "birth_year": 1984,
+      "age_group": "40대",
+      "height_cm": 168,
+      "weight_kg": 47,
+      "weight_note": null,
+      "spec_basis": "공개 프로필 기준",
+      "source_url": "https://host.cine21.com/db/person/info/?person_id=14867",
+      "source_note": "씨네21 168cm·47kg.",
+      "silhouette_type": "slim",
+      "style_tags": [
+        "미니멀",
+        "캐주얼"
+      ],
+      "silhouette_note": "168cm·47kg의 긴 팔다리에 루즈 니트와 스트레이트 팬츠로 여유 있는 실루엣",
+      "palette_hex": [
+        "#222222",
+        "#E9E3D8",
+        "#8A7F72"
+      ],
+      "palette_names": [
+        "차콜",
+        "크림",
+        "토프"
+      ],
+      "key_items": [
+        "루즈 니트",
+        "스트레이트 팬츠",
+        "로퍼",
+        "트렌치"
+      ],
+      "translation_note": "신민아 스타일 무드 참고 — 168cm·47kg의 긴 라인은 루즈 니트를 허리까지 자연스럽게 떨어뜨리고 스트레이트 팬츠로 라인을 정리하는 스타일이 어울립니다.",
+      "package_mood_name": "루즈핏 미니멀 캐주얼 무드 패키지",
+      "links": {
+        "naver_image_search": "https://search.naver.com/search.naver?where=image&query=%EC%8B%A0%EB%AF%BC%EC%95%84%20%EC%82%AC%EB%B3%B5%20%EC%BD%94%EB%94%94",
+        "instagram_official": "https://www.instagram.com/illusomina/",
+        "instagram_search": "https://search.naver.com/search.naver?query=%EC%8B%A0%EB%AF%BC%EC%95%84%20%EA%B3%B5%EC%8B%9D%20%EC%9D%B8%EC%8A%A4%ED%83%80%EA%B7%B8%EB%9E%A8"
+      }
+    },
+    {
+      "id": "han-ga-in",
+      "name_ko": "한가인",
+      "gender": "f",
+      "birth_year": 1982,
+      "age_group": "40대",
+      "height_cm": 168,
+      "weight_kg": 52,
+      "weight_note": null,
+      "spec_basis": "공개 프로필 기준",
+      "source_url": "https://www.fnnews.com/news/202603270000165008",
+      "source_note": "파이낸셜뉴스 2026-03 기사 ‘키 168cm·몸무게 52kg’(본인 유튜브 공개).",
+      "silhouette_type": "standard",
+      "style_tags": [
+        "클래식",
+        "페미닌"
+      ],
+      "silhouette_note": "168cm·52kg의 안정된 체형에 허리선을 강조한 원피스로 균형 잡힌 실루엣",
+      "palette_hex": [
+        "#F5F1E8",
+        "#1B1B1B",
+        "#B08968"
+      ],
+      "palette_names": [
+        "아이보리",
+        "블랙",
+        "카멜"
+      ],
+      "key_items": [
+        "셔츠 원피스",
+        "트위드 재킷",
+        "미디 스커트",
+        "힐"
+      ],
+      "translation_note": "한가인 스타일 무드 참고 — 168cm·52kg은 허리선이 드러나는 원피스와 트위드 재킷으로 상체 중심을 잡아 주면 균형 잡힌 인상이 살아납니다.",
+      "package_mood_name": "트위드 클래식 페미닌 무드 패키지",
+      "links": {
+        "naver_image_search": "https://search.naver.com/search.naver?where=image&query=%ED%95%9C%EA%B0%80%EC%9D%B8%20%EC%82%AC%EB%B3%B5%20%EC%BD%94%EB%94%94",
+        "instagram_official": null,
+        "instagram_search": "https://search.naver.com/search.naver?query=%ED%95%9C%EA%B0%80%EC%9D%B8%20%EA%B3%B5%EC%8B%9D%20%EC%9D%B8%EC%8A%A4%ED%83%80%EA%B7%B8%EB%9E%A8"
+      }
+    },
+    {
+      "id": "lee-ha-nee",
+      "name_ko": "이하늬",
+      "gender": "f",
+      "birth_year": 1983,
+      "age_group": "40대",
+      "height_cm": 173,
+      "weight_kg": 56,
+      "weight_note": null,
+      "spec_basis": "공개 프로필 기준",
+      "source_url": "https://www.tenasia.co.kr/article/2024091823644",
+      "source_note": "텐아시아 2024-09 기사 ‘173cm 56kg’.",
+      "silhouette_type": "tall_frame",
+      "style_tags": [
+        "클래식",
+        "페미닌"
+      ],
+      "silhouette_note": "173cm·56kg의 긴 키에 허리를 강조한 원피스와 긴 스커트로 우아한 실루엣",
+      "palette_hex": [
+        "#0E0E0E",
+        "#B3263C",
+        "#EADFD0"
+      ],
+      "palette_names": [
+        "블랙",
+        "딥레드",
+        "샴페인"
+      ],
+      "key_items": [
+        "원피스",
+        "트렌치 코트",
+        "실크 블라우스",
+        "스트랩 힐"
+      ],
+      "translation_note": "이하늬 스타일 무드 참고 — 173cm·56kg의 장신 체형은 허리를 잡아 주는 원피스와 긴 기장 스커트로 세로선을 살리고 어깨를 강조하면 우아함이 커집니다.",
+      "package_mood_name": "롱라인 페미닌 클래식 무드 패키지",
+      "links": {
+        "naver_image_search": "https://search.naver.com/search.naver?where=image&query=%EC%9D%B4%ED%95%98%EB%8A%AC%20%EC%82%AC%EB%B3%B5%20%EC%BD%94%EB%94%94",
+        "instagram_official": null,
+        "instagram_search": "https://search.naver.com/search.naver?query=%EC%9D%B4%ED%95%98%EB%8A%AC%20%EA%B3%B5%EC%8B%9D%20%EC%9D%B8%EC%8A%A4%ED%83%80%EA%B7%B8%EB%9E%A8"
+      }
+    },
+    {
+      "id": "suzy",
+      "name_ko": "수지",
+      "gender": "f",
+      "birth_year": 1994,
+      "age_group": "30대",
+      "height_cm": 168,
+      "weight_kg": 47,
+      "weight_note": null,
+      "spec_basis": "공개 프로필 기준",
+      "source_url": "https://www.mk.co.kr/news/entertain/11463657",
+      "source_note": "매일경제 2025-11 기사 ‘168cm, 47kg’, 네이버 영화 프로필 168cm·47kg.",
+      "silhouette_type": "slim",
+      "style_tags": [
+        "캐주얼",
+        "미니멀"
+      ],
+      "silhouette_note": "168cm·47kg의 슬림한 긴 몸에 크롭 상의와 하이웨이스트 데님으로 비율을 강조",
+      "palette_hex": [
+        "#FFFFFF",
+        "#1F3B5C",
+        "#B9C6D1"
+      ],
+      "palette_names": [
+        "화이트",
+        "데님블루",
+        "라이트블루"
+      ],
+      "key_items": [
+        "크롭 재킷",
+        "하이웨이스트 데님",
+        "니트",
+        "스니커즈"
+      ],
+      "translation_note": "수지 스타일 무드 참고 — 168cm·47kg의 슬림 장신은 짧은 상의와 하이웨이스트 하의로 허리선을 올려 주면 다리 비율이 더 길어 보입니다.",
+      "package_mood_name": "크롭하이웨이스트 캐주얼 무드 패키지",
+      "links": {
+        "naver_image_search": "https://search.naver.com/search.naver?where=image&query=%EC%88%98%EC%A7%80%20%EC%82%AC%EB%B3%B5%20%EC%BD%94%EB%94%94",
+        "instagram_official": null,
+        "instagram_search": "https://search.naver.com/search.naver?query=%EC%88%98%EC%A7%80%20%EA%B3%B5%EC%8B%9D%20%EC%9D%B8%EC%8A%A4%ED%83%80%EA%B7%B8%EB%9E%A8"
+      }
+    },
+    {
+      "id": "iu",
+      "name_ko": "아이유",
+      "gender": "f",
+      "birth_year": 1993,
+      "age_group": "30대",
+      "height_cm": 162,
+      "weight_kg": 47,
+      "weight_note": null,
+      "spec_basis": "공개 프로필 기준",
+      "source_url": "https://kprofiles.com/iu-profile/",
+      "source_note": "Kprofiles 162cm·47kg, 국내 기사 프로필 161.7cm.",
+      "silhouette_type": "petite",
+      "style_tags": [
+        "캐주얼",
+        "페미닌"
+      ],
+      "silhouette_note": "162cm·47kg의 아담한 체형에 짧은 니트와 플리츠 스커트로 사랑스러운 실루엣",
+      "palette_hex": [
+        "#F3EFE9",
+        "#222222",
+        "#7C8F7A"
+      ],
+      "palette_names": [
+        "크림",
+        "블랙",
+        "세이지그린"
+      ],
+      "key_items": [
+        "크롭 니트",
+        "플리츠 스커트",
+        "셔츠",
+        "플랫"
+      ],
+      "translation_note": "아이유 스타일 무드 참고 — 162cm·47kg은 상의를 짧게 끊고 플리츠 스커트로 하체에 볼륨을 주면 작은 키를 아담함으로 살리는 스타일이 됩니다.",
+      "package_mood_name": "크롭니트 플리츠 캐주얼 페미닌 무드 패키지",
+      "links": {
+        "naver_image_search": "https://search.naver.com/search.naver?where=image&query=%EC%95%84%EC%9D%B4%EC%9C%A0%20%EC%82%AC%EB%B3%B5%20%EC%BD%94%EB%94%94",
+        "instagram_official": null,
+        "instagram_search": "https://search.naver.com/search.naver?query=%EC%95%84%EC%9D%B4%EC%9C%A0%20%EA%B3%B5%EC%8B%9D%20%EC%9D%B8%EC%8A%A4%ED%83%80%EA%B7%B8%EB%9E%A8"
+      }
+    },
+    {
+      "id": "yoona",
+      "name_ko": "윤아",
+      "gender": "f",
+      "birth_year": 1990,
+      "age_group": "30대",
+      "height_cm": 169,
+      "weight_kg": 48,
+      "weight_note": null,
+      "spec_basis": "공개 프로필 기준",
+      "source_url": "https://namu.wiki/w/%EC%9C%A4%EC%95%84",
+      "source_note": "나무위키 169cm(2024년 본인 건강검진 169cm대)·공식 프로필 48kg.",
+      "silhouette_type": "tall_slim",
+      "style_tags": [
+        "페미닌",
+        "캐주얼"
+      ],
+      "silhouette_note": "169cm·48kg의 긴 다리에 짧은 원피스·스커트로 다리선을 그대로 보여 주는 실루엣",
+      "palette_hex": [
+        "#FFFFFF",
+        "#1B1B1B",
+        "#E8B4B8"
+      ],
+      "palette_names": [
+        "화이트",
+        "블랙",
+        "로즈핑크"
+      ],
+      "key_items": [
+        "미니 원피스",
+        "트위드 재킷",
+        "셔츠",
+        "로퍼"
+      ],
+      "translation_note": "윤아 스타일 무드 참고 — 169cm·48kg의 긴 다리는 짧은 스커트·원피스로 시선을 다리에 두고 상의를 단정하게 맞춰 주는 방식이 가장 인상적입니다.",
+      "package_mood_name": "롱레그 미니스커트 페미닌 무드 패키지",
+      "links": {
+        "naver_image_search": "https://search.naver.com/search.naver?where=image&query=%EC%9C%A4%EC%95%84%20%EC%82%AC%EB%B3%B5%20%EC%BD%94%EB%94%94",
+        "instagram_official": null,
+        "instagram_search": "https://search.naver.com/search.naver?query=%EC%9C%A4%EC%95%84%20%EA%B3%B5%EC%8B%9D%20%EC%9D%B8%EC%8A%A4%ED%83%80%EA%B7%B8%EB%9E%A8"
+      }
+    },
+    {
+      "id": "jennie",
+      "name_ko": "제니",
+      "gender": "f",
+      "birth_year": 1996,
+      "age_group": "30대",
+      "height_cm": 163,
+      "weight_kg": 47,
+      "weight_note": null,
+      "spec_basis": "공개 프로필 기준",
+      "source_url": "https://host.cine21.com/db/person/info/?person_id=107134",
+      "source_note": "씨네21 163cm·47kg(다른 기사에 163cm·45kg 표기).",
+      "silhouette_type": "petite",
+      "style_tags": [
+        "스트릿",
+        "페미닌"
+      ],
+      "silhouette_note": "163cm·47kg의 슬림 체형에 크롭 상의와 와이드 팬츠로 대비를 주는 실루엣",
+      "palette_hex": [
+        "#0B0B0B",
+        "#F5F5F5",
+        "#C73E5A"
+      ],
+      "palette_names": [
+        "블랙",
+        "화이트",
+        "체리핑크"
+      ],
+      "key_items": [
+        "크롭 탑",
+        "와이드 팬츠",
+        "크롭 재킷",
+        "로퍼"
+      ],
+      "translation_note": "제니 스타일 무드 참고 — 163cm·47kg은 상의를 짧게, 하의를 와이드로 입어 허리 위치를 높이며 대비를 주는 스타일이 핵심입니다.",
+      "package_mood_name": "크롭와이드 스트릿 페미닌 무드 패키지",
+      "links": {
+        "naver_image_search": "https://search.naver.com/search.naver?where=image&query=%EC%A0%9C%EB%8B%88%20%EC%82%AC%EB%B3%B5%20%EC%BD%94%EB%94%94",
+        "instagram_official": "https://www.instagram.com/jennierubyjane/",
+        "instagram_search": "https://search.naver.com/search.naver?query=%EC%A0%9C%EB%8B%88%20%EA%B3%B5%EC%8B%9D%20%EC%9D%B8%EC%8A%A4%ED%83%80%EA%B7%B8%EB%9E%A8"
+      }
+    },
+    {
+      "id": "park-bo-young",
+      "name_ko": "박보영",
+      "gender": "f",
+      "birth_year": 1990,
+      "age_group": "30대",
+      "height_cm": 158,
+      "weight_kg": 41,
+      "weight_note": null,
+      "spec_basis": "공개 프로필 기준",
+      "source_url": "https://namu.wiki/w/%EB%B0%95%EB%B3%B4%EC%98%81",
+      "source_note": "나무위키 158cm·41kg, 씨네21 158cm·41kg.",
+      "silhouette_type": "petite",
+      "style_tags": [
+        "캐주얼",
+        "페미닌"
+      ],
+      "silhouette_note": "158cm·41kg의 아담한 체형에 짧은 재킷과 미니 스커트로 허리선을 높이는 실루엣",
+      "palette_hex": [
+        "#FAF6F0",
+        "#1C1C1C",
+        "#D9A5A0"
+      ],
+      "palette_names": [
+        "아이보리",
+        "블랙",
+        "더스티핑크"
+      ],
+      "key_items": [
+        "크롭 재킷",
+        "미니 스커트",
+        "리본 블라우스",
+        "플랫"
+      ],
+      "translation_note": "박보영 스타일 무드 참고 — 158cm·41kg은 허리 위치를 높이는 크롭 재킷과 무릎 위 스커트로 다리 라인을 길게 보이게 하고, 작은 체구에 맞는 핏을 고르는 것이 포인트입니다.",
+      "package_mood_name": "페티트 크롭 페미닌 무드 패키지",
+      "links": {
+        "naver_image_search": "https://search.naver.com/search.naver?where=image&query=%EB%B0%95%EB%B3%B4%EC%98%81%20%EC%82%AC%EB%B3%B5%20%EC%BD%94%EB%94%94",
+        "instagram_official": "https://www.instagram.com/boyoung0212_official/",
+        "instagram_search": "https://search.naver.com/search.naver?query=%EB%B0%95%EB%B3%B4%EC%98%81%20%EA%B3%B5%EC%8B%9D%20%EC%9D%B8%EC%8A%A4%ED%83%80%EA%B7%B8%EB%9E%A8"
+      }
+    },
+    {
+      "id": "lee-sung-kyung",
+      "name_ko": "이성경",
+      "gender": "f",
+      "birth_year": 1990,
+      "age_group": "30대",
+      "height_cm": 175,
+      "weight_kg": 50,
+      "weight_note": null,
+      "spec_basis": "공개 프로필 기준",
+      "source_url": "https://www.tenasia.co.kr/article/2026111105534",
+      "source_note": "텐아시아 2026-11 기사 ‘신체 프로필 175cm 50kg’.",
+      "silhouette_type": "tall_slim",
+      "style_tags": [
+        "클래식",
+        "미니멀"
+      ],
+      "silhouette_note": "175cm·50kg의 긴 팔다리에 긴 슬랙스와 셔츠로 모델라인을 그대로 살리는 실루엣",
+      "palette_hex": [
+        "#F0EDE8",
+        "#1A1A1A",
+        "#5B6C7D"
+      ],
+      "palette_names": [
+        "오프화이트",
+        "블랙",
+        "슬레이트블루"
+      ],
+      "key_items": [
+        "셔츠",
+        "와이드 슬랙스",
+        "롱 코트",
+        "로퍼"
+      ],
+      "translation_note": "이성경 스타일 무드 참고 — 175cm·50kg의 긴 라인은 셔츠를 슬랙스 안에 넣어 허리선을 보여 주고 와이드 슬랙스로 다리 길이를 그대로 살리는 스타일입니다.",
+      "package_mood_name": "모델라인 클래식 미니멀 무드 패키지",
+      "links": {
+        "naver_image_search": "https://search.naver.com/search.naver?where=image&query=%EC%9D%B4%EC%84%B1%EA%B2%BD%20%EC%82%AC%EB%B3%B5%20%EC%BD%94%EB%94%94",
+        "instagram_official": null,
+        "instagram_search": "https://search.naver.com/search.naver?query=%EC%9D%B4%EC%84%B1%EA%B2%BD%20%EA%B3%B5%EC%8B%9D%20%EC%9D%B8%EC%8A%A4%ED%83%80%EA%B7%B8%EB%9E%A8"
+      }
+    },
+    {
+      "id": "jang-won-young",
+      "name_ko": "장원영",
+      "gender": "f",
+      "birth_year": 2004,
+      "age_group": "20대",
+      "height_cm": 173,
+      "weight_kg": 48,
+      "weight_note": null,
+      "spec_basis": "공개 프로필 기준",
+      "source_url": "https://sports.khan.co.kr/article/202509030826003",
+      "source_note": "스포츠경향 2025-09 기사 ‘프로필상 173cm·몸무게 48kg’.",
+      "silhouette_type": "tall_slim",
+      "style_tags": [
+        "페미닌",
+        "스트릿"
+      ],
+      "silhouette_note": "173cm·48kg의 긴 다리에 크롭 상의와 하이웨이스트 하의로 비율을 극대화한 실루엣",
+      "palette_hex": [
+        "#FFFFFF",
+        "#1A1A1A",
+        "#E6B7C4"
+      ],
+      "palette_names": [
+        "화이트",
+        "블랙",
+        "베이비핑크"
+      ],
+      "key_items": [
+        "크롭 탑",
+        "하이웨이스트 팬츠",
+        "미니 스커트",
+        "로퍼"
+      ],
+      "translation_note": "장원영 스타일 무드 참고 — 173cm·48kg의 긴 다리는 허리선이 높은 하의와 짧은 상의로 라인을 강조하고, 상의를 너무 길게 늘이지 않는 것이 핵심입니다.",
+      "package_mood_name": "하이웨이스트 롱레그 스트릿 무드 패키지",
+      "links": {
+        "naver_image_search": "https://search.naver.com/search.naver?where=image&query=%EC%9E%A5%EC%9B%90%EC%98%81%20%EC%82%AC%EB%B3%B5%20%EC%BD%94%EB%94%94",
+        "instagram_official": "https://www.instagram.com/for_everyoung10/",
+        "instagram_search": "https://search.naver.com/search.naver?query=%EC%9E%A5%EC%9B%90%EC%98%81%20%EA%B3%B5%EC%8B%9D%20%EC%9D%B8%EC%8A%A4%ED%83%80%EA%B7%B8%EB%9E%A8"
+      }
+    },
+    {
+      "id": "kim-yoo-jung",
+      "name_ko": "김유정",
+      "gender": "f",
+      "birth_year": 1999,
+      "age_group": "20대",
+      "height_cm": 164,
+      "weight_kg": 48,
+      "weight_note": null,
+      "spec_basis": "공개 프로필 기준",
+      "source_url": "https://www.tenasia.co.kr/article/2024080149334",
+      "source_note": "텐아시아 2024-08 기사 ‘164cm 48kg’.",
+      "silhouette_type": "slim",
+      "style_tags": [
+        "캐주얼",
+        "페미닌"
+      ],
+      "silhouette_note": "164cm·48kg의 아담한 체형에 짧은 니트와 A라인 스커트로 안정감 있는 실루엣",
+      "palette_hex": [
+        "#F6F2EA",
+        "#1E1E1E",
+        "#8FA88F"
+      ],
+      "palette_names": [
+        "아이보리",
+        "블랙",
+        "세이지그린"
+      ],
+      "key_items": [
+        "크롭 니트",
+        "A라인 스커트",
+        "셔츠",
+        "플랫"
+      ],
+      "translation_note": "김유정 스타일 무드 참고 — 164cm·48kg은 상의를 짧게 입고 A라인 스커트로 허리와 다리 비율을 나눠 주면 아담한 체구가 균형 있게 보입니다.",
+      "package_mood_name": "크롭A라인 캐주얼 페미닌 무드 패키지",
+      "links": {
+        "naver_image_search": "https://search.naver.com/search.naver?where=image&query=%EA%B9%80%EC%9C%A0%EC%A0%95%20%EC%82%AC%EB%B3%B5%20%EC%BD%94%EB%94%94",
+        "instagram_official": null,
+        "instagram_search": "https://search.naver.com/search.naver?query=%EA%B9%80%EC%9C%A0%EC%A0%95%20%EA%B3%B5%EC%8B%9D%20%EC%9D%B8%EC%8A%A4%ED%83%80%EA%B7%B8%EB%9E%A8"
+      }
+    },
+    {
+      "id": "lee-se-young",
+      "name_ko": "이세영",
+      "gender": "f",
+      "birth_year": 1992,
+      "age_group": "30대",
+      "height_cm": 160,
+      "weight_kg": 51,
+      "weight_note": null,
+      "spec_basis": "공개 프로필 기준",
+      "source_url": "https://www.starnewskorea.com/star/2023/01/16/2023011611380513295",
+      "source_note": "스타뉴스 2023-01 기사 병원 측정 160cm·51kg(본인 공개, 기존 프로필 163cm).",
+      "silhouette_type": "petite",
+      "style_tags": [
+        "캐주얼",
+        "페미닌"
+      ],
+      "silhouette_note": "160cm·51kg의 체형에 짧은 재킷과 일자 데님으로 허리를 올려 보이게 한 실루엣",
+      "palette_hex": [
+        "#FFFFFF",
+        "#2B2B2B",
+        "#A58F7B"
+      ],
+      "palette_names": [
+        "화이트",
+        "차콜",
+        "카멜"
+      ],
+      "key_items": [
+        "크롭 재킷",
+        "일자 데님",
+        "티셔츠",
+        "스니커즈"
+      ],
+      "translation_note": "이세영 스타일 무드 참고 — 160cm·51kg은 상의를 짧게, 하의를 일자·하이웨이스트로 입어 허리선을 높이고 신발을 단순하게 맞추는 스타일이 잘 맞습니다.",
+      "package_mood_name": "하이웨이스트 데님 캐주얼 무드 패키지",
+      "links": {
+        "naver_image_search": "https://search.naver.com/search.naver?where=image&query=%EC%9D%B4%EC%84%B8%EC%98%81%20%EC%82%AC%EB%B3%B5%20%EC%BD%94%EB%94%94",
+        "instagram_official": null,
+        "instagram_search": "https://search.naver.com/search.naver?query=%EC%9D%B4%EC%84%B8%EC%98%81%20%EA%B3%B5%EC%8B%9D%20%EC%9D%B8%EC%8A%A4%ED%83%80%EA%B7%B8%EB%9E%A8"
+      }
+    },
+    {
+      "id": "kim-sook",
+      "name_ko": "김숙",
+      "gender": "f",
+      "birth_year": 1975,
+      "age_group": "50대",
+      "height_cm": 160,
+      "weight_kg": 58,
+      "weight_note": null,
+      "spec_basis": "공개 프로필 기준",
+      "source_url": "https://namu.wiki/w/%EA%B9%80%EC%88%99",
+      "source_note": "나무위키 160cm, 과거 프로필 58kg(이후 체중 미상으로 수정). 프로필 값 58kg으로 기재.",
+      "silhouette_type": "petite",
+      "style_tags": [
+        "캐주얼",
+        "미니멀"
+      ],
+      "silhouette_note": "160cm·58kg의 체형에 어두운 일자 팬츠와 밝은 상의로 세로선을 만드는 실루엣",
+      "palette_hex": [
+        "#1A1A1A",
+        "#F2EFEA",
+        "#7B6B5D"
+      ],
+      "palette_names": [
+        "블랙",
+        "아이보리",
+        "브라운"
+      ],
+      "key_items": [
+        "셔츠",
+        "일자 팬츠",
+        "니트 베스트",
+        "로퍼"
+      ],
+      "translation_note": "김숙 스타일 무드 참고 — 160cm·58kg은 어두운 일자 팬츠에 밝은 상의를 매치해 세로선을 만들고 허리를 덮지 않는 기장을 고르는 것이 포인트입니다.",
+      "package_mood_name": "세로선 클린 캐주얼 무드 패키지",
+      "links": {
+        "naver_image_search": "https://search.naver.com/search.naver?where=image&query=%EA%B9%80%EC%88%99%20%EC%82%AC%EB%B3%B5%20%EC%BD%94%EB%94%94",
+        "instagram_official": null,
+        "instagram_search": "https://search.naver.com/search.naver?query=%EA%B9%80%EC%88%99%20%EA%B3%B5%EC%8B%9D%20%EC%9D%B8%EC%8A%A4%ED%83%80%EA%B7%B8%EB%9E%A8"
+      }
+    },
+    {
+      "id": "jang-do-yeon",
+      "name_ko": "장도연",
+      "gender": "f",
+      "birth_year": 1985,
+      "age_group": "40대",
+      "height_cm": 174,
+      "weight_kg": 56,
+      "weight_note": null,
+      "spec_basis": "공개 프로필 기준",
+      "source_url": "https://face-k.com/profile/4322/",
+      "source_note": "Face-K 프로필 174.5cm·56.4kg, 나무위키 174.5cm.",
+      "silhouette_type": "tall_slim",
+      "style_tags": [
+        "미니멀",
+        "캐주얼"
+      ],
+      "silhouette_note": "174cm·56kg의 긴 다리에 슬림 슬랙스와 짧은 재킷으로 라인을 살리는 실루엣",
+      "palette_hex": [
+        "#1B1B1B",
+        "#F1EFE8",
+        "#6B7C8C"
+      ],
+      "palette_names": [
+        "블랙",
+        "아이보리",
+        "블루그레이"
+      ],
+      "key_items": [
+        "슬림 슬랙스",
+        "크롭 재킷",
+        "셔츠",
+        "로퍼"
+      ],
+      "translation_note": "장도연 스타일 무드 참고 — 174cm·56kg의 긴 다리는 슬림 슬랙스와 짧은 재킷으로 허리선을 드러내 주면 모델 같은 비율이 그대로 살아납니다.",
+      "package_mood_name": "롱레그 슬림슬랙스 미니멀 무드 패키지",
+      "links": {
+        "naver_image_search": "https://search.naver.com/search.naver?where=image&query=%EC%9E%A5%EB%8F%84%EC%97%B0%20%EC%82%AC%EB%B3%B5%20%EC%BD%94%EB%94%94",
+        "instagram_official": "https://www.instagram.com/jang.doyoun/",
+        "instagram_search": "https://search.naver.com/search.naver?query=%EC%9E%A5%EB%8F%84%EC%97%B0%20%EA%B3%B5%EC%8B%9D%20%EC%9D%B8%EC%8A%A4%ED%83%80%EA%B7%B8%EB%9E%A8"
+      }
+    },
+    {
+      "id": "lee-hyo-ri",
+      "name_ko": "이효리",
+      "gender": "f",
+      "birth_year": 1979,
+      "age_group": "40대",
+      "height_cm": 164,
+      "weight_kg": 52,
+      "weight_note": null,
+      "spec_basis": "공개 프로필 기준",
+      "source_url": "https://namu.wiki/w/%EC%9D%B4%ED%9A%A8%EB%A6%AC",
+      "source_note": "나무위키 164cm·52kg(다른 프로필 164cm·53kg 표기).",
+      "silhouette_type": "standard",
+      "style_tags": [
+        "스트릿",
+        "페미닌"
+      ],
+      "silhouette_note": "164cm·52kg의 탄탄한 체형에 크롭 상의와 와이드 팬츠로 허리를 드러내는 실루엣",
+      "palette_hex": [
+        "#111111",
+        "#F3F0E9",
+        "#C87F5A"
+      ],
+      "palette_names": [
+        "블랙",
+        "아이보리",
+        "테라코타"
+      ],
+      "key_items": [
+        "크롭 탑",
+        "와이드 팬츠",
+        "오버 셔츠",
+        "스니커즈"
+      ],
+      "translation_note": "이효리 스타일 무드 참고 — 164cm·52kg은 허리가 드러나는 크롭 상의와 와이드 팬츠로 비율을 나누고 어깨선을 자연스럽게 살리면 건강한 분위기가 살아납니다.",
+      "package_mood_name": "크롭와이드 스트릿 페미닌 무드 패키지",
+      "links": {
+        "naver_image_search": "https://search.naver.com/search.naver?where=image&query=%EC%9D%B4%ED%9A%A8%EB%A6%AC%20%EC%82%AC%EB%B3%B5%20%EC%BD%94%EB%94%94",
+        "instagram_official": null,
+        "instagram_search": "https://search.naver.com/search.naver?query=%EC%9D%B4%ED%9A%A8%EB%A6%AC%20%EA%B3%B5%EC%8B%9D%20%EC%9D%B8%EC%8A%A4%ED%83%80%EA%B7%B8%EB%9E%A8"
+      }
+    },
+    {
+      "id": "kim-hee-ae",
+      "name_ko": "김희애",
+      "gender": "f",
+      "birth_year": 1967,
+      "age_group": "50대",
+      "height_cm": 164,
+      "weight_kg": 49,
+      "weight_note": null,
+      "spec_basis": "공개 프로필 기준",
+      "source_url": "https://namu.wiki/w/%EA%B9%80%ED%9D%AC%EC%95%A0",
+      "source_note": "나무위키 164cm·49kg.",
+      "silhouette_type": "slim",
+      "style_tags": [
+        "클래식",
+        "미니멀"
+      ],
+      "silhouette_note": "164cm·49kg의 슬림 체형에 셋업 재킷과 일자 팬츠로 반듯한 실루엣",
+      "palette_hex": [
+        "#141414",
+        "#F0EDE7",
+        "#4E5A66"
+      ],
+      "palette_names": [
+        "블랙",
+        "아이보리",
+        "스틸그레이"
+      ],
+      "key_items": [
+        "셋업 재킷",
+        "실크 블라우스",
+        "일자 팬츠",
+        "로퍼"
+      ],
+      "translation_note": "김희애 스타일 무드 참고 — 164cm·49kg의 슬림 체형은 어깨선이 정확한 셋업 재킷과 일자 팬츠로 몸의 선을 곧게 유지해 주면 기품 있는 인상이 살아납니다.",
+      "package_mood_name": "셋업 클래식 미니멀 무드 패키지",
+      "links": {
+        "naver_image_search": "https://search.naver.com/search.naver?where=image&query=%EA%B9%80%ED%9D%AC%EC%95%A0%20%EC%82%AC%EB%B3%B5%20%EC%BD%94%EB%94%94",
+        "instagram_official": null,
+        "instagram_search": "https://search.naver.com/search.naver?query=%EA%B9%80%ED%9D%AC%EC%95%A0%20%EA%B3%B5%EC%8B%9D%20%EC%9D%B8%EC%8A%A4%ED%83%80%EA%B7%B8%EB%9E%A8"
+      }
+    },
+    {
+      "id": "song-eun-i",
+      "name_ko": "송은이",
+      "gender": "f",
+      "birth_year": 1973,
+      "age_group": "50대",
+      "height_cm": 154,
+      "weight_kg": 60,
+      "weight_note": null,
+      "spec_basis": "공개 프로필 기준",
+      "source_url": "https://namu.wiki/w/%EC%86%A1%EC%9D%80%EC%9D%B4",
+      "source_note": "나무위키 154cm·60kg(다음 프로필 기준).",
+      "silhouette_type": "petite",
+      "style_tags": [
+        "캐주얼",
+        "클래식"
+      ],
+      "silhouette_note": "154cm·60kg의 아담한 체형에 짧은 재킷과 일자 팬츠로 키를 보완하는 실루엣",
+      "palette_hex": [
+        "#1C1C1C",
+        "#FAF7F2",
+        "#3F5B7A"
+      ],
+      "palette_names": [
+        "블랙",
+        "화이트",
+        "네이비"
+      ],
+      "key_items": [
+        "숏 재킷",
+        "일자 팬츠",
+        "니트",
+        "스니커즈"
+      ],
+      "translation_note": "송은이 스타일 무드 참고 — 154cm·60kg은 상의를 짧게 끊고 하의를 일자로 떨어뜨려 허리선을 높이는 것이 작은 키를 가장 깔끔하게 살리는 방법입니다.",
+      "package_mood_name": "숏재킷 클린 캐주얼 무드 패키지",
+      "links": {
+        "naver_image_search": "https://search.naver.com/search.naver?where=image&query=%EC%86%A1%EC%9D%80%EC%9D%B4%20%EC%82%AC%EB%B3%B5%20%EC%BD%94%EB%94%94",
+        "instagram_official": null,
+        "instagram_search": "https://search.naver.com/search.naver?query=%EC%86%A1%EC%9D%80%EC%9D%B4%20%EA%B3%B5%EC%8B%9D%20%EC%9D%B8%EC%8A%A4%ED%83%80%EA%B7%B8%EB%9E%A8"
+      }
+    },
+    {
+      "id": "hyeri",
+      "name_ko": "혜리",
+      "gender": "f",
+      "birth_year": 1994,
+      "age_group": "30대",
+      "height_cm": 167,
+      "weight_kg": 54,
+      "weight_note": null,
+      "spec_basis": "공개 프로필 기준",
+      "source_url": "https://www.tenasia.co.kr/article/2026120407844",
+      "source_note": "텐아시아 2026-12 기사 ‘167cm·54kg’(포털 프로필은 47kg, 2024년 본인 인바디 54.1kg 공개).",
+      "silhouette_type": "standard",
+      "style_tags": [
+        "캐주얼",
+        "페미닌"
+      ],
+      "silhouette_note": "167cm·54kg의 균형 잡힌 체형에 짧은 재킷과 A라인 스커트로 허리선을 살리는 실루엣",
+      "palette_hex": [
+        "#F4F1EA",
+        "#1A1A1A",
+        "#C98E8E"
+      ],
+      "palette_names": [
+        "아이보리",
+        "블랙",
+        "로즈베이지"
+      ],
+      "key_items": [
+        "크롭 재킷",
+        "A라인 스커트",
+        "니트",
+        "스니커즈"
+      ],
+      "translation_note": "혜리 스타일 무드 참고 — 167cm·54kg의 균형 잡힌 체형은 허리선이 보이는 짧은 재킷과 A라인 스커트로 비율을 나눠 주면 자연스럽게 다리가 길어 보입니다.",
+      "package_mood_name": "A라인 크롭 캐주얼 페미닌 무드 패키지",
+      "links": {
+        "naver_image_search": "https://search.naver.com/search.naver?where=image&query=%ED%98%9C%EB%A6%AC%20%EC%82%AC%EB%B3%B5%20%EC%BD%94%EB%94%94",
+        "instagram_official": null,
+        "instagram_search": "https://search.naver.com/search.naver?query=%ED%98%9C%EB%A6%AC%20%EA%B3%B5%EC%8B%9D%20%EC%9D%B8%EC%8A%A4%ED%83%80%EA%B7%B8%EB%9E%A8"
+      }
+    },
+    {
+      "id": "kim-hye-yoon",
+      "name_ko": "김혜윤",
+      "gender": "f",
+      "birth_year": 1996,
+      "age_group": "30대",
+      "height_cm": 158,
+      "weight_kg": null,
+      "weight_note": "미공개(본인 158cm 공개, 공개 프로필 160cm·체중 미기재)",
+      "spec_basis": "공개 프로필 기준",
+      "source_url": "https://www.tenasia.co.kr/article/2026011515204",
+      "source_note": "텐아시아 2026-01 기사 ‘158cm’(본인이 유퀴즈에서 실제 키 158cm 공개, 프로필 160cm). 체중은 공개 자료 없음.",
+      "silhouette_type": "petite",
+      "style_tags": [
+        "캐주얼",
+        "페미닌"
+      ],
+      "silhouette_note": "158cm 아담한 체형에 짧은 니트와 하이웨이스트 스커트로 허리선을 올린 실루엣",
+      "palette_hex": [
+        "#FDFBF7",
+        "#222222",
+        "#9DB4C0"
+      ],
+      "palette_names": [
+        "화이트",
+        "블랙",
+        "스카이블루"
+      ],
+      "key_items": [
+        "크롭 니트",
+        "하이웨이스트 스커트",
+        "셔츠",
+        "플랫"
+      ],
+      "translation_note": "김혜윤 스타일 무드 참고 — 158cm의 아담한 체형은 상의를 짧게 입고 하이웨이스트 스커트로 허리선을 올려 다리 비율을 챙기는 스타일이 어울립니다.",
+      "package_mood_name": "페티트 하이웨이스트 캐주얼 무드 패키지",
+      "links": {
+        "naver_image_search": "https://search.naver.com/search.naver?where=image&query=%EA%B9%80%ED%98%9C%EC%9C%A4%20%EC%82%AC%EB%B3%B5%20%EC%BD%94%EB%94%94",
+        "instagram_official": "https://www.instagram.com/hye_yoon1110/",
+        "instagram_search": "https://search.naver.com/search.naver?query=%EA%B9%80%ED%98%9C%EC%9C%A4%20%EA%B3%B5%EC%8B%9D%20%EC%9D%B8%EC%8A%A4%ED%83%80%EA%B7%B8%EB%9E%A8"
+      }
+    }
+  ]
+}
