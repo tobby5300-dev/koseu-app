@@ -831,7 +831,7 @@
   <div class="portal-box">
     <p class="portal-greet">오늘의 무드,<br>정해드릴게요</p>
     <div class="portal-greet-rule"></div>
-    <p class="portal-update">트렌드 반영일 2026-12-26 · 데이터 확인일 기준 큐레이션 · 매일 새벽 3시 자동 갱신은 검증 전 · 버전 2026-12-26 ui2</p>
+    <p class="portal-update">트렌드 반영일 2026-12-26 · 데이터 확인일 기준 큐레이션 · 매일 새벽 3시 자동 갱신은 검증 전 · 버전 2026-12-26 ui3</p>
     <p class="portal-greet-sub">나이·키·몸무게만 알려주세요. 딱 맞는 코디로 골라드릴게요.</p>
     <div class="portal-gender" id="genderToggle" role="group" aria-label="성별 선택">
       <button class="gender-btn active" data-g="M" type="button" aria-label="남성">남</button>
@@ -871,6 +871,7 @@
         <button class="pb-chip" data-tier="premium" type="button">럭셔리<span>45만 이상</span></button>
       </div>
       <p class="portal-budget-desc" id="portalBudgetDesc"></p>
+      <p class="portal-budget-desc">준비 범위 나이 15~74세 · 남자 키 160~189cm · 여자 키 150~179cm · 범위 밖은 가장 가까운 구간 상품으로 대체해요</p>
     </div>
     <p class="input-error" id="inAgeError" role="alert"></p><p class="input-error" id="inHeightError" role="alert"></p><p class="input-error" id="inWeightError" role="alert"></p>
     <button class="cta-btn" id="calcBtn" type="button">내 코디 보러 가기</button>
@@ -1122,7 +1123,7 @@
   const STORE_PROFILE = 'fitcode_profile_v2';
   /* GEMINI_REVIEW_V29: 데이터 파일 캐시 무력화용 버전 쿼리. 데이터 갱신 배포 때 이 값만 올린다. */
   const DATA_VERSION = '2026-12-26-ui1';
-  const APP_VERSION = '2026-12-26 · ui2';
+  const APP_VERSION = '2026-12-26 · ui3';
   const STORE_WARDROBE = 'fitcode_wardrobe_v1';
 
   const SEASONS = ['spring', 'summer', 'fall', 'winter'];
@@ -2600,15 +2601,23 @@
     const first = key.split(/[·\/]/)[0].trim();
     return BUCKET_HEX[first] || null;
   }
+  function prepRangeNotice(p) {
+    const out = [];
+    if (p.age !== null && p.age !== undefined && Number.isFinite(p.age) && (p.age < 15 || p.age > 74)) out.push('나이 ' + p.age + '세는 준비 범위(15~74세) 밖이라 가장 가까운 구간 상품으로 대체했어요');
+    const hMin = p.gender === 'F' ? 150 : 160, hMax = p.gender === 'F' ? 179 : 189;
+    if (Number.isFinite(p.height) && (p.height < hMin || p.height > hMax)) out.push('키 ' + p.height + 'cm는 준비 범위(' + (p.gender === 'F' ? '여자' : '남자') + ' ' + hMin + '~' + hMax + 'cm) 밖이라 가장 가까운 구간 상품으로 대체했어요');
+    return out.join(' · ');
+  }
   function trendBadgeText(p) {
     const ab = trendBucketAge(p), hb = trendBucketHeight(p);
-    if (!ab && !hb) return '';
+    const notice = prepRangeNotice(p);
+    if (!ab && !hb) return notice;
     const g = p.gender === 'F' ? '여' : '남';
     const parts = [];
     if (ab) parts.push(g + ' ' + trendAgeKey(p.age).replace('-', '~') + '세');
     if (hb) parts.push(trendHeightKey(p.height).replace('-', '~') + 'cm');
     const updated = String((trendData && trendData.updated_at) || '').replace(/-/g, '.');
-    return '구간 적용: ' + parts.join(' · ') + ' (매일 03:00 트렌드 갱신' + (updated ? ' · ' + updated + ' 기준' : '') + ' · 일부 플랫폼 큐레이션 보정)';
+    return (notice ? notice + ' · ' : '') + '구간 적용: ' + parts.join(' · ') + ' (매일 03:00 트렌드 갱신' + (updated ? ' · ' + updated + ' 기준' : '') + ' · 일부 플랫폼 큐레이션 보정)';
   }
   /* 구간(나이 5세·키 5cm) 데이터를 코디에 반영: 무드·제목·아이템·컬러·키워드·이유 */
   function applyTrendSegment(look, p, d, season) {
