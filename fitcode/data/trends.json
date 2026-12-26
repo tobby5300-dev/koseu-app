@@ -60,10 +60,18 @@
    ]
   },
   "naver": {
-   "status": "차단·미제공",
-   "checked_at": "2026-12-26 14:10 KST",
-   "url": "https://shopping.naver.com/ns/home",
-   "note": "네이버쇼핑 홈을 직접 요청하면 에러 페이지가 반환됨. 연령·키별 판매순위는 공개 API가 없음. 브랜드스토어(예: 네파키즈 BEST 1위 윈터플로우 롱 덕다운) 공개 목록만 웹 검색 결과에서 참고(순위 수치 미반영)."
+   "status": "실측 확인",
+   "checked_at": "2026-12-26",
+   "source": "NAVER API HUB (검색어 트렌드 · 쇼핑인사이트 공식 API)",
+   "url": "https://naverapihub.apigw.ntruss.com/search-trend/v1/search",
+   "note": "검색어 트렌드(주간 상대 지수) + 쇼핑인사이트(패션의류 50000000 남/여×10~60대 클릭 추이) 실측 반영 완료. ※ 네이버쇼핑 홈 직접 조회(크롤링)는 별도 platform_status.naver_shopping_scrape 항목 참조(차단·미제공).",
+   "calls_used_today": 16,
+   "top_keywords": [
+    "F 20-24: 무스탕/시어링(77.9), 롱코트(47.9), 숏패딩/크롭(43.1)",
+    "F 30-34: 롱패딩(50.2), 캐시미어/하프코트(31.9), 하이넥/케이프니트(17.5)",
+    "M 20-24: 첼시부츠/스니커즈(82.8), 숏패딩/푸퍼(44.8), 더블울코트/하프코트(29.8)",
+    "M 30-34: 다운자켓/롱패딩(52.2), 로퍼/더비슈즈(51.5), 발마칸/캐시미어코트(37.0)"
+   ]
   },
   "coupang": {
    "status": "차단·미제공",
@@ -94,6 +102,12 @@
     "장갑·머플러 판매 증가",
     "초경량·라이트 패딩 거래액 급증"
    ]
+  },
+  "naver_shopping_scrape": {
+   "status": "차단·미제공",
+   "checked_at": "2026-12-26 14:10 KST",
+   "url": "https://shopping.naver.com/ns/home",
+   "note": "네이버쇼핑 홈을 직접 요청하면 에러 페이지가 반환됨. 연령·키별 판매순위는 공개 API가 없음. 브랜드스토어(예: 네파키즈 BEST 1위 윈터플로우 롱 덕다운) 공개 목록만 웹 검색 결과에서 참고(순위 수치 미반영)."
   }
  },
  "sources": [
@@ -317,10 +331,27 @@
      "헨리넥 니트"
     ],
     "avoid": "발마칸+캐시미어 터틀넥의 40대 정장룩, 스키니",
-    "basis": "실측 기반(무신사/에이블리/29CM 등)",
+    "basis": "실측 기반(무신사/에이블리/29CM 등) + NAVER API HUB",
     "tip": "무신사 남성 20-24세 실시간 상위는 하이넥 벨티드 코트·하프 코트·첼시부츠 — 코트 총장 100~110cm, 데님은 플레어·커브드 핏.",
     "evidence_urls": [
      "https://www.musinsa.com/main/musinsa/ranking?gf=M&ageBand=AGE_BAND_20"
+    ],
+    "naver_search_top": [
+     {
+      "group": "첼시부츠/스니커즈",
+      "avg_ratio": 82.8,
+      "latest_ratio": 57.1
+     },
+     {
+      "group": "숏패딩/푸퍼",
+      "avg_ratio": 44.8,
+      "latest_ratio": 32.2
+     },
+     {
+      "group": "더블울코트/하프코트",
+      "avg_ratio": 29.8,
+      "latest_ratio": 20.6
+     }
     ]
    },
    "25-29": {
@@ -372,10 +403,27 @@
      "기모 슬랙스"
     ],
     "avoid": "후드·스웨트팬츠·크롭 패딩",
-    "basis": "실측 기반(무신사/에이블리/29CM 등)",
+    "basis": "실측 기반(무신사/에이블리/29CM 등) + NAVER API HUB",
     "tip": "무신사 남성 30-34세 실시간 상위는 다운 자켓·다운 코트·발마칸 — 아우터 104~112cm, 슬랙스 100~104cm.",
     "evidence_urls": [
      "https://www.musinsa.com/main/musinsa/ranking?gf=M&ageBand=AGE_BAND_30"
+    ],
+    "naver_search_top": [
+     {
+      "group": "다운자켓/롱패딩",
+      "avg_ratio": 52.2,
+      "latest_ratio": 43.7
+     },
+     {
+      "group": "로퍼/더비슈즈",
+      "avg_ratio": 51.5,
+      "latest_ratio": 33.1
+     },
+     {
+      "group": "발마칸/캐시미어코트",
+      "avg_ratio": 37.0,
+      "latest_ratio": 26.3
+     }
     ]
    },
    "35-39": {
@@ -809,11 +857,28 @@
      "플리츠 미니스커트"
     ],
     "avoid": "롱코트·캐시미어 터틀넥·로퍼·더비 슈즈",
-    "basis": "실측 기반(무신사/에이블리/29CM 등)",
+    "basis": "실측 기반(무신사/에이블리/29CM 등) + NAVER API HUB",
     "tip": "무신사 여성 20-24세 실시간 1~10위에 어그 울트라 미니 플랫폼·퍼 더플 파카·퍼 자켓·글로시 퍼퍼가 — 크롭 기장과 하이웨이스트로 비율을 살리세요.",
     "evidence_urls": [
      "https://www.musinsa.com/main/musinsa/ranking?gf=F&ageBand=AGE_BAND_20",
      "https://mobile.a-bly.com/"
+    ],
+    "naver_search_top": [
+     {
+      "group": "무스탕/시어링",
+      "avg_ratio": 77.9,
+      "latest_ratio": 69.9
+     },
+     {
+      "group": "롱코트",
+      "avg_ratio": 47.9,
+      "latest_ratio": 34.0
+     },
+     {
+      "group": "숏패딩/크롭",
+      "avg_ratio": 43.1,
+      "latest_ratio": 21.4
+     }
     ]
    },
    "25-29": {
@@ -865,11 +930,28 @@
      "퍼 시어링 로퍼"
     ],
     "avoid": "크롭 패딩·플리츠 미니스커트·로고 후드",
-    "basis": "실측 기반(무신사/에이블리/29CM 등)",
+    "basis": "실측 기반(무신사/에이블리/29CM 등) + NAVER API HUB",
     "tip": "무신사 여성 30-34세 실시간 1~8위가 하프 패딩·하프 코트·다운·롱패딩 — 코트 총장 100~108cm, 무릎 아래 기장을 확인하세요.",
     "evidence_urls": [
      "https://www.musinsa.com/main/musinsa/ranking?gf=F&ageBand=AGE_BAND_30",
      "https://www.29cm.co.kr/store/category/list?categoryLargeCode=268100100&categoryMediumCode=268102100&categorySmallCode=268102125&page=1"
+    ],
+    "naver_search_top": [
+     {
+      "group": "롱패딩",
+      "avg_ratio": 50.2,
+      "latest_ratio": 49.7
+     },
+     {
+      "group": "캐시미어/하프코트",
+      "avg_ratio": 31.9,
+      "latest_ratio": 16.6
+     },
+     {
+      "group": "하이넥/케이프니트",
+      "avg_ratio": 17.5,
+      "latest_ratio": 9.7
+     }
     ]
    },
    "35-39": {
@@ -2053,6 +2135,189 @@
     "avoid": "크롭·미디·짧은 9부",
     "basis": "큐레이션 보정",
     "tip": "아우터 120cm 이상·바지 112cm 이상 — 총장·소매 실측 확인 필수."
+   }
+  }
+ },
+ "naver_api_hub_trends": {
+  "source": "NAVER API HUB (검색어 트렌드 · 쇼핑인사이트 공식 API)",
+  "fetched_at": "2026-12-26T14:33:57.297674",
+  "fetched_at_kst": "2026-12-26 14:33 KST",
+  "period": [
+   "2026-11-26",
+   "2026-12-25"
+  ],
+  "metric_note": "검색어 트렌드: 조회 기간 평균 상대 지수(avg_ratio, 최대 100)와 최근 주 지수(latest_ratio). 쇼핑인사이트: 패션의류(50000000) 성별×연령대 클릭 비중 지수(latest_ratio·avg_ratio, 최신 집계일 2026-12-21).",
+  "calls_used_today": 16,
+  "search_trend": {
+   "f_20-24": [
+    {
+     "group": "무스탕/시어링",
+     "avg_ratio": 77.9,
+     "latest_ratio": 69.9
+    },
+    {
+     "group": "롱코트",
+     "avg_ratio": 47.9,
+     "latest_ratio": 34.0
+    },
+    {
+     "group": "숏패딩/크롭",
+     "avg_ratio": 43.1,
+     "latest_ratio": 21.4
+    },
+    {
+     "group": "어그/미니스커트",
+     "avg_ratio": 18.6,
+     "latest_ratio": 10.2
+    },
+    {
+     "group": "부츠컷/와이드데님",
+     "avg_ratio": 1.2,
+     "latest_ratio": 1.7
+    }
+   ],
+   "f_30-34": [
+    {
+     "group": "롱패딩",
+     "avg_ratio": 50.2,
+     "latest_ratio": 49.7
+    },
+    {
+     "group": "캐시미어/하프코트",
+     "avg_ratio": 31.9,
+     "latest_ratio": 16.6
+    },
+    {
+     "group": "하이넥/케이프니트",
+     "avg_ratio": 17.5,
+     "latest_ratio": 9.7
+    },
+    {
+     "group": "로퍼/앵클부츠",
+     "avg_ratio": 16.0,
+     "latest_ratio": 10.1
+    },
+    {
+     "group": "울스커트/슬랙스",
+     "avg_ratio": 3.5,
+     "latest_ratio": 2.4
+    }
+   ],
+   "m_20-24": [
+    {
+     "group": "첼시부츠/스니커즈",
+     "avg_ratio": 82.8,
+     "latest_ratio": 57.1
+    },
+    {
+     "group": "숏패딩/푸퍼",
+     "avg_ratio": 44.8,
+     "latest_ratio": 32.2
+    },
+    {
+     "group": "더블울코트/하프코트",
+     "avg_ratio": 29.8,
+     "latest_ratio": 20.6
+    },
+    {
+     "group": "헨리넥/니트",
+     "avg_ratio": 23.1,
+     "latest_ratio": 16.3
+    },
+    {
+     "group": "와이드데님/플레어",
+     "avg_ratio": 2.5,
+     "latest_ratio": 1.5
+    }
+   ],
+   "m_30-34": [
+    {
+     "group": "다운자켓/롱패딩",
+     "avg_ratio": 52.2,
+     "latest_ratio": 43.7
+    },
+    {
+     "group": "로퍼/더비슈즈",
+     "avg_ratio": 51.5,
+     "latest_ratio": 33.1
+    },
+    {
+     "group": "발마칸/캐시미어코트",
+     "avg_ratio": 37.0,
+     "latest_ratio": 26.3
+    },
+    {
+     "group": "기모슬랙스",
+     "avg_ratio": 4.6,
+     "latest_ratio": 1.8
+    },
+    {
+     "group": "하찌/라운드니트",
+     "avg_ratio": 2.2,
+     "latest_ratio": 0.9
+    }
+   ]
+  },
+  "shopping_insight": {
+   "f_10s": {
+    "latest_period": "2026-12-21",
+    "latest_ratio": 53.1,
+    "avg_ratio": 81.5
+   },
+   "f_20s": {
+    "latest_period": "2026-12-21",
+    "latest_ratio": 53.9,
+    "avg_ratio": 83.5
+   },
+   "f_30s": {
+    "latest_period": "2026-12-21",
+    "latest_ratio": 52.9,
+    "avg_ratio": 83.1
+   },
+   "f_40s": {
+    "latest_period": "2026-12-21",
+    "latest_ratio": 53.8,
+    "avg_ratio": 83.1
+   },
+   "f_50s": {
+    "latest_period": "2026-12-21",
+    "latest_ratio": 57.1,
+    "avg_ratio": 85.7
+   },
+   "f_60s": {
+    "latest_period": "2026-12-21",
+    "latest_ratio": 62.8,
+    "avg_ratio": 89.9
+   },
+   "m_10s": {
+    "latest_period": "2026-12-21",
+    "latest_ratio": 59.8,
+    "avg_ratio": 83.4
+   },
+   "m_20s": {
+    "latest_period": "2026-12-21",
+    "latest_ratio": 55.6,
+    "avg_ratio": 81.7
+   },
+   "m_30s": {
+    "latest_period": "2026-12-21",
+    "latest_ratio": 56.2,
+    "avg_ratio": 82.8
+   },
+   "m_40s": {
+    "latest_period": "2026-12-21",
+    "latest_ratio": 54.3,
+    "avg_ratio": 80.7
+   },
+   "m_50s": {
+    "latest_period": "2026-12-21",
+    "latest_ratio": 54.5,
+    "avg_ratio": 81.0
+   },
+   "m_60s": {
+    "latest_period": "2026-12-21",
+    "latest_ratio": 57.8,
+    "avg_ratio": 83.3
    }
   }
  }

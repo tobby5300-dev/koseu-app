@@ -1,0 +1,340 @@
+{
+ "date": "2026-12-26",
+ "season": "winter",
+ "generated_at": "2026-12-26T14:35:00+09:00",
+ "source_summary": "무신사 랭킹 · 에이블리 · 29CM · 지그재그 공개 실측 + NAVER API HUB 공식 API 16회 실측(검색어 트렌드 5회 · 쇼핑인사이트 13회 중 실수집 16회)",
+ "calls_used": 16,
+ "platform_status_summary": {
+  "musinsa": "실측 확인",
+  "ably": "실측 확인",
+  "cm29": "실측 확인",
+  "zigzag": "실측 확인",
+  "naver": "실측 확인",
+  "coupang": "차단·미제공",
+  "ali": "차단·미제공",
+  "temu": "차단·미제공",
+  "google_trends": "실측 확인",
+  "naver_shopping_scrape": "차단·미제공"
+ },
+ "naver_api_hub_trends": {
+  "source": "NAVER API HUB (검색어 트렌드 · 쇼핑인사이트 공식 API)",
+  "fetched_at": "2026-12-26T14:33:57.297674",
+  "fetched_at_kst": "2026-12-26 14:33 KST",
+  "period": [
+   "2026-11-26",
+   "2026-12-25"
+  ],
+  "calls_used": 16,
+  "search_trend_top3": {
+   "f_20-24": [
+    {
+     "group": "무스탕/시어링",
+     "avg_ratio": 77.9,
+     "latest_ratio": 69.9
+    },
+    {
+     "group": "롱코트",
+     "avg_ratio": 47.9,
+     "latest_ratio": 34.0
+    },
+    {
+     "group": "숏패딩/크롭",
+     "avg_ratio": 43.1,
+     "latest_ratio": 21.4
+    }
+   ],
+   "f_30-34": [
+    {
+     "group": "롱패딩",
+     "avg_ratio": 50.2,
+     "latest_ratio": 49.7
+    },
+    {
+     "group": "캐시미어/하프코트",
+     "avg_ratio": 31.9,
+     "latest_ratio": 16.6
+    },
+    {
+     "group": "하이넥/케이프니트",
+     "avg_ratio": 17.5,
+     "latest_ratio": 9.7
+    }
+   ],
+   "m_20-24": [
+    {
+     "group": "첼시부츠/스니커즈",
+     "avg_ratio": 82.8,
+     "latest_ratio": 57.1
+    },
+    {
+     "group": "숏패딩/푸퍼",
+     "avg_ratio": 44.8,
+     "latest_ratio": 32.2
+    },
+    {
+     "group": "더블울코트/하프코트",
+     "avg_ratio": 29.8,
+     "latest_ratio": 20.6
+    }
+   ],
+   "m_30-34": [
+    {
+     "group": "다운자켓/롱패딩",
+     "avg_ratio": 52.2,
+     "latest_ratio": 43.7
+    },
+    {
+     "group": "로퍼/더비슈즈",
+     "avg_ratio": 51.5,
+     "latest_ratio": 33.1
+    },
+    {
+     "group": "발마칸/캐시미어코트",
+     "avg_ratio": 37.0,
+     "latest_ratio": 26.3
+    }
+   ]
+  },
+  "shopping_insight": {
+   "f_10s": {
+    "latest_period": "2026-12-21",
+    "latest_ratio": 53.1,
+    "avg_ratio": 81.5
+   },
+   "f_20s": {
+    "latest_period": "2026-12-21",
+    "latest_ratio": 53.9,
+    "avg_ratio": 83.5
+   },
+   "f_30s": {
+    "latest_period": "2026-12-21",
+    "latest_ratio": 52.9,
+    "avg_ratio": 83.1
+   },
+   "f_40s": {
+    "latest_period": "2026-12-21",
+    "latest_ratio": 53.8,
+    "avg_ratio": 83.1
+   },
+   "f_50s": {
+    "latest_period": "2026-12-21",
+    "latest_ratio": 57.1,
+    "avg_ratio": 85.7
+   },
+   "f_60s": {
+    "latest_period": "2026-12-21",
+    "latest_ratio": 62.8,
+    "avg_ratio": 89.9
+   },
+   "m_10s": {
+    "latest_period": "2026-12-21",
+    "latest_ratio": 59.8,
+    "avg_ratio": 83.4
+   },
+   "m_20s": {
+    "latest_period": "2026-12-21",
+    "latest_ratio": 55.6,
+    "avg_ratio": 81.7
+   },
+   "m_30s": {
+    "latest_period": "2026-12-21",
+    "latest_ratio": 56.2,
+    "avg_ratio": 82.8
+   },
+   "m_40s": {
+    "latest_period": "2026-12-21",
+    "latest_ratio": 54.3,
+    "avg_ratio": 80.7
+   },
+   "m_50s": {
+    "latest_period": "2026-12-21",
+    "latest_ratio": 54.5,
+    "avg_ratio": 81.0
+   },
+   "m_60s": {
+    "latest_period": "2026-12-21",
+    "latest_ratio": 57.8,
+    "avg_ratio": 83.3
+   }
+  }
+ },
+ "featured_looks": {
+  "f_20-24": {
+   "gender": "여",
+   "age_range": "20-24",
+   "label": "20~24세 여성(20대 초반)",
+   "mood": "발랄한 캠퍼스 크롭·퍼 캐주얼",
+   "silhouette": "허리선 위로 끊기는 크롭·더플 아우터 + 하이웨이스트 와이드·부츠컷 데님·미니 스커트",
+   "outer": "퍼 포켓 더플 파카·빈티지 시어링 봄버·크롭 퍼 패딩",
+   "top": "케이블 니트·브이넥 니트·프릴 블라우스 (퍼플·민트·화이트)",
+   "bottom": "와이드·부츠컷 데님·플리츠 미니·롱 스커트 (기모)",
+   "shoes": "어그 클래식 울트라 미니 플랫폼·뉴발란스 U530",
+   "colors": [
+    "체스넛",
+    "애쉬베이지",
+    "블랙",
+    "민트그레이"
+   ],
+   "keywords": [
+    "퍼 더플 파카",
+    "빈티지 시어링 봄버",
+    "어그 울트라 미니",
+    "케이블 니트",
+    "부츠컷 데님",
+    "플리츠 미니스커트"
+   ],
+   "avoid": "롱코트·캐시미어 터틀넥·로퍼·더비 슈즈",
+   "tip": "무신사 여성 20-24세 실시간 1~10위에 어그 울트라 미니 플랫폼·퍼 더플 파카·퍼 자켓·글로시 퍼퍼가 — 크롭 기장과 하이웨이스트로 비율을 살리세요.",
+   "basis": "실측 기반(무신사/에이블리/29CM 등) + NAVER API HUB",
+   "naver_search_top": [
+    {
+     "group": "무스탕/시어링",
+     "avg_ratio": 77.9,
+     "latest_ratio": 69.9
+    },
+    {
+     "group": "롱코트",
+     "avg_ratio": 47.9,
+     "latest_ratio": 34.0
+    },
+    {
+     "group": "숏패딩/크롭",
+     "avg_ratio": 43.1,
+     "latest_ratio": 21.4
+    }
+   ]
+  },
+  "f_30-34": {
+   "gender": "여",
+   "age_range": "30-34",
+   "label": "30~34세 여성(30대 초반)",
+   "mood": "정돈된 스마트 미니멀",
+   "silhouette": "캐시미어 하프 코트·롱패딩 + 하이넥 니트 + 울 롱·미디 스커트",
+   "outer": "캐시미어 블렌드 더블 하프 코트·롱패딩·하프 패딩",
+   "top": "하이넥·케이프 니트·플리스 버튼넥",
+   "bottom": "울 롱·미디 스커트·부클 플리스 팬츠·스트레이트 팬츠",
+   "shoes": "퍼 시어링 방한 로퍼·윈터 브리즈 스니커즈·맥시 벨트 부츠",
+   "colors": [
+    "차콜그레이",
+    "베이지",
+    "카키",
+    "크림"
+   ],
+   "keywords": [
+    "캐시미어 블렌드 하프코트",
+    "롱패딩",
+    "빈티지 페이크 시어링",
+    "울 미디·롱 스커트",
+    "퍼 시어링 로퍼"
+   ],
+   "avoid": "크롭 패딩·플리츠 미니스커트·로고 후드",
+   "tip": "무신사 여성 30-34세 실시간 1~8위가 하프 패딩·하프 코트·다운·롱패딩 — 코트 총장 100~108cm, 무릎 아래 기장을 확인하세요.",
+   "basis": "실측 기반(무신사/에이블리/29CM 등) + NAVER API HUB",
+   "naver_search_top": [
+    {
+     "group": "롱패딩",
+     "avg_ratio": 50.2,
+     "latest_ratio": 49.7
+    },
+    {
+     "group": "캐시미어/하프코트",
+     "avg_ratio": 31.9,
+     "latest_ratio": 16.6
+    },
+    {
+     "group": "하이넥/케이프니트",
+     "avg_ratio": 17.5,
+     "latest_ratio": 9.7
+    }
+   ]
+  },
+  "m_20-24": {
+   "gender": "남",
+   "age_range": "20-24",
+   "label": "20~24세 남성(20대 초반)",
+   "mood": "발랄한 영스트릿 캐주얼",
+   "silhouette": "하이넥 벨티드 코트·세미오버 하프코트·블루종 + 플레어·커브드 데님",
+   "outer": "하이넥 벨티드 더블 울코트·세미오버 하프코트·모터사이클 블루종·더플 롱코트",
+   "top": "머슬핏 헨리넥 니트·브이넥·카라 니트·크롭 니트",
+   "bottom": "플레어·커브드 데님·페인터 코튼팬츠",
+   "shoes": "닥터마틴 첼시부츠·헤비 다운 부츠",
+   "colors": [
+    "블랙",
+    "다크네이비",
+    "버건디",
+    "카키"
+   ],
+   "keywords": [
+    "하이넥 벨티드 더블 코트",
+    "세미오버 하프코트",
+    "첼시부츠",
+    "플레어 데님",
+    "헨리넥 니트"
+   ],
+   "avoid": "발마칸+캐시미어 터틀넥의 40대 정장룩, 스키니",
+   "tip": "무신사 남성 20-24세 실시간 상위는 하이넥 벨티드 코트·하프 코트·첼시부츠 — 코트 총장 100~110cm, 데님은 플레어·커브드 핏.",
+   "basis": "실측 기반(무신사/에이블리/29CM 등) + NAVER API HUB",
+   "naver_search_top": [
+    {
+     "group": "첼시부츠/스니커즈",
+     "avg_ratio": 82.8,
+     "latest_ratio": 57.1
+    },
+    {
+     "group": "숏패딩/푸퍼",
+     "avg_ratio": 44.8,
+     "latest_ratio": 32.2
+    },
+    {
+     "group": "더블울코트/하프코트",
+     "avg_ratio": 29.8,
+     "latest_ratio": 20.6
+    }
+   ]
+  },
+  "m_30-34": {
+   "gender": "남",
+   "age_range": "30-34",
+   "label": "30~34세 남성(30대 초반)",
+   "mood": "스마트 미니멀 아웃도어·오피스 캐주얼",
+   "silhouette": "다운 자켓·다운 코트·발마칸 + 스웨터 + 슬랙스·커브드 팬츠",
+   "outer": "프로젝트 다운 자켓·다운 코트·발마칸 롱코트·무스탕",
+   "top": "캐시미어 케이블 스웨터·하찌 라운드 니트",
+   "bottom": "기모 벨티드 유틸리티 팬츠·스트레이트 시티 슬랙스",
+   "shoes": "고어 다운 부츠·더비·첼시부츠",
+   "colors": [
+    "블랙",
+    "더스크블루",
+    "그레이",
+    "브라운"
+   ],
+   "keywords": [
+    "프로젝트 다운 자켓",
+    "다운 코트",
+    "발마칸 롱코트",
+    "하찌 니트",
+    "기모 슬랙스"
+   ],
+   "avoid": "후드·스웨트팬츠·크롭 패딩",
+   "tip": "무신사 남성 30-34세 실시간 상위는 다운 자켓·다운 코트·발마칸 — 아우터 104~112cm, 슬랙스 100~104cm.",
+   "basis": "실측 기반(무신사/에이블리/29CM 등) + NAVER API HUB",
+   "naver_search_top": [
+    {
+     "group": "다운자켓/롱패딩",
+     "avg_ratio": 52.2,
+     "latest_ratio": 43.7
+    },
+    {
+     "group": "로퍼/더비슈즈",
+     "avg_ratio": 51.5,
+     "latest_ratio": 33.1
+    },
+    {
+     "group": "발마칸/캐시미어코트",
+     "avg_ratio": 37.0,
+     "latest_ratio": 26.3
+    }
+   ]
+  }
+ }
+}
