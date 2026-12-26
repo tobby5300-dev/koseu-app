@@ -1127,7 +1127,7 @@
   const STORE_PROFILE = 'fitcode_profile_v2';
   /* GEMINI_REVIEW_V29: 데이터 파일 캐시 무력화용 버전 쿼리. 데이터 갱신 배포 때 이 값만 올린다. */
   const DATA_VERSION = '2026-12-26-round4';
-  const APP_VERSION = '2026-12-26 · round5';
+  const APP_VERSION = '2026-12-26 · round6';
   const STORE_WARDROBE = 'fitcode_wardrobe_v1';
 
   const SEASONS = ['spring', 'summer', 'fall', 'winter'];
@@ -2249,6 +2249,17 @@
     return '표준 키 구간이라 기장 단차만 맞추면 어떤 실루엣도 잘 어울려요.';
   }
 
+  /* ROUND6(제미나이2 수선 포인트 가이드): 키 구간별로 기성복에서 손볼 곳을
+     한 줄로 알려 준다. 상품 실측이 아니라 키 기준 일반 가이드임을 명시한다. */
+  function tailoringTip() {
+    const h = Number(currentProfile.height) || 0;
+    const g = currentProfile.gender;
+    if (!h) return '';
+    if ((g === 'M' && h <= 168) || (g !== 'M' && h <= 158)) return '수선 포인트 · 바지 밑단 2~3cm 줄이고 소매가 손등을 덮으면 1~2cm 줄이면 비율이 살아요. (키 기준 일반 가이드)';
+    if ((g === 'M' && h >= 183) || (g !== 'M' && h >= 172)) return '수선 포인트 · 총장 긴 제품 위주로 고르고, 바지 밑단이 발목 위로 뜨면 기장 긴 사이즈로 바꾸는 게 좋아요. (키 기준 일반 가이드)';
+    return '수선 포인트 · 바지 밑단은 신발 갑피에 살짝 닿는 길이가 기준이에요. (키 기준 일반 가이드)';
+  }
+
   function renderLookCard(look, d, ev) {
     const season = activeSeason();
     const seasonKo = SEASON_KO[season];
@@ -2323,6 +2334,7 @@
           '<p class="card-items">' + itemSummary(look) + '</p>' +
           '<p class="card-formula">레이어드 공식 · ' + layerFormula(look) + '</p>' +
           (bodyFitTip() ? '<p class="card-formula">' + bodyFitTip() + '</p>' : '') +
+          (tailoringTip() ? '<p class="card-formula">' + tailoringTip() + '</p>' : '') +
           '<div class="price-block">' +
             '<div class="price-total"><span>목표 총액</span><strong>' + (price.allOwned ? '0원' : formatMan(price.total)) + '</strong></div>' +
             '<div class="price-tier">' + tier.label + ' 예산 · ' + tier.range + (price.allOwned ? ' · 전부 갖고 있어요' : (price.owned.length ? ' · 보유 재배분 반영' : '')) + '</div>' +
