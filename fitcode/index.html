@@ -834,7 +834,7 @@
   <div class="portal-box">
     <p class="portal-greet">오늘의 무드,<br>정해드릴게요</p>
     <div class="portal-greet-rule"></div>
-    <p class="portal-update">트렌드 반영일 2026-12-26 · 데이터 확인일 기준 큐레이션 · 매일 새벽 3시 자동 갱신은 검증 전 · 버전 2026-12-26 round2</p>
+    <p class="portal-update">트렌드 반영일 2026-12-26 · 데이터 확인일 기준 큐레이션 · 매일 새벽 3시 자동 갱신은 검증 전 · 버전 2026-12-26 round3</p>
     <p class="portal-greet-sub">나이·키·몸무게만 알려주세요. 딱 맞는 코디로 골라드릴게요.</p>
     <div class="portal-gender" id="genderToggle" role="group" aria-label="성별 선택">
       <button class="gender-btn active" data-g="M" type="button" aria-label="남성">남</button>
@@ -1125,8 +1125,8 @@
   const DEFAULTS = Object.assign({ gender: 'M', age: '', height: '', weight: '', season: 'auto', taste: 'minimal', budgetTier: 'auto' }, CFG.defaults || {});
   const STORE_PROFILE = 'fitcode_profile_v2';
   /* GEMINI_REVIEW_V29: 데이터 파일 캐시 무력화용 버전 쿼리. 데이터 갱신 배포 때 이 값만 올린다. */
-  const DATA_VERSION = '2026-12-26-round2';
-  const APP_VERSION = '2026-12-26 · round2';
+  const DATA_VERSION = '2026-12-26-round3';
+  const APP_VERSION = '2026-12-26 · round3';
   const STORE_WARDROBE = 'fitcode_wardrobe_v1';
 
   const SEASONS = ['spring', 'summer', 'fall', 'winter'];
@@ -3396,6 +3396,17 @@ function decadeBonus(x, p) {
       const siteSet = {};
       for (let i = 0; i < defs.length; i++) siteSet[candLists[i][idx[i]].x.site] = true;
       sc += Object.keys(siteSet).length * 18;
+      // ROUND3(제미나이2 의견): 컬러 조화 규칙. 고채도 색이 여럿 겹치면 감점,
+      // 뉴트럴(블랙·그레이·베이지·아이보리·화이트·네이비) 위주에 포인트 1개면 가점.
+      let satCount = 0, neutralCount = 0;
+      for (let i = 0; i < defs.length; i++) {
+        const col = candLists[i][idx[i]].x.color || '';
+        if (/핑크|플럼|와인|브릭|레드|빨강|옐로우|카키|블루|인디고|미드나잇/.test(col) && !/블루 그레이|그레이/.test(col)) satCount++;
+        else if (/블랙|검정|그레이|회색|베이지|아이보리|화이트|네이비|차콜|크림|오트밀/.test(col)) neutralCount++;
+      }
+      if (satCount >= 3) sc -= 160; else if (satCount === 2) sc -= 60;
+      if (neutralCount >= 3 && satCount <= 1) sc += 70;
+      if (neutralCount === defs.length) sc += 40;
       const cand = { sc: sc, total: total, picks: idx.map(function(v,i){ return candLists[i][v].x; }) };
       if (!best || sc > best.sc) best = cand;
       if (total >= tier.min && total <= tier.max && (!bestInRange || sc > bestInRange.sc)) bestInRange = cand;
@@ -3541,8 +3552,8 @@ function decadeBonus(x, p) {
       '<p class="cand-sub">' + alloc.tier.label + ' ' + alloc.tier.range + ' 안에서 아우터·상의·하의·신발별로 실제 검색·확인된 상품이에요. 누르면 출처 사이트로 연결해 드려요.</p>' +
       defs.map(function(x){
         const kind = x[0], cap = Math.max((alloc.amounts[kind]||0) * 1.2, (alloc.amounts[kind]||0) + 20000);
-        let list = candidatesFor(kind, p, look, alloc.amounts[kind] || 0, tierKey).filter(function(e){ return e.x.price <= cap; }).slice(0, 4);
-        if (list.length < 2) list = candidatesFor(kind, p, look, alloc.amounts[kind] || 0, tierKey).slice().sort(function(a,b){ return a.x.price - b.x.price; }).slice(0, 4);
+        let list = candidatesFor(kind, p, look, alloc.amounts[kind] || 0, tierKey).filter(function(e){ return e.x.price <= cap; }).slice(0, 6);
+        if (list.length < 2) list = candidatesFor(kind, p, look, alloc.amounts[kind] || 0, tierKey).slice().sort(function(a,b){ return a.x.price - b.x.price; }).slice(0, 6);
         candByKind[kind] = list.map(function(e){ return e.x; });
         const pickProd = heroPicks[kind] && heroPicks[kind].product;
         return '<div class="cand-group"><p class="cand-kind">' + x[1] + ' · ' + won(alloc.amounts[kind]||0) + ' 안팎</p>' +
