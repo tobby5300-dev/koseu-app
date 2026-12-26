@@ -647,7 +647,8 @@
   /* ───────────────── 2회차 폴리싱 (MAJORFIT_SEGMENT_V14 토큰: Pretendard 볼드·코랄 #ff5a3c·바이올렛 #7c5cff·둥근 20px) ───────────────── */
   .toast { border-radius: 999px; border: none; box-shadow: 0 12px 30px rgba(30, 20, 60, .24); }
   .occ-chip { scroll-snap-align: start; border-radius: 99px; }
-  .look-card { transition: box-shadow .28s ease, transform .28s ease, border-color .28s ease; }
+  .look-card { transition: box-shadow .28s ease, transform .28s ease, border-color .28s ease; content-visibility: auto; contain-intrinsic-size: auto 720px; }
+  .prod-card img, .card-img { -webkit-user-drag: none; }
   .card-img { transition: transform .55s cubic-bezier(.2, .7, .2, 1); }
   @media (hover: hover) and (min-width: 1024px) {
     .look-card:hover { box-shadow: 0 16px 36px rgba(60, 24, 90, .16); transform: translateY(-4px); border-color: var(--accent); }
@@ -831,7 +832,7 @@
   <div class="portal-box">
     <p class="portal-greet">오늘의 무드,<br>정해드릴게요</p>
     <div class="portal-greet-rule"></div>
-    <p class="portal-update">트렌드 반영일 2026-12-26 · 데이터 확인일 기준 큐레이션 · 매일 새벽 3시 자동 갱신은 검증 전 · 버전 2026-12-26 fix1</p>
+    <p class="portal-update">트렌드 반영일 2026-12-26 · 데이터 확인일 기준 큐레이션 · 매일 새벽 3시 자동 갱신은 검증 전 · 버전 2026-12-26 round1</p>
     <p class="portal-greet-sub">나이·키·몸무게만 알려주세요. 딱 맞는 코디로 골라드릴게요.</p>
     <div class="portal-gender" id="genderToggle" role="group" aria-label="성별 선택">
       <button class="gender-btn active" data-g="M" type="button" aria-label="남성">남</button>
@@ -1123,7 +1124,7 @@
   const STORE_PROFILE = 'fitcode_profile_v2';
   /* GEMINI_REVIEW_V29: 데이터 파일 캐시 무력화용 버전 쿼리. 데이터 갱신 배포 때 이 값만 올린다. */
   const DATA_VERSION = '2026-12-26-ui1';
-  const APP_VERSION = '2026-12-26 · fix1';
+  const APP_VERSION = '2026-12-26 · round1';
   const STORE_WARDROBE = 'fitcode_wardrobe_v1';
 
   const SEASONS = ['spring', 'summer', 'fall', 'winter'];
@@ -2329,7 +2330,7 @@
             if (_lookImgObserver) _lookImgObserver.unobserve(img);
           }
         });
-      }, { rootMargin: '400px' });
+      }, { rootMargin: '200px' });
       imgs.forEach(function(img){ _lookImgObserver.observe(img); });
     } else {
       imgs.forEach(function(img){ img.src = img.dataset.src; img.removeAttribute('data-src'); });
@@ -3516,7 +3517,7 @@ function decadeBonus(x, p) {
       const prod = pick.product;
       const ownedNote = owned.indexOf(x[0])!==-1 ? '<br>내 옷장 보유로 체크한 아이템이에요' : '';
       return '<button type="button" class="prod-card" data-buy-kind="'+x[0]+'">' +
-        '<img src="'+escHtml(prod.img)+'" alt="'+escHtml(prod.brand+' '+prod.name)+'" loading="lazy" decoding="async">' +
+        '<img src="'+escHtml(prod.img)+'" alt="'+escHtml(prod.brand+' '+prod.name)+'" loading="lazy" decoding="async" fetchpriority="low" referrerpolicy="no-referrer">' +
         '<span class="prod-body" style="display:block">' +
         '<span class="prod-top"><span class="prod-kind">'+x[1]+'</span><span class="'+srcClass(prod.site)+'">'+escHtml(prod.site)+'</span></span>' +
         '<span class="prod-name" style="display:block">'+escHtml(prod.name)+'</span>' +
@@ -3587,11 +3588,12 @@ function decadeBonus(x, p) {
       if (img && img.dataset.fallback) { img.addEventListener('error', function(){ if (img.dataset.fallback) { img.src = img.dataset.fallback; img.dataset.fallback=''; } }); }
       if (!img || ai.frames.length < 2 || img.dataset.fallback) return;
       const angles = [0,45,90,180,270];
-      ai.frames.forEach(function(f){ const im = new Image(); im.src = f; });
+      const _loadedFrames = {}; function preloadFrame(i){ i=((i%ai.frames.length)+ai.frames.length)%ai.frames.length; if(_loadedFrames[i]) return; _loadedFrames[i]=1; const im=new Image(); im.decoding='async'; im.src=ai.frames[i]; }
       function setDeg(deg){
         deg = ((deg % 360) + 360) % 360;
         let best = 0, bd = 999;
         angles.forEach(function(a,i){ const d = Math.min(Math.abs(deg-a), 360-Math.abs(deg-a)); if (d<bd){bd=d;best=i;} });
+        preloadFrame(best+1); preloadFrame(best-1);
         if (img.getAttribute('src') !== ai.frames[best]) img.src = ai.frames[best];
         if (range) range.value = deg;
         if (degEl) degEl.textContent = Math.round(deg) + '°';
@@ -3674,7 +3676,13 @@ function decadeBonus(x, p) {
     return GENDER_KO[p.gender] + ' · ' + (p.age === null || p.age === undefined ? '나이 선택 안 함' : p.age + '세') +
       ' · ' + p.height + 'cm · ' + p.weight + 'kg · ' + budgetText + ' · ' + occText;
   }
+  let _rendering=false, _renderQueued=false;
   function renderResult() {
+    if (_rendering) { _renderQueued=true; return; }
+    _rendering=true;
+    try { renderResultNow(); } finally { _rendering=false; if (_renderQueued) { _renderQueued=false; renderResult(); } }
+  }
+  function renderResultNow() {
     const p = currentProfile;
     syncQuickEdit();
     if (!hasResult || !hasSpec(p)) return;
