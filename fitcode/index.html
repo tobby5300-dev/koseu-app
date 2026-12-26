@@ -775,6 +775,15 @@
   .pb-chip{min-height:48px;padding:6px 2px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-weight:800;font-size:13px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25;white-space:nowrap;letter-spacing:-.02em}
   .pb-chip span{font-size:10.5px;font-weight:600;color:var(--ink-3);white-space:nowrap}
   .portal-budget-desc{margin:8px 2px 0;font-size:12.5px;font-weight:600;color:var(--ink-3);min-height:16px}
+  .cand-box{margin-top:14px;text-align:left}
+  .cand-title{font-size:15px;font-weight:800;margin:0 0 4px}
+  .cand-sub{font-size:12.5px;color:var(--ink-3);margin:0 0 10px}
+  .cand-group{margin:0 0 10px}
+  .cand-kind{font-size:13px;font-weight:800;margin:0 0 6px}
+  .cand-row{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:7px 10px;margin:0 0 6px;border:1px solid var(--line);border-radius:10px;background:var(--surface);cursor:pointer;text-align:left;font-size:13px}
+  .cand-row .cand-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+  .cand-row .cand-price{font-weight:800;white-space:nowrap}
+  .cand-row .cand-picked{font-size:11px;font-weight:800;color:var(--accent);white-space:nowrap}
   .pb-chip .pb-desc{display:none}
   .budget-chip .bc-desc{font-size:11px;font-weight:600;color:var(--ink-3);line-height:1.3;word-break:keep-all}
   .budget-chip.active .bc-desc{color:var(--bg);opacity:.75}
@@ -2473,7 +2482,7 @@
       .catch(function() { if (hasResult) renderTrendLine(); });
   }
 
-  /* ───────── MAJORFIT_BUDGET_ONELINE_V25: 성별 × 나이 5세 × 키 5cm 구간(trends.json v2) ───────── */
+  /* ───────── MAJORFIT_BUDGET_CANDIDATES_V26: 성별 × 나이 5세 × 키 5cm 구간(trends.json v2) ───────── */
   var BUCKET_HEX = {
     '블랙': '#151517', '차콜': '#2f3136', '차콜그레이': '#4a4c52', '다크네이비': '#1c2433', '네이비': '#1e2738',
     '아이보리': '#f1ece2', '크림': '#ede6d9', '화이트': '#f5f3ee', '베이지': '#d9cbb8', '캐멀': '#b58a5f',
@@ -3311,24 +3320,25 @@ function decadeBonus(x, p) {
   }
   let evTop='', evBottom='';
 
-  function openBuy(kind) {
+  function openBuy(kind, overrideProd, overrideSize) {
     const pick = heroPicks[kind];
-    if (!pick) return;
-    const x = pick.product;
+    if (!pick && !overrideProd) return;
+    const x = overrideProd || pick.product;
+    const sizeLabel = overrideSize || pick.sizeLabel;
     const overlay = document.getElementById('buyOverlay');
     const sheet = document.getElementById('buySheet');
     sheet.innerHTML =
       '<img src="'+escHtml(x.img)+'" alt="'+escHtml(x.brand+' '+x.name)+'" decoding="async">' +
       '<p class="buy-q">'+'이 상품은 '+escHtml(x.site)+'에서 만나보실 수 있습니다. 연결해 드릴까요?</p>' +
       '<p class="buy-meta"><span class="'+srcClass(x.site)+'">'+escHtml(x.site)+'</span> '+escHtml(x.brand)+'<br>'+escHtml(x.name)+'<br><strong>'+won(x.price)+'</strong> ('+fmtDateSafe(REAL_CHECKED)+' 확인 가격 · 변동 가능) · 색상 '+escHtml(x.color)+'</p>' +
-      '<div class="buy-size">고객님께 권해 드리는 사이즈입니다<br><b>'+escHtml(pick.sizeLabel)+'</b><br>결제창에 정보를 대신 입력해 드리지는 못합니다. 사이트에서 위 사이즈를 선택해 주세요.</div>' +
+      '<div class="buy-size">고객님께 권해 드리는 사이즈입니다<br><b>'+escHtml(sizeLabel)+'</b><br>결제창에 정보를 대신 입력해 드리지는 못합니다. 사이트에서 위 사이즈를 선택해 주세요.</div>' +
       '<button type="button" class="buy-copy" id="buyCopy">사이즈와 상품 정보 복사해 두기</button>' +
       '<div class="buy-actions"><button type="button" class="buy-cancel" id="buyCancel">취소</button>' +
       '<a class="buy-go" id="buyGo" href="'+escHtml(x.url)+'" target="_blank" rel="noopener noreferrer">'+escHtml(x.site)+'에서 만나보기</a></div>';
     overlay.classList.add('show');
     document.getElementById('buyCancel').addEventListener('click', closeBuy);
     document.getElementById('buyCopy').addEventListener('click', function(){
-      const text = x.brand+' '+x.name+' / 권해 드리는 사이즈 '+pick.sizeLabel+' / '+x.site+' '+won(x.price);
+      const text = x.brand+' '+x.name+' / 권해 드리는 사이즈 '+sizeLabel+' / '+x.site+' '+won(x.price);
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(function(){ toast('복사했어요'); }, function(){ toast(text); });
       } else toast(text);
@@ -3393,9 +3403,28 @@ function decadeBonus(x, p) {
         '<span class="prod-name" style="display:block">'+escHtml(prod.name)+'</span>' +
         '<span class="prod-brand" style="display:block">'+escHtml(prod.brand)+' · '+escHtml(prod.color)+'</span>' +
          '<span class="prod-price" style="display:block">'+won(prod.price)+(prod.priceNote?' <small>('+escHtml(prod.priceNote)+')</small>':'')+'</span>' +
-         '<span class="prod-meta" style="display:block">'+segmentFitLabel(prod,p)+' · 권해 드리는 사이즈 '+escHtml(pick.sizeLabel)+ownedNote+'</span>' +
+         '<span class="prod-meta" style="display:block">'+segmentFitLabel(prod,p)+' · 권해 드리는 사이즈 '+escHtml(sizeLabel)+ownedNote+'</span>' +
         '<span class="prod-buy">'+escHtml(prod.site)+'에서 만나보기</span></span></button>';
     }).join('');
+    const candByKind = {};
+    const candHtml = '<div class="cand-box"><p class="cand-title">예산 안에서 찾은 상품군</p>' +
+      '<p class="cand-sub">' + alloc.tier.label + ' ' + alloc.tier.range + ' 안에서 아우터·상의·하의·신발별로 실제 검색·확인된 상품이에요. 누르면 출처 사이트로 연결해 드려요.</p>' +
+      defs.map(function(x){
+        const kind = x[0], cap = Math.max((alloc.amounts[kind]||0) * 1.2, (alloc.amounts[kind]||0) + 20000);
+        let list = candidatesFor(kind, p, look, alloc.amounts[kind] || 0, tierKey).filter(function(e){ return e.x.price <= cap; }).slice(0, 4);
+        if (list.length < 2) list = candidatesFor(kind, p, look, alloc.amounts[kind] || 0, tierKey).slice().sort(function(a,b){ return a.x.price - b.x.price; }).slice(0, 4);
+        candByKind[kind] = list.map(function(e){ return e.x; });
+        const pickProd = heroPicks[kind] && heroPicks[kind].product;
+        return '<div class="cand-group"><p class="cand-kind">' + x[1] + ' · ' + won(alloc.amounts[kind]||0) + ' 안팎</p>' +
+          list.map(function(e, i){
+            const prod = e.x;
+            return '<button type="button" class="cand-row" data-cand-kind="' + kind + '" data-cand-idx="' + i + '">' +
+              '<span class="' + srcClass(prod.site) + '">' + escHtml(prod.site) + '</span>' +
+              '<span class="cand-name">' + escHtml(prod.brand) + ' ' + escHtml(prod.name) + '</span>' +
+              (pickProd === prod ? '<span class="cand-picked">선택됨</span>' : '') +
+              '<span class="cand-price">' + won(prod.price) + '</span></button>';
+          }).join('') + '</div>';
+      }).join('') + '</div>';
     const pickedColors = defs.map(function(x){ const pk = heroPicks[x[0]]; return pk ? x[1] + ' ' + pk.product.color : ''; }).filter(Boolean).join(' · ');
     const adviceLines = personalAdvice(p, d, look);
     const advice = adviceLines.slice(0,2).map(function(l){ return '<p>'+l+'</p>'; }).join('') +
@@ -3412,7 +3441,7 @@ function decadeBonus(x, p) {
           '<div class="hero-fig-cap">' + escHtml(ageLookLabel(p, look.occ)) + ' 착장의 AI 참고 이미지예요. 나이·키·몸무게를 바꾸면 사진과 비율이 함께 달라집니다. 실제 상품은 아래 카드에서 확인하세요.</div>' +
         '</div>' +
         '<div><div class="hero-products">' + cards + '</div>' +
-        '<div class="hero-total">한 벌 합계 <strong>'+won(total)+'</strong> · 예산 '+alloc.tier.label+' '+alloc.tier.range+(budgetInRange?' · 범위 안에 맞춰 골랐어요.':' · 범위에서 가장 가까운 구성이에요.')+'</div>' +
+        '<div class="hero-total">한 벌 합계 <strong>'+won(total)+'</strong> · 예산 '+alloc.tier.label+' '+alloc.tier.range+(budgetInRange?' · 범위 안에 맞춰 골랐어요.':' · 범위에서 가장 가까운 구성이에요.')+'</div>' + candHtml +
         '<p class="hero-note">실시간 연동이 아니라 매일 새벽 3시 갱신 데이터예요(무신사·네이버·구글·지그재그·에이블리·W컨셉·핀터레스트·패션 매체 확인 반영) · '+fmtDateSafe(REAL_CHECKED)+' 기준 · 상품 출처는 무신사·SSF샵·29CM·테무·알리익스프레스·쿠팡·네이버쇼핑을 골고루 섞었고, 구간별 공개 순위가 확인되지 않은 상품은 인접 구간으로 대체해요 · 가격은 변동될 수 있어요.</p></div>' +
       '</div>';
     box.querySelectorAll('[data-hero-occ]').forEach(function(btn) {
@@ -3420,6 +3449,13 @@ function decadeBonus(x, p) {
     });
     box.querySelectorAll('[data-buy-kind]').forEach(function(btn) {
       btn.addEventListener('click', function() { openBuy(btn.dataset.buyKind); });
+    });
+    box.querySelectorAll('[data-cand-kind]').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        const kind = btn.dataset.candKind;
+        const prod = (candByKind[kind] || [])[parseInt(btn.dataset.candIdx, 10)];
+        if (prod) openBuy(kind, prod, sizeFor(kind, ev, prod.site));
+      });
     });
     // 360도 회전: 각도별 AI 이미지 전환 (드래그 + 슬라이더)
     (function(){
