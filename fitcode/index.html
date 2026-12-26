@@ -1126,8 +1126,8 @@
   const DEFAULTS = Object.assign({ gender: 'M', age: '', height: '', weight: '', season: 'auto', taste: 'minimal', budgetTier: 'auto' }, CFG.defaults || {});
   const STORE_PROFILE = 'fitcode_profile_v2';
   /* GEMINI_REVIEW_V29: 데이터 파일 캐시 무력화용 버전 쿼리. 데이터 갱신 배포 때 이 값만 올린다. */
-  const DATA_VERSION = '2026-12-27-round19';
-  const APP_VERSION = '2026-12-27 · round19';
+  const DATA_VERSION = '2026-12-27-round20-fix';
+  const APP_VERSION = '2026-12-27 · round20-fix';
   const STORE_WARDROBE = 'fitcode_wardrobe_v1';
 
   const SEASONS = ['spring', 'summer', 'fall', 'winter'];
@@ -2980,7 +2980,7 @@
   };
   function ageTrendText(p) {
     if (p.age !== null && p.age !== undefined && Number.isFinite(p.age) && p.age >= 0 && p.age < 100) return AGE_TREND5[ageBand5Of(p.age)];
-    return ageTrendText(p);
+    return AGE_TREND5[30]; // 나이 선택 안 함: 자기 재귀 금지(다운 버그 원인) — 30대 기본 구간으로 대체
   }
   // V21: 5세 구간 대표 아이템 가중 — 구간이 바뀌면 상품 구성이 갈리게 한다.
   const AGE5_SIG = {
@@ -3696,7 +3696,9 @@ function decadeBonus(x, p) {
   let _quickEditTimer = null;
   function applyQuickEdit() {
     if (_quickEditTimer) clearTimeout(_quickEditTimer);
-    _quickEditTimer = setTimeout(function(){ _quickEditTimer = null; applyQuickEditNow(); }, 300);
+    const ae = document.activeElement;
+    const editingEmpty = ae && (ae.id === 'qAge' || ae.id === 'qHeight' || ae.id === 'qWeight') && ae.value.trim() === '';
+    _quickEditTimer = setTimeout(function(){ _quickEditTimer = null; applyQuickEditNow(); }, editingEmpty ? 900 : 300);
   }
   /* GEMINI_REVIEW_V29: 입력 키 — 성별·나이·키·몸무게·예산·상황이 바뀌면 키가 바뀌고, 결과 상단에 그대로 보여 준다.
      이전 결과는 갱신 표시(흐림+aria-busy)로 비운 것처럼 보이게 한 뒤 새 결과로 교체한다. */
@@ -3716,7 +3718,12 @@ function decadeBonus(x, p) {
   function renderResultNowGuarded() {
     if (_rendering) { _renderQueued=true; return; }
     _rendering=true;
-    try { renderResultNow(); } finally { _rendering=false; if (_renderQueued) { _renderQueued=false; renderResultNowGuarded(); } }
+    try { renderResultNow(); }
+    catch (e) {
+      ['heroTry','outfitGrid'].forEach(function(id){ const el=document.getElementById(id); if (el) { el.classList.remove('result-updating'); el.removeAttribute('aria-busy'); } });
+      if (window.console && console.error) console.error('renderResult failed', e);
+    }
+    finally { _rendering=false; if (_renderQueued) { _renderQueued=false; renderResultNowGuarded(); } }
   }
   /* ROUND2(Groq 의견): 칩을 빠르게 연달아 눌러도 한 프레임에 한 번만 전체 재렌더한다(다운 버그 재발 방지).
      첫 진입·계산 버튼은 immediate로 즉시 그린다. */
