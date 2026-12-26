@@ -834,7 +834,7 @@
   <div class="portal-box">
     <p class="portal-greet">오늘의 무드,<br>정해드릴게요</p>
     <div class="portal-greet-rule"></div>
-    <p class="portal-update">트렌드 반영일 2026-12-26 · 데이터 확인일 기준 큐레이션 · 매일 새벽 3시 자동 갱신은 검증 전 · 버전 2026-12-26 round3b</p>
+    <p class="portal-update">트렌드 반영일 2026-12-26 · 데이터 확인일 기준 큐레이션 · 매일 새벽 3시 자동 갱신은 검증 전 · 버전 2026-12-26 round4</p>
     <p class="portal-greet-sub">나이·키·몸무게만 알려주세요. 딱 맞는 코디로 골라드릴게요.</p>
     <div class="portal-gender" id="genderToggle" role="group" aria-label="성별 선택">
       <button class="gender-btn active" data-g="M" type="button" aria-label="남성">남</button>
@@ -1125,8 +1125,8 @@
   const DEFAULTS = Object.assign({ gender: 'M', age: '', height: '', weight: '', season: 'auto', taste: 'minimal', budgetTier: 'auto' }, CFG.defaults || {});
   const STORE_PROFILE = 'fitcode_profile_v2';
   /* GEMINI_REVIEW_V29: 데이터 파일 캐시 무력화용 버전 쿼리. 데이터 갱신 배포 때 이 값만 올린다. */
-  const DATA_VERSION = '2026-12-26-round3b';
-  const APP_VERSION = '2026-12-26 · round3b';
+  const DATA_VERSION = '2026-12-26-round4';
+  const APP_VERSION = '2026-12-26 · round4';
   const STORE_WARDROBE = 'fitcode_wardrobe_v1';
 
   const SEASONS = ['spring', 'summer', 'fall', 'winter'];
@@ -2211,6 +2211,24 @@
     }).join('');
   }
 
+  /* ROUND4(Groq 의견): 핏 점수. 색 조화(뉴트럴 비중)와 예산 적합도를 0~100으로 표시한다.
+     실제 판매량·순위가 아니라 이 앱의 조합 기준 점수임을 함께 적는다. */
+  function fitScore(look, price, tier) {
+    let sc = 78;
+    const label = (look.colorLabel || '') + ' ' + Object.values(look.items || {}).join(' ');
+    const neutrals = ['블랙','차콜','그레이','베이지','아이보리','네이비','화이트','오트밀','카멜'];
+    const vivid = ['핑크','와인','브릭','블루','레드','그린','퍼플','옐로'];
+    let n = 0, v = 0;
+    neutrals.forEach(function(w){ if (label.indexOf(w) !== -1) n++; });
+    vivid.forEach(function(w){ if (label.indexOf(w) !== -1) v++; });
+    sc += Math.min(12, n * 3);
+    if (v === 1) sc += 4; else if (v >= 2) sc -= (v - 1) * 5;
+    if (tier && tier.max && price.total > 0) {
+      if (price.total <= tier.max) sc += 6; else sc -= 8;
+    }
+    return Math.max(55, Math.min(98, sc));
+  }
+
   function renderLookCard(look, d, ev) {
     const season = activeSeason();
     const seasonKo = SEASON_KO[season];
@@ -2276,7 +2294,8 @@
             '<div class="sw-name">' + look.colorLabel + '</div>' +
             '<div class="sw-cap">컬러 조합 스워치</div>' +
           '</div>' +
-          '<span class="card-badge">' + look.badge + '</span>' +
+           '<span class="card-badge">' + look.badge + '</span>' +
+          '<span class="card-season" title="색 조화·예산 적합도 기준 점수(판매 순위 아님)">핏 점수 ' + fitScore(look, price, tier) + '</span>' +
           '<span class="card-season">' + seasonKo + '</span>' +
         '</div>' +
         '<div class="card-info">' +
