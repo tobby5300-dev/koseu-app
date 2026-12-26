@@ -835,7 +835,7 @@
   <div class="portal-box">
     <p class="portal-greet">오늘의 무드,<br>정해드릴게요</p>
     <div class="portal-greet-rule"></div>
-    <p class="portal-update">트렌드 반영일 2026-12-26 · 데이터 확인일 기준 큐레이션 · 매일 새벽 3시 자동 갱신은 검증 전 · 버전 2026-12-26 round4</p>
+    <p class="portal-update">트렌드 반영일 2026-12-26 · 데이터 확인일 기준 큐레이션 · 매일 새벽 3시 자동 갱신은 검증 전 · 버전 2026-12-26 round8</p>
     <p class="portal-greet-sub">나이·키·몸무게만 알려주세요. 딱 맞는 코디로 골라드릴게요.</p>
     <div class="portal-gender" id="genderToggle" role="group" aria-label="성별 선택">
       <button class="gender-btn active" data-g="M" type="button" aria-label="남성">남</button>
@@ -1126,8 +1126,8 @@
   const DEFAULTS = Object.assign({ gender: 'M', age: '', height: '', weight: '', season: 'auto', taste: 'minimal', budgetTier: 'auto' }, CFG.defaults || {});
   const STORE_PROFILE = 'fitcode_profile_v2';
   /* GEMINI_REVIEW_V29: 데이터 파일 캐시 무력화용 버전 쿼리. 데이터 갱신 배포 때 이 값만 올린다. */
-  const DATA_VERSION = '2026-12-26-round4';
-  const APP_VERSION = '2026-12-26 · round7';
+  const DATA_VERSION = '2026-12-26-round8';
+  const APP_VERSION = '2026-12-26 · round8';
   const STORE_WARDROBE = 'fitcode_wardrobe_v1';
 
   const SEASONS = ['spring', 'summer', 'fall', 'winter'];
@@ -2272,6 +2272,19 @@
     if (season === 'summer') return light ? '기온 가이드 · 25도 이상에 맞는 가벼운 구성이에요. (계절 기준, 실시간 날씨 미연동)' : '기온 가이드 · 20~25도 안팎에 맞아요. 한낮엔 아우터를 벗을 수 있게 하세요. (계절 기준, 실시간 날씨 미연동)';
     return '기온 가이드 · 12~20도 간절기에 맞는 레이어드예요. 아침저녁 온도차에 아우터로 조절하세요. (계절 기준, 실시간 날씨 미연동)';
   }
+  /* ROUND8(제미나이1 체형 맞춤 사이즈 칩 + Groq 무드 태그 빠른 탐색):
+     무신사의 사이즈 정보 장점과 에이블리의 빠른 탐색 장점만 취한다.
+     스와이프·드래그 캔버스는 다운 위험이라 제외, 수선비 금액은 확인된
+     가격이 없어 지어내지 않는다. */
+  function sizeQuickLine(d) {
+    if (!d || !d.topSize) return '';
+    return '사이즈 한눈에 · 상의 ' + d.topSize + ' · 하의 ' + d.bottomSize + ' · ' + d.pantsLen + ' (내 입력 기준 추천, 구매 전 상품 실측표 확인)';
+  }
+  function vibeTagLine(look) {
+    const occKo = { daily: '데일리무드', work: '오피스', date: '데이트', formal: '포멀' }[look.occ] || '데일리무드';
+    const color = (look.colorLabel || '').split(/[·\s]/)[0];
+    return '빠른 탐색 태그 · #' + occKo + (color ? ' #' + color : '') + ' #' + layerFormula(look).replace(/ \+ /g, ' #');
+  }
   function minimalBuyLine(price, owned) {
     const need = Object.keys(price.amounts || {}).filter(function(k){ return owned.indexOf(k) === -1; });
     if (!owned.length) return '';
@@ -2355,6 +2368,8 @@
           (bodyFitTip() ? '<p class="card-formula">' + bodyFitTip() + '</p>' : '') +
           (tailoringTip() ? '<p class="card-formula">' + tailoringTip() + '</p>' : '') +
           '<p class="card-formula">' + tempGuide(look) + '</p>' +
+          (sizeQuickLine(d) ? '<p class="card-formula">' + sizeQuickLine(d) + '</p>' : '') +
+          '<p class="card-formula">' + vibeTagLine(look) + '</p>' +
           (minimalBuyLine(price, owned) ? '<p class="card-formula">' + minimalBuyLine(price, owned) + '</p>' : '') +
           '<div class="price-block">' +
             '<div class="price-total"><span>목표 총액</span><strong>' + (price.allOwned ? '0원' : formatMan(price.total)) + '</strong></div>' +
