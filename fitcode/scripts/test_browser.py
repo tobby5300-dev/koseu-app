@@ -136,6 +136,9 @@ def main() -> int:
                     assert page.evaluate("window.__mfProductGenderAllowed('test-m-tag-female-title', 'unverified', 'M', '여성용 블라우스')") is False, f"{label}: female-only title leaked into male recommendations"
                     assert page.evaluate("window.__mfProductGenderAllowed('test-f-tag-male-title', 'unverified', 'F', '남성용 셔츠')") is False, f"{label}: male-only title leaked into female recommendations"
                     assert page.evaluate("window.__mfProductGenderAllowed('test-unisex-title', 'unverified', 'M', '남성 여성 공용 오버핏 후드')") is True, f"{label}: explicitly unisex product was incorrectly excluded"
+                    assert page.evaluate("window.__mfProductGenderAllowed('test-en-f-title', 'unverified', 'M', 'Womens running jacket')") is False, f"{label}: English female-only title leaked into male recommendations"
+                    assert page.evaluate("window.__mfProductGenderAllowed('test-en-m-title', 'unverified', 'F', 'Mens relaxed fit shirt')") is False, f"{label}: English male-only title leaked into female recommendations"
+                    assert page.evaluate("window.__mfProductGenderAllowed('test-en-unisex-title', 'unverified', 'M', 'Unisex hoodie for men and women')") is True, f"{label}: English unisex product was incorrectly excluded"
                     evidence_scores = page.evaluate("""() => ({
                       matched: window.__mfProductEvidenceScore({image_match_status:'matched'}),
                       unverified: window.__mfProductEvidenceScore({image_match_status:'unverified'}),
