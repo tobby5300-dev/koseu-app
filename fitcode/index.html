@@ -899,7 +899,7 @@
       <div class="portal-field">
         <label for="inHeight">키</label>
         <div class="portal-input-wrap">
-          <input type="number" id="inHeight" inputmode="numeric" min="0" max="199" step="1" aria-describedby="inHeightError" value="" placeholder="cm" autocomplete="off">
+          <input type="number" id="inHeight" inputmode="numeric" min="100" max="199" step="1" aria-describedby="inHeightError" value="" placeholder="cm" autocomplete="off">
           <span class="portal-unit">cm</span>
         </div>
       </div>
@@ -2283,9 +2283,9 @@
       const label = platformLabel(p, tier);
       const rel = t.affiliate ? 'sponsored noopener noreferrer' : 'noopener noreferrer';
       const title = t.affiliate ? ('제휴 링크 · ' + affText) : normalText;
-      return '<a class="shop-link p-' + p + (t.affiliate ? ' aff' : '') + '" href="' + t.url + '" target="_blank" rel="' + rel + '"' +
-        ' data-platform="' + p + '" data-kind="' + kind + '" data-affiliate="' + (t.affiliate ? '1' : '0') + '"' +
-        ' title="' + title + '" aria-label="' + label + ' ' + kind + ' 검색">' + label + '</a>';
+      return '<a class="shop-link p-' + escHtml(p) + (t.affiliate ? ' aff' : '') + '" href="' + escHtml(t.url) + '" target="_blank" rel="' + rel + '"' +
+        ' data-platform="' + escHtml(p) + '" data-kind="' + escHtml(kind) + '" data-affiliate="' + (t.affiliate ? '1' : '0') + '"' +
+        ' title="' + escHtml(title) + '" aria-label="' + escHtml(label + ' ' + kind + ' 검색') + '">' + escHtml(label) + '</a>';
     }).join('');
   }
 
@@ -2342,13 +2342,13 @@
       '<div class="pr-links">' + shopLinksHtml(accessoryPlats, look, tierKey, 'accessory', accessoryQuery) + '</div>' +
       '<p class="temu-note">테무·알리는 배송 기간과 상세 사이즈표를 꼭 확인하세요.</p></div>';
 
-    const notesHtml = (look.notes && look.notes.length) ? '<p class="notes">' + look.notes.join(' ') + '</p>' : '';
+    const notesHtml = (look.notes && look.notes.length) ? '<p class="notes">' + escHtml(look.notes.join(' ')) + '</p>' : '';
     const keywordsText = productKeyword(look.baseQuery || look.query) + ((look.keywords && look.keywords.length) ? ' + ' + look.keywords.join(' · ') : '');
 
     return '' +
-      '<article class="look-card" data-look="' + look.id + '" data-title="' + look.title + '" data-tier="' + tierKey + '" data-total="' + price.total + '">' +
+      '<article class="look-card" data-look="' + escHtml(look.id) + '" data-title="' + escHtml(look.title) + '" data-tier="' + escHtml(tierKey) + '" data-total="' + price.total + '">' +
         '<div class="card-media">' +
-          '<img class="card-img" data-src="' + imgSrc.src + '" data-fallback="' + imgSrc.fallback + '" data-look-img="' + (imgSrc.base || '') + '" alt="' + look.title + ' 코디 룩북 사진" loading="lazy" decoding="async">' +
+          '<img class="card-img" data-src="' + escHtml(imgSrc.src) + '" data-fallback="' + escHtml(imgSrc.fallback) + '" data-look-img="' + escHtml(imgSrc.base || '') + '" alt="' + escHtml(look.title) + ' 코디 룩북 사진" loading="lazy" decoding="async">' +
           '<div class="swatch-fallback hidden" aria-hidden="true">' +
             '<div class="sw-row">' + look.colors.map(function(c) { return '<span class="sw-block" style="background:' + c + ';"></span>'; }).join('') + '</div>' +
             '<div class="sw-name">' + look.colorLabel + '</div>' +
@@ -4612,7 +4612,7 @@ function decadeBonus(x, p) {
   document.getElementById('calcBtn').addEventListener('click', function() {
     const ageV = validateIntegerInput('inAge', '나이', 0, 99, false);
     if (!ageV.ok) return;
-    const heightV = validateIntegerInput('inHeight', '키', 0, 199, true);
+    const heightV = validateIntegerInput('inHeight', '키', 100, 199, true);
     if (!heightV.ok) return;
     const weightV = validateIntegerInput('inWeight', '몸무게', 1, 180, true);
     if (!weightV.ok) return;
@@ -4938,12 +4938,35 @@ function decadeBonus(x, p) {
   function syncSlider(){ var s=$('mfScale'); if(s&&state[selected]) s.value=state[selected].w; }
   function loadPhoto(file){
     if(!file) return;
+    if(!file.type || file.type.indexOf('image/') !== 0 || file.type === 'image/svg+xml'){
+      alert('JPG, PNG, WEBP 등 일반 이미지 파일을 선택해 주세요.');
+      return;
+    }
+    if(file.size > 12 * 1024 * 1024){
+      alert('사진은 12MB 이하 파일을 선택해 주세요.');
+      return;
+    }
     if(photoURL) URL.revokeObjectURL(photoURL);
-    photoURL=URL.createObjectURL(file);
+    var nextPhotoURL=URL.createObjectURL(file);
+    photoURL=nextPhotoURL;
     var img=new Image();
-    img.onload=function(){ analyze(img); var t=$('mfPhotoThumb'); if(t){t.src=photoURL;t.classList.remove('hidden');} render(); };
-    img.onerror=function(){ photoURL=null; render(); };
-    img.src=photoURL;
+    img.onload=function(){
+      if(photoURL !== nextPhotoURL) return;
+      if(img.naturalWidth > 8000 || img.naturalHeight > 8000 || img.naturalWidth * img.naturalHeight > 40000000){
+        URL.revokeObjectURL(nextPhotoURL); photoURL=null;
+        alert('사진 해상도가 너무 큽니다. 크기를 줄인 뒤 다시 선택해 주세요.');
+        render(); return;
+      }
+      analyze(img);
+      var t=$('mfPhotoThumb'); if(t){t.src=nextPhotoURL;t.classList.remove('hidden');}
+      render();
+    };
+    img.onerror=function(){
+      URL.revokeObjectURL(nextPhotoURL);
+      if(photoURL === nextPhotoURL) photoURL=null;
+      render();
+    };
+    img.src=nextPhotoURL;
   }
   ['mfPhotoInput','mfPhotoInput2'].forEach(function(id){ var el=$(id); if(el) el.addEventListener('change',function(){ loadPhoto(el.files&&el.files[0]); }); });
   var sc=$('mfScale'); if(sc) sc.addEventListener('input',function(){ if(state[selected]){state[selected].w=+sc.value; render();} });
