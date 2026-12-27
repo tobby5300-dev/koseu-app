@@ -1085,6 +1085,43 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
 @media(max-width:760px){.portal-hero{grid-template-columns:1fr;gap:15px}.portal-hero-copy{order:1}.portal-visual{order:0;max-height:220px}.portal-visual img{aspect-ratio:16/9}.portal-greet{font-size:34px}.portal-intake{border-radius:15px}.portal-profile-row{display:block}.portal-gender{display:flex;width:100%;margin-bottom:10px}.portal-inputs{grid-template-columns:repeat(3,minmax(0,1fr))}.portal-choice-section{grid-template-columns:1fr}.portal-budget-chips{grid-template-columns:repeat(2,minmax(0,1fr))}.result-jump{overflow-x:auto;white-space:nowrap}.weekly-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.weekly-day:last-child{grid-column:span 2}.weekly-head{align-items:flex-start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.look-card,.cta-btn,.panel{transition:none!important}}
 
+
+/* round43 · local wardrobe, fit logs, product checks and opt-in reporting */
+.local-analytics-panel{margin-top:12px;padding:12px;border:1px solid var(--mf-line,#e8e5de);border-radius:11px;background:rgba(255,255,255,.62);font-size:12px}
+.local-analytics-panel summary{cursor:pointer;font-weight:750;color:var(--ink,#222)}
+.local-analytics-panel p{font-size:11px;line-height:1.6;color:var(--muted,#777)}
+.local-analytics-toggle{display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--ink,#222);font-weight:700}
+.local-analytics-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.local-analytics-actions button,.local-analytics-actions a{padding:8px 10px;border:1px solid var(--mf-line,#ddd);border-radius:8px;background:#fff;color:var(--ink,#222);font:inherit;text-decoration:none}
+.closet-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0;padding:14px;border:1px solid var(--mf-line);border-radius:12px;background:#faf9f6}
+.closet-form label{display:grid;gap:5px;font-size:11px;font-weight:700;color:var(--mf-muted)}
+.closet-form input,.closet-form select{width:100%;min-width:0;padding:9px;border:1px solid var(--mf-line);border-radius:8px;background:#fff;color:var(--ink);font:inherit}
+.closet-form .wide{grid-column:1/-1}.closet-form button{padding:10px 12px;border:0;border-radius:9px;background:#292825;color:#fff;font-weight:750}
+.closet-items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:12px}
+.closet-card{min-width:0;overflow:hidden;border:1px solid var(--mf-line);border-radius:11px;background:#fff}
+.closet-card img,.closet-card .closet-placeholder{display:block;width:100%;height:118px;object-fit:cover;background:#f0eee8}
+.closet-card .closet-placeholder{display:grid;place-items:center;font-size:27px;color:#999}
+.closet-card strong{display:block;padding:8px 8px 2px;font-size:12px;overflow-wrap:anywhere}
+.closet-card small{display:block;padding:0 8px 8px;color:var(--mf-muted);font-size:10px;line-height:1.4}
+.closet-card button{margin:0 8px 8px;padding:6px 8px;border:1px solid var(--mf-line);border-radius:7px;background:#fff;font-size:10px}
+.closet-mix{margin-top:15px;padding:13px;border:1px solid var(--mf-line);border-radius:12px;background:#fff}
+.closet-mix-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.closet-mix-item{min-width:0;text-align:center}.closet-mix-item img{width:100%;height:85px;object-fit:cover;border-radius:8px;background:#f0eee8}.closet-mix-item select{width:100%;margin-top:6px;padding:7px 3px;border:1px solid var(--mf-line);border-radius:7px;background:#fff;font-size:10px}
+.fit-signal{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:7px;font-size:11px;color:var(--mf-muted)}
+.fit-signal [role=button]{padding:5px 8px;border:1px solid var(--mf-line);border-radius:999px;background:#fff;color:var(--ink);cursor:pointer}
+.fit-signal .active{background:#292825;color:#fff}
+.fit-signal-note{width:100%;font-size:10px;color:#8c754c}
+.product-check-list{display:grid;gap:8px}
+.product-check-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--mf-line)}
+.product-check-row:last-child{border-bottom:0}
+.product-check-row strong{display:block;font-size:12px;overflow-wrap:anywhere}
+.product-check-row small{display:block;margin-top:3px;color:var(--mf-muted);font-size:10px}
+.product-check-row select{max-width:138px;padding:8px;border:1px solid var(--mf-line);border-radius:8px;background:#fff;font-size:11px}
+.product-check-row .stale{color:#a34b37;font-weight:750}
+.weather-select{width:100%;margin-top:6px;padding:6px 3px;border:1px solid #e4e0d7;border-radius:7px;background:#fff;color:#333;font-size:10px}
+.weather-tip{display:block;margin-top:5px;color:#78736a;font-size:10px;line-height:1.4}
+@media(max-width:760px){.closet-items{grid-template-columns:repeat(2,minmax(0,1fr))}.closet-card img,.closet-card .closet-placeholder{height:130px}.closet-mix-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.product-check-row{grid-template-columns:1fr}.product-check-row select{max-width:none}.closet-form{grid-template-columns:1fr}.closet-form .wide{grid-column:auto}}
+
 </style>
 </head>
 <body>
@@ -1126,6 +1163,11 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
       <button class="cta-btn" id="calcBtn" type="button">내 맞춤 코디 4가지 보기 <span aria-hidden="true">→</span></button>
       <p class="portal-privacy-line"><span>키·몸무게 필수 · 나이·사진·예산 선택</span><span>회원 가입 없이 이용 · 체형 정보는 서버로 전송하지 않아요</span></p>
       <a class="portal-line" href="privacy.html">개인정보 처리 안내 및 저장값 삭제 방법</a>
+      <details class="local-analytics-panel"><summary>서비스 개선 참여 (선택)</summary>
+        <label class="local-analytics-toggle"><input type="checkbox" id="localAnalyticsOptIn"> 익명 이용 통계를 이 기기에만 저장하기</label>
+        <p>추천 생성·상품 상세 열기·판매처 이동·찜·반응만 기록합니다. 성별·나이·키·몸무게·사진·옷장 내용은 수집하지 않으며, 서버로 전송하지 않습니다. 기록 파일을 직접 내보내어 운영 리포트 도구에 가져올 때만 다른 기기와 집계할 수 있습니다.</p>
+        <div class="local-analytics-actions"><button type="button" id="localAnalyticsExport">익명 기록 내보내기</button><button type="button" id="localAnalyticsClear">기록 삭제</button><a href="insights.html">운영 리포트 도구</a></div>
+      </details>
     </section>
   </div>
 </main>
@@ -1168,7 +1210,7 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
       <p class="aff-legend" id="affLegend"></p>
       <div class="mood-bar hidden" id="moodBar"></div>
       <div class="outfit-grid" id="outfitGrid"></div>
-      <section class="weekly-plan" id="weeklyPlan" aria-label="일주일 코디 계획"><div class="weekly-head"><div><h3>이번 주 코디 계획</h3><p>추천 코디를 요일별로 배치하고 이 기기에 저장합니다.</p></div></div><div class="weekly-grid" id="weeklyGrid"></div><div class="weekly-actions"><button type="button" id="weeklyCopyBtn">일주일 계획 복사</button></div></section>
+      <section class="weekly-plan" id="weeklyPlan" aria-label="일주일 코디 계획"><div class="weekly-head"><div><h3>이번 주 코디 계획</h3><p>요일별 코디와 날씨를 정하면 옷차림 팁을 함께 보여 드려요.</p></div></div><div class="weekly-grid" id="weeklyGrid"></div><div class="weekly-actions"><button type="button" id="weeklyCopyBtn">일주일 계획 복사</button></div></section>
     </section>
     <section class="mf-try" id="mfTry" aria-label="내 사진 입혀보기 시뮬레이션">
       <h2>내 사진에 입혀보기</h2>
@@ -1336,6 +1378,7 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
     </details>
 
     <details class="panel" id="priceWatchPanel"><summary><span>찜한 상품 · 가격 기록</span><span class="chev">펼치기 ▾</span></summary><div class="panel-body" id="priceWatchBody"></div></details>
+    <details class="panel" id="productCheckPanel"><summary><span>상품 판매상태 직접 확인</span><span class="chev">펼치기 ▾</span></summary><div class="panel-body" id="productCheckBody"></div></details>
 
     <details class="panel" id="guideBox">
       <summary><span>고객님 사이즈와 기장 안내</span><span class="chev">펼치기 ▾</span></summary>
@@ -1410,8 +1453,8 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
   const DEFAULTS = Object.assign({ gender: 'M', age: '', height: '', weight: '', season: 'auto', taste: 'minimal', budgetTier: 'auto' }, CFG.defaults || {});
   const STORE_PROFILE = 'fitcode_profile_v2';
   /* GEMINI_REVIEW_V29: 데이터 파일 캐시 무력화용 버전 쿼리. 데이터 갱신 배포 때 이 값만 올린다. */
-  const DATA_VERSION = '2026-12-27-round42';
-  const APP_VERSION = '2026-12-27 · round42';
+  const DATA_VERSION = '2026-12-27-round43';
+  const APP_VERSION = '2026-12-27 · round43';
   const STORE_WARDROBE = 'fitcode_wardrobe_v1';
 
   const SEASONS = ['spring', 'summer', 'fall', 'winter'];
