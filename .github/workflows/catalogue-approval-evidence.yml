@@ -64,13 +64,8 @@ jobs:
             }
             core.info("Approval-selection regression tests passed.");
 
-            if (catalogueFiles.length === 0) {
-              core.info("Approval-selection regression tests passed. No product catalogue files changed; catalogue-specific evidence gate is not applicable.");
-              return;
-            }
-
             function findMissingChecklistItems(body, required) {
-              const lines = (body || "").split(/\\r?\\n/).map(line => line.trim());
+              const lines = (body || "").split(/\r?\n/).map(line => line.trim());
               return required.filter(item =>
                 !lines.includes("- [x] " + item) && !lines.includes("- [X] " + item)
               );
@@ -95,6 +90,11 @@ jobs:
               return;
             }
             core.info("Checklist and reviewer-permission regression tests passed.");
+
+            if (catalogueFiles.length === 0) {
+              core.info("Approval-selection regression tests passed. No product catalogue files changed; catalogue-specific evidence gate is not applicable.");
+              return;
+            }
 
             const body = pr.body || "";
             const required = [
