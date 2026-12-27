@@ -100,10 +100,15 @@ def main() -> int:
                       item.price = 59000;
                       item.checkoutHistory = [{date:'2026-12-27',totalPrice:59000}];
                       item.comparisonKey = 'brand-model-black-medium';
+                      item.bundleSelected = true;
                       all['comparison-test'] = {
                         id:'comparison-test', name:item.name, url:'https://example.com/item',
                         site:'테스트 판매처', price:61000, history:[{date:'2026-12-27',price:61000}], comparisonKey:'brand-model-black-medium', checkoutHistory:[{date:'2026-12-27',totalPrice:61500}]
                       };
+                      localStorage.setItem('fitcode_bundle_rules_v1', JSON.stringify({
+                        [item.site]: {shippingFee:'5000',freeShippingThreshold:'',discount:'0'},
+                        '테스트 판매처': {shippingFee:'5000',freeShippingThreshold:'60000',discount:'0'}
+                      }));
                       localStorage.setItem(key, JSON.stringify(all));
                     }""")
                     page.once("dialog", lambda dialog: dialog.accept("60000"))
@@ -113,6 +118,9 @@ def main() -> int:
                     assert "관측 최저가" in price_text, f"{label}: observed low price missing"
                     assert "기록상 최저가권" in price_text, f"{label}: purchase timing signal was not rendered"
                     assert "최종 결제액 비교" in price_text and "테스트 판매처" in price_text, f"{label}: confirmed identical-product checkout comparison was not rendered"
+                    assert "판매처 묶음 구매 계산기" in price_text, f"{label}: seller bundle calculator was not rendered"
+                    assert "무료배송 적용" in price_text and "61,000원" in price_text, f"{label}: free-shipping threshold was not applied to seller bundle total"
+                    assert "최저 예상액" in price_text, f"{label}: lowest complete seller basket was not identified"
                     assert "최근 최종 결제액" in price_text and "59,000원" in price_text, f"{label}: saved checkout total was not rendered"
                     checkout_button = page.locator("[data-checkout-total]").first
                     checkout_dialog_values = iter(["60000", "3000", "5000"])
