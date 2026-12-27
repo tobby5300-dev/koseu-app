@@ -38,7 +38,7 @@ window.MAJORFIT_CONFIG = {
   platforms: {
     musinsa:  { name: "무신사",  affiliateId: "", searchTemplate: "https://www.musinsa.com/search/goods?keyword={query}" },
     naver:    { name: "네이버",  affiliateId: "", searchTemplate: "https://search.shopping.naver.com/search/all?query={query}" },
-    coupang:  { name: "쿠팡",    affiliateId: "", searchTemplate: "https://www.coupang.com/np/search?q={query}" },
+    coupang:  { name: "쿠팡",    affiliateId: "", searchTemplate: "https://www.coupang.com/np/search?q={query}&channel=user&component=&eventCategory=SRP" },
     temu:     { name: "테무",    affiliateId: "", searchTemplate: "https://www.temu.com/search_result.html?search_key={query}" },
     ali:      { name: "알리",    affiliateId: "", searchTemplate: "https://ko.aliexpress.com/wholesale?SearchText={query}" },
     official: { name: "공식몰",  affiliateId: "", searchTemplate: "https://search.naver.com/search.naver?query={query}" }
@@ -66,7 +66,7 @@ window.MAJORFIT_CONFIG = {
   searchUrlTemplates: {
     musinsa: "https://www.musinsa.com/search/goods?keyword={query}",
     naver: "https://search.shopping.naver.com/search/all?query={query}",
-    coupang: "https://www.coupang.com/np/search?q={query}",
+    coupang: "https://www.coupang.com/np/search?q={query}&channel=user&component=&eventCategory=SRP",
     temu: "https://www.temu.com/search_result.html?search_key={query}",
     ali: "https://ko.aliexpress.com/wholesale?SearchText={query}",
     official: "https://search.naver.com/search.naver?query={query}"
