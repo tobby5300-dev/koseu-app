@@ -2,7 +2,7 @@
  "schema_version": "1.0",
  "updated_at": "2026-12-27",
  "checked_at": "2026-12-27",
- "count": 403,
+ "count": 435,
  "source_note": "2026-12-27 fitcode/index.html 내장 REAL_PRODUCTS(354개)를 손실 0건으로 분리한 실제 상품 큐레이션 DB. 가격·재고는 변동될 수 있고, 공식 연동이 아닌 수동 확인 값이다.",
  "derived_fields": {
   "id": "상품 URL에서 만든 안정 식별자(플랫폼-상품번호). URL이 같으면 항상 같은 값.",
@@ -9440,6 +9440,666 @@
     "daily"
    ],
    "img": "https://d3ha2047wt6x28.cloudfront.net/YJD-stHSWMU/pr:GOODS_DETAIL/czM6Ly9hYmx5LWltYWdlLWxlZ2FjeS9kYXRhL2dvb2RzLzIwMjQwOTAyXzE3MjUyNTY0NzYwMDcwNTltLmpwZw",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ali-1005013692881480",
+   "kind": "outer",
+   "gender": "M",
+   "brand": "알리익스프레스",
+   "name": "경량 패딩 후드 코트 블랙",
+   "price": 24500,
+   "site": "알리익스프레스",
+   "url": "https://ko.aliexpress.com/item/1005013692881480.html",
+   "color": "블랙",
+   "occ": [
+    "daily"
+   ],
+   "img": "https://ae-pic-a1.aliexpress-media.com/kf/S708634e1cc2a450dae1a3aaab8a75318K.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ali-1005010530043520",
+   "kind": "outer",
+   "gender": "M",
+   "brand": "알리익스프레스",
+   "name": "후드형 패딩 퀼팅 코트 블랙",
+   "price": 17050,
+   "site": "알리익스프레스",
+   "url": "https://ko.aliexpress.com/item/1005010530043520.html",
+   "color": "블랙",
+   "occ": [
+    "daily"
+   ],
+   "img": "https://ae-pic-a1.aliexpress-media.com/kf/S0169ac2d3eba4512a21a0e7152628febP.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ali-1005009633379139",
+   "kind": "outer",
+   "gender": "M",
+   "brand": "알리익스프레스",
+   "name": "겨울 파카 패딩 미디엄 롱 자켓 블랙",
+   "price": 28208,
+   "site": "알리익스프레스",
+   "url": "https://ko.aliexpress.com/item/1005009633379139.html",
+   "color": "블랙",
+   "occ": [
+    "work",
+    "daily"
+   ],
+   "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sa097a04d8427431ab18042e771296040x.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ali-1005013827066957",
+   "kind": "outer",
+   "gender": "M",
+   "brand": "알리익스프레스",
+   "name": "다운 후드 워크웨어 재킷 화이트",
+   "price": 22300,
+   "site": "알리익스프레스",
+   "url": "https://ko.aliexpress.com/item/1005013827066957.html",
+   "color": "화이트",
+   "occ": [
+    "date",
+    "daily"
+   ],
+   "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sabb7f6da2cc74d8ea81491b0ff84e4fec.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ali-1005013773113336",
+   "kind": "outer",
+   "gender": "M",
+   "brand": "알리익스프레스",
+   "name": "면 방풍 재킷 블랙",
+   "price": 11400,
+   "site": "알리익스프레스",
+   "url": "https://ko.aliexpress.com/item/1005013773113336.html",
+   "color": "블랙",
+   "occ": [
+    "daily"
+   ],
+   "img": "https://ae-pic-a1.aliexpress-media.com/kf/S3bb39251fd67433ead45bddd1d422158i.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ali-1005007539972693",
+   "kind": "top",
+   "gender": "M",
+   "brand": "알리익스프레스",
+   "name": "코튼 지퍼 가디건 하이칼라 니트 카멜",
+   "price": 19164,
+   "site": "알리익스프레스",
+   "url": "https://ko.aliexpress.com/item/1005007539972693.html",
+   "color": "카멜",
+   "occ": [
+    "work",
+    "daily"
+   ],
+   "img": "https://ae-pic-a1.aliexpress-media.com/kf/S4559b7c487f6432c86ca4d8f98e51079n.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ali-1005012962678329",
+   "kind": "top",
+   "gender": "M",
+   "brand": "알리익스프레스",
+   "name": "케이블 니트 폴로 풀오버 블랙",
+   "price": 9502,
+   "site": "알리익스프레스",
+   "url": "https://ko.aliexpress.com/item/1005012962678329.html",
+   "color": "블랙",
+   "occ": [
+    "date",
+    "daily"
+   ],
+   "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sab0ca7f269bd4a0fb36d4a865b35b0a0b.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ali-1005013776928383",
+   "kind": "top",
+   "gender": "M",
+   "brand": "알리익스프레스",
+   "name": "니트 가디건 V넥 커피",
+   "price": 15140,
+   "site": "알리익스프레스",
+   "url": "https://ko.aliexpress.com/item/1005013776928383.html",
+   "color": "브라운",
+   "occ": [
+    "formal",
+    "work"
+   ],
+   "img": "https://ae-pic-a1.aliexpress-media.com/kf/S54575b41725641658d0c426ed1323566R.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ali-1005010146879599",
+   "kind": "top",
+   "gender": "M",
+   "brand": "알리익스프레스",
+   "name": "슬림핏 크루넥 스트라이프 스웨터 레드",
+   "price": 31300,
+   "site": "알리익스프레스",
+   "url": "https://ko.aliexpress.com/item/1005010146879599.html",
+   "color": "레드",
+   "occ": [
+    "date",
+    "daily"
+   ],
+   "img": "https://ae-pic-a1.aliexpress-media.com/kf/S7fce79aa91704817b00bb3ec9e93a4c3e.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ali-1005007568123091",
+   "kind": "top",
+   "gender": "M",
+   "brand": "알리익스프레스",
+   "name": "AIOPESON 코튼 카디건 V넥 블랙",
+   "price": 17358,
+   "site": "알리익스프레스",
+   "url": "https://ko.aliexpress.com/item/1005007568123091.html",
+   "color": "블랙",
+   "occ": [
+    "work",
+    "daily"
+   ],
+   "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sd41ff8c2c3f848d28ef406b8ba9fd0dcr.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ali-1005007630410274",
+   "kind": "bottom",
+   "gender": "M",
+   "brand": "알리익스프레스",
+   "name": "후리스 램울 스포츠 스웨트팬츠 회색",
+   "price": 4535,
+   "site": "알리익스프레스",
+   "url": "https://ko.aliexpress.com/item/1005007630410274.html",
+   "color": "그레이",
+   "occ": [
+    "daily"
+   ],
+   "img": "https://ae-pic-a1.aliexpress-media.com/kf/S29b6301ff30a4c7280dbf75b446f44d9p.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ali-1005013805918825",
+   "kind": "shoes",
+   "gender": "M",
+   "brand": "알리익스프레스",
+   "name": "소가죽 양털 안감 스노우 하이탑 부츠 블랙",
+   "price": 29340,
+   "site": "알리익스프레스",
+   "url": "https://ko.aliexpress.com/item/1005013805918825.html",
+   "color": "블랙",
+   "occ": [
+    "daily"
+   ],
+   "img": "https://ae-pic-a1.aliexpress-media.com/kf/S7f014760a05449a7b0f8f1c0b04a6f65r.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ali-1005013800222522",
+   "kind": "outer",
+   "gender": "F",
+   "brand": "알리익스프레스",
+   "name": "더블브레스트 롱 퀼팅 맥시 파카 다크브라운",
+   "price": 50400,
+   "site": "알리익스프레스",
+   "url": "https://ko.aliexpress.com/item/1005013800222522.html",
+   "color": "브라운",
+   "occ": [
+    "formal",
+    "work"
+   ],
+   "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sf938c06aef3c4ecb8cbce14b87c6a7beD.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ali-1005008045452487",
+   "kind": "outer",
+   "gender": "F",
+   "brand": "알리익스프레스",
+   "name": "겨울 롱 푸퍼 오버사이즈 후드 코트 블랙",
+   "price": 52479,
+   "site": "알리익스프레스",
+   "url": "https://ko.aliexpress.com/item/1005008045452487.html",
+   "color": "블랙",
+   "occ": [
+    "daily"
+   ],
+   "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sd989110360e547acb0ea3352106a17933.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ali-1005012246221494",
+   "kind": "outer",
+   "gender": "F",
+   "brand": "알리익스프레스",
+   "name": "TACVASEN 셰르파 안감 방풍 파카 올리브그린",
+   "price": 49217,
+   "site": "알리익스프레스",
+   "url": "https://ko.aliexpress.com/item/1005012246221494.html",
+   "color": "그린",
+   "occ": [
+    "work",
+    "daily"
+   ],
+   "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sb0c3ed0ed2864874af0bbb1ee1e91346t.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ali-1005013827880866",
+   "kind": "outer",
+   "gender": "F",
+   "brand": "알리익스프레스",
+   "name": "겨울 롱 후드 패딩 코트 그린",
+   "price": 20900,
+   "site": "알리익스프레스",
+   "url": "https://ko.aliexpress.com/item/1005013827880866.html",
+   "color": "그린",
+   "occ": [
+    "date",
+    "daily"
+   ],
+   "img": "https://ae-pic-a1.aliexpress-media.com/kf/S466ac91d25e94a6b8b057c0fe8010676Z.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ali-1005010254226091",
+   "kind": "outer",
+   "gender": "F",
+   "brand": "알리익스프레스",
+   "name": "후드 플리스 안감 중간길이 코트 그린",
+   "price": 22925,
+   "site": "알리익스프레스",
+   "url": "https://ko.aliexpress.com/item/1005010254226091.html",
+   "color": "그린",
+   "occ": [
+    "daily"
+   ],
+   "img": "https://ae-pic-a1.aliexpress-media.com/kf/S506f61d44dc945e2a696c0d874d7df1cm.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ali-1005007722286614",
+   "kind": "top",
+   "gender": "F",
+   "brand": "알리익스프레스",
+   "name": "울 크루넥 스웨터 살구",
+   "price": 31135,
+   "site": "알리익스프레스",
+   "url": "https://ko.aliexpress.com/item/1005007722286614.html",
+   "color": "베이지",
+   "occ": [
+    "date",
+    "daily"
+   ],
+   "img": "https://ae-pic-a1.aliexpress-media.com/kf/S5223b393fddf4c479e57a8e32f2eddb6E.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ali-1005010462772383",
+   "kind": "top",
+   "gender": "F",
+   "brand": "알리익스프레스",
+   "name": "태슬 니트 자카드 가디건 핑크화이트",
+   "price": 35207,
+   "site": "알리익스프레스",
+   "url": "https://ko.aliexpress.com/item/1005010462772383.html",
+   "color": "핑크",
+   "occ": [
+    "date",
+    "daily"
+   ],
+   "img": "https://ae-pic-a1.aliexpress-media.com/kf/S25b2ff87114c4921a832dd3135be7647U.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ali-1005013147402957",
+   "kind": "top",
+   "gender": "F",
+   "brand": "알리익스프레스",
+   "name": "FSLE 울 크루넥 풀오버 핑크",
+   "price": 33514,
+   "site": "알리익스프레스",
+   "url": "https://ko.aliexpress.com/item/1005013147402957.html",
+   "color": "핑크",
+   "occ": [
+    "work",
+    "daily"
+   ],
+   "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sa023658145394094841f5d56d6f956e9E.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ali-1005013195027830",
+   "kind": "top",
+   "gender": "F",
+   "brand": "알리익스프레스",
+   "name": "나비 날개 메쉬 칼라 니트 가디건 오렌지",
+   "price": 16850,
+   "site": "알리익스프레스",
+   "url": "https://ko.aliexpress.com/item/1005013195027830.html",
+   "color": "오렌지",
+   "occ": [
+    "date",
+    "daily"
+   ],
+   "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sc30cf7ea5c004a879b93c6545e03103da.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ali-1005009571649565",
+   "kind": "top",
+   "gender": "F",
+   "brand": "알리익스프레스",
+   "name": "밍크 소재 두툼한 풀오버 니트 레드",
+   "price": 27890,
+   "site": "알리익스프레스",
+   "url": "https://ko.aliexpress.com/item/1005009571649565.html",
+   "color": "레드",
+   "occ": [
+    "formal",
+    "date"
+   ],
+   "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sf23bc1efdd4b4af8b11cc0eaa957736b3.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ali-1005013786100495",
+   "kind": "bottom",
+   "gender": "F",
+   "brand": "알리익스프레스",
+   "name": "코듀로이 기모 와이드 스트레이트 바지 다크그레이",
+   "price": 9115,
+   "site": "알리익스프레스",
+   "url": "https://ko.aliexpress.com/item/1005013786100495.html",
+   "color": "그레이",
+   "occ": [
+    "daily"
+   ],
+   "img": "https://ae-pic-a1.aliexpress-media.com/kf/S6c323aae2e204886b57a8e2eed179c3cG.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ali-1005013578844359",
+   "kind": "bottom",
+   "gender": "F",
+   "brand": "알리익스프레스",
+   "name": "플리스 안감 와이드 스웨트 팬츠 블랙",
+   "price": 12265,
+   "site": "알리익스프레스",
+   "url": "https://ko.aliexpress.com/item/1005013578844359.html",
+   "color": "블랙",
+   "occ": [
+    "daily"
+   ],
+   "img": "https://ae-pic-a1.aliexpress-media.com/kf/S6398b9dca0414a759c559fe572a0d2a5V.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ali-1005013618107964",
+   "kind": "bottom",
+   "gender": "F",
+   "brand": "알리익스프레스",
+   "name": "두꺼운 플리스 스포츠 팬츠 와인레드",
+   "price": 11923,
+   "site": "알리익스프레스",
+   "url": "https://ko.aliexpress.com/item/1005013618107964.html",
+   "color": "레드",
+   "occ": [
+    "daily"
+   ],
+   "img": "https://ae-pic-a1.aliexpress-media.com/kf/S39f173773d6b4bf9ad260294b04427c25.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ali-1005013379893292",
+   "kind": "bottom",
+   "gender": "F",
+   "brand": "알리익스프레스",
+   "name": "겨울 플리스 안감 스키니 청바지 블루",
+   "price": 13626,
+   "site": "알리익스프레스",
+   "url": "https://ko.aliexpress.com/item/1005013379893292.html",
+   "color": "블루",
+   "occ": [
+    "work",
+    "daily"
+   ],
+   "img": "https://ae-pic-a1.aliexpress-media.com/kf/S473c3aaf8a6c417c98a6be41a83837caf.png",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ali-1005012594238513",
+   "kind": "bottom",
+   "gender": "F",
+   "brand": "알리익스프레스",
+   "name": "플리스 겨울 스키니 펜슬 청바지 블랙",
+   "price": 16500,
+   "site": "알리익스프레스",
+   "url": "https://ko.aliexpress.com/item/1005012594238513.html",
+   "color": "블랙",
+   "occ": [
+    "work",
+    "daily"
+   ],
+   "img": "https://ae-pic-a1.aliexpress-media.com/kf/S407fd75df9f543a6bb073a6d8d1eb3f3S.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ali-1005009625536385",
+   "kind": "shoes",
+   "gender": "F",
+   "brand": "알리익스프레스",
+   "name": "스노우 하이탑 방수 부츠 화이트",
+   "price": 18010,
+   "site": "알리익스프레스",
+   "url": "https://ko.aliexpress.com/item/1005009625536385.html",
+   "color": "화이트",
+   "occ": [
+    "daily"
+   ],
+   "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sd704e0008b1d470f9cd7c5e76497d853T.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ali-1005013794387195",
+   "kind": "shoes",
+   "gender": "F",
+   "brand": "알리익스프레스",
+   "name": "기모 안감 미드캘프 플랫 부츠 카멜",
+   "price": 11457,
+   "site": "알리익스프레스",
+   "url": "https://ko.aliexpress.com/item/1005013794387195.html",
+   "color": "카멜",
+   "occ": [
+    "date",
+    "daily"
+   ],
+   "img": "https://ae-pic-a1.aliexpress-media.com/kf/S77f0c6d609e9497682391747bbe26d70W.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ali-1005009037227778",
+   "kind": "shoes",
+   "gender": "F",
+   "brand": "알리익스프레스",
+   "name": "스노우 미드캘프 방한 부츠 핑크",
+   "price": 37048,
+   "site": "알리익스프레스",
+   "url": "https://ko.aliexpress.com/item/1005009037227778.html",
+   "color": "핑크",
+   "occ": [
+    "date",
+    "daily"
+   ],
+   "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sd8b799f0c47b42ddb89c6cd0ebf5c5230.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ali-1005009795754802",
+   "kind": "shoes",
+   "gender": "F",
+   "brand": "알리익스프레스",
+   "name": "정품가죽 플러시 앵클 부츠 브라운",
+   "price": 27338,
+   "site": "알리익스프레스",
+   "url": "https://ko.aliexpress.com/item/1005009795754802.html",
+   "color": "브라운",
+   "occ": [
+    "formal",
+    "date"
+   ],
+   "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sbda90ef32d4748f7be28563683a0e843M.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ali-1005012749244413",
+   "kind": "shoes",
+   "gender": "F",
+   "brand": "알리익스프레스",
+   "name": "플리스 안감 하이탑 방한 부츠 베이지",
+   "price": 19548,
+   "site": "알리익스프레스",
+   "url": "https://ko.aliexpress.com/item/1005012749244413.html",
+   "color": "베이지",
+   "occ": [
+    "daily"
+   ],
+   "img": "https://ae-pic-a1.aliexpress-media.com/kf/Scd05d9c199eb4507b88656094c9d5257u.jpg",
    "season": [
     "fall",
     "winter"
