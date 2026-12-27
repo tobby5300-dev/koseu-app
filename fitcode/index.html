@@ -1507,6 +1507,12 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
       <button type="button" id="opsImageReviewExport" style="padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);color:var(--ink)">검토 결과 JSON 내보내기</button>
     </div>
     <div id="opsImageReviewMeta" style="font-size:12px;color:var(--ink-3);margin:10px 0"></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0">
+      <input id="opsImageReviewSearch" type="search" placeholder="상품명·상품 ID 검색" aria-label="상품명 또는 상품 ID 검색" style="min-width:0;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)">
+      <select id="opsImageReviewSeller" aria-label="판매처 필터" style="padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)"><option value="">모든 판매처</option></select>
+      <select id="opsImageReviewGender" aria-label="성별 필터" style="padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)"><option value="">모든 성별 태그</option><option value="M">남성 태그</option><option value="F">여성 태그</option><option value="invalid">성별 태그 오류</option></select>
+      <select id="opsImageReviewStatus" aria-label="검토 상태 필터" style="padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)"><option value="pending">검토 대기</option><option value="reviewed">검토 기록 있음</option><option value="all">전체 후보</option></select>
+    </div>
     <div id="opsImageReviewList" style="display:grid;gap:9px"></div>
     <p style="font-size:10px;line-height:1.55;color:var(--ink-3);margin-top:10px">검토 상태는 이 브라우저의 로컬 저장소에만 보관되며 카탈로그 원본·다른 사용자의 추천에는 반영되지 않습니다. 판정은 실제 이미지와 상품명·판매처 페이지를 사람이 대조한 뒤 선택해 주세요.</p>
   </section>
@@ -6029,19 +6035,32 @@ function decadeBonus(x, p) {
       const list=document.getElementById('opsImageReviewList'),meta=document.getElementById('opsImageReviewMeta');
       if(!list||!meta)return;
       const reviews=getOpsImageReview();
-      const candidates=REAL_PRODUCTS.filter(function(p){
+      const search=(document.getElementById('opsImageReviewSearch').value||'').trim().toLowerCase();
+      const seller=document.getElementById('opsImageReviewSeller').value;
+      const gender=document.getElementById('opsImageReviewGender').value;
+      const reviewFilter=document.getElementById('opsImageReviewStatus').value;
+      const allCandidates=REAL_PRODUCTS.filter(function(p){
         const status=String(p.image_match_status||p.imageMatchStatus||'unverified').toLowerCase();
         return p.img && (status==='unverified'||status==='unclear');
-      }).slice(0,100);
-      const reviewed=candidates.filter(function(p){return !!reviews[p.id];}).length;
-      meta.textContent='검토 대기 후보 '+candidates.length+'개 (최대 100개 표시) · 이 목록에서 검토 기록 '+reviewed+'개';
-      if(!candidates.length){list.innerHTML='<p style="font-size:12px;color:var(--ink-3)">현재 검토 대기 이미지가 없습니다.</p>';return;}
+      });
+      const filtered=allCandidates.filter(function(p){
+        if(seller && (p.site||'미분류')!==seller)return false;
+        if(gender==='invalid' ? (p.gender==='M'||p.gender==='F') : gender && p.gender!==gender)return false;
+        if(reviewFilter==='pending' && reviews[p.id])return false;
+        if(reviewFilter==='reviewed' && !reviews[p.id])return false;
+        if(search && !(String(p.name||'').toLowerCase().includes(search)||String(p.id||'').toLowerCase().includes(search)))return false;
+        return true;
+      });
+      const candidates=filtered.slice(0,100);
+      const reviewed=filtered.filter(function(p){return !!reviews[p.id];}).length;
+      meta.textContent='전체 검토 후보 '+allCandidates.length.toLocaleString('ko-KR')+'개 · 필터 결과 '+filtered.length.toLocaleString('ko-KR')+'개 · 화면 표시 '+candidates.length+'개 (최대 100개) · 필터 결과 중 기록 '+reviewed+'개';
+      if(!candidates.length){list.innerHTML='<p style="font-size:12px;color:var(--ink-3)">조건에 맞는 검토 후보가 없습니다.</p>';return;}
       list.innerHTML=candidates.map(function(p){
         const status=reviews[p.id]||'';
         const opts=[['','판정 선택'],['matched','상품 이미지 일치'],['mismatch','이미지 불일치'],['unclear','판정 불명']];
         return '<article style="display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)">'+
           '<a href="'+escHtml(p.url||'#')+'" target="_blank" rel="noopener noreferrer" aria-label="판매처 상품 페이지 열기"><img src="'+escHtml(p.img)+'" alt="'+escHtml(p.name||'상품 이미지')+'" loading="lazy" style="width:76px;height:96px;object-fit:contain;border-radius:7px;background:var(--surface)"></a>'+
-          '<div style="min-width:0"><strong style="font-size:12px;display:block">'+escHtml(p.name||'상품명 없음')+'</strong><small style="display:block;color:var(--ink-3);margin:4px 0 7px">'+escHtml(p.site||'판매처 미상')+' · '+escHtml(p.gender==='M'?'남성':p.gender==='F'?'여성':'성별 태그 오류')+' · '+escHtml(p.kind||'분류 미상')+'</small>'+
+          '<div style="min-width:0"><strong style="font-size:12px;display:block">'+escHtml(p.name||'상품명 없음')+'</strong><small style="display:block;color:var(--ink-3);margin:4px 0 7px">'+escHtml(p.site||'판매처 미상')+' · '+escHtml(p.gender==='M'?'남성':p.gender==='F'?'여성':'성별 태그 오류')+' · '+escHtml(p.kind||'분류 미상')+' · '+escHtml(String(p.id||''))+'</small>'+
           '<select data-ops-image-review="'+escHtml(p.id)+'" aria-label="'+escHtml(p.name||'상품')+' 이미지 판정" style="max-width:100%;padding:7px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink)">'+opts.map(function(o){return '<option value="'+o[0]+'"'+(status===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>'+
           '<a href="'+escHtml(p.url||'#')+'" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-left:7px;font-size:11px">판매처에서 대조 ↗</a></div></article>';
       }).join('');
@@ -6052,6 +6071,13 @@ function decadeBonus(x, p) {
         renderOpsImageReviewQueue();
       });});
     }
+    const opsSellerFilter=document.getElementById('opsImageReviewSeller');
+    Array.from(new Set(REAL_PRODUCTS.filter(function(p){return p.img;}).map(function(p){return p.site||'미분류';}))).sort().forEach(function(site){
+      const option=document.createElement('option');option.value=site;option.textContent=site;opsSellerFilter.appendChild(option);
+    });
+    ['opsImageReviewSearch','opsImageReviewSeller','opsImageReviewGender','opsImageReviewStatus'].forEach(function(id){
+      const el=document.getElementById(id);el.addEventListener(id==='opsImageReviewSearch'?'input':'change',renderOpsImageReviewQueue);
+    });
     document.getElementById('opsImageReviewExport').addEventListener('click',function(){
       const reviews=getOpsImageReview(),rows=Object.keys(reviews).map(function(id){const p=REAL_PRODUCTS.find(function(x){return String(x.id)===id;});return {id:id,status:reviews[id],name:p&&p.name||'',site:p&&p.site||'',gender:p&&p.gender||'',url:p&&p.url||'',reviewed_at:new Date().toISOString()};});
       const blob=new Blob([JSON.stringify({format:'majorfit-image-review-v1',exported_at:new Date().toISOString(),reviews:rows},null,2)],{type:'application/json'});
