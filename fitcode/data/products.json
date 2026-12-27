@@ -2,8 +2,8 @@
  "schema_version": "1.0",
  "updated_at": "2026-12-28",
  "checked_at": "2026-12-28",
- "count": 12760,
- "source_note": "2026-12-28 실제 상품 큐레이션 DB. 총 12760개 (무신사 3196개, 에이블리 3019개, 지그재그 2111개, 테무 1162개, 알리익스프레스 1156개, W컨셉 1049개, 29CM 1039개, SSF샵 17개, 쿠팡 6개, 네이버쇼핑 5개). 가격·재고는 변동될 수 있고, 공식 연동이 아닌 수동 확인 값이다(미연동).",
+ "count": 12789,
+ "source_note": "2026-12-28 실제 상품 큐레이션 DB. 총 12789개 (무신사 3207개, 에이블리 3019개, 지그재그 2121개, 테무 1162개, 알리익스프레스 1156개, W컨셉 1057개, 29CM 1039개, SSF샵 17개, 쿠팡 6개, 네이버쇼핑 5개). 가격·재고는 변동될 수 있고, 공식 연동이 아닌 수동 확인 값이다(미연동).",
  "derived_fields": {
   "id": "상품 URL에서 만든 안정 식별자(플랫폼-상품번호). URL이 같으면 항상 같은 값.",
   "season": "상품명 키워드 기반 계절 적합 추정 태그(봄 spring · 여름 summer · 가을 fall · 겨울 winter). 실제 상품 페이지의 시즌 표기를 확인하면 보정한다.",
@@ -175756,6 +175756,618 @@
    "season": [
     "spring",
     "summer",
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-301525514",
+   "kind": "top",
+   "gender": "M",
+   "brand": "벨리프",
+   "name": "Merino wool Moc-Neck knit (Brown)",
+   "price": 54824,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/301525514",
+   "color": "브라운",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img0/14/301525514_IO71055.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-307597624",
+   "kind": "top",
+   "gender": "M",
+   "brand": "벨리프",
+   "name": "Essential Wool Comfort Moc-Neck knit (Black)",
+   "price": 74820,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/307597624",
+   "color": "블랙",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img0/24/307597624_KD17079.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-307597611",
+   "kind": "top",
+   "gender": "M",
+   "brand": "벨리프",
+   "name": "Essential Wool Comfort Moc-Neck knit (Navy)",
+   "price": 74820,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/307597611",
+   "color": "네이비",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img0/11/307597611_KO36167.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-307597576",
+   "kind": "top",
+   "gender": "M",
+   "brand": "벨리프",
+   "name": "Essential Wool Comfort Moc-Neck knit (Beige)",
+   "price": 74820,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/307597576",
+   "color": "베이지",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img0/76/307597576_KG43547.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "musinsa-5574204",
+   "kind": "top",
+   "gender": "M",
+   "brand": "에스.티.듀퐁 클래식",
+   "name": "순면 기모 트리콜로르 955 컴포터블 셔츠 [베이지 네이비]",
+   "price": 51750,
+   "site": "무신사",
+   "url": "https://www.musinsa.com/products/5574204",
+   "color": "베이지",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://image.msscdn.net/thumbnails/images/goods_img/20251010/5574204/5574204_17600751001233_big.jpg?w=1200",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "musinsa-5574206",
+   "kind": "top",
+   "gender": "M",
+   "brand": "에스.티.듀퐁 클래식",
+   "name": "스트라이프 기모 트리콜로르 957 뉴 캐주얼 핏 셔츠 다크그레이 SE5FM22LS957SDY",
+   "price": 51750,
+   "site": "무신사",
+   "url": "https://www.musinsa.com/products/5574206",
+   "color": "그레이",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://image.msscdn.net/thumbnails/images/goods_img/20251010/5574206/5574206_17603382734346_big.jpg?w=1200",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "musinsa-4498374",
+   "kind": "top",
+   "gender": "M",
+   "brand": "에스.티.듀퐁 클래식",
+   "name": "솔리드 기모 957 뉴 캐주얼 핏 셔츠 네이비 SE4FM22LS957SNY",
+   "price": 51750,
+   "site": "무신사",
+   "url": "https://www.musinsa.com/products/4498374",
+   "color": "네이비",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://image.msscdn.net/thumbnails/images/goods_img/20241008/4498374/4498374_17283717995481_big.jpg?w=1200",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "musinsa-4498376",
+   "kind": "top",
+   "gender": "M",
+   "brand": "에스.티.듀퐁 클래식",
+   "name": "솔리드 기모 957 뉴 캐주얼 핏 셔츠 다크그레이 SE4FM22LS957SDY",
+   "price": 51750,
+   "site": "무신사",
+   "url": "https://www.musinsa.com/products/4498376",
+   "color": "그레이",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://image.msscdn.net/thumbnails/images/goods_img/20241008/4498376/4498376_17283716936407_big.jpg?w=1200",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "musinsa-7632684",
+   "kind": "top",
+   "gender": "M",
+   "brand": "닥스셔츠",
+   "name": "기모 폴리혼방 노케어 마이크로 드레스셔츠 레귤러핏_DLA3SHDL123B1",
+   "price": 71400,
+   "site": "무신사",
+   "url": "https://www.musinsa.com/products/7632684",
+   "color": "그레이",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://image.msscdn.net/thumbnails/images/goods_img/20261027/7632684/7632684_17930892165196_big.jpg?w=1200",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "musinsa-7632781",
+   "kind": "top",
+   "gender": "M",
+   "brand": "닥스셔츠",
+   "name": "기모 폴리혼방 노케어 하운드투스 패턴 드레스셔츠 레귤러핏_DLA3SHDL121R1",
+   "price": 71400,
+   "site": "무신사",
+   "url": "https://www.musinsa.com/products/7632781",
+   "color": "브라운",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://image.msscdn.net/thumbnails/images/goods_img/20261027/7632781/7632781_17930895324388_big.jpg?w=1200",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-173712917",
+   "kind": "top",
+   "gender": "M",
+   "brand": "하이포커스",
+   "name": "하이포커스 남자 기모 터틀넥 티셔츠 겨울 목폴라 니트",
+   "price": 35920,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/173712917",
+   "color": "기타",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2026/12/5/57686_202612050250195071_30277.jpeg?width=1200&height=1200&quality=80&format=webp",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-172707804",
+   "kind": "top",
+   "gender": "M",
+   "brand": "에잇세컨즈",
+   "name": "소프트터치 버드아이 모크넥 버튼 니트 풀오버 라이트 그레이 (456X51SS72)",
+   "price": 37420,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/172707804",
+   "color": "그레이",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2026/12/7/14875_202612071837246434_60842.jpeg?width=1200&height=1200&quality=80&format=webp",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-172050170",
+   "kind": "top",
+   "gender": "M",
+   "brand": "마시모두띠",
+   "name": "마시모두띠 울 블렌드 버튼 모크넥 니트 스웨터 1404/214 KHAKI",
+   "price": 122540,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/172050170",
+   "color": "카키",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2026/9/18/36111_202609181347233310_33498.jpeg?width=1200&height=1200&quality=80&format=webp",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-173222845",
+   "kind": "top",
+   "gender": "M",
+   "brand": "마시모두띠",
+   "name": "마시모두띠 순면 모크넥 니트 스웨터 1493/201 NAVY BLUE",
+   "price": 103990,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/173222845",
+   "color": "네이비",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2026/11/11/36111_202611111255433134_15340.jpeg?width=1200&height=1200&quality=80&format=webp",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-172128540",
+   "kind": "top",
+   "gender": "M",
+   "brand": "마시모두띠",
+   "name": "마시모두띠 울 100 모크넥 오픈 칼라 긴팔 니트 스웨터 1406/222 BEIGE",
+   "price": 141010,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/172128540",
+   "color": "베이지",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2026/9/26/36111_202609261004541664_93783.jpeg?width=1200&height=1200&quality=80&format=webp",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "musinsa-4567254",
+   "kind": "bottom",
+   "gender": "M",
+   "brand": "지오다노",
+   "name": "기모 테이퍼드 히든밴딩 슬랙스 114915 [5color]",
+   "price": 40000,
+   "site": "무신사",
+   "url": "https://www.musinsa.com/products/4567254",
+   "color": "블랙",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://image.msscdn.net/thumbnails/images/goods_img/20241029/4567254/4567254_17630097215268_big.jpg?w=1200",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "musinsa-4282686",
+   "kind": "bottom",
+   "gender": "M",
+   "brand": "굿라이프웍스",
+   "name": "헤비 웨이트 윈터 와이드 슬랙스 네이비",
+   "price": 24900,
+   "site": "무신사",
+   "url": "https://www.musinsa.com/products/4282686",
+   "color": "네이비",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://image.msscdn.net/thumbnails/images/goods_img/20240730/4282686/4282686_17223919118636_big.jpg?w=1200",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "musinsa-4444997",
+   "kind": "bottom",
+   "gender": "M",
+   "brand": "트래드클럽",
+   "name": "투턱 기모 와이드 슬랙스",
+   "price": 48400,
+   "site": "무신사",
+   "url": "https://www.musinsa.com/products/4444997",
+   "color": "브라운",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://image.msscdn.net/thumbnails/images/goods_img/20240919/4444997/4444997_17963723409730_big.jpg?w=1200",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "musinsa-2124222",
+   "kind": "bottom",
+   "gender": "M",
+   "brand": "무신사 스탠다드",
+   "name": "헤비웨이트 속기모 테이퍼드 히든 밴딩 10부 슬랙스 [다크 그레이]",
+   "price": 36990,
+   "site": "무신사",
+   "url": "https://www.musinsa.com/products/2124222",
+   "color": "그레이",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://image.msscdn.net/thumbnails/images/goods_img/20210910/2124222/2124222_16722977915845_big.jpg?w=1200",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "musinsa-2116450",
+   "kind": "bottom",
+   "gender": "M",
+   "brand": "무신사 스탠다드",
+   "name": "헤비웨이트 속기모 리얼 와이드 히든 밴딩 슬랙스 [블랙]",
+   "price": 43990,
+   "site": "무신사",
+   "url": "https://www.musinsa.com/products/2116450",
+   "color": "블랙",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://image.msscdn.net/thumbnails/images/goods_img/20210908/2116450/2116450_16722983024902_big.jpg?w=1200",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-155522570",
+   "kind": "bottom",
+   "gender": "M",
+   "brand": "프랭키뉴욕",
+   "name": "프랭키뉴욕 남자 겨울 기모 본딩 슬랙스 밴딩 와이드 TR 스판 정장바지 블랙 베이지 아이보리 MMPA02",
+   "price": 24030,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/155522570",
+   "color": "블랙",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2024/12/20/45062_202412201714010082_78294.jpeg?width=1200&height=1200&quality=80&format=webp",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-173890714",
+   "kind": "bottom",
+   "gender": "M",
+   "brand": "브리치",
+   "name": "[톨앤무드] 키큰남자바지 남자와이드슬랙스 남성기모슬랙스 겨울정장바지",
+   "price": 51800,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/173890714",
+   "color": "블랙",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2026/12/9/27458_202612092333511792_91431.jpeg?width=1200&height=1200&quality=80&format=webp",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-309104916",
+   "kind": "bottom",
+   "gender": "M",
+   "brand": "벨리프",
+   "name": "Wool Flannel heavy 2-Pleated adjust relaxed Trousers (Black)",
+   "price": 87120,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/309104916",
+   "color": "블랙",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img0/16/309104916_QW16400.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-309104910",
+   "kind": "bottom",
+   "gender": "M",
+   "brand": "벨리프",
+   "name": "Wool Flannel heavy 2-Pleated adjust relaxed Trousers (Navy)",
+   "price": 87120,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/309104910",
+   "color": "네이비",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img0/10/309104910_CT80680.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-306159415",
+   "kind": "bottom",
+   "gender": "M",
+   "brand": "벨리프",
+   "name": "Wool Flannel adjust relaxed pants (Brown)",
+   "price": 87120,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/306159415",
+   "color": "브라운",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img0/15/306159415_XB87621.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-308983593",
+   "kind": "bottom",
+   "gender": "M",
+   "brand": "벨리프",
+   "name": "[ESSENTIAL LINE] WOOL TAPERED PANTS_BLACK",
+   "price": 43912,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/308983593",
+   "color": "블랙",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img0/93/308983593_AE93850.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-168845911",
+   "kind": "shoes",
+   "gender": "M",
+   "brand": "닥터마틴",
+   "name": "닥터마틴 리더 크레이지 호스 레더 구동화 구두 로퍼 다크 브라운",
+   "price": 143120,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/168845911",
+   "color": "브라운",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2026/9/14/37377_202609141446470801_39250.jpeg?width=1200&height=1200&quality=80&format=webp",
+   "season": [
+    "spring",
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-169976815",
+   "kind": "shoes",
+   "gender": "M",
+   "brand": "닥터마틴",
+   "name": "닥터마틴 1461 스무스 블랙 레더 3홀 옥스포드 슈즈 로퍼",
+   "price": 167120,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/169976815",
+   "color": "블랙",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2026/11/13/37377_202611131713070855_43732.jpeg?width=1200&height=1200&quality=80&format=webp",
+   "season": [
+    "spring",
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-169407550",
+   "kind": "shoes",
+   "gender": "M",
+   "brand": "미시그",
+   "name": "통굽 키높이 스웨이드 더비슈즈 캐주얼 로퍼",
+   "price": 27300,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/169407550",
+   "color": "블랙",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2026/4/8/58781_202604082008400726_54493.png?width=1200&height=1200&quality=80&format=webp",
+   "season": [
+    "spring",
     "fall",
     "winter"
    ]
