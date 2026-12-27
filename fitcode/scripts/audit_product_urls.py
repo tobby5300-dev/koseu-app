@@ -61,6 +61,25 @@ def classify(code,method="HEAD"):
     if code>=500: return "server_error"
     return "http_error"
 
+def expand_product_triage(rows):
+    """Expand URL-level results to product-level references without editing catalogues."""
+    expanded=[]
+    for row in rows:
+        for ref in row.get("references",[]):
+            expanded.append({
+                "catalogue":ref.get("catalogue",""),
+                "product_id":ref.get("id",""),
+                "seller":ref.get("site",""),
+                "product_name":ref.get("name",""),
+                "field":row.get("field",""),
+                "url":row.get("url",""),
+                "http_status":row.get("status"),
+                "classification":row.get("classification",""),
+                "method":row.get("method",""),
+                "final_url":row.get("final_url",""),
+            })
+    return expanded
+
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--timeout",type=float,default=8)
@@ -99,6 +118,18 @@ def main():
     with (a.output/"url-audit.csv").open("w",encoding="utf-8-sig",newline="") as f:
         w=csv.DictWriter(f,fieldnames=["field","url","status","classification","method","final_url","elapsed_seconds","reference_count"]);w.writeheader()
         for row in rows: w.writerow({k:row[k] for k in w.fieldnames})
+    triage=expand_product_triage(rows)
+    with (a.output/"product-url-triage.csv").open("w",encoding="utf-8-sig",newline="") as f:
+        fields=["catalogue","product_id","seller","product_name","field","url","http_status","classification","method","final_url"]
+        w=csv.DictWriter(f,fieldnames=fields); w.writeheader(); w.writerows(triage)
+    seller_counts=Counter((x["seller"] or "미분류",x["classification"]) for x in triage)
+    (a.output/"product-url-triage-summary.json").write_text(json.dumps({
+        "generated_at_utc":payload["generated_at_utc"],
+        "product_url_references":len(triage),
+        "unique_products_referenced":len({(x["catalogue"],x["product_id"]) for x in triage if x["product_id"]}),
+        "seller_classification_counts":[{"seller":seller,"classification":classification,"count":count} for (seller,classification),count in sorted(seller_counts.items())],
+        "note":"URL reachability only. No price, stock, product identity, or visual image match is verified. Catalogue files are not modified."
+    },ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(f"Checked {len(rows):,}/{len(unique):,} unique URLs from offset {a.offset:,}: {dict(counts)}")
     print("403/429 are blocked/rate-limited, not proof of dead links.")
     return 0
