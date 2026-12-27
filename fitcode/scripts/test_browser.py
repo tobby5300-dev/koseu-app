@@ -128,6 +128,17 @@ def main() -> int:
                     assert "구매 계획" in price_text, f"{label}: per-item purchase plan selection missing"
                     assert "월별 지출 배분" in price_text and "월 구매 한도" in price_text, f"{label}: monthly spending allocation was not rendered"
                     assert "월 한도 초과" not in price_text, f"{label}: monthly limit warning appeared below the configured limit"
+                    month_select = page.locator("[data-purchase-month]").first
+                    next_month = month_select.locator("option").nth(1).get_attribute("value")
+                    month_select.select_option(value=next_month)
+                    saved_month = page.evaluate("""() => {
+                      const all = JSON.parse(localStorage.getItem('fitcode_price_watch_v1') || '{}');
+                      return Object.values(all).find(x => x.purchasePlanned === true)?.purchaseMonth || '';
+                    }""")
+                    assert saved_month == next_month, f"{label}: selected purchase month was not persisted"
+                    page.locator("[data-monthly-purchase-limit]").fill("50000")
+                    page.locator("[data-monthly-purchase-limit]").dispatch_event("change")
+                    assert "월 한도 초과" in page.locator("#priceWatchBody").inner_text(), f"{label}: monthly spending limit warning was not applied"
                     assert "무료배송 적용" in price_text and "61,000원" in price_text, f"{label}: free-shipping threshold was not applied to seller bundle total"
                     assert "최저 예상액" in price_text, f"{label}: lowest complete seller basket was not identified"
                     assert "최근 최종 결제액" in price_text and "59,000원" in price_text, f"{label}: saved checkout total was not rendered"
