@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""Opt-in low-rate HTTP reachability audit for product and external image URLs.
+
+This never scrapes page content or changes the catalogue. HTTP 403/429 are
+reported as blocked/rate-limited, not dead. It does not verify prices, stock,
+terms, or whether an image visually matches its product.
+"""
+from __future__ import annotations
+import argparse, concurrent.futures, csv, json, threading, time, urllib.error, urllib.request
+from collections import Counter
+from pathlib import Path
+from urllib.parse import urlsplit
+
+ROOT=Path(__file__).resolve().parents[1]
+FILES=[ROOT/"data/products.json",ROOT/"data/products-ably.json",ROOT/"data/products-temuali.json"]
+LOCK=threading.Lock()
+HOSTS={}
+UA="MAJORFIT-Link-Audit/1.0 (+https://github.com/tobby5300-dev/koseu-app; low-rate quality check)"
+
+def host_lock(url):
+    host=(urlsplit(url).hostname or "").lower()
+    with LOCK:
+        if host not in HOSTS: HOSTS[host]=threading.Semaphore(1)
+        return HOSTS[host]
+
+def probe(url,timeout):
+    start=time.monotonic()
+    headers={"User-Agent":UA,"Accept":"*/*"}
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url,headers=headers,method="HEAD"),timeout=timeout) as r:
+            return r.status,"HEAD",r.geturl(),time.monotonic()-start
+    except urllib.error.HTTPError as e:
+        if e.code not in (405,501): return e.code,"HEAD",e.geturl(),time.monotonic()-start
+    except (urllib.error.URLError,TimeoutError,OSError) as e:
+        return None,type(getattr(e,"reason",e)).__name__,url,time.monotonic()-start
+    headers["Range"]="bytes=0-0"
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url,headers=headers,method="GET"),timeout=timeout) as r:
+            r.read(1)
+            return r.status,"RANGE_GET",r.geturl(),time.monotonic()-start
+    except urllib.error.HTTPError as e: return e.code,"RANGE_GET",e.geturl(),time.monotonic()-start
+    except (urllib.error.URLError,TimeoutError,OSError) as e:
+        return None,type(getattr(e,"reason",e)).__name__,url,time.monotonic()-start
+
+def classify(code):
+    if code is None: return "network_error"
+    if 200<=code<400: return "reachable"
+    if code in (401,403,407,429): return "blocked_or_rate_limited"
+    if code in (404,410): return "not_found"
+    if code>=500: return "server_error"
+    return "http_error"
+
+def main():
+    ap=argparse.ArgumentParser()
+    ap.add_argument("--timeout",type=float,default=8)
+    ap.add_argument("--workers",type=int,default=10)
+    ap.add_argument("--limit",type=int,default=0,help="0 checks all unique product and external image URLs")
+    ap.add_argument("--output",type=Path,default=Path("url-audit-report"))
+    a=ap.parse_args()
+    if not 1<=a.workers<=20 or not 2<=a.timeout<=30: ap.error("workers 1..20 and timeout 2..30 required")
+    unique={}
+    for file in FILES:
+        data=json.loads(file.read_text(encoding="utf-8")); products=data.get("products",[]) if isinstance(data,dict) else data
+        for p in products:
+            if not isinstance(p,dict): continue
+            for field in ("url","img"):
+                u=p.get(field,"")
+                if isinstance(u,str) and u.startswith("https://"):
+                    unique.setdefault((field,u),[]).append({"catalogue":file.name,"id":p.get("id",""),"site":p.get("site",""),"name":p.get("name","")})
+    items=list(unique.items())
+    if a.limit: items=items[:a.limit]
+    def one(item):
+        (field,url),refs=item
+        with host_lock(url): code,method,final,elapsed=probe(url,a.timeout)
+        return {"field":field,"url":url,"status":code,"classification":classify(code),"method":method,"final_url":final,"elapsed_seconds":round(elapsed,3),"reference_count":len(refs),"references":refs}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=a.workers) as pool: rows=list(pool.map(one,items))
+    a.output.mkdir(parents=True,exist_ok=True)
+    counts=Counter(x["classification"] for x in rows)
+    payload={"generated_at_utc":time.strftime("%Y-%m-%dT%H:%M:%SZ",time.gmtime()),"unique_urls_checked":len(rows),"unique_urls_in_catalogues":len(unique),"scope":"HTTP reachability only; no price, inventory, terms, or visual-match verification","summary":dict(counts),"results":rows}
+    (a.output/"url-audit.json").write_text(json.dumps(payload,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    with (a.output/"url-audit.csv").open("w",encoding="utf-8-sig",newline="") as f:
+        w=csv.DictWriter(f,fieldnames=["field","url","status","classification","method","final_url","elapsed_seconds","reference_count"]);w.writeheader()
+        for row in rows: w.writerow({k:row[k] for k in w.fieldnames})
+    print(f"Checked {len(rows):,}/{len(unique):,} unique URLs: {dict(counts)}")
+    print("403/429 are blocked/rate-limited, not proof of dead links.")
+    return 0
+if __name__=="__main__": raise SystemExit(main())
