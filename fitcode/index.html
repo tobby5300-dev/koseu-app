@@ -1643,15 +1643,51 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
     if (h) h.value = currentProfile.height || '';
     if (w) w.value = currentProfile.weight || '';
   }
-  function getWardrobe() {
-    try {
-      const s = JSON.parse(localStorage.getItem(STORE_WARDROBE) || '[]');
-      if (!Array.isArray(s)) return [];
-      return s.filter(function(id) { return WARDROBE_IDS.indexOf(id) !== -1; });
-    } catch (e) { return []; }
+  const STORE_CLOSET_ITEMS='fitcode_closet_items_v1';
+  const STORE_CLOSET_MIX='fitcode_closet_mix_v1';
+  function getManualWardrobe(){
+    try{const v=JSON.parse(localStorage.getItem(STORE_WARDROBE)||'[]');return Array.isArray(v)?v.filter(function(id){return WARDROBE_IDS.indexOf(id)!==-1;}):[];}catch(e){return [];}
+  }
+  function getClosetItems(){
+    try{
+      const v=JSON.parse(localStorage.getItem(STORE_CLOSET_ITEMS)||'[]');
+      if(!Array.isArray(v))return [];
+      return v.filter(function(x){return x&&typeof x==='object'&&WARDROBE_IDS.indexOf(x.kind)!==-1;}).slice(0,24);
+    }catch(e){return [];}
+  }
+  function saveClosetItems(items){try{localStorage.setItem(STORE_CLOSET_ITEMS,JSON.stringify(items.slice(0,24)));return true;}catch(e){return false;}}
+  function getClosetMix(){
+    try{const v=JSON.parse(localStorage.getItem(STORE_CLOSET_MIX)||'{}');return v&&typeof v==='object'?v:{};}catch(e){return {};}
+  }
+  function getWardrobe(){
+    const manual=getManualWardrobe(),items=getClosetItems();
+    const ids=manual.slice();
+    items.forEach(function(x){if(ids.indexOf(x.kind)===-1)ids.push(x.kind);});
+    return ids;
   }
   function setWardrobe(list) {
-    try { localStorage.setItem(STORE_WARDROBE, JSON.stringify(list)); } catch (e) {}
+    try { localStorage.setItem(STORE_WARDROBE, JSON.stringify(list.filter(function(id){return WARDROBE_IDS.indexOf(id)!==-1;}))); } catch (e) {}
+  }
+  function compressClosetPhoto(file){
+    return new Promise(function(resolve,reject){
+      if(!file||!file.type||file.type.indexOf('image/')!==0||file.type==='image/svg+xml'){reject(new Error('JPG, PNG, WEBP 사진을 선택해 주세요.'));return;}
+      if(file.size>6*1024*1024){reject(new Error('사진은 6MB 이하로 올려 주세요.'));return;}
+      const reader=new FileReader();
+      reader.onerror=function(){reject(new Error('사진을 읽지 못했어요.'));};
+      reader.onload=function(){
+        const img=new Image();
+        img.onerror=function(){reject(new Error('이미지 파일을 열지 못했어요.'));};
+        img.onload=function(){
+          const maxW=560,maxH=700,scale=Math.min(1,maxW/img.naturalWidth,maxH/img.naturalHeight);
+          const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+          const ctx=canvas.getContext('2d');if(!ctx){reject(new Error('사진 변환을 지원하지 않는 브라우저예요.'));return;}
+          ctx.drawImage(img,0,0,canvas.width,canvas.height);
+          try{resolve(canvas.toDataURL('image/jpeg',0.72));}catch(e){reject(new Error('사진 저장 공간이 부족할 수 있어요.'));}
+        };
+        img.src=String(reader.result||'');
+      };
+      reader.readAsDataURL(file);
+    });
   }
   function clearAllStorage() {
     let n = 0;
