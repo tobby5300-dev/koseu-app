@@ -881,7 +881,7 @@
   <div class="portal-box">
     <p class="portal-greet">오늘의 무드,<br>정해드릴게요</p>
     <div class="portal-greet-rule"></div>
-    <p class="portal-update">트렌드 반영일 2026-12-26 · 상품 확인일 기준 큐레이션 354개 · 매일 새벽 3시 갱신 · 버전 2026-12-27 round29</p>
+    <p class="portal-update" id="portalUpdateLine" aria-live="polite">상품 데이터 확인 중 · 실제 확인된 상품만 추천합니다</p>
     <p class="portal-greet-sub">나이·키·몸무게만 알려주세요. 딱 맞는 코디로 골라드릴게요.</p>
     <div class="portal-gender" id="genderToggle" role="group" aria-label="성별 선택">
       <button class="gender-btn active" data-g="M" type="button" aria-label="남성">남</button>
@@ -1190,8 +1190,8 @@
   const DEFAULTS = Object.assign({ gender: 'M', age: '', height: '', weight: '', season: 'auto', taste: 'minimal', budgetTier: 'auto' }, CFG.defaults || {});
   const STORE_PROFILE = 'fitcode_profile_v2';
   /* GEMINI_REVIEW_V29: 데이터 파일 캐시 무력화용 버전 쿼리. 데이터 갱신 배포 때 이 값만 올린다. */
-  const DATA_VERSION = '2026-12-27-round29';
-  const APP_VERSION = '2026-12-27 · round27';
+  const DATA_VERSION = '2026-12-27-round30';
+  const APP_VERSION = '2026-12-27 · round30';
   const STORE_WARDROBE = 'fitcode_wardrobe_v1';
 
   const SEASONS = ['spring', 'summer', 'fall', 'winter'];
@@ -3039,11 +3039,18 @@
         productsMeta = Array.isArray(d) ? null : { schema_version: d.schema_version, updated_at: d.updated_at, checked_at: d.checked_at, count: d.count };
         REAL_PRODUCTS = prepareProducts(list);
         productsState = 'ready';
+        const portalLine = document.getElementById('portalUpdateLine');
+        if (portalLine) {
+          const checked = (productsMeta && productsMeta.checked_at) || REAL_CHECKED;
+          portalLine.textContent = '상품 확인일 ' + checked + ' · 검증 상품 ' + REAL_PRODUCTS.length + '개 · 실제 확인된 상품만 추천합니다';
+        }
         return REAL_PRODUCTS;
       })
       .catch(function(err){
         productsState = 'error';
         productsLoadError = (err && err.message) ? err.message : String(err);
+        const portalLine = document.getElementById('portalUpdateLine');
+        if (portalLine) portalLine.textContent = '상품 데이터를 불러오지 못했습니다 · 결과 화면에서 다시 시도할 수 있습니다';
         productsLoadPromise = null; // 다음 시도(다시 불러오기)에서 다시 요청
         throw err;
       });
