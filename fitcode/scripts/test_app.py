@@ -10,7 +10,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 from validate_products import metadata_count_valid, validate
-from audit_product_urls import probe, select_batch
+from audit_product_urls import probe, select_batch, expand_product_triage
 from unittest.mock import patch
 from urllib.error import HTTPError
 
@@ -190,6 +190,16 @@ def main() -> int:
     covered = [item for offset in (0, 4, 8) for item in select_batch(rotating, 4, offset)]
     assert len(covered) == len(set(covered)) == len(rotating), covered
     assert select_batch(rotating, 20, 7) == select_batch(rotating, 0, 7)
+    triage = expand_product_triage([{
+        "field":"img","url":"https://cdn.example/item.jpg","status":403,
+        "classification":"blocked_or_rate_limited","method":"HEAD","final_url":"https://cdn.example/item.jpg",
+        "references":[{"catalogue":"products.json","id":"musinsa-1234567","site":"무신사","name":"테스트 상품"},
+                      {"catalogue":"products-ably.json","id":"ably-1234567","site":"에이블리","name":"테스트 상품 2"}]
+    }])
+    assert len(triage) == 2
+    assert triage[0]["product_id"] == "musinsa-1234567"
+    assert triage[1]["seller"] == "에이블리"
+    assert all(row["classification"] == "blocked_or_rate_limited" for row in triage)
 
     node = subprocess.run(["node", "--version"], capture_output=True, text=True)
     if node.returncode == 0:
