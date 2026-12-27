@@ -28,9 +28,25 @@ jobs:
               github.rest.pulls.listFiles,
               { owner, repo, pull_number: pr.number, per_page: 100 }
             );
-            const catalogueFiles = files.filter(file =>
-              /^fitcode\/data\/products(?:-ably|-temuali)?\.json$/.test(file.filename)
-            );
+            function isCataloguePath(filename) {
+              return /^fitcode\\/data\\/products(?:-ably|-temuali)?\\.json$/.test(filename);
+            }
+            const catalogueFiles = files.filter(file => isCataloguePath(file.filename));
+            const cataloguePathFixtures = [
+              ["fitcode/data/products.json", true],
+              ["fitcode/data/products-ably.json", true],
+              ["fitcode/data/products-temuali.json", true],
+              ["fitcode/data/products-extra.json", false],
+              ["fitcode/data/archive-products.json", false],
+              ["fitcode/index.html", false]
+            ];
+            if (cataloguePathFixtures.some(([filename, expected]) =>
+              isCataloguePath(filename) !== expected
+            )) {
+              core.setFailed("Catalogue-path detection regression tests failed.");
+              return;
+            }
+            core.info("Catalogue-path detection regression tests passed.");
             // Select only each non-author reviewer's latest review, and only
             // approvals tied to the exact current PR head commit.
             function selectCurrentHeadApprovals(allReviews, authorLogin, headSha) {
