@@ -4038,6 +4038,75 @@ function decadeBonus(x, p) {
     if(!items.length){box.innerHTML='<p class="muted">아직 가격을 기록한 상품이 없어요. 추천 상품에서 ‘가격 기록’을 누르면 현재 확인한 가격을 저장할 수 있어요.</p>';return;}
     box.innerHTML='<div class="price-watch-list">'+items.map(function(x){const h=x.history||[];const first=h.length?h[0].price:x.price;const last=h.length?h[h.length-1].price:x.price;const diff=last-first;return '<div class="price-watch-item"><div><strong>'+escHtml(x.name)+'</strong><small>'+escHtml(x.site||'')+' · '+h.length+'회 기록 · 최근 '+escHtml(h.length?h[h.length-1].date:'기록 없음')+'</small></div><span class="price-watch-delta '+(diff<0?'down':diff>0?'up':'')+'">'+won(last)+(diff?'<small> '+(diff>0?'+':'')+won(diff)+'</small>':'')+'</span></div>';}).join('')+'</div><p class="muted" style="font-size:11px;margin-top:10px">가격은 사용자가 직접 확인해 기록한 값이며 자동 실시간 추적이나 할인 알림은 아닙니다.</p>';
   }
+  const STORE_SIZE_FIT='fitcode_brand_size_fit_v1';
+  const STORE_PRODUCT_CHECKS='fitcode_product_checks_v1';
+  const STORE_ANALYTICS_OPTIN='fitcode_local_analytics_optin_v1';
+  const STORE_ANALYTICS_EVENTS='fitcode_local_analytics_events_v1';
+  function currentFitProfileKey(){
+    const p=currentProfile||{};
+    return [p.gender||'M',Number.isFinite(p.height)?Math.floor(p.height/5):'h?',Number.isFinite(p.weight)?Math.floor(p.weight/5):'w?'].join('-');
+  }
+  function getSizeFitLogs(){try{const v=JSON.parse(localStorage.getItem(STORE_SIZE_FIT)||'[]');return Array.isArray(v)?v.slice(-160):[];}catch(e){return [];}}
+  function saveSizeFitLogs(v){try{localStorage.setItem(STORE_SIZE_FIT,JSON.stringify(v.slice(-160)));}catch(e){}}
+  function sizeFitSummary(brand,kind){
+    const rows=getSizeFitLogs().filter(function(x){return x.brand===brand&&x.kind===kind&&x.profileKey===currentFitProfileKey();});
+    if(rows.length<2)return null;
+    const tally={small:0,good:0,large:0};rows.forEach(function(x){if(tally[x.fit]!==undefined)tally[x.fit]++;});
+    const best=Object.keys(tally).sort(function(a,b){return tally[b]-tally[a];})[0],count=tally[best];
+    if(count<2||count/rows.length<0.67)return null;
+    const advice=best==='small'?'내 기록에서는 이 브랜드의 '+ITEM_KO[kind]+'가 작게 느껴졌어요. 한 치수 큰 옵션도 실측과 함께 비교해 보세요.':best==='large'?'내 기록에서는 이 브랜드의 '+ITEM_KO[kind]+'가 크게 느껴졌어요. 한 치수 작은 옵션도 실측과 함께 비교해 보세요.':'내 기록에서는 이 브랜드의 '+ITEM_KO[kind]+'가 대체로 잘 맞았어요.';
+    return {fit:best,count:count,advice:advice};
+  }
+  function sizeFitHint(brand,kind){const x=sizeFitSummary(brand,kind);return x?x.advice+' ('+x.count+'회 기록)':'';}
+  function getProductChecks(){try{const v=JSON.parse(localStorage.getItem(STORE_PRODUCT_CHECKS)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}}
+  function saveProductChecks(v){try{localStorage.setItem(STORE_PRODUCT_CHECKS,JSON.stringify(v));}catch(e){}}
+  function renderProductChecks(){
+    const box=document.getElementById('productCheckBody');if(!box)return;
+    const items=Object.values(getProductChecks()).sort(function(a,b){return String(b.addedAt||'').localeCompare(String(a.addedAt||''));});
+    if(!items.length){box.innerHTML='<p class="muted">상품 카드의 “판매상태 확인 목록에 추가”를 누르고, 판매처 페이지에서 직접 확인한 상태를 기록해 주세요.</p>';return;}
+    const labels={pending:'아직 확인 안 함',available:'판매 중 확인',soldout:'품절 확인',linkerror:'링크 오류 확인'};
+    box.innerHTML='<div class="product-check-list">'+items.map(function(x){
+      const stale=!x.checkedAt||((Date.now()-new Date(x.checkedAt).getTime())>14*86400000);
+      return '<div class="product-check-row"><div><strong>'+escHtml(x.name)+'</strong><small>'+escHtml(x.site||'')+' · '+(x.checkedAt?'마지막 직접 확인 '+escHtml(x.checkedAt.slice(0,10)):'직접 확인 기록 없음')+(stale?' · <span class="stale">재확인 권장</span>':'')+'</small><small><a href="'+escHtml(x.url)+'" target="_blank" rel="noopener noreferrer">판매처 페이지 열기 ↗</a></small></div><select data-product-check-status="'+escHtml(x.id)+'" aria-label="'+escHtml(x.name)+' 판매 상태"><option value="pending"'+(x.status==='pending'?' selected':'')+'>확인 필요</option><option value="available"'+(x.status==='available'?' selected':'')+'>판매 중</option><option value="soldout"'+(x.status==='soldout'?' selected':'')+'>품절</option><option value="linkerror"'+(x.status==='linkerror'?' selected':'')+'>링크 오류</option></select></div>';
+    }).join('')+'</div><p class="muted" style="font-size:11px;line-height:1.55;margin-top:10px">이 상태는 판매처 페이지를 직접 열어 사용자가 기록한 결과입니다. 자동 재고 감시나 실시간 가격 확인이 아닙니다. 14일이 지난 기록은 다시 확인해 주세요.</p>';
+    box.querySelectorAll('[data-product-check-status]').forEach(function(sel){sel.addEventListener('change',function(){
+      const all=getProductChecks(),x=all[sel.dataset.productCheckStatus];if(!x)return;
+      x.status=sel.value;x.checkedAt=sel.value==='pending'?'':new Date().toISOString();saveProductChecks(all);
+      trackLocalEvent('product_status_recorded',{productId:x.id,kind:x.kind,site:x.site,status:x.status});
+      renderProductChecks();toast('직접 확인한 판매 상태를 저장했어요');
+    });});
+  }
+  function addProductCheck(item){
+    const all=getProductChecks();
+    if(!all[item.id])all[item.id]={id:item.id,name:item.name,site:item.site,url:item.url,kind:item.kind,status:'pending',checkedAt:'',addedAt:new Date().toISOString()};
+    saveProductChecks(all);renderProductChecks();toast('상품 확인 목록에 추가했어요');
+    trackLocalEvent('product_check_added',{productId:item.id,kind:item.kind,site:item.site});
+  }
+  function localAnalyticsEnabled(){try{return localStorage.getItem(STORE_ANALYTICS_OPTIN)==='1';}catch(e){return false;}}
+  function trackLocalEvent(eventName,meta){
+    if(!localAnalyticsEnabled())return;
+    try{
+      const rows=JSON.parse(localStorage.getItem(STORE_ANALYTICS_EVENTS)||'[]');if(!Array.isArray(rows))return;
+      const m=meta||{};const event={id:'ev-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),at:new Date().toISOString(),event:eventName,version:APP_VERSION};
+      ['productId','kind','site','status'].forEach(function(k){if(typeof m[k]==='string'&&m[k].length<100)event[k]=m[k];});
+      if(Number.isFinite(Number(m.price))&&m.price>0)event.price=Number(m.price);
+      rows.push(event);localStorage.setItem(STORE_ANALYTICS_EVENTS,JSON.stringify(rows.slice(-1000)));
+    }catch(e){}
+  }
+  function exportLocalAnalytics(){
+    try{
+      const events=JSON.parse(localStorage.getItem(STORE_ANALYTICS_EVENTS)||'[]');
+      const payload={schema:'majorfit-local-analytics-v1',exportedAt:new Date().toISOString(),eventCount:Array.isArray(events)?events.length:0,events:Array.isArray(events)?events:[]};
+      const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+      const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='majorfit-anonymous-events-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(function(){URL.revokeObjectURL(url);},1000);
+    }catch(e){toast('익명 기록을 내보내지 못했어요');}
+  }
+  function initLocalAnalytics(){
+    const toggle=document.getElementById('localAnalyticsOptIn');
+    if(toggle){toggle.checked=localAnalyticsEnabled();toggle.addEventListener('change',function(){try{localStorage.setItem(STORE_ANALYTICS_OPTIN,toggle.checked?'1':'0');}catch(e){}toast(toggle.checked?'이 기기에서만 익명 이용 기록을 시작해요':'이 기기의 익명 이용 기록을 중단했어요');});}
+    const exp=document.getElementById('localAnalyticsExport');if(exp)exp.addEventListener('click',function(){if(!localAnalyticsEnabled()){toast('먼저 익명 이용 기록에 동의해 주세요');return;}exportLocalAnalytics();});
+    const clear=document.getElementById('localAnalyticsClear');if(clear)clear.addEventListener('click',function(){try{localStorage.removeItem(STORE_ANALYTICS_EVENTS);}catch(e){}toast('이 기기의 익명 통계를 삭제했어요');});
+  }
   function getProductFeedback(){ try { const v=JSON.parse(localStorage.getItem(STORE_FEEDBACK)||'{}'); return v&&typeof v==='object'&&!Array.isArray(v)?v:{}; } catch(e){ return {}; } }
   function setProductFeedback(v){ try { localStorage.setItem(STORE_FEEDBACK,JSON.stringify(v)); } catch(e){} }
   function feedbackValue(v){return typeof v==='string'?v:(v&&v.value)||'';}
