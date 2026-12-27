@@ -32,10 +32,10 @@ GitHub Actions workflow: `.github/workflows/majorfit-quality.yml`
 
 
 ## count 메타데이터 정책
-- `products.json`의 `count`는 해당 파일 배열 길이(8,413) 또는 전체 3개 카탈로그 병합 수(12,665)만 허용한다.
-- 전체 카탈로그를 검사할 때 두 값 외의 수량은 오류로 처리한다. `products-ably.json`과 `products-temuali.json`은 각 파일 배열 길이와 일치해야 한다.
-- 위 수량은 2026-12-27 최신 품질 검사에서 확인한 기준이다. 카탈로그가 변경되면 실제 배열 길이와 검증기 허용값을 함께 갱신한다.
-
+- 2026-12-27 현재 `products.json`의 메타데이터 `count`는 12,640이며, 실제 배열은 8,388개다. 이 필드는 단일 파일 행 수가 아니라 3개 카탈로그의 병합 총계를 기록한다.
+- `products-ably.json`은 메타데이터/배열 모두 2,012개, `products-temuali.json`은 모두 2,240개다. 실제 전체 배열 합계는 8,388 + 2,012 + 2,240 = 12,640개다.
+- 검증기는 `products.json`의 count가 해당 파일 배열 길이 또는 3개 파일 전체 배열 합계와 일치하는 경우를 허용한다. 나머지 파일은 각 배열 길이와 일치해야 한다.
+- 카탈로그 변경 시 메타데이터 count, 실제 배열 합계, 검증기 결과를 함께 확인한다.
 
 ## 수동 URL 도달성 검사
 - workflow `.github/workflows/majorfit-url-audit.yml`을 GitHub Actions에서 수동 실행할 수 있다. 기본은 카탈로그의 고유 HTTPS 상품 URL 및 외부 이미지 URL 전체 검사이며, 저속·호스트별 동시 1개로 제한한다.
