@@ -1,9 +1,9 @@
 {
  "schema_version": "1.0",
- "updated_at": "2026-12-27",
- "checked_at": "2026-12-27",
- "count": 12718,
- "source_note": "2026-12-27 실제 상품 큐레이션 DB. 총 12718개 (무신사 3196개, 에이블리 3004개, 지그재그 2100개, 테무 1162개, 알리익스프레스 1156개, 29CM 1039개, W컨셉 1033개, SSF샵 17개, 쿠팡 6개, 네이버쇼핑 5개). 가격·재고는 변동될 수 있고, 공식 연동이 아닌 수동 확인 값이다(미연동).",
+ "updated_at": "2026-12-28",
+ "checked_at": "2026-12-28",
+ "count": 12760,
+ "source_note": "2026-12-28 실제 상품 큐레이션 DB. 총 12760개 (무신사 3196개, 에이블리 3019개, 지그재그 2111개, 테무 1162개, 알리익스프레스 1156개, W컨셉 1049개, 29CM 1039개, SSF샵 17개, 쿠팡 6개, 네이버쇼핑 5개). 가격·재고는 변동될 수 있고, 공식 연동이 아닌 수동 확인 값이다(미연동).",
  "derived_fields": {
   "id": "상품 URL에서 만든 안정 식별자(플랫폼-상품번호). URL이 같으면 항상 같은 값.",
   "season": "상품명 키워드 기반 계절 적합 추정 태그(봄 spring · 여름 summer · 가을 fall · 겨울 winter). 실제 상품 페이지의 시즌 표기를 확인하면 보정한다.",
@@ -175146,6 +175146,613 @@
     "date"
    ],
    "img": "https://product-image.wconcept.co.kr/productimg/image/img9/09/309005009_KG39924.jpg",
+   "season": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-173689265",
+   "kind": "outer",
+   "gender": "M",
+   "brand": "에잇세컨즈",
+   "name": "[인플루언서 PICK] 아틀리에 울 블렌디드 발마칸 코트 브라운 (456X30CMED)",
+   "price": 67420,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/173689265",
+   "color": "브라운",
+   "occ": [
+    "daily",
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2026/12/15/14875_202612151425366332_71237.jpeg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-174200858",
+   "kind": "outer",
+   "gender": "M",
+   "brand": "유니클로",
+   "name": "유니클로 하이브리드 다운 코트 남성용 487322",
+   "price": 166880,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/174200858",
+   "color": "기타",
+   "occ": [
+    "daily",
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2026/12/22/54882_202612221001565472_73198.png",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-172000025",
+   "kind": "outer",
+   "gender": "M",
+   "brand": "제너럴아이디어",
+   "name": "MAN 메탈 후크 밀리터리 코트 [2COL] / GF3MCT001",
+   "price": 148500,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/172000025",
+   "color": "기타",
+   "occ": [
+    "daily",
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2026/9/15/10213_202609152124391195_39586.jpeg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-173912046",
+   "kind": "outer",
+   "gender": "M",
+   "brand": "에잇세컨즈",
+   "name": "레더칼라 숏 코트 블랙 (456X30MME5)",
+   "price": 67420,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/173912046",
+   "color": "블랙",
+   "occ": [
+    "daily",
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2026/12/10/14875_202612101904418139_60620.jpeg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-173795202",
+   "kind": "outer",
+   "gender": "M",
+   "brand": "하이포커스",
+   "name": "하이포커스 울 혼방 하프 코트 남성 데일리룩 OOTD",
+   "price": 71120,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/173795202",
+   "color": "기타",
+   "occ": [
+    "daily",
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2026/12/6/57686_202612061729160343_90303.jpeg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-174202638",
+   "kind": "outer",
+   "gender": "M",
+   "brand": "유니클로",
+   "name": "유니클로 싱글 브레스트 코트 남성용 487328",
+   "price": 134480,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/174202638",
+   "color": "기타",
+   "occ": [
+    "daily",
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2026/12/22/54882_202612221039407754_53328.jpeg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-131122325",
+   "kind": "bottom",
+   "gender": "M",
+   "brand": "콜릿",
+   "name": "[융털 ver.] MEN 겨울 밴딩 와이드 슬랙스 팬츠 [블랙] 겨울바지 ver.",
+   "price": 24010,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/131122325",
+   "color": "블랙",
+   "occ": [
+    "daily",
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/c/13/112/232/131122325-2767131797800273756.jpeg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-169455556",
+   "kind": "shoes",
+   "gender": "M",
+   "brand": "미시그",
+   "name": "남성 스웨이드 통굽 키높이 캐주얼 로퍼 단화",
+   "price": 28400,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/169455556",
+   "color": "기타",
+   "occ": [
+    "daily",
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2026/8/14/58781_202608141430139413_82804.jpeg",
+   "season": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-173869371",
+   "kind": "shoes",
+   "gender": "M",
+   "brand": "어그",
+   "name": "어그 아스콧 스웨이드 남성 양털 로퍼 털신 UGG Ascot",
+   "price": 149520,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/173869371",
+   "color": "기타",
+   "occ": [
+    "daily",
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2026/12/9/37377_202612091149515266_18226.jpeg",
+   "season": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-174037546",
+   "kind": "shoes",
+   "gender": "M",
+   "brand": "어그",
+   "name": "미국 어그 남성 Loften 블랙 양털 털신 로퍼 UGG",
+   "price": 251000,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/174037546",
+   "color": "블랙",
+   "occ": [
+    "daily",
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2026/12/17/37377_202612171034379275_25930.jpeg",
+   "season": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-172902521",
+   "kind": "shoes",
+   "gender": "M",
+   "brand": "포크슈즈",
+   "name": "[더힐슈즈] 290까지/소가죽 남자 앵클 앵글 첼시 부츠 3cm sjpub-7720",
+   "price": 73800,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/172902521",
+   "color": "기타",
+   "occ": [
+    "daily",
+    "date"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2026/10/28/5248_202610282224025650_51269.jpeg",
+   "season": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-307683004",
+   "kind": "outer",
+   "gender": "M",
+   "brand": "스미스아머",
+   "name": "라인 세미 오버핏 테일러드 블레이저 자켓_그레이",
+   "price": 163200,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/307683004",
+   "color": "그레이",
+   "occ": [
+    "daily",
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img0/04/307683004_JJ81831.jpg",
+   "season": [
+    "spring",
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-306924776",
+   "kind": "outer",
+   "gender": "M",
+   "brand": "컴스페이스1980",
+   "name": "[M~5XL]컴포트 세미오버핏 블레이저_블랙",
+   "price": 87120,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/306924776",
+   "color": "블랙",
+   "occ": [
+    "daily",
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img0/76/306924776_QJ44519.jpg",
+   "season": [
+    "spring",
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-301480393",
+   "kind": "outer",
+   "gender": "M",
+   "brand": "아더에러",
+   "name": "Brent Blazer Charcoal",
+   "price": 459000,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/301480393",
+   "color": "차콜",
+   "occ": [
+    "daily",
+    "date"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img0/93/301480393_LN75368.jpg",
+   "season": [
+    "spring",
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-304740104",
+   "kind": "outer",
+   "gender": "M",
+   "brand": "티아이포맨",
+   "name": "PLADS] 핸드메이드 자켓_M238CJK004M",
+   "price": 142296,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/304740104",
+   "color": "기타",
+   "occ": [
+    "daily",
+    "date"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img0/04/304740104_AC77393.jpg",
+   "season": [
+    "spring",
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-306005058",
+   "kind": "outer",
+   "gender": "M",
+   "brand": "베이스모먼트",
+   "name": "헤리티지 쓰리버튼 울 블레이저 헤링본 그레이",
+   "price": 90816,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/306005058",
+   "color": "그레이",
+   "occ": [
+    "daily",
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img0/58/306005058_AG81241.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-307682787",
+   "kind": "bottom",
+   "gender": "M",
+   "brand": "스미스아머",
+   "name": "라인 세미 와이드핏 밴딩 슬랙스_그레이",
+   "price": 83776,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/307682787",
+   "color": "그레이",
+   "occ": [
+    "daily",
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img0/87/307682787_QD94004.jpg",
+   "season": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-309058751",
+   "kind": "bottom",
+   "gender": "M",
+   "brand": "에스티코",
+   "name": "에센셜 약기모 슬랙스_차콜 (테이퍼드핏)_SPAVD02TSC",
+   "price": 35112,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/309058751",
+   "color": "차콜",
+   "occ": [
+    "daily",
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img0/51/309058751_GH78485.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-307361308",
+   "kind": "bottom",
+   "gender": "M",
+   "brand": "던스트 포 맨",
+   "name": "PLEATED WIDE SLACKS BLACK_M_UDPA5C301BK",
+   "price": 79464,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/307361308",
+   "color": "블랙",
+   "occ": [
+    "daily",
+    "date"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img0/08/307361308_GG38605.jpg",
+   "season": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-301661230",
+   "kind": "bottom",
+   "gender": "M",
+   "brand": "아더에러",
+   "name": "Toble Slacks Noir",
+   "price": 359000,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/301661230",
+   "color": "기타",
+   "occ": [
+    "daily",
+    "date"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img0/30/301661230_UQ78148.jpg",
+   "season": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-308893188",
+   "kind": "top",
+   "gender": "M",
+   "brand": "프로드셔츠",
+   "name": "[레귤러] D-300 옥스퍼드 셔츠 (블루)",
+   "price": 87859,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/308893188",
+   "color": "블루",
+   "occ": [
+    "daily",
+    "work",
+    "date"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img0/88/308893188_SA78025.jpg",
+   "season": [
+    "spring",
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-309057375",
+   "kind": "top",
+   "gender": "M",
+   "brand": "에스티코",
+   "name": "[자개단추] 텐셀 플루이드 셔츠_화이트 (레귤러핏)_JDSXZ01CSW",
+   "price": 45672,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/309057375",
+   "color": "화이트",
+   "occ": [
+    "daily",
+    "work",
+    "date"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img0/75/309057375_OG21100.jpg",
+   "season": [
+    "spring",
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-309057371",
+   "kind": "top",
+   "gender": "M",
+   "brand": "에스티코",
+   "name": "[툭] 모달 폴리 셔츠_블랙 (슬림핏)_SDSXZ04SSB",
+   "price": 26312,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/309057371",
+   "color": "블랙",
+   "occ": [
+    "daily",
+    "work",
+    "date"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img0/71/309057371_QF77895.jpg",
+   "season": [
+    "spring",
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-308943282",
+   "kind": "top",
+   "gender": "M",
+   "brand": "너버스",
+   "name": "SIGNATURE SHIRT _ blue stripe",
+   "price": 140800,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/308943282",
+   "color": "블루",
+   "occ": [
+    "daily",
+    "date"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img0/82/308943282_HM77757.jpg",
+   "season": [
+    "spring",
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-306363405",
+   "kind": "shoes",
+   "gender": "M",
+   "brand": "하루타",
+   "name": "남성용 페니로퍼 HS-6550_JAMAICA",
+   "price": 125928,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/306363405",
+   "color": "기타",
+   "occ": [
+    "daily",
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img0/05/306363405_GA78064.jpg",
+   "season": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-306363404",
+   "kind": "shoes",
+   "gender": "M",
+   "brand": "하루타",
+   "name": "남성용 페니로퍼 HS-6550_BLACK",
+   "price": 125928,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/306363404",
+   "color": "블랙",
+   "occ": [
+    "daily",
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img0/04/306363404_FJ76131.jpg",
+   "season": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-309066254",
+   "kind": "shoes",
+   "gender": "M",
+   "brand": "캠퍼",
+   "name": "[공식]캠퍼 26FW 남성 정장화 Dean K101045-001",
+   "price": 329200,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/309066254",
+   "color": "기타",
+   "occ": [
+    "daily",
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img0/54/309066254_KH14309.jpg",
    "season": [
     "spring",
     "summer",
