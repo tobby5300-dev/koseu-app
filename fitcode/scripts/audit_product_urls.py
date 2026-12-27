@@ -110,7 +110,18 @@ def main():
             code,method,final,elapsed=probe(url,a.timeout,retry_not_found=(field=="img"))
             HOST_LAST_REQUEST[host]=time.monotonic()
         return {"field":field,"url":url,"status":code,"classification":classify(code,method),"method":method,"final_url":final,"elapsed_seconds":round(elapsed,3),"reference_count":len(refs),"references":refs}
-    with concurrent.futures.ThreadPoolExecutor(max_workers=a.workers) as pool: rows=list(pool.map(one,items))
+    # Report incremental progress so long full-catalogue audits are visibly active
+    # in Actions logs instead of appearing stalled until every URL has finished.
+    rows_by_index={}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=a.workers) as pool:
+        futures={pool.submit(one,item):index for index,item in enumerate(items)}
+        completed=0
+        for future in concurrent.futures.as_completed(futures):
+            rows_by_index[futures[future]]=future.result()
+            completed+=1
+            if completed==1 or completed%25==0 or completed==len(items):
+                print(f"URL audit progress: {completed:,}/{len(items):,} completed",flush=True)
+    rows=[rows_by_index[index] for index in range(len(items))]
     a.output.mkdir(parents=True,exist_ok=True)
     counts=Counter(x["classification"] for x in rows)
     payload={"generated_at_utc":time.strftime("%Y-%m-%dT%H:%M:%SZ",time.gmtime()),"unique_urls_checked":len(rows),"unique_urls_in_catalogues":len(unique),"batch_offset":a.offset,"host_delay_seconds":a.host_delay,"scope":"HTTP reachability only; no price, inventory, terms, or visual-match verification","summary":dict(counts),"results":rows}
