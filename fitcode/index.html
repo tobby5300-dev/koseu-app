@@ -3392,6 +3392,15 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
     if (!product) return false;
     const id = String(product.id || '');
     const imageMatch = String(product.image_match_status || product.imageMatchStatus || '').toLowerCase();
+    const gender = String(product.gender || '').toUpperCase();
+    const productName = String(product.name || '') + ' ' + String(product.brand || '');
+    // Conservative metadata guard: block explicitly single-gender titles that
+    // contradict the catalogue tag, but retain listings explicitly marked for both.
+    const femaleTitle = /여성용|여자용|여성전용|여자전용|우먼즈|women(?:'s)?|woman(?:'s)?|ladies|girls?|키작녀|키큰녀|여아/i.test(productName);
+    const maleTitle = /남성용|남자용|남성전용|남자전용|맨즈|men(?:'s)?|man(?:'s)?|boys?|남아/i.test(productName);
+    const explicitTitleGenderConflict =
+      (gender === 'M' && femaleTitle && !maleTitle) ||
+      (gender === 'F' && maleTitle && !femaleTitle);
     // A mismatch selected in the local review workbench must take effect immediately
     // on this device, before an approved catalogue patch is prepared and merged.
     let locallyReviewedMismatch = false;
@@ -3401,9 +3410,9 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
     } catch (error) {
       // Storage may be unavailable (private browsing/quota); retain catalogue-level checks.
     }
-    return !PRODUCT_GENDER_IMAGE_EXCLUSIONS[id] && imageMatch !== 'mismatch' && !locallyReviewedMismatch;
+    return !PRODUCT_GENDER_IMAGE_EXCLUSIONS[id] && imageMatch !== 'mismatch' && !locallyReviewedMismatch && !explicitTitleGenderConflict;
   }
-  window.__mfProductGenderAllowed = function(id, imageMatchStatus) { return productGenderImageAllowed({id:id, image_match_status:imageMatchStatus}); };
+  window.__mfProductGenderAllowed = function(id, imageMatchStatus, gender, name) { return productGenderImageAllowed({id:id, image_match_status:imageMatchStatus, gender:gender, name:name}); };
   let REAL_PRODUCTS = [];
   let productsState = 'loading'; // 'loading' | 'ready' | 'error'
   let productsLoadPromise = null;
