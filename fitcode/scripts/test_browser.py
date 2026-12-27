@@ -59,8 +59,15 @@ def main() -> int:
                         assert page.locator("#opsImageReviewList article").count() > before_count, f"{label}: load-more did not reveal additional review candidates"
                         review_rows = page.locator("#opsImageReviewList article")
                     for row_index in range(review_rows.count()):
-                        row_text = review_rows.nth(row_index).inner_text()
+                        row = review_rows.nth(row_index)
+                        row_text = row.inner_text()
                         assert "남성" in row_text, f"{label}: non-male product leaked into default male review queue: {row_text}"
+                        assert "이미지 미확인" in row_text, f"{label}: review queue does not distinguish product gender tag from image verification"
+                        preview_image = row.locator("img")
+                        assert preview_image.count() == 1, f"{label}: review card image preview is missing"
+                        assert "112px" in (preview_image.get_attribute("style") or ""), f"{label}: review image preview was not enlarged"
+                        image_link = row.locator("a").first
+                        assert image_link.get_attribute("href") == preview_image.get_attribute("src"), f"{label}: full-size image link does not target the exact preview image"
 
                     if review_rows.count():
                         review_item = review_rows.nth(0).evaluate("""article => {
