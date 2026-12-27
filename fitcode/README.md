@@ -17,11 +17,13 @@
 | `config.js` | **설정 파일** — 기본값, 플랫폼별 제휴 ID·링크 슬롯, 검색 URL 템플릿, 제휴 안내 문구 |
 | `data/trends.json` | 시즌 트렌드 + **성별 × 나이 5세 구간 40개(0~4 … 95~99) × 키 5cm 구간 40개(100~104 … 195~199)** v2 데이터. 구간별 `mood·silhouette·outer·top·bottom·shoes·colors·keywords·avoid·basis·tip`, `platform_status`(실측 확인/차단·미제공), `sources`. 2026-12-26 무신사 연령별 실시간 랭킹·에이블리·29CM·지그재그 발표로 15~44세 구간 실측 반영, 나머지는 `큐레이션 보정` 표기. `sw.js` 캐시 v5 |
 | `data/celebrities.json` | ‘나와 비슷한 체형의 스타일 참고’ 공개 프로필 데이터 47명(남 23·여 24, 사진 0장, v1.0.0) — 매칭 규칙·면책 문구 포함 |
-| `data/products.json` | **실상품 354개 DB** (2026-12-27 round27에 `index.html` 내장 배열에서 손실 0건으로 분리; round26에서 306→354 확충분 포함). 필드: `id·kind·gender·brand·name·price·site·url·color·occ·img`(+선택 `priceNote·ageBest·rankNote`) · 파생 `season·seasonBasis`(상품명 키워드 기반 계절 추정). 앱은 `fetch('data/products.json?v='+DATA_VERSION)`로 불러오고, 실패 시 오류 안내 + ‘상품 다시 불러오기’ 버튼을 보여 준다 |
+| `data/products.json` | **실상품 458개 DB** (354개 분리본을 기반으로 추가 확충된 현재 검증 카탈로그; 실제 수는 JSON 메타의 `count` 기준). 필드: `id·kind·gender·brand·name·price·site·url·color·occ·img`(+선택 `priceNote·ageBest·rankNote`) · 파생 `season·seasonBasis`(상품명 키워드 기반 계절 추정). 앱은 `fetch('data/products.json?v='+DATA_VERSION)`로 불러오고, 실패 시 오류 안내 + ‘상품 다시 불러오기’ 버튼을 보여 준다 |
 | `data/coverage.json` · `docs/coverage-report.md` | **칸 커버리지 리포트** — 성별×계절×상황×나이대×카테고리×예산 구간 4,608칸의 상품 수, 빈칸(0개)·취약칸(1~2개), 우선순위 TOP 20, 1,440개 목표 도달 일정. `scripts/coverage_report.py`로 재생성 |
 | `data/product_queue.json` | **상품 후보 큐 스키마**(초기 빈 큐) — 매일 새벽 3시 조사 후보를 `pending`으로 쌓고 `thumbnail_matched·price_verified·url_live` 세 항목을 확인한 뒤에만 `verified`로 `products.json`에 반영 |
 | `scripts/validate_products.py` | `products.json` 자동 검증(필수 필드·중복 ID/URL·가격 형식/범위·허용값·https URL·썸네일 존재). 오류가 있으면 종료 코드 1 |
 | `scripts/coverage_report.py` | 칸 커버리지 집계 → `data/coverage.json`·`docs/coverage-report.md` 생성 |
+| `scripts/collect_naver_products.py` | 네이버 쇼핑 검색 API에서 커버리지 우선순위별 실제 상품 후보를 수집해 검토 큐에만 추가 |
+| `scripts/promote_verified_products.py` | 상품 페이지·가격·썸네일·URL·계절·상황을 직접 확인한 후보만 실제 상품 DB에 반영 |
 | `docs/celebrity-style-design.md` | 스타일 참고 섹션 매칭 규칙·표현 원칙·법적 안전 체크리스트 설계 문서 |
 | `manifest.json` | PWA 매니페스트 (홈 화면 설치용) |
 | `sw.js` | Service Worker (오프라인 캐시, 캐시 버전 `majorfit-2026-12-27-v9`) — `data/celebrities.json`·`assets/looks-age/` 포함. `index.html`·`data/trends.json`·`data/celebrities.json`·`data/products.json`·`config.js`는 항상 network-first(no-store)로 받아 옛 캐시가 남지 않습니다 |
