@@ -4263,7 +4263,7 @@ function decadeBonus(x, p) {
   }
   function renderMonthlyPurchasePlan(rows){
     const grouped={};
-    rows.forEach(function(row){if(row.owned||!row.total)return;const month=/^\\d{4}-\\d{2}$/.test(String(row.item.purchaseMonth||''))?row.item.purchaseMonth:(new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0'));grouped[month]=(grouped[month]||0)+row.total;});
+    rows.forEach(function(row){if(row.owned||!row.total)return;const month=/^\d{4}-\d{2}$/.test(String(row.item.purchaseMonth||''))?row.item.purchaseMonth:(new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0'));grouped[month]=(grouped[month]||0)+row.total;});
     const limit=getMonthlyPurchaseLimit(),months=Object.keys(grouped).sort();
     if(!months.length)return '<p class="muted" style="margin:8px 0 0">월별 구매 예정액은 구매 계획을 선택한 뒤 표시됩니다.</p>';
     return '<div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line-soft)"><strong>월별 지출 배분</strong>'+months.map(function(month){const parts=month.split('-'),amount=grouped[month],over=limit>0&&amount>limit;return '<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line-soft)"><span>'+parts[0]+'년 '+Number(parts[1])+'월'+(over?' · 월 한도 초과':'')+'</span><strong>'+won(amount)+'</strong></div>';}).join('')+'<label style="display:block;margin-top:8px;font-size:12px">월 구매 한도 (원)<input type="number" min="0" max="20000000" step="10000" data-monthly-purchase-limit value="'+(limit||'')+'" placeholder="선택 입력 · 예: 150000" style="display:block;width:100%;margin-top:4px;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text)"></label><small class="muted">한도는 사용자가 설정한 참고 기준입니다. 초과 여부만 표시하며 자동 결제·구매 제한은 하지 않습니다.</small></div>';
@@ -4356,7 +4356,7 @@ function decadeBonus(x, p) {
     });});
     box.querySelectorAll('[data-purchase-month]').forEach(function(input){input.addEventListener('change',function(){
       const all=getPriceWatch(),item=all[input.dataset.purchaseMonth];if(!item)return;
-      item.purchaseMonth=/^\\d{4}-\\d{2}$/.test(input.value)?input.value:'';savePriceWatch(all);renderPriceWatch();
+      item.purchaseMonth=/^\d{4}-\d{2}$/.test(input.value)?input.value:'';savePriceWatch(all);renderPriceWatch();
     });});
     box.querySelectorAll('[data-monthly-purchase-limit]').forEach(function(input){input.addEventListener('change',function(){
       const raw=String(input.value).trim(),value=raw===''?0:Number(raw);
