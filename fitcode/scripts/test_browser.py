@@ -169,6 +169,10 @@ def main() -> int:
                     assert page.locator("#resultView").is_visible(), f"{label}: recommendation result did not open"
                     page.wait_for_selector("#outfitGrid .look-card", timeout=90000)
                     assert page.locator("#outfitGrid .look-card").count() >= 1, f"{label}: no outfit cards rendered"
+                    evidence_rows = page.locator("#outfitGrid .prod-checked")
+                    assert evidence_rows.count() >= 1, f"{label}: recommendation cards must show individual verification evidence"
+                    evidence_texts = [evidence_rows.nth(i).inner_text() for i in range(evidence_rows.count())]
+                    assert any("이미지 일치 확인 전" in value for value in evidence_texts), f"{label}: unverified image status is not clearly disclosed on recommendation cards: {evidence_texts}"
                     assert not page.locator("#portalView").is_visible(), f"{label}: portal remained visible after result"
 
                     page.locator("#wardrobe summary").click()
