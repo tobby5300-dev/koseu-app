@@ -53,3 +53,9 @@ GitHub Actions workflow: `.github/workflows/majorfit-quality.yml`
 - Chromium 모바일·데스크톱: 필수값 오류 표시, 다음/이전/건너뛰기, 입력값 유지, 코디 카드 렌더링, 옷장 보유 체크 및 결과 예외 0건 통과.
 - PWA 오프라인: Service Worker가 활성화된 뒤 세 카탈로그를 한 번 불러오고 네트워크를 끊은 상태로 새로고침해도 12,558개 상품 카탈로그가 다시 로드됨.
 - 이 검사는 Chromium 에뮬레이션이며 실제 iPhone Safari/Android Chrome 기기 시험을 대신하지 않는다.
+
+
+## round59 — 순환 URL 도달성 감사
+- 하루 500개 고유 상품/외부 이미지 URL을 순환 점검하는 예약 workflow를 추가했다. 약 1초/호스트 요청 간격으로 속도 제한을 준수하며 결과를 JSON/CSV 아티팩트로 남긴다.
+- 전체 수동 점검은 workflow_dispatch에서 limit=0으로 실행할 수 있다. 기본 일일 실행은 500개 표본이며 전체 카탈로그 검증과 다르다.
+- HTTP 도달성은 가격·재고·판매조건·이미지의 상품 일치 여부를 증명하지 않는다. 403/429는 차단 또는 속도제한으로 분류한다.
