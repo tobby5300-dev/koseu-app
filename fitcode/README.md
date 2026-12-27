@@ -4,7 +4,7 @@
 
 - 공개 주소: **https://tobby5300-dev.github.io/koseu-app/fitcode/** (경로 유지)
 - GitHub: `tobby5300-dev/koseu-app` → `fitcode/` 폴더
-- 브랜드: **메이저핏 (MAJORFIT)** — 헤더·첫 화면 로고 `assets/logo-majorfit.png`, PWA 아이콘·파비콘·OG 이미지는 MF 모노그램 크롭본
+- 브랜드: **메이저핏 (MAJORFIT)** — 헤더·첫 화면 로고 `assets/logo-majorfit.png`, 첫 화면 히어로 일러스트 `assets/ai-stylist-hero.svg`, PWA 아이콘·파비콘·OG 이미지는 MF 모노그램 크롭본
 
 > ⚠️ **수익화 상태**: `config.js`의 제휴 ID·링크가 모두 비어 있어 **아직 제휴 수익화·GA4 통계는 연결되지 않았습니다.** 모든 구매 버튼은 수수료가 없는 **‘일반 검색 링크’**이며, 화면에도 그렇게 표시됩니다.
 
@@ -15,7 +15,7 @@
 | `index.html` | 앱 본체 (HTML + CSS + JS) — 첫 화면 포털 + 결과 화면 |
 | `privacy.html` | 개인정보 안내 (기기 안에서만 저장·처리, ‘저장값 삭제’ 버튼) |
 | `config.js` | **설정 파일** — 기본값, 플랫폼별 제휴 ID·링크 슬롯, 검색 URL 템플릿, 제휴 안내 문구 |
-| `data/trends.json` | 시즌 트렌드 + **성별 × 나이 5세 구간 40개(0~4 … 95~99) × 키 5cm 구간 40개(100~104 … 195~199)** v2 데이터. 구간별 `mood·silhouette·outer·top·bottom·shoes·colors·keywords·avoid·basis·tip`, `platform_status`(실측 확인/차단·미제공), `sources`. 2026-12-26 무신사 연령별 실시간 랭킹·에이블리·29CM·지그재그 발표로 15~44세 구간 실측 반영, 나머지는 `큐레이션 보정` 표기. `sw.js` 캐시 v5 |
+| `data/trends.json` | 시즌 트렌드 + **성별 × 나이 5세 구간 40개(0~4 … 95~99) × 키 5cm 구간 40개(100~104 … 195~199)** v2 데이터. 구간별 `mood·silhouette·outer·top·bottom·shoes·colors·keywords·avoid·basis·tip`, `platform_status`(실측 확인/차단·미제공), `sources`. 2026-12-26 무신사 연령별 실시간 랭킹·에이블리·29CM·지그재그 발표로 15~44세 구간 실측 반영, 나머지는 `큐레이션 보정` 표기. `sw.js` 캐시 v11 |
 | `data/celebrities.json` | ‘나와 비슷한 체형의 스타일 참고’ 공개 프로필 데이터 47명(남 23·여 24, 사진 0장, v1.0.0) — 매칭 규칙·면책 문구 포함 |
 | `data/products.json` | **실상품 458개 DB** (354개 분리본을 기반으로 추가 확충된 현재 검증 카탈로그; 실제 수는 JSON 메타의 `count` 기준). 필드: `id·kind·gender·brand·name·price·site·url·color·occ·img`(+선택 `priceNote·ageBest·rankNote`) · 파생 `season·seasonBasis`(상품명 키워드 기반 계절 추정). 앱은 `fetch('data/products.json?v='+DATA_VERSION)`로 불러오고, 실패 시 오류 안내 + ‘상품 다시 불러오기’ 버튼을 보여 준다 |
 | `data/coverage.json` · `docs/coverage-report.md` | **칸 커버리지 리포트** — 성별×계절×상황×나이대×카테고리×예산 구간 4,608칸의 상품 수, 빈칸(0개)·취약칸(1~2개), 우선순위 TOP 20, 1,440개 목표 도달 일정. `scripts/coverage_report.py`로 재생성 |
@@ -26,7 +26,7 @@
 | `scripts/promote_verified_products.py` | 상품 페이지·가격·썸네일·URL·계절·상황을 직접 확인한 후보만 실제 상품 DB에 반영 |
 | `docs/celebrity-style-design.md` | 스타일 참고 섹션 매칭 규칙·표현 원칙·법적 안전 체크리스트 설계 문서 |
 | `manifest.json` | PWA 매니페스트 (홈 화면 설치용) |
-| `sw.js` | Service Worker (오프라인 캐시, 캐시 버전 `majorfit-2026-12-27-v9`) — `data/celebrities.json`·`assets/looks-age/` 포함. `index.html`·`data/trends.json`·`data/celebrities.json`·`data/products.json`·`config.js`는 항상 network-first(no-store)로 받아 옛 캐시가 남지 않습니다 |
+| `sw.js` | Service Worker (오프라인 캐시, 캐시 버전 `majorfit-2026-12-27-v11`) — `data/celebrities.json`·`assets/looks-age/` 포함. `index.html`·`data/trends.json`·`data/celebrities.json`·`data/products.json`·`config.js`는 항상 network-first(no-store)로 받아 옛 캐시가 남지 않습니다 |
 | `icon-192.png` `icon-512.png` `icon-maskable-512.png` | PWA 앱 아이콘 |
 | `apple-touch-icon.png` `favicon.svg` `favicon.png` `favicon-32.png` | iOS 홈 화면 아이콘·파비콘 |
 | `og-image.png` | SNS 공유 이미지 (1200×630) |
