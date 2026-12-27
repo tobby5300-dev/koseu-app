@@ -66,7 +66,8 @@ def main() -> int:
                         preview_image = row.locator("img")
                         assert preview_image.count() == 1, f"{label}: review card image preview is missing"
                         assert "112px" in (preview_image.get_attribute("style") or ""), f"{label}: review image preview was not enlarged"
-                        image_link = row.locator("a").first
+                        image_link = row.locator("a[data-ops-image-preview]")
+                        assert image_link.count() == 1, f"{label}: explicit full-size image preview link is missing"
                         assert image_link.get_attribute("href") == preview_image.get_attribute("src"), f"{label}: full-size image link does not target the exact preview image"
 
                     if review_rows.count():
