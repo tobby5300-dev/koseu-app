@@ -1540,8 +1540,8 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
   const DEFAULTS = Object.assign({ gender: 'M', age: '', height: '', weight: '', season: 'auto', taste: 'minimal', budgetTier: 'auto' }, CFG.defaults || {});
   const STORE_PROFILE = 'fitcode_profile_v2';
   /* GEMINI_REVIEW_V29: 데이터 파일 캐시 무력화용 버전 쿼리. 데이터 갱신 배포 때 이 값만 올린다. */
-  const DATA_VERSION = '2026-12-27-round77-cache-refresh';
-  const APP_VERSION = '2026-12-27 · round77';
+  const DATA_VERSION = '2026-12-28-daily';
+  const APP_VERSION = '2026-12-28 · daily';
   const STORE_WARDROBE = 'fitcode_wardrobe_v1';
 
   const SEASONS = ['spring', 'summer', 'fall', 'winter'];
@@ -4066,6 +4066,11 @@ function decadeBonus(x, p) {
     // 구글 트렌드 관련 보도 신호(공식 API 수치 아님, 플랫폼·매체 교차 확인): 벨벳 레이스 스커트 검색 급증, 레드 상의 증가, 오베르진(짙은 가지색), 예티 코어(퍼), 마이크로도징 시퀸.
     if (/레드|빨강/.test(n)) sc += 35;
     if (/오베르진|가지색/.test(n)) sc += 45;
+    // 2026-12-28 새벽 교차 확인: 롱패딩 검색 2.4배·판매 +39%, 장갑 +27%·머플러 +16%(세계일보 12/26, 무신사 12/18~20),
+    // 에이블리 초경량패딩·라이트패딩 거래 급증, 아웃도어 다운 강세. 내일 서울 최저 -7도 예보(cold)와 함께 한파 가중 유지.
+    if (/초경량|라이트\s*패딩/.test(n)) sc += 45;
+    if (/헤비|다운\s*(자켓|재킷|코트|점퍼)/.test(n)) sc += 35;
+    if (/머플러|목도리|장갑/.test(n)) sc += 30;
     if (/패딩/.test(n)) sc += 20;
     return sc;
   }
