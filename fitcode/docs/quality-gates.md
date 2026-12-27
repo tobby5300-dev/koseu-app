@@ -10,7 +10,7 @@ GitHub Actions workflow: `.github/workflows/majorfit-quality.yml`
 2. 앱 회귀 검사: HTML ID 중복, 2단계 온보딩 입력 위치, 필수 기능 연결, 앱 자산 존재 여부를 확인한다.
 3. 인라인 JavaScript 문법 검사: Node.js `--check`로 HTML 내 실행 스크립트를 검사한다.
 4. Playwright Chromium 브라우저 검사: 모바일(390px)·데스크톱(1440px)에서 필수값 검증, 2단계 이동, 이전 단계 입력 유지, 건너뛰기, 옷장 보유 체크, 코디 카드 렌더링 및 브라우저 예외를 확인한다.
-5. PWA 오프라인 회귀: Service Worker 활성화 후 세 카탈로그를 캐시하고 오프라인 새로고침에서도 12,558개 항목이 로드되는지 확인한다.
+5. PWA 오프라인 회귀: Service Worker 활성화 후 세 카탈로그를 캐시하고 오프라인 새로고침에서도 12,640개 항목이 로드되는지 확인한다.
 
 ## 배포 전 수동 승인
 - iOS Safari, Android Chrome, 데스크톱 Chrome/Firefox에서 온보딩·뒤로가기·건너뛰기·추천 결과·사진 선택·저장값 삭제를 확인한다.
