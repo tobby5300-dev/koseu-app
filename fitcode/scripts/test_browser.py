@@ -47,6 +47,8 @@ def main() -> int:
                         "() => window.__mfProductsState && window.__mfProductsState().state === 'ready'",
                         timeout=90000,
                     )
+                    assert page.evaluate("window.__mfProductGenderAllowed('zigzag-173855135')") is False, f"{label}: female-model image mismatch was not excluded"
+                    assert page.evaluate("window.__mfProductGenderAllowed('musinsa-7059357')") is True, f"{label}: valid product was incorrectly excluded"
                     state = page.evaluate("window.__mfProductsState()")
                     assert state.get("count", 0) >= 1000, f"{label}: catalogue failed to load: {state}"
                     assert page.locator("#portalView").is_visible(), f"{label}: first onboarding step is not visible"
@@ -160,8 +162,6 @@ def main() -> int:
                 page.route("**/*", block_external)
                 page.goto(f"http://127.0.0.1:{server.server_port}/index.html", wait_until="domcontentloaded", timeout=30000)
                 page.wait_for_function("() => window.__mfProductsState && window.__mfProductsState().state === 'ready'", timeout=90000)
-                    assert page.evaluate("window.__mfProductGenderAllowed('zigzag-173855135')") is False, f"{label}: female-model image mismatch was not excluded"
-                    assert page.evaluate("window.__mfProductGenderAllowed('musinsa-7059357')") is True, f"{label}: valid product was incorrectly excluded"
                 page.wait_for_function("() => navigator.serviceWorker && navigator.serviceWorker.ready.then(r => !!r.active)", timeout=90000)
                 page.reload(wait_until="domcontentloaded")
                 page.wait_for_function("() => !!navigator.serviceWorker.controller", timeout=90000)
