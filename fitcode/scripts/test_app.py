@@ -464,6 +464,34 @@ def main() -> int:
         except ApprovalError as error:
             assert "not pending" in str(error)
 
+    # Exercise the live gender guard with representative metadata and review states.
+    gender_guard_start = source.index("const PRODUCT_GENDER_IMAGE_EXCLUSIONS")
+    gender_guard_end = source.index("\\n  window.__mfProductGenderAllowed", gender_guard_start)
+    gender_guard = source[gender_guard_start:gender_guard_end]
+    gender_cases = [
+        {"product": {"id": "m-female-title", "gender": "M", "name": "여성용 니트"}, "expected": False},
+        {"product": {"id": "f-male-title", "gender": "F", "name": "남성용 셔츠"}, "expected": False},
+        {"product": {"id": "m-unisex", "gender": "M", "name": "남녀공용 맨투맨"}, "expected": True},
+        {"product": {"id": "m-valid", "gender": "M", "name": "남성용 셔츠"}, "expected": True},
+        {"product": {"id": "f-valid", "gender": "F", "name": "여성용 니트"}, "expected": True},
+        {"product": {"id": "image-mismatch", "gender": "M", "name": "남성용 셔츠", "image_match_status": "mismatch"}, "expected": False},
+        {"product": {"id": "zigzag-173855135", "gender": "M", "name": "남성용 셔츠"}, "expected": False},
+    ]
+    gender_harness = """
+let reviewValue = "{}";
+const window = { localStorage: { getItem: () => reviewValue } };
+""" + gender_guard + """
+const cases = JSON.parse(process.argv[1]);
+for (const item of cases) {
+  reviewValue = JSON.stringify(item.review || {});
+  const actual = productGenderImageAllowed(item.product);
+  if (actual !== item.expected) {
+    throw new Error("gender guard mismatch for " + item.product.id + ": expected " + item.expected + ", got " + actual);
+  }
+}
+"""
+    gender_cases.append({"product": {"id": "locally-reviewed", "gender": "M", "name": "남성용 셔츠"}, "review": {"locally-reviewed": "mismatch"}, "expected": False})
+
     node = subprocess.run(["node", "--version"], capture_output=True, text=True)
     if node.returncode == 0:
         checked = 0
@@ -476,7 +504,12 @@ def main() -> int:
                 result = subprocess.run(["node", "--check", handle.name], capture_output=True, text=True)
             assert result.returncode == 0, result.stderr
             checked += 1
-        print(f"PASS: HTML ids, two-step onboarding, feature guards, assets and {checked} inline JS block(s)")
+        with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as handle:
+            handle.write(gender_harness)
+            handle.flush()
+            result = subprocess.run(["node", handle.name, json.dumps(gender_cases, ensure_ascii=False)], capture_output=True, text=True)
+        assert result.returncode == 0, result.stderr
+        print(f"PASS: HTML ids, two-step onboarding, feature guards, assets, {checked} inline JS block(s), and {len(gender_cases)} gender-guard cases")
     else:
         print("PASS: HTML ids, two-step onboarding, feature guards and assets (Node.js unavailable; JS syntax check skipped)")
     return 0
