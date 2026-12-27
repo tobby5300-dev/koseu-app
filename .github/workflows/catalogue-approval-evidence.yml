@@ -14,7 +14,7 @@ jobs:
     name: Require approval evidence for catalogue changes
     runs-on: ubuntu-latest
     steps:
-      - name: Validate catalogue PR evidence
+      - name: Validate catalogue PR evidence and independent GitHub approval
         uses: actions/github-script@v7
         with:
           script: |
@@ -23,9 +23,10 @@ jobs:
               core.info("Manual run: no pull request context; nothing to validate.");
               return;
             }
+            const { owner, repo } = context.repo;
             const files = await github.paginate(
               github.rest.pulls.listFiles,
-              { owner: context.repo.owner, repo: context.repo.repo, pull_number: pr.number, per_page: 100 }
+              { owner, repo, pull_number: pr.number, per_page: 100 }
             );
             const catalogueFiles = files.filter(file =>
               /^fitcode\/data\/products(?:-ably|-temuali)?\.json$/.test(file.filename)
@@ -34,22 +35,64 @@ jobs:
               core.info("No product catalogue files changed; approval evidence gate is not applicable.");
               return;
             }
+
             const body = pr.body || "";
             const required = [
               "승인 패키지 파일과 SHA-256을 첨부했다.",
               "패치 매니페스트 파일과 SHA-256을 첨부했다.",
               "승인 로그의 `--verify-only` 검증 결과를 첨부했다.",
+              "승인 기록의 검토자·사유·시간대가 확인되었다.",
+              "검토자 신원 및 저장소 권한은 GitHub 리뷰 기록으로 별도 확인했다.",
               "변경 대상 상품 ID와 변경 전/후 상태를 확인했다.",
               "카탈로그별 diff 및 백업을 검토했다.",
+              "원본 해시와 패치 매니페스트의 source SHA-256이 일치한다.",
               "롤백 절차와 복구 파일을 확인했다.",
-              "별도 리뷰어 승인 완료"
+              "변경이 이미지 검토 상태 외 다른 상품 필드를 수정하지 않는지 확인했다.",
+              "MAJORFIT 품질 게이트 통과",
+              "브라우저 회귀 검사 통과",
+              "변경 후 카탈로그 검사 통과",
+              "병합 전 배포 대상 및 영향 범위 확인",
+              "이 PR 이전에는 원본 카탈로그가 변경되지 않았다.",
+              "승인 로그는 신원 인증 또는 변조 방지 서명으로 오인되지 않도록 설명했다.",
+              "승인되지 않은 상품 변경은 포함하지 않았다."
             ];
-            const missing = required.filter(item => {
-              const escaped = item.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-              return !new RegExp("- \\[xX\\] " + escaped).test(body);
-            });
+            const lines = body.split(/\r?\n/).map(line => line.trim());
+            const missing = required.filter(item =>
+              !lines.includes("- [x] " + item) && !lines.includes("- [X] " + item)
+            );
             if (missing.length) {
-              core.setFailed("Catalogue changes require checked approval evidence: " + missing.join(" / "));
-            } else {
-              core.info("Required catalogue approval evidence checkboxes are checked.");
+              core.setFailed("Catalogue PR checklist is incomplete: " + missing.join(" / "));
+              return;
             }
+
+            const reviews = await github.paginate(
+              github.rest.pulls.listReviews,
+              { owner, repo, pull_number: pr.number, per_page: 100 }
+            );
+            const latestByReviewer = new Map();
+            for (const review of reviews) {
+              if (review.user?.login && review.user.login !== pr.user.login) {
+                latestByReviewer.set(review.user.login, review);
+              }
+            }
+            const approved = [...latestByReviewer.values()].filter(review => review.state === "APPROVED");
+            let qualified = [];
+            for (const review of approved) {
+              try {
+                const result = await github.rest.repos.getCollaboratorPermissionLevel({
+                  owner, repo, username: review.user.login
+                });
+                const permission = result.data.permission;
+                if (["write", "maintain", "admin"].includes(permission)) {
+                  qualified.push({ login: review.user.login, permission });
+                }
+              } catch (error) {
+                core.warning("Could not verify repository permission for " + review.user.login + ": " + error.message);
+              }
+            }
+            if (qualified.length === 0) {
+              core.setFailed("A real APPROVED GitHub review from a non-author with write/maintain/admin permission is required. A checked PR-body box is not approval.");
+              return;
+            }
+            core.info("Catalogue evidence checklist passed; independent GitHub approval verified: " +
+              qualified.map(item => item.login + " (" + item.permission + ")").join(", "));
