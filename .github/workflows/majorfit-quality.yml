@@ -14,6 +14,7 @@ on:
     paths:
       - "fitcode/**"
       - ".github/workflows/majorfit-quality.yml"
+      - ".github/workflows/majorfit-url-audit.yml"
   workflow_dispatch:
 
 permissions:
