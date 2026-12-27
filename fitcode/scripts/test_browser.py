@@ -12,6 +12,28 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def gender_test_favourites() -> tuple[dict[str, str], dict[str, str]]:
+    """Pick stable, gender-tagged catalogue records for the favourite-bar regression."""
+    import re
+
+    products = []
+    for filename in ("products.json", "products-ably.json", "products-temuali.json"):
+        with (ROOT / "data" / filename).open(encoding="utf-8") as handle:
+            payload = json.load(handle)
+        products.extend(payload.get("products", []))
+
+    female_markers = re.compile(r"여성|여자|woman|women|womens|female", re.IGNORECASE)
+    male_markers = re.compile(r"남성|남자|man|men|mens|male", re.IGNORECASE)
+    male = next((p for p in products if p.get("id") == "musinsa-7059357" and p.get("gender") == "M"), None)
+    female = next((p for p in products if p.get("gender") == "F" and p.get("url", "").startswith("https://")
+                   and not female_markers.search(str(p.get("name", "")))
+                   and not male_markers.search(str(p.get("name", "")))
+                   and not p.get("image_match_status") == "mismatch"), None)
+    if not male or not female:
+        raise AssertionError("Could not find stable male/female catalogue products for favourite regression")
+    return male, female
+
+
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT), **kwargs)
@@ -39,6 +61,9 @@ def main() -> int:
             try:
                 for label, width, height in (("mobile", 390, 844), ("desktop", 1440, 1000)):
                     context = browser.new_context(viewport={"width": width, "height": height}, service_workers="block")
+                    male_fav, female_fav = gender_test_favourites()
+                    seeded_favourites = json.dumps([male_fav["url"], female_fav["url"]], ensure_ascii=False)
+                    context.add_init_script("localStorage.setItem('fitcode_profile_v2', JSON.stringify({gender:'M'})); localStorage.setItem('fitcode_favs_v1', " + json.dumps(seeded_favourites) + ");")
                     page = context.new_page()
                     page.on("pageerror", lambda error: errors.append(str(error)))
                     page.route("**/*", block_external)
@@ -197,6 +222,15 @@ def main() -> int:
                     evidence_texts = [evidence_rows.nth(i).inner_text() for i in range(evidence_rows.count())]
                     assert any("상품 사진 미검증" in value for value in evidence_texts), f"{label}: unverified image status is not clearly disclosed on product cards: {evidence_texts}"
                     assert not page.locator("#portalView").is_visible(), f"{label}: portal remained visible after result"
+
+                    # A male profile may show male favourites only, even when local storage contains both genders.
+                    fav_bar = page.locator("#favBar")
+                    fav_buttons = fav_bar.locator("[data-fav-open]")
+                    assert fav_buttons.count() == 1, f"{label}: opposite-gender favourite leaked into male profile: {fav_bar.inner_text()}"
+                    assert fav_buttons.first.get_attribute("data-fav-open") == male_fav["url"], f"{label}: male favourite was not retained or favourite URL changed"
+                    assert female_fav["name"] not in fav_bar.inner_text(), f"{label}: female favourite title leaked into male profile"
+                    fav_buttons.first.click()
+                    assert page.locator("#buyOverlay").is_visible(), f"{label}: clicking the allowed male favourite did not open its product detail"
 
                     page.locator("#wardrobe summary").click()
                     owned_top = page.locator("#wardrobeBody input[data-wid='top']")
