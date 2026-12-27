@@ -88,7 +88,7 @@ def main() -> int:
     assert "products-ably" in sw_source and "products-temuali" in sw_source
     assert "상품별 가격·재고 실시간 검증 아님" in source
     assert "function productEvidenceText" in source and "개별 확인 기록 없음" in source
-    assert "image_match_status" in source and "상품별 검증 현황" in source
+    assert "image_match_status" in source and "개별 검증 현황" in source
     assert "실제 확인된 상품만 추천합니다" not in source
     assets_match = re.search(r"const ASSETS = \[(.*?)\];", sw_source, re.S)
     assert assets_match, "service worker ASSETS list missing"
