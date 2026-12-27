@@ -1126,7 +1126,7 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
 
 </style>
 <!-- MAJORFIT ROUND52 DESIGN LOCK: preserve the external editorial theme during product-data syncs. See /MUSE_HANDOFF.md. -->
-<link rel="stylesheet" href="assets/majorfit-editorial.css?v=round54">
+<link rel="stylesheet" href="assets/majorfit-editorial.css?v=round55">
 <!-- Hero image is lazy-loaded on step 2 to keep the first screen fast. -->
 </head>
 <body>
@@ -1507,8 +1507,8 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
   const DEFAULTS = Object.assign({ gender: 'M', age: '', height: '', weight: '', season: 'auto', taste: 'minimal', budgetTier: 'auto' }, CFG.defaults || {});
   const STORE_PROFILE = 'fitcode_profile_v2';
   /* GEMINI_REVIEW_V29: 데이터 파일 캐시 무력화용 버전 쿼리. 데이터 갱신 배포 때 이 값만 올린다. */
-  const DATA_VERSION = '2026-12-27-round54-two-step-intake';
-  const APP_VERSION = '2026-12-27 · round54';
+  const DATA_VERSION = '2026-12-27-round55-fit-evidence';
+  const APP_VERSION = '2026-12-27 · round55';
   const STORE_WARDROBE = 'fitcode_wardrobe_v1';
 
   const SEASONS = ['spring', 'summer', 'fall', 'winter'];
@@ -2603,7 +2603,7 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
     }).join('');
     return '<div class="br-head"><strong>내 체형 비율</strong><span>' + H + 'cm · ' + Wt + 'kg · BMI ' + bmi.toFixed(1) + ' · ' + escHtml(d.bodyType) + '</span></div>' +
       '<div class="br-body">' + svg + '<ul class="br-bars">' + bars + '</ul></div>' +
-      '<p class="br-note">세로는 키, 가로는 BMI(몸무게)로 실루엣을 그렸고 막대는 추천 상의·하의 단면 실측입니다. 키·몸무게를 바꾸면 실루엣과 막대가 바로 달라져요.</p>';
+      '<p class="br-note">세로는 키, 가로는 BMI(몸무게)로 그린 참고 실루엣입니다. 막대의 어깨·가슴·허리·허벅지 수치는 키·몸무게와 일반적인 사이즈 기준으로 계산한 추정값이며, 본인 실측이나 상품 실측이 아닙니다. 사이즈 정확도·착용 결과를 보장하지 않으므로 아래 ‘내 실측으로 상품 핏 비교’와 상품별 상세 사이즈표를 함께 확인해 주세요.</p>';
   }
 
   /* ───────────────────────── 실제 스펙 착장 보기 (페이지 1회) ───────────────────────── */
@@ -4113,12 +4113,14 @@ function decadeBonus(x, p) {
     trackLocalEvent('product_detail_open',{productId:x.id,kind:kind,site:x.site,price:x.price});
     const sizeLabel = overrideSize || pick.sizeLabel;
     const fitHint = sizeFitHint(x.brand,kind);
+    const fitEvidenceText = sizeFitEvidenceText(x.brand,kind);
     const overlay = document.getElementById('buyOverlay');
     const sheet = document.getElementById('buySheet');
     sheet.innerHTML =
       '<img src="'+escHtml(x.img)+'" alt="'+escHtml(x.brand+' '+x.name)+'" decoding="async" referrerpolicy="no-referrer">' +
       '<p class="buy-q">'+'이 상품은 '+escHtml(x.site)+'에서 만나보실 수 있습니다. 연결해 드릴까요?</p>' +
-      '<p class="buy-meta"><span class="'+srcClass(x.site)+'">'+escHtml(x.site)+'</span> '+escHtml(x.brand)+'<br>'+escHtml(x.name)+'<br><strong>'+won(x.price)+'</strong> ('+fmtDateSafe(REAL_CHECKED)+' 카탈로그 기준 가격 · 변동 가능) · 배송비 '+(x.shippingFee!==undefined&&x.shippingFee!==null?won(x.shippingFee):'미확인')+' · 색상 '+escHtml(x.color)+'<br>공식 연동이 아닌 수동 확인 큐레이션 정보입니다.</p>' +      (fitHint?'<p class="buy-meta" style="font-size:12px;color:#8a744c">내 '+escHtml(x.brand)+' '+escHtml(ITEM_KO[kind]||'상품')+' 핏 기록: '+escHtml(fitHint)+'</p>':'') +
+      '<p class="buy-meta"><span class="'+srcClass(x.site)+'">'+escHtml(x.site)+'</span> '+escHtml(x.brand)+'<br>'+escHtml(x.name)+'<br><strong>'+won(x.price)+'</strong> ('+fmtDateSafe(REAL_CHECKED)+' 카탈로그 기준 가격 · 변동 가능) · 배송비 '+(x.shippingFee!==undefined&&x.shippingFee!==null?won(x.shippingFee):'미확인')+' · 색상 '+escHtml(x.color)+'<br>공식 연동이 아닌 수동 확인 큐레이션 정보입니다.</p>' +      '<p class="buy-fit-evidence">'+escHtml(fitEvidenceText)+'</p>' +
+      (fitHint?'<p class="buy-meta">핏 참고: '+escHtml(fitHint)+'</p>':'') +
       '<div class="buy-size">참고 사이즈입니다. 신체 치수만으로 착용감·사이즈가 확정되지 않습니다<br><b>'+escHtml(sizeLabel)+'</b><br>결제창에 정보를 대신 입력해 드리지는 못합니다. 사이트에서 위 사이즈를 선택해 주세요.</div>' +
       '<button type="button" class="buy-copy" id="buyCopy">사이즈와 상품 정보 복사해 두기</button>' +
       '<div class="buy-actions"><button type="button" class="buy-cancel" id="buyCancel">취소</button>' +
@@ -4165,16 +4167,26 @@ function decadeBonus(x, p) {
   }
   function getSizeFitLogs(){try{const v=JSON.parse(localStorage.getItem(STORE_SIZE_FIT)||'[]');return Array.isArray(v)?v.slice(-160):[];}catch(e){return [];}}
   function saveSizeFitLogs(v){try{localStorage.setItem(STORE_SIZE_FIT,JSON.stringify(v.slice(-160)));}catch(e){}}
-  function sizeFitSummary(brand,kind){
+  function sizeFitEvidence(brand,kind){
     const rows=getSizeFitLogs().filter(function(x){return x.brand===brand&&x.kind===kind&&x.profileKey===currentFitProfileKey();});
-    if(rows.length<2)return null;
     const tally={small:0,good:0,large:0};rows.forEach(function(x){if(tally[x.fit]!==undefined)tally[x.fit]++;});
-    const best=Object.keys(tally).sort(function(a,b){return tally[b]-tally[a];})[0],count=tally[best];
-    if(count<2||count/rows.length<0.67)return null;
-    const advice=best==='small'?'내 기록에서는 이 브랜드의 '+ITEM_KO[kind]+'가 작게 느껴졌어요. 한 치수 큰 옵션도 실측과 함께 비교해 보세요.':best==='large'?'내 기록에서는 이 브랜드의 '+ITEM_KO[kind]+'가 크게 느껴졌어요. 한 치수 작은 옵션도 실측과 함께 비교해 보세요.':'내 기록에서는 이 브랜드의 '+ITEM_KO[kind]+'가 대체로 잘 맞았어요.';
-    return {fit:best,count:count,advice:advice};
+    const best=Object.keys(tally).sort(function(a,b){return tally[b]-tally[a];})[0],count=rows.length?tally[best]:0;
+    return {total:rows.length,tally:tally,fit:best,count:count,ratio:rows.length?count/rows.length:0,stable:rows.length>=2&&count>=2&&count/rows.length>=0.67};
   }
-  function sizeFitHint(brand,kind){const x=sizeFitSummary(brand,kind);return x?x.advice+' ('+x.count+'회 기록)':'';}
+  function sizeFitSummary(brand,kind){
+    const evidence=sizeFitEvidence(brand,kind);
+    if(!evidence.stable)return null;
+    const best=evidence.fit;
+    const advice=best==='small'?'내 기록에서는 이 브랜드의 '+ITEM_KO[kind]+'가 작게 느껴졌어요. 한 치수 큰 옵션도 실측과 함께 비교해 보세요.':best==='large'?'내 기록에서는 이 브랜드의 '+ITEM_KO[kind]+'가 크게 느껴졌어요. 한 치수 작은 옵션도 실측과 함께 비교해 보세요.':'내 기록에서는 이 브랜드의 '+ITEM_KO[kind]+'가 대체로 잘 맞았어요.';
+    return {fit:best,count:evidence.count,total:evidence.total,ratio:evidence.ratio,advice:advice};
+  }
+  function sizeFitEvidenceText(brand,kind){
+    const e=sizeFitEvidence(brand,kind),label={small:'작음',good:'잘 맞음',large:'큼'};
+    if(!e.total)return '개인별 착용 기록 없음 · 현재 사이즈는 키·몸무게 기반 참고값입니다. 상품 실측과 교환·반품 조건을 확인해 주세요.';
+    if(!e.stable)return '현재 체형 구간의 개인 기록 '+e.total+'회('+label.small+' '+e.tally.small+' · 잘 맞음 '+e.tally.good+' · '+label.large+' '+e.tally.large+') · 반복 경향을 판단하기에는 기록이 아직 부족합니다.';
+    return '현재 체형 구간의 개인 기록 '+e.total+'회 중 '+e.count+'회가 '+label[e.fit]+'으로 기록됐습니다. 개인 이력 참고이며 모든 상품의 착용 결과를 보장하지 않습니다.';
+  }
+  function sizeFitHint(brand,kind){const x=sizeFitSummary(brand,kind);return x?x.advice+' ('+x.count+'/'+x.total+'회 기록)':'';}
   function renderBrandFitRecords(){
     const box=document.getElementById('brandFitRecords');if(!box)return;
     const rows=getSizeFitLogs().filter(function(x){return x.profileKey===currentFitProfileKey();}),groups={};
