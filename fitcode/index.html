@@ -1505,6 +1505,8 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
       <div><h3 id="opsImageReviewTitle" style="font-size:15px;margin:0 0 5px">이미지 시각 검증 작업대</h3><p style="font-size:11px;color:var(--ink-3);margin:0">미확인·판정 불명 이미지를 직접 살펴보고 판정 초안을 브라우저에 저장합니다.</p></div>
       <button type="button" id="opsImageReviewExport" style="padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);color:var(--ink)">검토 결과 JSON 내보내기</button>
+      <label for="opsImageReviewImportFile" style="padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);color:var(--ink);font-size:12px;cursor:pointer">검토 JSON 가져오기</label>
+      <input id="opsImageReviewImportFile" type="file" accept="application/json,.json" hidden>
     </div>
     <div id="opsImageReviewMeta" style="font-size:12px;color:var(--ink-3);margin:10px 0"></div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0">
@@ -1513,6 +1515,7 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
       <select id="opsImageReviewGender" aria-label="성별 필터" style="padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)"><option value="">모든 성별 태그</option><option value="M">남성 태그</option><option value="F">여성 태그</option><option value="invalid">성별 태그 오류</option></select>
       <select id="opsImageReviewStatus" aria-label="검토 상태 필터" style="padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)"><option value="pending">검토 대기</option><option value="reviewed">검토 기록 있음</option><option value="all">전체 후보</option></select>
     </div>
+    <div id="opsImageReviewImportPreview" aria-live="polite" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);font-size:12px"></div>
     <div id="opsImageReviewList" style="display:grid;gap:9px"></div>
     <p style="font-size:10px;line-height:1.55;color:var(--ink-3);margin-top:10px">검토 상태는 이 브라우저의 로컬 저장소에만 보관되며 카탈로그 원본·다른 사용자의 추천에는 반영되지 않습니다. 판정은 실제 이미지와 상품명·판매처 페이지를 사람이 대조한 뒤 선택해 주세요.</p>
   </section>
@@ -6082,6 +6085,56 @@ function decadeBonus(x, p) {
       const reviews=getOpsImageReview(),rows=Object.keys(reviews).map(function(id){const p=REAL_PRODUCTS.find(function(x){return String(x.id)===id;});return {id:id,status:reviews[id],name:p&&p.name||'',site:p&&p.site||'',gender:p&&p.gender||'',url:p&&p.url||'',reviewed_at:new Date().toISOString()};});
       const blob=new Blob([JSON.stringify({format:'majorfit-image-review-v1',exported_at:new Date().toISOString(),reviews:rows},null,2)],{type:'application/json'});
       const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='majorfit-image-review.json';a.click();URL.revokeObjectURL(url);
+    });
+    let pendingOpsImageReviewImport=null;
+    const importInput=document.getElementById('opsImageReviewImportFile');
+    const importPreview=document.getElementById('opsImageReviewImportPreview');
+    importInput.addEventListener('change',function(){
+      pendingOpsImageReviewImport=null;
+      importPreview.style.display='block';
+      const file=importInput.files&&importInput.files[0];
+      if(!file){importPreview.textContent='가져올 파일을 선택하지 않았습니다.';return;}
+      if(file.size>2*1024*1024){importPreview.textContent='파일 크기는 2MB 이하만 허용합니다.';return;}
+      const reader=new FileReader();
+      reader.onload=function(){
+        const errors=[],accepted=[],seen=new Set();
+        let payload;
+        try{payload=JSON.parse(String(reader.result||''));}catch(e){errors.push('JSON 형식이 올바르지 않습니다.');}
+        if(payload){
+          if(!payload||payload.format!=='majorfit-image-review-v1'||!Array.isArray(payload.reviews))errors.push('지원하지 않는 검토 파일 형식입니다.');
+          else if(payload.reviews.length>5000)errors.push('검토 기록은 파일당 5,000개까지 허용합니다.');
+          else payload.reviews.forEach(function(row,index){
+            const label='기록 '+(index+1);
+            if(!row||typeof row!=='object'||Array.isArray(row)){errors.push(label+': 객체 형식이 아닙니다.');return;}
+            const id=String(row.id||''),status=String(row.status||'');
+            if(!id){errors.push(label+': 상품 ID가 없습니다.');return;}
+            if(seen.has(id)){errors.push(label+': 중복 상품 ID '+id);return;} seen.add(id);
+            const product=REAL_PRODUCTS.find(function(p){return String(p.id)===id;});
+            if(!product){errors.push(label+': 현재 카탈로그에 없는 상품 ID '+id);return;}
+            if(['matched','mismatch','unclear'].indexOf(status)<0){errors.push(label+': 허용되지 않는 판정 '+status);return;}
+            const checks=[['name',product.name||''],['site',product.site||''],['gender',product.gender||''],['url',product.url||'']];
+            checks.forEach(function(pair){if(String(row[pair[0]]==null?'':row[pair[0]])!==String(pair[1]))errors.push(label+': '+pair[0]+' 상품 정보가 현재 카탈로그와 다릅니다.');});
+            if(!row.reviewed_at||Number.isNaN(Date.parse(row.reviewed_at)))errors.push(label+': 검토 시각이 없거나 올바르지 않습니다.');
+            accepted.push({id:id,status:status});
+          });
+        }
+        if(errors.length){importPreview.textContent='가져오기 거부 · 오류 '+errors.length+'건\\n'+errors.slice(0,8).join(' / ')+(errors.length>8?' / 외 '+(errors.length-8)+'건':'');return;}
+        pendingOpsImageReviewImport=accepted;
+        const counts={matched:0,mismatch:0,unclear:0};
+        accepted.forEach(function(row){counts[row.status]++;});
+        importPreview.textContent='검증 통과 · '+accepted.length+'건 (일치 '+counts.matched+' / 불일치 '+counts.mismatch+' / 판정 불명 '+counts.unclear+'). 아래 버튼을 눌러 이 브라우저의 검토 초안에 반영하세요.';
+        const apply=document.createElement('button');apply.type='button';apply.textContent='검증된 검토 기록 반영';apply.style.cssText='margin-top:9px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--ink);color:var(--bg)';
+        apply.addEventListener('click',function(){
+          if(!pendingOpsImageReviewImport)return;
+          const current=getOpsImageReview();
+          pendingOpsImageReviewImport.forEach(function(row){current[row.id]=row.status;});
+          try{localStorage.setItem(OPS_IMAGE_REVIEW_KEY,JSON.stringify(current));pendingOpsImageReviewImport=null;importPreview.textContent='반영 완료 · 카탈로그 원본은 변경하지 않았습니다.';renderOpsImageReviewQueue();}
+          catch(e){importPreview.textContent='브라우저 저장에 실패했습니다. 저장 공간을 확인해 주세요.';}
+        });
+        importPreview.appendChild(document.createElement('br'));importPreview.appendChild(apply);
+      };
+      reader.onerror=function(){importPreview.textContent='파일을 읽지 못했습니다.';};
+      reader.readAsText(file);
     });
     document.getElementById('opsRefresh').addEventListener('click',function(){renderOpsDashboard();});
     loadProducts().then(renderOpsDashboard).catch(renderOpsDashboard);
