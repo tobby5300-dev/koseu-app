@@ -1418,8 +1418,8 @@
     const h = document.getElementById('inHeight'), w = document.getElementById('inWeight');
     if (!el || !h || !w) return;
     const hv = h.value.trim(), wv = w.value.trim();
-    const hOk = /^\\d+$/.test(hv) && Number(hv) >= 100 && Number(hv) <= 199;
-    const wOk = /^\\d+$/.test(wv) && Number(wv) >= 1 && Number(wv) <= 180;
+    const hOk = /^\d+$/.test(hv) && Number(hv) >= 100 && Number(hv) <= 199;
+    const wOk = /^\d+$/.test(wv) && Number(wv) >= 1 && Number(wv) <= 180;
     if (hOk && wOk) el.textContent = '기본 정보 입력 완료 · 나이와 사진은 선택 사항이에요';
     else if (hv || wv) el.textContent = '키와 몸무게를 모두 입력하면 추천을 시작할 수 있어요';
     else el.textContent = '키와 몸무게를 입력해 주세요 · 나이는 선택';
