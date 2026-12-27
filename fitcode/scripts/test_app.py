@@ -2,11 +2,14 @@
 """Fast, dependency-free regression checks for the MAJORFIT static app."""
 from __future__ import annotations
 
+import json
 import re
 import subprocess
 import tempfile
 from html.parser import HTMLParser
 from pathlib import Path
+
+from validate_products import validate
 
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = ROOT / "index.html"
@@ -82,6 +85,25 @@ def main() -> int:
     assert (ROOT / "data" / "products.json").is_file()
     assert (ROOT / "data" / "products-ably.json").is_file()
     assert (ROOT / "data" / "products-temuali.json").is_file()
+
+    # An empty season tag means the catalogue has no season-specific evidence.
+    # It is a warning, not a fabricated all-season assignment or a schema failure.
+    valid_product = {
+        "id": "musinsa-1234567", "kind": "top", "gender": "M",
+        "brand": "테스트", "name": "테스트 상품", "site": "무신사",
+        "url": "https://www.musinsa.com/products/1234567", "img": "https://example.com/image.webp",
+        "price": 10000, "color": "블랙", "occ": ["daily"], "season": []
+    }
+    with tempfile.TemporaryDirectory() as tmp:
+        fixture = Path(tmp) / "catalogue.json"
+        fixture.write_text(json.dumps([valid_product], ensure_ascii=False), encoding="utf-8")
+        count, errors, warnings = validate(fixture, {}, {})
+        assert count == 1 and not errors, f"empty season tag should be a warning: {errors}"
+        assert any("season untagged" in warning for warning in warnings), warnings
+        invalid = dict(valid_product, season=["monsoon"])
+        fixture.write_text(json.dumps([invalid], ensure_ascii=False), encoding="utf-8")
+        _, errors, _ = validate(fixture, {}, {})
+        assert any("invalid season" in error for error in errors), errors
 
     node = subprocess.run(["node", "--version"], capture_output=True, text=True)
     if node.returncode == 0:
