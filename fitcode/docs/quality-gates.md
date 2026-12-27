@@ -32,13 +32,13 @@ GitHub Actions workflow: `.github/workflows/majorfit-quality.yml`
 
 
 ## count 메타데이터 정책
-- `products.json`의 `count`는 해당 파일 배열 길이(8,306) 또는 전체 3개 카탈로그 병합 수(12,558)만 허용한다.
+- `products.json`의 `count`는 해당 파일 배열 길이(8,388) 또는 전체 3개 카탈로그 병합 수(12,640)만 허용한다.
 - 전체 카탈로그를 검사할 때 두 값 외의 수량은 오류로 처리한다. `products-ably.json`과 `products-temuali.json`은 각 파일 배열 길이와 일치해야 한다.
 
 
 ## 수동 URL 도달성 검사
 - workflow `.github/workflows/majorfit-url-audit.yml`을 GitHub Actions에서 수동 실행할 수 있다. 기본은 카탈로그의 고유 HTTPS 상품 URL 및 외부 이미지 URL 전체 검사이며, 저속·호스트별 동시 1개로 제한한다.
-- 결과 JSON/CSV는 30일 보관 아티팩트로 제공한다. 403/429는 차단/속도제한, 404/410은 not-found로 구분한다.
+- 결과 JSON/CSV는 30일 보관 아티팩트로 제공한다. 403/429는 차단/속도제한, 404/410은 not-found로 구분한다. 이미지의 HEAD 404/410 뒤 Range GET이 501로 거부되면 링크 사망이 아닌 판정 보류(inconclusive)로 분류한다.
 - HTTP 응답은 URL 도달성만 의미한다. 가격·재고·판매약관·이미지와 상품의 시각적 일치는 별도 확인이 필요하다. 카탈로그를 자동 수정하지 않는다.
 
 
@@ -67,3 +67,9 @@ GitHub Actions workflow: `.github/workflows/majorfit-quality.yml`
 - 앱은 상품별 필드가 없으면 확인 기록이 없다고 표시한다. 카탈로그 기준일을 상품별 확인일로 대신 표시하지 않는다.
 - 필드 추가는 검증 체계만 마련한 것이며, 실제 상품별 가격·재고·URL·이미지 검증을 수행했다는 뜻이 아니다.
 
+
+
+## round60 — 이미지 CDN 응답 판정 보정
+- 이미지 HEAD가 404/410을 반환해 Range GET으로 재확인했지만 CDN이 Range GET 자체를 501로 거부하면 `inconclusive`로 분류한다. 이는 이미지 삭제 증거가 아니므로 `server_error` 또는 `not_found`로 단정하지 않는다.
+- 2026-12-27 첫 500개 표본에서 상품 페이지 URL 296개 중 40개는 연결, 256개는 403/429 차단이었다. 이미지 URL 204개 중 72개는 연결, 132개는 Range GET 501로 판정 보류였다. not-found 확정은 0개다.
+- 이 표본은 카탈로그 고유 URL 20,941개 중 offset 0의 500개이며 전수 결과가 아니다. 가격·재고·이미지 시각 일치 여부도 검증하지 않는다.
