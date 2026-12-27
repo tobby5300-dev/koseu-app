@@ -2,7 +2,7 @@
  "schema_version": "1.0",
  "updated_at": "2026-12-27",
  "checked_at": "2026-12-27",
- "count": 435,
+ "count": 458,
  "source_note": "2026-12-27 fitcode/index.html 내장 REAL_PRODUCTS(354개)를 손실 0건으로 분리한 실제 상품 큐레이션 DB. 가격·재고는 변동될 수 있고, 공식 연동이 아닌 수동 확인 값이다.",
  "derived_fields": {
   "id": "상품 URL에서 만든 안정 식별자(플랫폼-상품번호). URL이 같으면 항상 같은 값.",
@@ -10100,6 +10100,475 @@
     "daily"
    ],
    "img": "https://ae-pic-a1.aliexpress-media.com/kf/Scd05d9c199eb4507b88656094c9d5257u.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "temu-606931104202073",
+   "kind": "shoes",
+   "gender": "M",
+   "brand": "테무",
+   "name": "밝은회색 와이드 토 박스 스노우 부츠",
+   "price": 16078,
+   "site": "테무",
+   "url": "https://www.temu.com/kr/g-606931104202073.html",
+   "color": "그레이",
+   "occ": [
+    "daily"
+   ],
+   "img": "https://img.kwcdn.com/product/fancy/dea9bb44-ea90-4d20-af47-9180ec3815f7.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "temu-607051698814515",
+   "kind": "shoes",
+   "gender": "M",
+   "brand": "테무",
+   "name": "검정 남성용 겨울 스노우 부츠 퍼 라이닝",
+   "price": 19654,
+   "site": "테무",
+   "url": "https://www.temu.com/kr/g-607051698814515.html",
+   "color": "블랙",
+   "occ": [
+    "daily"
+   ],
+   "img": "https://img.kwcdn.com/product/fancy/6859dc62-b6a5-42b8-9c81-4c6a24ebc32b.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "temu-607259132295218",
+   "kind": "shoes",
+   "gender": "M",
+   "brand": "테무",
+   "name": "검정 남성용 와이드 스노우 부츠 벨벳 안감",
+   "price": 6627,
+   "site": "테무",
+   "url": "https://www.temu.com/kr/g-607259132295218.html",
+   "color": "블랙",
+   "occ": [
+    "daily"
+   ],
+   "img": "https://img.kwcdn.com/product/fancy/37cd3c33-a759-4490-8065-6570cfc28d18.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "temu-607183198647297",
+   "kind": "shoes",
+   "gender": "M",
+   "brand": "테무",
+   "name": "회색 두꺼운 기모 안감 미드캘프 겨울 부츠",
+   "price": 7494,
+   "site": "테무",
+   "url": "https://www.temu.com/kr/g-607183198647297.html",
+   "color": "그레이",
+   "occ": [
+    "daily"
+   ],
+   "img": "https://img.kwcdn.com/product/fancy/11ec015a-8c6b-42b2-b131-a84dae33ac94.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "temu-606601230532300",
+   "kind": "shoes",
+   "gender": "M",
+   "brand": "테무",
+   "name": "검정 남성용 스노우 부츠 플리스 안감",
+   "price": 8626,
+   "site": "테무",
+   "url": "https://www.temu.com/kr/g-606601230532300.html",
+   "color": "블랙",
+   "occ": [
+    "daily"
+   ],
+   "img": "https://img.kwcdn.com/product/fancy/80ccc739-f4b6-44f9-95b5-f27ae021d71a.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "temu-607613567753665",
+   "kind": "outer",
+   "gender": "F",
+   "brand": "테무",
+   "name": "베이지그레이 여성용 패딩 재킷 허리주름 코트",
+   "price": 26345,
+   "site": "테무",
+   "url": "https://www.temu.com/kr/g-607613567753665.html",
+   "color": "베이지",
+   "occ": [
+    "date",
+    "daily"
+   ],
+   "img": "https://img.kwcdn.com/product/fancy/6fb7706c-00ec-40c6-9e29-fd4443963788.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "temu-607276916131691",
+   "kind": "outer",
+   "gender": "F",
+   "brand": "테무",
+   "name": "카키 여성용 캐주얼 미드기장 후드 패딩",
+   "price": 22237,
+   "site": "테무",
+   "url": "https://www.temu.com/kr/g-607276916131691.html",
+   "color": "카키",
+   "occ": [
+    "daily"
+   ],
+   "img": "https://img.kwcdn.com/product/fancy/925c83a5-76e2-43b0-93b9-205a3518b910.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "temu-606740884101624",
+   "kind": "outer",
+   "gender": "F",
+   "brand": "테무",
+   "name": "고사리녹색 여성용 패딩 미드기장 후드 가디건",
+   "price": 19967,
+   "site": "테무",
+   "url": "https://www.temu.com/kr/g-606740884101624.html",
+   "color": "그린",
+   "occ": [
+    "date",
+    "daily"
+   ],
+   "img": "https://img.kwcdn.com/product/fancy/b6d2c5c1-362e-4ed7-8f8a-d4127da7eb78.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "temu-607465592694498",
+   "kind": "outer",
+   "gender": "F",
+   "brand": "테무",
+   "name": "검정 여성용 겨울 패딩 큰 칼라 롱",
+   "price": 24006,
+   "site": "테무",
+   "url": "https://www.temu.com/kr/g-607465592694498.html",
+   "color": "블랙",
+   "occ": [
+    "work",
+    "daily"
+   ],
+   "img": "https://img.kwcdn.com/product/fancy/238bc271-5152-4fae-8d17-ffd19898e70e.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "temu-607112902054966",
+   "kind": "top",
+   "gender": "F",
+   "brand": "테무",
+   "name": "아이보리 여성 겨울 니트 스웨터",
+   "price": 16779,
+   "site": "테무",
+   "url": "https://www.temu.com/kr/g-607112902054966.html",
+   "color": "아이보리",
+   "occ": [
+    "date",
+    "daily"
+   ],
+   "img": "https://img.kwcdn.com/product/fancy/6d4dd0c4-bb8b-4e1b-b13f-0445d4ec313d.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "temu-607298156099318",
+   "kind": "top",
+   "gender": "F",
+   "brand": "테무",
+   "name": "혼합색상 여성 겨울 니트 스웨터",
+   "price": 17015,
+   "site": "테무",
+   "url": "https://www.temu.com/kr/g-607298156099318.html",
+   "color": "그레이",
+   "occ": [
+    "date",
+    "daily"
+   ],
+   "img": "https://img.kwcdn.com/product/fancy/b4ae22e1-0095-4cc3-bc98-14d162cedb5e.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "temu-607237623893975",
+   "kind": "top",
+   "gender": "F",
+   "brand": "테무",
+   "name": "회색 여성 겨울 니트 스웨터",
+   "price": 12428,
+   "site": "테무",
+   "url": "https://www.temu.com/kr/g-607237623893975.html",
+   "color": "그레이",
+   "occ": [
+    "daily"
+   ],
+   "img": "https://img.kwcdn.com/product/fancy/730ce10a-e844-4b91-9f51-7310c2970415.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "temu-606870672607431",
+   "kind": "top",
+   "gender": "F",
+   "brand": "테무",
+   "name": "네이비 여성 겨울 니트 스웨터",
+   "price": 19974,
+   "site": "테무",
+   "url": "https://www.temu.com/kr/g-606870672607431.html",
+   "color": "네이비",
+   "occ": [
+    "work",
+    "daily"
+   ],
+   "img": "https://img.kwcdn.com/product/fancy/67090c80-9ee8-4861-bca7-b21c778a123f.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "temu-606252147000316",
+   "kind": "top",
+   "gender": "F",
+   "brand": "테무",
+   "name": "회색 여성 겨울 니트 스웨터",
+   "price": 18588,
+   "site": "테무",
+   "url": "https://www.temu.com/kr/g-606252147000316.html",
+   "color": "그레이",
+   "occ": [
+    "work",
+    "daily"
+   ],
+   "img": "https://img.kwcdn.com/product/fancy/1e68dea4-eb9f-4720-95a5-19032c4e3a9c.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "temu-606645287525445",
+   "kind": "bottom",
+   "gender": "F",
+   "brand": "테무",
+   "name": "네이비 여성 겨울 기모 바지",
+   "price": 21839,
+   "site": "테무",
+   "url": "https://www.temu.com/kr/g-606645287525445.html",
+   "color": "네이비",
+   "occ": [
+    "daily"
+   ],
+   "img": "https://img.kwcdn.com/product/fancy/e16c485e-f901-4220-8794-e063cc3696a7.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "temu-606757761967270",
+   "kind": "bottom",
+   "gender": "F",
+   "brand": "테무",
+   "name": "검정 여성 겨울 기모 바지",
+   "price": 8075,
+   "site": "테무",
+   "url": "https://www.temu.com/kr/g-606757761967270.html",
+   "color": "블랙",
+   "occ": [
+    "work",
+    "daily"
+   ],
+   "img": "https://img.kwcdn.com/product/fancy/730e50b9-399f-48c2-972c-f43aa96341e4.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "temu-606786417484210",
+   "kind": "bottom",
+   "gender": "F",
+   "brand": "테무",
+   "name": "딥블루 여성 겨울 기모 바지",
+   "price": 22833,
+   "site": "테무",
+   "url": "https://www.temu.com/kr/g-606786417484210.html",
+   "color": "블루",
+   "occ": [
+    "daily"
+   ],
+   "img": "https://img.kwcdn.com/product/fancy/69321f3e-7d9b-4bfe-8a20-d4edc6f0b8dd.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "temu-607462908367484",
+   "kind": "bottom",
+   "gender": "F",
+   "brand": "테무",
+   "name": "카키 여성 겨울 기모 바지",
+   "price": 13394,
+   "site": "테무",
+   "url": "https://www.temu.com/kr/g-607462908367484.html",
+   "color": "카키",
+   "occ": [
+    "daily"
+   ],
+   "img": "https://img.kwcdn.com/product/fancy/2cdfc203-7a9e-49cc-807e-4b01484f929d.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "temu-606611330426497",
+   "kind": "bottom",
+   "gender": "F",
+   "brand": "테무",
+   "name": "커피 여성 겨울 기모 바지",
+   "price": 7768,
+   "site": "테무",
+   "url": "https://www.temu.com/kr/g-606611330426497.html",
+   "color": "브라운",
+   "occ": [
+    "daily"
+   ],
+   "img": "https://img.kwcdn.com/product/fancy/f5422412-f63c-43c0-9795-3f6a5e68b7c7.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "temu-606846479870143",
+   "kind": "shoes",
+   "gender": "F",
+   "brand": "테무",
+   "name": "브라운 여성 겨울 방한 부츠",
+   "price": 17456,
+   "site": "테무",
+   "url": "https://www.temu.com/kr/g-606846479870143.html",
+   "color": "브라운",
+   "occ": [
+    "daily"
+   ],
+   "img": "https://img.kwcdn.com/product/fancy/b57c5386-7ee2-479f-8a04-97ceef7fefa5.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "temu-607224437037233",
+   "kind": "shoes",
+   "gender": "F",
+   "brand": "테무",
+   "name": "브라운 여성 겨울 방한 부츠",
+   "price": 17645,
+   "site": "테무",
+   "url": "https://www.temu.com/kr/g-607224437037233.html",
+   "color": "브라운",
+   "occ": [
+    "date",
+    "daily"
+   ],
+   "img": "https://img.kwcdn.com/product/fancy/848d2a53-ea63-4247-aab8-058ef834b27e.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "temu-607147966465033",
+   "kind": "shoes",
+   "gender": "F",
+   "brand": "테무",
+   "name": "녹색 여성 겨울 방한 부츠",
+   "price": 12967,
+   "site": "테무",
+   "url": "https://www.temu.com/kr/g-607147966465033.html",
+   "color": "그린",
+   "occ": [
+    "daily"
+   ],
+   "img": "https://img.kwcdn.com/product/fancy/2cd8c817-6d80-4fa5-b0fa-cc6458ea818b.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "temu-601101770019925",
+   "kind": "shoes",
+   "gender": "F",
+   "brand": "테무",
+   "name": "검정 여성 겨울 방한 부츠",
+   "price": 5498,
+   "site": "테무",
+   "url": "https://www.temu.com/kr/g-601101770019925.html",
+   "color": "블랙",
+   "occ": [
+    "daily"
+   ],
+   "img": "https://img.kwcdn.com/product/fancy/91e9c69e-2da0-4b6f-b565-eb4a058247a3.jpg",
    "season": [
     "fall",
     "winter"
