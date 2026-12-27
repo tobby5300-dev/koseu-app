@@ -6098,10 +6098,10 @@ function decadeBonus(x, p) {
       const reader=new FileReader();
       reader.onload=function(){
         const errors=[],accepted=[],seen=new Set();
-        let payload;
-        try{payload=JSON.parse(String(reader.result||''));}catch(e){errors.push('JSON 형식이 올바르지 않습니다.');}
-        if(payload){
-          if(!payload||payload.format!=='majorfit-image-review-v1'||!Array.isArray(payload.reviews))errors.push('지원하지 않는 검토 파일 형식입니다.');
+        let payload,parsed=false;
+        try{payload=JSON.parse(String(reader.result||''));parsed=true;}catch(e){errors.push('JSON 형식이 올바르지 않습니다.');}
+        if(parsed){
+          if(!payload||typeof payload!=='object'||Array.isArray(payload)||payload.format!=='majorfit-image-review-v1'||!Array.isArray(payload.reviews))errors.push('지원하지 않는 검토 파일 형식입니다.');
           else if(payload.reviews.length>5000)errors.push('검토 기록은 파일당 5,000개까지 허용합니다.');
           else payload.reviews.forEach(function(row,index){
             const label='기록 '+(index+1);
