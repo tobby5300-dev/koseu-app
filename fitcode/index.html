@@ -1265,6 +1265,95 @@ button{transition:background-color .2s ease,border-color .2s ease,color .2s ease
 }
 @media(prefers-reduced-motion:reduce){button,.look-card{transition:none!important}}
 
+
+/* ROUND45 · QUIET LUXURY / CLEAN EDITORIAL */
+:root{
+  --mf-paper:#f7f6f2;
+  --mf-ink:#24231f;
+  --mf-muted:#77736b;
+  --mf-line:#e8e5de;
+  --mf-surface:#ffffff;
+  --mf-surface-soft:#f2f0ea;
+  --mf-gold:#9a825f;
+  --mf-deep:#25241f;
+  --bg:var(--mf-paper);
+  --surface:var(--mf-surface);
+  --surface-2:var(--mf-surface-soft);
+  --ink:var(--mf-ink);
+  --ink-2:#5e5b54;
+  --ink-3:var(--mf-muted);
+  --line:var(--mf-line);
+  --line-soft:#eeece7;
+  --accent:var(--mf-gold);
+  --accent-soft:rgba(154,130,95,.09);
+}
+@media(prefers-color-scheme:dark){
+ :root{
+  --mf-paper:#181816;--mf-ink:#f1efe9;--mf-muted:#a8a49a;--mf-line:#37362f;
+  --mf-surface:#22221f;--mf-surface-soft:#2b2a26;--mf-gold:#c3ac86;--mf-deep:#f0eee8;
+  --ink-2:#c9c6be;--line-soft:#302f2a;
+ }
+}
+html,body{background:var(--mf-paper)!important;color:var(--mf-ink)!important}
+body{background-image:none!important}
+body::before{display:none!important}
+.portal{background:transparent!important;padding-top:clamp(24px,3.8vw,42px)!important}
+.portal-box{max-width:1200px!important}
+.portal-brandline{margin-bottom:clamp(22px,3vw,34px)!important}
+.portal-brandline .portal-update{background:var(--mf-surface)!important;border-color:var(--mf-line)!important;color:var(--mf-muted)!important;box-shadow:none!important}
+.portal-hero{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)!important;gap:clamp(36px,5.5vw,78px)!important;margin-bottom:24px!important}
+.portal-hero-copy{padding:12px 0!important}
+.portal-eyebrow{color:var(--mf-gold)!important;letter-spacing:.2em!important;font-size:10px!important}
+.portal-hero .portal-greet{font-family:'Noto Serif KR',serif!important;font-size:clamp(38px,4.6vw,60px)!important;line-height:1.24!important;letter-spacing:-.055em!important;color:var(--mf-ink)!important}
+.portal-hero .portal-greet span{color:var(--mf-gold)!important}
+.portal-hero .portal-greet-rule{width:44px!important;height:1px!important;background:var(--mf-gold)!important;margin:0 0 20px!important}
+.portal-hero .portal-greet-sub{max-width:430px!important;color:var(--mf-muted)!important;font-size:15px!important;line-height:1.9!important}
+.portal-benefits{display:flex!important;gap:7px!important;margin-top:22px!important}
+.portal-benefits span{padding:8px 10px!important;border:1px solid var(--mf-line)!important;border-radius:4px!important;background:transparent!important;color:var(--ink-2)!important;font-size:11px!important;font-weight:600!important}
+.portal-benefits b{color:var(--mf-gold)!important;font-size:9px!important}
+.portal-visual{position:relative!important;aspect-ratio:3/2!important;overflow:hidden!important;border:0!important;border-radius:8px!important;background:var(--mf-surface-soft)!important;box-shadow:0 14px 34px rgba(34,31,25,.08)!important}
+.portal-visual:after{background:linear-gradient(180deg,transparent 55%,rgba(20,19,16,.42))!important}
+.portal-visual img{width:100%!important;height:100%!important;aspect-ratio:auto!important;object-fit:cover!important;object-position:62% 48%!important;display:block!important}
+.portal-visual figcaption{left:22px!important;bottom:19px!important;gap:4px!important}
+.portal-visual figcaption span{font-size:9px!important;letter-spacing:.18em!important}
+.portal-visual figcaption b{font-family:'Noto Serif KR',serif!important;font-size:15px!important;font-weight:500!important;letter-spacing:-.02em!important}
+.portal-intake{margin-top:28px!important;border:1px solid var(--mf-line)!important;border-radius:12px!important;background:var(--mf-surface)!important;box-shadow:0 8px 28px rgba(34,31,25,.035)!important}
+.portal-intake-head h2{font-family:'Noto Serif KR',serif!important;color:var(--mf-ink)!important}
+.portal-step,.portal-eyebrow{color:var(--mf-gold)!important}
+.portal-field{border:1px solid var(--mf-line)!important;border-radius:8px!important;background:#fff!important}
+.portal-field:focus-within{border-color:#b5a184!important;box-shadow:0 0 0 2px rgba(154,130,95,.08)!important}
+.portal-gender{background:var(--mf-surface-soft)!important;border:1px solid var(--mf-line)!important;border-radius:8px!important}
+.gender-btn{border-radius:5px!important}
+.gender-btn.active{background:var(--mf-deep)!important;color:var(--mf-surface)!important}
+.portal-choice-section{border-color:var(--line-soft)!important}
+.portal-choice,.pb-chip{border:1px solid var(--mf-line)!important;border-radius:7px!important;background:var(--mf-surface)!important;box-shadow:none!important}
+.portal-choice.active,.pb-chip.active{background:var(--mf-deep)!important;color:var(--mf-surface)!important;border-color:var(--mf-deep)!important}
+.portal-intake .cta-btn{border-radius:7px!important;background:var(--mf-deep)!important;color:var(--mf-surface)!important;box-shadow:none!important;font-family:'Pretendard Variable',sans-serif!important;font-weight:750!important;letter-spacing:0!important}
+.portal-intake .cta-btn:hover{background:var(--mf-gold)!important;border-color:var(--mf-gold)!important}
+.portal-privacy-line,.portal-line{color:var(--mf-muted)!important}
+.mf-photo-box,.local-analytics-panel{background:var(--mf-surface-soft)!important;border-color:var(--mf-line)!important}
+.r-header{background:color-mix(in srgb,var(--mf-paper) 96%,transparent)!important;border-color:var(--mf-line)!important;box-shadow:none!important}
+.r-main{background:transparent!important}
+.result-jump{background:color-mix(in srgb,var(--mf-paper) 97%,transparent)!important}
+.result-jump a{border-color:var(--mf-line)!important;background:var(--mf-surface)!important}
+.hero-advice,.hero-figure,.prod-card,.budget-bar,.panel,.look-card,.spec-try,.pwa-card,.weekly-plan,.mf-try{background:var(--mf-surface)!important;border-color:var(--mf-line)!important;box-shadow:0 6px 20px rgba(34,31,25,.03)!important}
+.look-card{border-radius:9px!important}
+.card-media{background:var(--mf-surface-soft)!important}
+.card-badge{background:var(--mf-deep)!important;color:var(--mf-surface)!important}
+.hero-chip.active,.occ-chip.active,.budget-chip.active{background:var(--mf-deep)!important;color:var(--mf-surface)!important;border-color:var(--mf-deep)!important}
+.panel>summary{font-family:'Noto Serif KR',serif!important}
+@media(max-width:760px){
+ .portal-hero{grid-template-columns:1fr!important;gap:15px!important}
+ .portal-visual{grid-row:1!important;aspect-ratio:16/9!important;border-radius:7px!important}
+ .portal-visual img{aspect-ratio:16/9!important;object-position:62% 45%!important}
+ .portal-hero-copy{grid-row:2!important;padding:8px 2px 4px!important}
+ .portal-hero .portal-greet{font-size:clamp(33px,8.2vw,46px)!important}
+ .portal-hero .portal-greet-sub{font-size:13.5px!important;line-height:1.75!important}
+ .portal-benefits{gap:5px!important;margin-top:14px!important}
+ .portal-benefits span{font-size:10px!important;padding:7px 8px!important}
+ .portal-intake{margin-top:17px!important}
+}
+
 </style>
 </head>
 <body>
@@ -1281,7 +1370,7 @@ button{transition:background-color .2s ease,border-color .2s ease,color .2s ease
         <p class="portal-greet-sub">체형과 취향, 예산을 세심하게 고려해 지금의 나에게 어울리는 스타일과 확인된 상품 정보를 제안합니다.</p>
         <div class="portal-benefits" aria-label="메이저핏의 추천 기준"><span><b>01</b> 체형을 고려한 실루엣</span><span><b>02</b> 취향과 순간에 맞춘 스타일</span><span><b>03</b> 예산에 맞춘 아이템 셀렉션</span></div>
       </div>
-      <figure class="portal-visual"><img src="assets/ai-stylist-hero.svg" alt="메이저핏 메이저핏의 스타일 큐레이션을 표현한 패션 스튜디오" width="1200" height="800" fetchpriority="high" decoding="async"><figcaption><span>YOUR STYLE, THOUGHTFULLY CURATED</span><b>나에게 어울리는 스타일을 발견하는 시간</b></figcaption></figure>
+      <figure class="portal-visual"><img src="assets/hero-fashion-editorial.webp" alt="차콜 울 코트와 아이보리 니트를 매치한 미니멀 패션 에디토리얼 화보" width="640" height="427" fetchpriority="high" decoding="async"><figcaption><span>MAJORFIT · STYLE NOTE 01</span><b>오늘의 스타일을, 더 정교하게.</b></figcaption></figure>
     </section>
     <section class="portal-intake" aria-labelledby="portalIntakeTitle">
       <div class="portal-intake-head"><div><p class="portal-step">YOUR STYLE PROFILE · 01</p><h2 id="portalIntakeTitle">스타일 프로필 설정</h2></div><p class="portal-progress" id="portalInputState" role="status" aria-live="polite">프로필 정보를 입력해 주세요 · 나이는 선택</p></div>
