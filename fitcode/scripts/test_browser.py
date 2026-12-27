@@ -77,6 +77,7 @@ def main() -> int:
                     owned_top.check()
                     assert owned_top.is_checked(), f"{label}: wardrobe owned-item checkbox did not persist"
                     assert "보유" in page.locator("#wardrobeBody").inner_text(), f"{label}: wardrobe budget did not update"
+                    assert "구매 우선순위" in page.locator("#wardrobeBody").inner_text(), f"{label}: wardrobe-aware purchase priority missing"
 
                     # Price observations must be explicitly entered by the user; target-price state stays local.
                     price_button = page.locator("[data-price-watch-id]").first
