@@ -1460,7 +1460,7 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
   const STORE_PROFILE = 'fitcode_profile_v2';
   /* GEMINI_REVIEW_V29: 데이터 파일 캐시 무력화용 버전 쿼리. 데이터 갱신 배포 때 이 값만 올린다. */
   const DATA_VERSION = '2026-12-27-round48-products12435';
-  const APP_VERSION = '2026-12-27 · round50';
+  const APP_VERSION = '2026-12-27 · round51';
   const STORE_WARDROBE = 'fitcode_wardrobe_v1';
 
   const SEASONS = ['spring', 'summer', 'fall', 'winter'];
@@ -3393,6 +3393,27 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
   }
 
   function prepareProducts(list) {
+    // round51 (제미나이1 카테고리 최소수·제미나이2 태그 표준화): 기능·디자인은 건드리지 않고 상품 태그만 정제한다.
+    // 1) 계절 표기 통일: 'autumn'→'fall', 'spring/autumn'→'spring'+'fall' (기존 표기는 어떤 계절과도 안 맞아 추천에서 밀렸다)
+    // 2) 가장 약한 칸(남자 포멀 겨울 상의 32개) 보완: 이미 있는 실상품 중 터틀넥·모크넥·캐시미어·옥스포드·드레스셔츠처럼
+    //    포멀에 맞는 겨울 상의인데 formal 태그만 빠진 상품에 태그를 붙인다. 캐주얼 키워드가 있으면 제외한다.
+    list.forEach(function(x){
+      if (Array.isArray(x.season)) {
+        const seas = [];
+        x.season.forEach(function(v){
+          if (v === 'autumn') { if (seas.indexOf('fall') === -1) seas.push('fall'); }
+          else if (v === 'spring/autumn') { if (seas.indexOf('spring') === -1) seas.push('spring'); if (seas.indexOf('fall') === -1) seas.push('fall'); }
+          else if (seas.indexOf(v) === -1) seas.push(v);
+        });
+        x.season = seas;
+      }
+      if (x.gender === 'M' && x.kind === 'top' && Array.isArray(x.season) && x.season.indexOf('winter') !== -1
+          && Array.isArray(x.occ) && x.occ.indexOf('formal') === -1
+          && /터틀넥|모크넥|캐시미어|옥스포드|드레스셔츠/.test(x.name || '')
+          && !/후드|스웨트|맨투맨|크롭|로고|그래픽|반팔|민소매|나시|트레이닝|쇼츠|카고|데님/.test(x.name || '')) {
+        x.occ = x.occ.concat(['formal']);
+      }
+    });
     // 로드 직후 index.html 안에 내장돼 있던 것과 같은 순서·같은 규칙으로 구간 태그를 붙인다.
     list.forEach(function(x){ Object.assign(x, segmentTagsForProduct(x)); });
     tagProductBands(list);
