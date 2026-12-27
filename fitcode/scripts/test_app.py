@@ -466,7 +466,7 @@ def main() -> int:
 
     # Exercise the live gender guard with representative metadata and review states.
     gender_guard_start = source.index("const PRODUCT_GENDER_IMAGE_EXCLUSIONS")
-    gender_guard_end = source.index("\\n  window.__mfProductGenderAllowed", gender_guard_start)
+    gender_guard_end = source.index("\n  window.__mfProductGenderAllowed", gender_guard_start)
     gender_guard = source[gender_guard_start:gender_guard_end]
     gender_cases = [
         {"product": {"id": "m-female-title", "gender": "M", "name": "여성용 니트"}, "expected": False},
