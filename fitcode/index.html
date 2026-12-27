@@ -935,7 +935,7 @@
   .match-rationale{display:flex;align-items:flex-start;gap:12px;margin:12px 0 14px;padding:14px 16px;border:1px solid rgba(255,90,60,.16);border-radius:16px;background:linear-gradient(110deg,rgba(255,90,60,.06),rgba(124,92,255,.06))}
   .match-rationale strong{flex:0 0 auto;font-size:12px;font-weight:900;color:#dc543f}.match-rationale p{margin:0;font-size:13px;line-height:1.6;color:var(--ink-2)}
   .prod-status-row{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0 2px}.prod-status-row span{display:inline-flex;align-items:center;padding:4px 8px;border-radius:99px;font-size:10.5px;font-weight:800;background:#f3f0f7;color:#62586d}
-  .prod-status-row .prod-checked{background:#fff4ef;color:#b94a35}.price-caption{font-size:10px;font-weight:700;color:var(--ink-3);vertical-align:2px;margin-right:3px}
+  .prod-status-row .prod-checked{background:#fff4ef;color:#b94a35}.prod-status-row .prod-unlinked{background:transparent;border:1px dashed var(--line);color:var(--ink-3)}.price-caption{font-size:10px;font-weight:700;color:var(--ink-3);vertical-align:2px;margin-right:3px}
   @media(max-width:760px){
     .portal{padding:16px 14px calc(28px + env(safe-area-inset-bottom))}.portal-brandline{margin-bottom:12px;align-items:center}
     .portal-brandline .portal-logo{width:145px}.portal-brandline .portal-update{font-size:10px;padding:6px 9px;max-width:66%}
@@ -1456,8 +1456,8 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
   const DEFAULTS = Object.assign({ gender: 'M', age: '', height: '', weight: '', season: 'auto', taste: 'minimal', budgetTier: 'auto' }, CFG.defaults || {});
   const STORE_PROFILE = 'fitcode_profile_v2';
   /* GEMINI_REVIEW_V29: 데이터 파일 캐시 무력화용 버전 쿼리. 데이터 갱신 배포 때 이 값만 올린다. */
-  const DATA_VERSION = '2026-12-27-round46-weather';
-  const APP_VERSION = '2026-12-27 · round46';
+  const DATA_VERSION = '2026-12-27-round47';
+  const APP_VERSION = '2026-12-27 · round47';
   const STORE_WARDROBE = 'fitcode_wardrobe_v1';
 
   const SEASONS = ['spring', 'summer', 'fall', 'winter'];
@@ -3900,7 +3900,7 @@ function decadeBonus(x, p) {
     const d = String(weatherInfo.forecast_for || '');
     const md = d.length === 10 ? (Number(d.slice(5,7)) + '월 ' + Number(d.slice(8,10)) + '일') : d;
     const checked = String(weatherInfo.checked_at || '').slice(0,10);
-    return '내일(' + md + ') ' + (weatherInfo.location || '서울') + ' 최고 ' + weatherInfo.high_c + '° · 최저 ' + weatherInfo.low_c + '° · ' + (weatherInfo.condition_ko || '') + ' — 내일 날씨에 맞춰 골랐어요. (' + checked + ' 확인 예보 · 출처 ' + (weatherInfo.source_name || '공개 예보') + ')';
+    return '내일 ' + md + ' ' + (weatherInfo.location || '서울') + ' 최고 ' + weatherInfo.high_c + '°·최저 ' + weatherInfo.low_c + '°' + (weatherInfo.condition_ko ? ' · ' + weatherInfo.condition_ko : '') + ' — 날씨 맞춰 골랐어요 (' + checked + ' 확인·' + (weatherInfo.source_name || '공개 예보') + ')';
   }
   function loadWeather() {
     if (!window.fetch) return;
@@ -4270,7 +4270,7 @@ function decadeBonus(x, p) {
         '<span class="prod-name" style="display:block">'+escHtml(prod.name)+'</span>' +
         '<span class="prod-brand" style="display:block">'+escHtml(prod.brand)+' · '+escHtml(prod.color)+'</span>' +
          '<span class="prod-price" style="display:block"><span class="price-caption">확인일 기준</span> '+won(prod.price)+(prod.priceNote?' <small>('+escHtml(prod.priceNote)+')</small>':'')+'</span>' +
-          '<span class="prod-status-row"><span class="prod-verified">실상품 DB 등록</span><span class="prod-checked">'+fmtDateSafe(REAL_CHECKED)+' 기준</span></span>' +
+          '<span class="prod-status-row"><span class="prod-unlinked" title="공식 연동 자격 미확인 · 수동 확인 큐레이션">미연동</span><span class="prod-verified">실상품 DB 등록</span><span class="prod-checked">'+fmtDateSafe(REAL_CHECKED)+' 기준</span></span>' +
          '<span class="prod-meta" style="display:block">'+segmentFitLabel(prod,p)+' · 참고 사이즈 '+escHtml(pick.sizeLabel)+' (신체 치수만으로 확정되지 않으니 상세 실측 확인) · 배송비 '+(prod.shippingFee!==undefined&&prod.shippingFee!==null?won(prod.shippingFee):'미확인(합계 제외)')+' · 큐레이션 추천'+ownedNote+'</span>' +
         '<span class="price-watch-action"><span role="button" tabindex="0" data-price-watch-id="'+escHtml(prod.id)+'" data-price-watch-name="'+escHtml(prod.brand+' '+prod.name)+'" data-price-watch-url="'+escHtml(prod.url)+'" data-price-watch-site="'+escHtml(prod.site)+'" data-price-watch-price="'+Number(prod.price||0)+'">가격 기록</span></span>' +
          '<span class="fit-signal"><span>실제 착용 후 핏:</span><span role="button" tabindex="0" data-size-fit="small" data-size-fit-id="'+escHtml(prod.id)+'" data-size-fit-brand="'+escHtml(prod.brand)+'" data-size-fit-kind="'+x[0]+'" aria-label="작아요">작아요</span><span role="button" tabindex="0" data-size-fit="good" data-size-fit-id="'+escHtml(prod.id)+'" data-size-fit-brand="'+escHtml(prod.brand)+'" data-size-fit-kind="'+x[0]+'" aria-label="잘 맞아요">잘 맞아요</span><span role="button" tabindex="0" data-size-fit="large" data-size-fit-id="'+escHtml(prod.id)+'" data-size-fit-brand="'+escHtml(prod.brand)+'" data-size-fit-kind="'+x[0]+'" aria-label="커요">커요</span>'+(sizeHint?'<span class="fit-signal-note">'+escHtml(sizeHint)+'</span>':'')+'</span>' +
