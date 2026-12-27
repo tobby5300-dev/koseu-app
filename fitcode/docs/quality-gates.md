@@ -190,3 +190,10 @@ GitHub Actions workflow: `.github/workflows/majorfit-quality.yml`
 - 명시적 mismatch 및 확인된 성별·이미지 충돌 ID는 추천 후보에서 제외한다. 미확인/불명 이미지는 후보에서 완전히 제거하지 않고 낮은 순위로 둔다.
 - 점수는 이미지 검증의 신뢰도 우선순위일 뿐, 모델 성별이나 상품 실물의 자동 판독 결과가 아니다. 검증 상태를 matched로 기록할 때는 실제 시각 확인이 선행되어야 한다.
 - 모바일·데스크톱 회귀검사에서 matched > unverified > unclear > mismatch 순위가 유지되는지 확인한다.
+
+## 이미지 검토 승인 기록 검증
+- `record_image_review_approval.py`는 패키지와 선택적 패치 매니페스트의 SHA-256을 승인 이벤트에 기록한다. 예상 해시가 전달되면 실제 파일 해시와 일치해야 기록할 수 있다.
+- `--verify-only`는 지정한 패키지 및 매니페스트의 해시와 일치하는 승인 이벤트가 정확히 하나인지, 결정·검토자·사유·시간대·미적용 상태가 유효한지 확인한다.
+- 예시: `python fitcode/scripts/record_image_review_approval.py approval.json --audit-log approval-audit.jsonl --manifest output/manifest.json --verify-only`
+- 검증 결과는 기록 내용과 파일 무결성의 일치 여부만 확인한다. 검토자 신원 인증, 전자서명, 변조 방지 저장소를 제공하지 않으며 로그 파일 자체는 권한 있는 사용자가 수정할 수 있다.
+- 승인 기록은 카탈로그를 변경하지 않는다. 실제 반영은 별도 코드 변경, 검토, 테스트 및 배포 절차를 거쳐야 한다.
