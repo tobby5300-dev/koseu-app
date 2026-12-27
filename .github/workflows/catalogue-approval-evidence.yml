@@ -115,7 +115,7 @@ jobs:
               { user: { login: "writer" }, state: "APPROVED", commit_id: "head", submitted_at: "2026-01-03T00:00:00Z" },
               { user: { login: "author" }, state: "APPROVED", commit_id: "head", submitted_at: "2026-01-04T00:00:00Z" }
             ];
-            const fixtureBody = "- [x] Evidence A\\n- [X] Evidence B";
+            const fixtureBody = "- [x] Evidence A\n- [X] Evidence B";
             const fixtureResult = evaluateCatalogueApproval({
               body: fixtureBody, required: fixtureRequired, reviews: fixtureReviews,
               authorLogin: "author", headSha: "head",
