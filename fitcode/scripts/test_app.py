@@ -96,7 +96,10 @@ def main() -> int:
     assert "function productEvidenceScore" in source
     assert "productEvidenceScore(x)" in source
     assert "if (match === 'mismatch') score -= 100" in source
-    assert "else if (match === 'matched') score += 8" in source
+    assert "else if (match === 'matched') score += 12" in source
+    assert "else if (match === 'unclear') score -= 8" in source
+    assert "else score -= 4" in source
+    assert "window.__mfProductEvidenceScore" in source
     assert "실제 확인된 상품만 추천합니다" not in source
     assets_match = re.search(r"const ASSETS = \[(.*?)\];", sw_source, re.S)
     assert assets_match, "service worker ASSETS list missing"
