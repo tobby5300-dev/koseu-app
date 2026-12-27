@@ -1122,6 +1122,149 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
 .weather-tip{display:block;margin-top:5px;color:#78736a;font-size:10px;line-height:1.4}
 @media(max-width:760px){.closet-items{grid-template-columns:repeat(2,minmax(0,1fr))}.closet-card img,.closet-card .closet-placeholder{height:130px}.closet-mix-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.product-check-row{grid-template-columns:1fr}.product-check-row select{max-width:none}.closet-form{grid-template-columns:1fr}.closet-form .wide{grid-column:auto}}
 
+
+/* ROUND44 · EDITORIAL LUXURY SYSTEM */
+:root{
+  color-scheme:light dark;
+  --mf-paper:#f4f1e9;
+  --mf-ink:#28261f;
+  --mf-muted:#81796c;
+  --mf-line:rgba(92,77,52,.18);
+  --mf-surface:#fffdf8;
+  --mf-surface-soft:#eee9df;
+  --mf-gold:#a18455;
+  --mf-deep:#29271f;
+  --bg:var(--mf-paper);
+  --surface:var(--mf-surface);
+  --surface-2:var(--mf-surface-soft);
+  --ink:var(--mf-ink);
+  --ink-2:#5f594e;
+  --ink-3:var(--mf-muted);
+  --line:var(--mf-line);
+  --line-soft:rgba(92,77,52,.10);
+  --accent:var(--mf-gold);
+  --accent-soft:rgba(161,132,85,.12);
+  --radius:16px;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --mf-paper:#171714;
+    --mf-ink:#eee9df;
+    --mf-muted:#aaa18f;
+    --mf-line:rgba(211,190,151,.18);
+    --mf-surface:#22211c;
+    --mf-surface-soft:#2b2922;
+    --mf-gold:#c3a775;
+    --mf-deep:#e8dfcf;
+    --ink-2:#c9c0af;
+    --line-soft:rgba(211,190,151,.11);
+  }
+}
+html,body{min-height:100%;background:var(--mf-paper)!important;color:var(--mf-ink);font-family:'Pretendard Variable','Pretendard',sans-serif;letter-spacing:-.015em}
+body{background-image:radial-gradient(ellipse 76% 42% at 50% -4%,rgba(190,166,124,.16),transparent 72%),linear-gradient(180deg,var(--mf-paper),var(--mf-paper))!important}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.22;background-image:repeating-linear-gradient(0deg,transparent 0,transparent 3px,rgba(120,101,70,.025) 4px)}
+button,input,select{font-family:inherit}
+button{transition:background-color .2s ease,border-color .2s ease,color .2s ease,box-shadow .2s ease,transform .2s ease}
+:focus-visible{outline:2px solid var(--mf-gold)!important;outline-offset:3px}
+.portal{padding:clamp(22px,4vw,48px) 22px calc(48px + env(safe-area-inset-bottom));}
+.portal-box{max-width:1160px}
+.portal-brandline{margin-bottom:clamp(24px,3.5vw,42px)}
+.portal-brandline .portal-logo{width:min(190px,38vw);padding:0;background:transparent;border:0;border-radius:0;box-shadow:none}
+.portal-brandline .portal-update{padding:8px 14px;border:1px solid var(--mf-line);border-radius:999px;background:color-mix(in srgb,var(--mf-surface) 82%,transparent);color:var(--mf-muted);font-size:10px;letter-spacing:.09em}
+.portal-hero{gap:clamp(32px,5vw,72px);margin-bottom:26px}
+.portal-eyebrow{color:var(--mf-gold)!important;font-size:10px!important;letter-spacing:.24em!important;font-weight:800}
+.portal-hero .portal-greet{font-family:'Noto Serif KR',serif!important;font-size:clamp(38px,4.8vw,62px)!important;line-height:1.25!important;letter-spacing:-.06em!important;color:var(--mf-ink)!important;background:none!important;font-weight:600}
+.portal-hero .portal-greet span{color:var(--mf-gold)!important;background:none!important}
+.portal-hero .portal-greet-rule{width:52px;height:2px;background:var(--mf-gold)!important;border-radius:0;margin:0 0 20px}
+.portal-hero .portal-greet-sub{max-width:445px;font-size:15px;line-height:1.9;color:var(--ink-2)}
+.portal-visual{border:1px solid var(--mf-line);border-radius:18px;box-shadow:0 22px 54px rgba(51,42,29,.11);background:var(--mf-surface-soft)}
+.portal-visual:after{background:linear-gradient(180deg,transparent 46%,rgba(25,22,17,.52))}
+.portal-visual figcaption{left:24px;bottom:22px}
+.portal-visual figcaption span{font-size:9px;letter-spacing:.22em}
+.portal-visual figcaption b{font-family:'Noto Serif KR',serif;font-weight:500;font-size:17px}
+.portal-intake{max-width:100%;margin:30px auto 0;padding:clamp(20px,3vw,34px);border:1px solid var(--mf-line)!important;border-radius:18px!important;background:var(--mf-surface)!important;box-shadow:0 18px 48px rgba(47,39,25,.065)!important}
+.portal-intake-head{margin-bottom:20px}
+.portal-step{color:var(--mf-gold)!important;font-size:10px;letter-spacing:.2em}
+.portal-intake-head h2{font-family:'Noto Serif KR',serif!important;font-size:clamp(21px,2.4vw,27px);font-weight:600;color:var(--mf-ink)}
+.portal-progress{color:var(--mf-muted)}
+.portal-gender{border:1px solid var(--mf-line);border-radius:10px;background:var(--mf-surface-soft);padding:3px}
+.gender-btn{border-radius:7px;color:var(--mf-muted)}
+.gender-btn.active{background:var(--mf-deep)!important;color:var(--mf-paper)!important}
+.portal-field{background:var(--mf-surface)!important;border:1px solid var(--mf-line)!important;border-radius:11px!important;padding:12px 14px}
+.portal-field:focus-within{border-color:var(--mf-gold)!important;box-shadow:0 0 0 3px rgba(161,132,85,.10)!important}
+.portal-field label{font-size:12px;letter-spacing:.015em;color:var(--mf-muted)!important}
+.portal-field .required-mark{color:var(--mf-gold)!important}
+.portal-input-wrap{border:0;background:transparent}
+.portal-input-wrap input{font-family:'Noto Serif KR',serif!important;font-size:29px!important;font-weight:600;color:var(--mf-ink)!important}
+.portal-unit{color:var(--mf-muted)}
+.portal-choice-section{border-color:var(--line-soft);gap:22px;margin:20px 0 17px}
+.portal-choice-title,.portal-budget-label{font-size:12px;color:var(--ink-2)}
+.portal-choice{border:1px solid var(--mf-line);border-radius:9px!important;background:var(--mf-surface)!important;color:var(--ink-2);font-weight:650}
+.portal-choice.active{background:var(--mf-deep)!important;color:var(--mf-paper)!important;border-color:var(--mf-deep)!important;box-shadow:none!important}
+.portal-budget-chips{gap:8px}
+.pb-chip{border:1px solid var(--mf-line)!important;border-radius:9px!important;background:var(--mf-surface)!important;color:var(--ink-2)!important;box-shadow:none!important}
+.pb-chip.active{background:var(--mf-deep)!important;border-color:var(--mf-deep)!important;color:var(--mf-paper)!important}
+.pb-chip span{color:inherit;opacity:.72}
+.portal-budget-desc{color:var(--mf-muted)}
+.portal-intake .mf-photo-box{background:var(--mf-surface-soft)!important;border:1px solid var(--mf-line)!important;border-radius:11px!important}
+.portal-intake .mf-photo-box p{color:var(--ink-2)}
+.portal-intake .mf-photo-btn{border:1px solid var(--mf-line);border-radius:8px;background:var(--mf-surface);color:var(--ink-2)}
+.portal-intake .cta-btn{min-height:58px;margin-top:13px;border:1px solid var(--mf-deep)!important;border-radius:9px!important;background:var(--mf-deep)!important;color:var(--mf-paper)!important;box-shadow:0 10px 24px rgba(43,39,29,.13)!important;font-family:'Noto Serif KR',serif;font-weight:600;letter-spacing:.025em}
+.portal-intake .cta-btn:hover{background:var(--mf-gold)!important;border-color:var(--mf-gold)!important;color:#fff!important;transform:translateY(-1px)}
+.portal-privacy-line,.portal-line{color:var(--mf-muted)!important;font-size:11px}
+.portal-line:hover{color:var(--mf-gold)!important}
+.local-analytics-panel{border:1px solid var(--mf-line);border-radius:10px;background:var(--mf-surface-soft)}
+.local-analytics-panel summary{color:var(--mf-ink)}
+.local-analytics-actions button,.local-analytics-actions a{border-color:var(--mf-line);border-radius:8px;background:var(--mf-surface);color:var(--ink-2)}
+.r-header{background:color-mix(in srgb,var(--mf-paper) 92%,transparent)!important;border-bottom:1px solid var(--mf-line)!important;backdrop-filter:blur(14px)}
+.r-back{border:1px solid var(--mf-line);border-radius:8px;background:var(--mf-surface);color:var(--mf-ink)}
+.r-privacy{color:var(--mf-muted)}
+.r-main{padding-top:24px}
+.result-jump{background:color-mix(in srgb,var(--mf-paper) 94%,transparent)!important}
+.result-jump a{border-color:var(--mf-line)!important;background:var(--mf-surface)!important;color:var(--ink-2)!important}
+.hero-kicker,.prod-kind{color:var(--mf-gold)!important;letter-spacing:.16em!important}
+.hero-title,.summary-spec,.sec-head h2,.card-title,.panel>summary,.weekly-head h3,.guide-card h3{font-family:'Noto Serif KR',serif!important;font-weight:600}
+.hero-title{color:var(--mf-ink)}
+.hero-sub,.summary-sub{color:var(--ink-2)}
+.hero-advice,.hero-figure,.prod-card,.budget-bar,.panel,.look-card,.spec-try,.pwa-card,.weekly-plan,.mf-try{border:1px solid var(--mf-line)!important;border-radius:14px!important;background:var(--mf-surface)!important;box-shadow:0 10px 28px rgba(47,39,25,.045)!important}
+.hero-chip,.occ-chip,.budget-chip,.r-back,.mf-chip,.share-btn,.link-copy-btn{border-radius:9px!important}
+.hero-chip.active,.occ-chip.active,.budget-chip.active{background:var(--mf-deep)!important;border-color:var(--mf-deep)!important;color:var(--mf-paper)!important}
+.hero-figure,.card-media,.mf-stage{background:var(--mf-surface-soft)!important}
+.card-info{padding:16px}
+.look-card{overflow:hidden;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.look-card:hover{transform:translateY(-3px);border-color:rgba(161,132,85,.42)!important;box-shadow:0 16px 34px rgba(47,39,25,.09)!important}
+.card-badge{background:var(--mf-deep);color:var(--mf-paper)}
+.price-block,.card-details{border-color:var(--line-soft)!important}
+.panel>summary{padding:17px 19px;color:var(--mf-ink)}
+.panel-body{padding:14px 19px 19px}
+.weekly-day{border-color:var(--mf-line);border-radius:9px;background:var(--mf-surface-soft)}
+.weekly-day select,.weather-select,.product-check-row select{border-color:var(--mf-line);border-radius:8px;background:var(--mf-surface);color:var(--mf-ink)}
+.buy-actions button,.buy-actions a{border-radius:9px!important}
+.site-foot{color:var(--mf-muted)}
+@media(max-width:760px){
+ .portal{padding:15px 14px calc(30px + env(safe-area-inset-bottom))}
+ .portal-brandline{margin-bottom:15px}
+ .portal-brandline .portal-logo{width:142px}
+ .portal-brandline .portal-update{max-width:68%;font-size:9px;letter-spacing:.04em;padding:6px 8px}
+ .portal-hero{grid-template-columns:1fr;gap:13px}
+ .portal-visual{grid-row:1;aspect-ratio:16/9;border-radius:13px}
+ .portal-visual img{aspect-ratio:16/9}
+ .portal-hero-copy{grid-row:2;padding:12px 2px 4px}
+ .portal-hero .portal-greet{font-size:clamp(32px,8vw,45px)!important}
+ .portal-hero .portal-greet-sub{font-size:13.5px;line-height:1.75}
+ .portal-intake{margin-top:18px;padding:19px 14px 16px}
+ .portal-intake-head{align-items:flex-start;flex-direction:column;gap:5px}
+ .portal-profile-row{grid-template-columns:1fr;gap:10px}
+ .portal-profile-row .portal-gender{justify-self:start}
+ .portal-choice-section{grid-template-columns:1fr;gap:14px;margin:15px 0 13px;padding:14px 0}
+ .portal-budget-chips{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .portal-intake .cta-btn{position:static}
+ .r-main{padding:18px 14px 48px}
+ .weekly-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .weekly-day:last-child{grid-column:span 2}
+}
+@media(prefers-reduced-motion:reduce){button,.look-card{transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -1377,7 +1520,7 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
       <div class="panel-body" id="wardrobeBody"></div>
     </details>
 
-    <details class="panel" id="priceWatchPanel"><summary><span>찜한 상품 · 가격 기록</span><span class="chev">펼치기 ▾</span></summary><div class="panel-body" id="priceWatchBody"></div></details>
+    <details class="panel" id="priceWatchPanel"><summary><span>찜한 상품 · 가격 노트 추가</span><span class="chev">펼치기 ▾</span></summary><div class="panel-body" id="priceWatchBody"></div></details>
     <details class="panel" id="productCheckPanel"><summary><span>상품 판매상태 직접 확인</span><span class="chev">펼치기 ▾</span></summary><div class="panel-body" id="productCheckBody"></div></details>
 
     <details class="panel" id="guideBox">
@@ -4039,7 +4182,7 @@ function decadeBonus(x, p) {
   function renderPriceWatch(){
     const box=document.getElementById('priceWatchBody');if(!box)return;
     const items=Object.values(getPriceWatch());
-    if(!items.length){box.innerHTML='<p class="muted">아직 가격을 기록한 상품이 없어요. 추천 상품에서 ‘가격 기록’을 누르면 현재 확인한 가격을 저장할 수 있어요.</p>';return;}
+    if(!items.length){box.innerHTML='<p class="muted">아직 가격을 기록한 상품이 없어요. 추천 상품에서 ‘가격 노트 추가’을 누르면 현재 확인한 가격을 저장할 수 있어요.</p>';return;}
     box.innerHTML='<div class="price-watch-list">'+items.map(function(x){const h=x.history||[];const first=h.length?h[0].price:x.price;const last=h.length?h[h.length-1].price:x.price;const diff=last-first;return '<div class="price-watch-item"><div><strong>'+escHtml(x.name)+'</strong><small>'+escHtml(x.site||'')+' · '+h.length+'회 기록 · 최근 '+escHtml(h.length?h[h.length-1].date:'기록 없음')+'</small></div><span class="price-watch-delta '+(diff<0?'down':diff>0?'up':'')+'">'+won(last)+(diff?'<small> '+(diff>0?'+':'')+won(diff)+'</small>':'')+'</span></div>';}).join('')+'</div><p class="muted" style="font-size:11px;margin-top:10px">가격은 사용자가 직접 확인해 기록한 값이며 자동 실시간 추적이나 할인 알림은 아닙니다.</p>';
   }
   const STORE_SIZE_FIT='fitcode_brand_size_fit_v1';
@@ -4080,7 +4223,7 @@ function decadeBonus(x, p) {
   function renderProductChecks(){
     const box=document.getElementById('productCheckBody');if(!box)return;
     const items=Object.values(getProductChecks()).sort(function(a,b){return String(b.addedAt||'').localeCompare(String(a.addedAt||''));});
-    if(!items.length){box.innerHTML='<p class="muted">상품 카드의 “판매상태 확인 목록에 추가”를 누르고, 판매처 페이지에서 직접 확인한 상태를 기록해 주세요.</p>';return;}
+    if(!items.length){box.innerHTML='<p class="muted">상품 카드의 “판매처 확인 목록에 추가”를 누르고, 판매처 페이지에서 직접 확인한 상태를 기록해 주세요.</p>';return;}
     const labels={pending:'아직 확인 안 함',available:'판매 중 확인',soldout:'품절 확인',linkerror:'링크 오류 확인'};
     box.innerHTML='<div class="product-check-list">'+items.map(function(x){
       const stale=!x.checkedAt||((Date.now()-new Date(x.checkedAt).getTime())>14*86400000);
@@ -4235,17 +4378,17 @@ function decadeBonus(x, p) {
          '<span class="prod-price" style="display:block"><span class="price-caption">확인일 기준</span> '+won(prod.price)+(prod.priceNote?' <small>('+escHtml(prod.priceNote)+')</small>':'')+'</span>' +
           '<span class="prod-status-row"><span class="prod-verified">실상품 DB 등록</span><span class="prod-checked">'+fmtDateSafe(REAL_CHECKED)+' 기준</span></span>' +
          '<span class="prod-meta" style="display:block">'+segmentFitLabel(prod,p)+' · 참고 사이즈 '+escHtml(pick.sizeLabel)+' (신체 치수만으로 확정되지 않으니 상세 실측 확인) · 배송비 '+(prod.shippingFee!==undefined&&prod.shippingFee!==null?won(prod.shippingFee):'미확인(합계 제외)')+' · 큐레이션 추천'+ownedNote+'</span>' +
-        '<span class="price-watch-action"><span role="button" tabindex="0" data-price-watch-id="'+escHtml(prod.id)+'" data-price-watch-name="'+escHtml(prod.brand+' '+prod.name)+'" data-price-watch-url="'+escHtml(prod.url)+'" data-price-watch-site="'+escHtml(prod.site)+'" data-price-watch-price="'+Number(prod.price||0)+'">가격 기록</span></span>' +
-         '<span class="fit-signal"><span>실제 착용 후 핏:</span><span role="button" tabindex="0" data-size-fit="small" data-size-fit-id="'+escHtml(prod.id)+'" data-size-fit-brand="'+escHtml(prod.brand)+'" data-size-fit-kind="'+x[0]+'" aria-label="작아요">작아요</span><span role="button" tabindex="0" data-size-fit="good" data-size-fit-id="'+escHtml(prod.id)+'" data-size-fit-brand="'+escHtml(prod.brand)+'" data-size-fit-kind="'+x[0]+'" aria-label="잘 맞아요">잘 맞아요</span><span role="button" tabindex="0" data-size-fit="large" data-size-fit-id="'+escHtml(prod.id)+'" data-size-fit-brand="'+escHtml(prod.brand)+'" data-size-fit-kind="'+x[0]+'" aria-label="커요">커요</span>'+(sizeHint?'<span class="fit-signal-note">'+escHtml(sizeHint)+'</span>':'')+'</span>' +
-         '<span class="price-watch-action"><span role="button" tabindex="0" data-product-check-id="'+escHtml(prod.id)+'" data-product-check-name="'+escHtml(prod.brand+' '+prod.name)+'" data-product-check-url="'+escHtml(prod.url)+'" data-product-check-site="'+escHtml(prod.site)+'" data-product-check-kind="'+x[0]+'">판매상태 확인 목록에 추가</span></span>' +
-         '<span class="product-feedback" role="group" aria-label="추천 상품 피드백"><span>이 추천은 어때요?</span><span role="button" tabindex="0" data-product-feedback="like" data-product-id="'+escHtml(prod.id)+'" data-product-brand="'+escHtml(prod.brand)+'" data-product-kind="'+x[0]+'" data-product-color="'+escHtml(prod.color)+'" aria-pressed="'+(feedbackValue(getProductFeedback()[prod.id])==='like'?'true':'false')+'">👍 좋아요</span><span role="button" tabindex="0" data-product-feedback="dislike" data-product-id="'+escHtml(prod.id)+'" data-product-brand="'+escHtml(prod.brand)+'" data-product-kind="'+x[0]+'" data-product-color="'+escHtml(prod.color)+'" aria-pressed="'+(feedbackValue(getProductFeedback()[prod.id])==='dislike'?'true':'false')+'">👎 별로예요</span></span>' +
+        '<span class="price-watch-action"><span role="button" tabindex="0" data-price-watch-id="'+escHtml(prod.id)+'" data-price-watch-name="'+escHtml(prod.brand+' '+prod.name)+'" data-price-watch-url="'+escHtml(prod.url)+'" data-price-watch-site="'+escHtml(prod.site)+'" data-price-watch-price="'+Number(prod.price||0)+'">가격 노트 추가</span></span>' +
+         '<span class="fit-signal"><span>실제 착용 후 핏 노트:</span><span role="button" tabindex="0" data-size-fit="small" data-size-fit-id="'+escHtml(prod.id)+'" data-size-fit-brand="'+escHtml(prod.brand)+'" data-size-fit-kind="'+x[0]+'" aria-label="작아요">작아요</span><span role="button" tabindex="0" data-size-fit="good" data-size-fit-id="'+escHtml(prod.id)+'" data-size-fit-brand="'+escHtml(prod.brand)+'" data-size-fit-kind="'+x[0]+'" aria-label="잘 맞아요">잘 맞아요</span><span role="button" tabindex="0" data-size-fit="large" data-size-fit-id="'+escHtml(prod.id)+'" data-size-fit-brand="'+escHtml(prod.brand)+'" data-size-fit-kind="'+x[0]+'" aria-label="커요">커요</span>'+(sizeHint?'<span class="fit-signal-note">'+escHtml(sizeHint)+'</span>':'')+'</span>' +
+         '<span class="price-watch-action"><span role="button" tabindex="0" data-product-check-id="'+escHtml(prod.id)+'" data-product-check-name="'+escHtml(prod.brand+' '+prod.name)+'" data-product-check-url="'+escHtml(prod.url)+'" data-product-check-site="'+escHtml(prod.site)+'" data-product-check-kind="'+x[0]+'">판매처 확인 목록에 추가</span></span>' +
+         '<span class="product-feedback" role="group" aria-label="추천 상품 피드백"><span>이 스타일 제안은 어떠신가요?</span><span role="button" tabindex="0" data-product-feedback="like" data-product-id="'+escHtml(prod.id)+'" data-product-brand="'+escHtml(prod.brand)+'" data-product-kind="'+x[0]+'" data-product-color="'+escHtml(prod.color)+'" aria-pressed="'+(feedbackValue(getProductFeedback()[prod.id])==='like'?'true':'false')+'">👍 좋아요</span><span role="button" tabindex="0" data-product-feedback="dislike" data-product-id="'+escHtml(prod.id)+'" data-product-brand="'+escHtml(prod.brand)+'" data-product-kind="'+x[0]+'" data-product-color="'+escHtml(prod.color)+'" aria-pressed="'+(feedbackValue(getProductFeedback()[prod.id])==='dislike'?'true':'false')+'">👎 별로예요</span></span>' +
         '<span class="prod-buy">'+escHtml(prod.site)+'에서 만나보기</span>' +
         '<span class="swap-btn" data-swap-kind="'+x[0]+'" role="button" aria-label="'+x[1]+'만 교체">'+x[1]+'만 교체'+((itemSwap[x[0]]||0)>0?' · '+(itemSwap[x[0]]+1)+'번째':'')+'</span>' +
         '<span class="lock-btn'+(itemLock[x[0]]===prod.url?' on':'')+'" data-lock-kind="'+x[0]+'" data-lock-url="'+escHtml(prod.url)+'" role="button" aria-pressed="'+(itemLock[x[0]]===prod.url?'true':'false')+'" aria-label="'+x[1]+' 고정 토글">'+(itemLock[x[0]]===prod.url?'고정됨 · 다른 코디에도 유지':'이 상품 고정')+'</span></span></button>';
     }).join('');
     const candByKind = {};
-    const candHtml = '<div class="cand-box"><p class="cand-title">예산 안에서 찾은 상품군</p>' +
-      '<p class="cand-sub">' + alloc.tier.label + ' ' + alloc.tier.range + ' 안에서 아우터·상의·하의·신발별로 실제 검색·확인된 상품이에요. 누르면 출처 사이트로 연결해 드려요.</p>' +
+    const candHtml = '<div class="cand-box"><p class="cand-title">예산별 아이템 셀렉션</p>' +
+      '<p class="cand-sub">' + alloc.tier.label + ' ' + alloc.tier.range + ' 안에서 확인된 상품 정보와 가격대를 비교해 보세요. 선택하면 판매처 상세 페이지로 이동합니다.</p>' +
       defs.map(function(x){
         const kind = x[0], cap = Math.max((alloc.amounts[kind]||0) * 1.2, (alloc.amounts[kind]||0) + 20000);
         let list = candidatesFor(kind, p, look, alloc.amounts[kind] || 0, tierKey).filter(function(e){ return e.x.price <= cap; }).slice(0, 6);
@@ -4262,13 +4405,13 @@ function decadeBonus(x, p) {
               '<span class="cand-price">' + won(prod.price) + '</span></button>';
           }).join('') + '</div>';
       }).join('') + '</div>';
-    const candHtmlFinal = REAL_PRODUCTS.length ? candHtml : '<div class="cand-box"><p class="cand-title">예산 안에서 찾은 상품군</p><p class="cand-sub">상품 데이터를 불러오면 여기에 실제 상품을 보여 드려요. 위의 ‘상품 다시 불러오기’를 눌러 주세요.</p></div>';
+    const candHtmlFinal = REAL_PRODUCTS.length ? candHtml : '<div class="cand-box"><p class="cand-title">예산별 아이템 셀렉션</p><p class="cand-sub">상품 데이터를 불러오면 여기에 실제 상품을 보여 드려요. 위의 ‘상품 다시 불러오기’를 눌러 주세요.</p></div>';
     const cardsFinal = cards || (REAL_PRODUCTS.length ? '' : '<p class="hero-note">상품 카드는 상품 데이터를 불러오면 표시돼요.</p>');
     const pickedColors = defs.map(function(x){ const pk = heroPicks[x[0]]; return pk ? x[1] + ' ' + pk.product.color : ''; }).filter(Boolean).join(' · ');
     const adviceLines = personalAdvice(p, d, look);
     const advice = adviceLines.slice(0,2).map(function(l){ return '<p>'+l+'</p>'; }).join('') +
-      (adviceLines.length>2 ? '<details><summary>왜 어울리는지 더 보기</summary>' + adviceLines.slice(2).map(function(l){ return '<p>'+l+'</p>'; }).join('') + '</details>' : '');
-    const rationale = '<div class="match-rationale"><strong>이렇게 추천한 이유</strong><p>'+escHtml(adviceLines[0] || (OCC_KO[look.occ]+' 상황과 '+tasteKo+' 취향, '+seasonKo+' 계절을 기준으로 골랐어요.'))+'</p></div>';
+      (adviceLines.length>2 ? '<details><summary>스타일 제안의 근거 보기</summary>' + adviceLines.slice(2).map(function(l){ return '<p>'+l+'</p>'; }).join('') + '</details>' : '');
+    const rationale = '<div class="match-rationale"><strong>큐레이션 기준</strong><p>'+escHtml(adviceLines[0] || (OCC_KO[look.occ]+' 상황과 '+tasteKo+' 취향, '+seasonKo+' 계절을 기준으로 골랐어요.'))+'</p></div>';
     box.innerHTML =
       '<div class="hero-occ hero-occ-top" role="group" aria-label="상황 선택">' + chips + '</div>' +
       '<div class="hero-occ temp-row" role="group" aria-label="오늘 기온 선택"><span class="temp-label">오늘 기온</span>' +
@@ -4285,13 +4428,13 @@ function decadeBonus(x, p) {
       '</div>' +
       '<div class="fav-bar" id="favBar"></div>' +
       '<div class="hero-explain">' +
-      '<div class="hero-head"><p class="hero-kicker">오늘의 코디 · ' + seasonKo + '</p>' +
+      '<div class="hero-head"><p class="hero-kicker">THE STYLE EDIT · ' + seasonKo + '</p>' +
       '<h2 class="hero-title">' + look.title + '</h2>' +
-      '<p class="hero-sub">' + p.height + 'cm · ' + p.weight + 'kg · ' + d.bodyType + ' (BMI ' + d.bmi + ') 기준으로 준비했습니다. 실제 선택 상품 색상은 ' + pickedColors + ' 조합입니다. 위 아이템을 누르시면 상품을 만나보실 수 있는 곳으로 안내해 드리겠습니다.</p></div>' +
-      '<div class="hero-advice"><h3>스타일링 포인트</h3>' + advice + '</div>' +
-      '<div class="hero-total">한 벌 합계 <strong>'+won(total)+'</strong> · 예산 '+alloc.tier.label+' '+alloc.tier.range+budgetGapText(total, alloc.tier)+(budgetInRange?'':' 범위에서 가장 가까운 구성이에요.')+'</div>' +
+      '<p class="hero-sub">' + p.height + 'cm · ' + p.weight + 'kg · ' + d.bodyType + ' (BMI ' + d.bmi + ') 기준으로 준비했습니다. 선택한 아이템의 색상 조합은 ' + pickedColors + '입니다. 아이템을 선택하면 상세 정보와 판매처 페이지를 확인할 수 있습니다.</p></div>' +
+      '<div class="hero-advice"><h3>큐레이션 노트</h3>' + advice + '</div>' +
+      '<div class="hero-total">구성 상품 합계 <strong>'+won(total)+'</strong> · 예산 '+alloc.tier.label+' '+alloc.tier.range+budgetGapText(total, alloc.tier)+(budgetInRange?'':' 범위에서 가장 가까운 구성이에요.')+'</div>' +
       '<div class="variant-row"><button type="button" class="variant-btn prev-btn" data-variant-prev'+(outfitHistory.length?'':' disabled')+'>이전 코디'+(outfitHistory.length?' · '+outfitHistory.length:'')+'</button><button type="button" class="variant-btn" data-variant-next>다른 코디 보기'+(outfitVariant>0?' · '+(outfitVariant+1)+'번째 코디':'')+'</button></div>' + candHtmlFinal +
-      '<p class="hero-note">실시간 쇼핑몰 연동이 아닙니다. 테무·알리익스프레스·네이버쇼핑·쿠팡·무신사·에이블리는 공식 데이터 연동 자격이 확인되지 않아 <strong>미연동</strong> 상태이며, 표시 상품은 확인 시점에 수동으로 확인한 큐레이션 정보입니다. 판매량·판매순을 확인할 수 없어 가장 잘 팔리는 상품이라고 표시하지 않습니다. 정렬 기준은 예산·스펙 적합도와 확인된 상품 정보입니다. 마지막 데이터 확인: '+fmtDateSafe(REAL_CHECKED)+' · 상품은 실시간 연동이 아닌 확인일 기준 수동 큐레이션입니다. 표시 가격은 확인일 기준이며 실시간 가격·재고를 보증하지 않으니, 구매 전 판매처에서 가격과 재고를 확인해 주세요.</p>' +
+      '<p class="hero-note">상품 정보는 실시간 쇼핑몰 연동이 아닌 확인일 기준 수동 큐레이션입니다. 판매량 순위나 실시간 재고를 제공하지 않으며, 표시 가격과 판매 가능 여부는 변경될 수 있습니다. 구매 전 판매처에서 최종 정보를 확인해 주세요. 마지막 확인일: '+fmtDateSafe(REAL_CHECKED)+'.</p>' +
       '</div>';
     // Optional photo try-on now follows the primary outfit recommendations.
     box.querySelectorAll('[data-variant-next]').forEach(function(btn) {
@@ -4370,7 +4513,7 @@ function decadeBonus(x, p) {
         const date=new Date().toISOString().slice(0,10);
         if(!existing)watch[id]={id:id,name:btn.dataset.priceWatchName,url:btn.dataset.priceWatchUrl,site:btn.dataset.priceWatchSite||'판매처',price:value,history:[{date:date,price:value}]};
         else{existing.history=existing.history||[];existing.history.push({date:date,price:value});existing.price=value;existing.history=existing.history.slice(-24);}
-        savePriceWatch(watch);trackLocalEvent('manual_price_record',{productId:id,site:btn.dataset.priceWatchSite,price:value});renderPriceWatch();toast(existing?'새 가격 기록을 저장했어요':'가격 기록을 시작했어요');
+        savePriceWatch(watch);trackLocalEvent('manual_price_record',{productId:id,site:btn.dataset.priceWatchSite,price:value});renderPriceWatch();toast(existing?'새 가격 노트 추가을 저장했어요':'가격 노트 추가을 시작했어요');
       }
       btn.addEventListener('click',recordPrice);btn.addEventListener('keydown',recordPrice);
     });
