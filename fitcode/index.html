@@ -6074,12 +6074,12 @@ function decadeBonus(x, p) {
       list.innerHTML=candidates.map(function(p){
         const status=reviews[p.id]||'';
         const opts=[['','판정 선택'],['matched','상품 이미지 일치'],['mismatch','이미지 불일치'],['unclear','판정 불명']];
-        return '<article style="display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)">'+
+        return '<article style="display:grid;grid-template-columns:116px minmax(0,1fr);gap:10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)">'+
           '<a href="'+escHtml(p.url||'#')+'" target="_blank" rel="noopener noreferrer" aria-label="판매처 상품 페이지 열기"><img src="'+escHtml(p.img)+'" alt="'+escHtml(p.name||'상품 이미지')+'" loading="lazy" style="width:112px;height:148px;object-fit:contain;border-radius:7px;background:var(--surface)"></a>'+
           '<div style="min-width:0"><strong style="font-size:12px;display:block">'+escHtml(p.name||'상품명 없음')+'</strong><small style="display:block;color:var(--ink-3);margin:4px 0 7px">'+escHtml(p.site||'판매처 미상')+' · '+escHtml(p.gender==='M'?'남성':p.gender==='F'?'여성':'성별 태그 오류')+' · '+escHtml(p.kind||'분류 미상')+' · '+escHtml(String(p.id||''))+'</small>'+
           '<p style="font-size:11px;color:var(--ink-3);margin:0 0 7px">이미지 미확인 · 상품 성별 태그만 확인됨</p>'+
           '<select data-ops-image-review="'+escHtml(p.id)+'" aria-label="'+escHtml(p.name||'상품')+' 이미지 판정" style="max-width:100%;padding:7px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink)">'+opts.map(function(o){return '<option value="'+o[0]+'"'+(status===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>'+
-          '<a href="'+escHtml(p.img)+'" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-left:7px;font-size:11px">이미지 크게 보기 ↗</a>'+
+          '<a data-ops-image-preview href="'+escHtml(p.img)+'" target="_blank" rel="noopener noreferrer" aria-label="상품 이미지 원본 크게 보기" style="display:inline-block;margin-left:7px;font-size:11px">이미지 크게 보기 ↗</a>'+
           '<a href="'+escHtml(p.url||'#')+'" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-left:7px;font-size:11px">판매처에서 대조 ↗</a></div></article>';
       }).join('');
       if(filtered.length>candidates.length){
