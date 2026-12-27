@@ -345,3 +345,15 @@ button{transition:background-color .18s ease,border-color .18s ease,color .18s e
   border-radius:10px;background:var(--surface-2);color:var(--ink-2);
   font-size:12px;line-height:1.6;font-weight:600;
 }
+
+
+/* round56 — 옷장 보유 품목은 구매 후보에서 제외하고 착장 구성에 표시 */
+.worn-owned{
+  display:flex;align-items:center;gap:7px;min-width:0;padding:8px 10px;
+  border:1px solid var(--line-soft);border-radius:10px;background:var(--surface-2);
+  color:var(--ink-2);font-size:12px;line-height:1.35;
+}
+.worn-owned .lg-kind{font-weight:800;color:var(--ink);white-space:nowrap}
+.worn-owned .owned-chip{padding:3px 6px;border-radius:6px;background:var(--ink);color:var(--bg);font-size:10px;font-weight:800;white-space:nowrap}
+.worn-owned small{color:var(--ink-3);font-size:11px}
+.worn-owned img{width:34px;height:42px;object-fit:cover;border-radius:5px;margin-left:auto}
