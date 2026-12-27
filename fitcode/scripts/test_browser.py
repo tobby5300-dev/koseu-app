@@ -116,8 +116,8 @@ def main() -> int:
                     assert "최근 최종 결제액" in price_text and "59,000원" in price_text, f"{label}: saved checkout total was not rendered"
                     checkout_button = page.locator("[data-checkout-total]").first
                     checkout_dialog_values = iter(["60000", "3000", "5000"])
-                    page.remove_all_listeners("dialog")
-                    page.on("dialog", lambda dialog: dialog.accept(next(checkout_dialog_values)))
+                    checkout_dialog_handler = lambda dialog: dialog.accept(next(checkout_dialog_values))
+                    page.on("dialog", checkout_dialog_handler)
                     checkout_button.click()
                     checkout_text = page.locator("#priceWatchBody").inner_text()
                     assert "58,000원" in checkout_text, f"{label}: item + shipping - discount total was not calculated"
