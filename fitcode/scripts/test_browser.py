@@ -84,7 +84,7 @@ def main() -> int:
                     page.once("dialog", lambda dialog: dialog.accept("59000"))
                     price_button.click()
                     page.locator("#priceWatchPanel summary").click()
-                    assert "59000원" in page.locator("#priceWatchBody").inner_text(), f"{label}: manual price snapshot was not rendered"
+                    assert "59,000원" in page.locator("#priceWatchBody").inner_text(), f"{label}: manual price snapshot was not rendered"
                     target_button = page.locator("[data-price-watch-target]").first
                     page.once("dialog", lambda dialog: dialog.accept("60000"))
                     target_button.click()
