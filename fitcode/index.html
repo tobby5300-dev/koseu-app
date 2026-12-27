@@ -519,6 +519,8 @@
   .prod-buy{margin-top:10px;display:block;text-align:center;background:var(--ink);color:var(--bg);font-weight:800;font-size:14.5px;padding:11px;border-radius:10px}
   .hero-total{margin-top:12px;background:var(--surface-2);border-radius:12px;padding:12px 14px;font-size:14.5px;color:var(--ink-2);line-height:1.6}
   .hero-total strong{color:var(--ink)}
+  .variant-btn{display:block;width:100%;margin-top:10px;padding:13px;border:1.5px solid var(--ink);border-radius:12px;background:transparent;color:var(--ink);font-size:15px;font-weight:800;cursor:pointer}
+  .variant-btn:active{opacity:.6}
   .hero-note{font-size:13px;color:var(--ink-3);line-height:1.6;margin:10px 0 0}
   .buy-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:90;display:none;align-items:flex-end;justify-content:center}
   .buy-overlay.show{display:flex}
@@ -877,7 +879,7 @@
   <div class="portal-box">
     <p class="portal-greet">오늘의 무드,<br>정해드릴게요</p>
     <div class="portal-greet-rule"></div>
-    <p class="portal-update">트렌드 반영일 2026-12-27 · 상품 확인일 기준 큐레이션 354개 · 매일 새벽 3시 갱신 · 버전 2026-12-27 round27</p>
+    <p class="portal-update">트렌드 반영일 2026-12-27 · 상품 확인일 기준 큐레이션 354개 · 매일 새벽 3시 갱신 · 버전 2026-12-27 round28</p>
     <p class="portal-greet-sub">나이·키·몸무게만 알려주세요. 딱 맞는 코디로 골라드릴게요.</p>
     <div class="portal-gender" id="genderToggle" role="group" aria-label="성별 선택">
       <button class="gender-btn active" data-g="M" type="button" aria-label="남성">남</button>
@@ -1190,7 +1192,7 @@
   const DEFAULTS = Object.assign({ gender: 'M', age: '', height: '', weight: '', season: 'auto', taste: 'minimal', budgetTier: 'auto' }, CFG.defaults || {});
   const STORE_PROFILE = 'fitcode_profile_v2';
   /* GEMINI_REVIEW_V29: 데이터 파일 캐시 무력화용 버전 쿼리. 데이터 갱신 배포 때 이 값만 올린다. */
-  const DATA_VERSION = '2026-12-27-round27';
+  const DATA_VERSION = '2026-12-27-round28';
   const APP_VERSION = '2026-12-27 · round27';
   const STORE_WARDROBE = 'fitcode_wardrobe_v1';
 
@@ -2892,6 +2894,9 @@
      정보 입력 → 버튼 한 번이면 결과 최상단에 체형 인물 착장 + 아이템별 상품 카드가 바로 뜬다.
      인물은 코드로 그리는 일러스트(SVG), 상품은 실제 상품 DB가 없어 검색 링크 방식임을 화면에 표시한다. */
   let heroOcc = 'daily';
+  /* round28(제미나이1·Groq 의견 축소): 같은 조건에서 다른 코디 보기. 입력·상황·예산이 바뀌면 0으로 돌아간다. */
+  let outfitVariant = 0;
+  let outfitVariantKey = '';
   const HERO_OCC = [['daily','데일리 무드'],['work','오피스'],['date','데이트'],['formal','포멀']];
 
 
@@ -2905,7 +2910,7 @@
 
   /* MAJORFIT_SEGMENT_V14: AI 착장 사진 + 실제 상품 출처 표시 + 클릭 연결 확인
      상품 가격·링크는 2026-12-26 상품 페이지에서 확인한 값. 가격은 변동될 수 있다. */
-  /* 2026-12-27 round27: 상품 DB를 data/products.json으로 분리했다(354개 손실 0건, 원본 필드 그대로).
+  /* 2026-12-27 round28: 상품 DB를 data/products.json으로 분리했다(354개 손실 0건, 원본 필드 그대로).
      여기에는 로더 상태만 두고, 실제 상품은 loadProducts()가 fetch로 채운다.
      불러오기 실패 시 결과 화면 상단에 안전한 오류 안내 + 다시 시도 버튼을 보여 준다. */
   let REAL_PRODUCTS = [];
@@ -3521,7 +3526,8 @@ function decadeBonus(x, p) {
     // 큐레이션 해시는 후보마다 한 번만 계산한다(조합마다 재계산하지 않음).
     candLists.forEach(function(list, i){
       list.forEach(function(e){
-        e.bonus = specHash([p.gender, (p.age>=0&&p.age<100)?ageBand5Of(p.age):(p.age||0), p.height, p.weight, look.occ, tierKey, defs[i][0], e.x.name].join('|')) % 40;
+        e.bonus = specHash([p.gender, (p.age>=0&&p.age<100)?ageBand5Of(p.age):(p.age||0), p.height, p.weight, look.occ, tierKey, defs[i][0], e.x.name].join('|')) % 40
+          + (outfitVariant > 0 ? specHash(['variant', outfitVariant, defs[i][0], e.x.name].join('|')) % 180 : 0);
       });
     });
     if (candLists.some(function(c){ return !c.length; })) return null;
@@ -3659,6 +3665,8 @@ function decadeBonus(x, p) {
     const seasonKo = SEASON_KO[activeSeason()];
     evTop = ev.topLabel; evBottom = ev.bottomLabel;
     const tierKey = currentProfile.budgetTier || 'auto';
+    const _vKey = [p.gender, p.age, p.height, p.weight, look.occ, tierKey].join('|');
+    if (_vKey !== outfitVariantKey) { outfitVariantKey = _vKey; outfitVariant = 0; }
     const alloc = allocateBudget(tierKey, look.hasOuter, getWardrobe());
     const owned = getWardrobe();
     const defs = [['outer','아우터'],['top','상의'],['bottom','하의'],['shoes','신발']]
@@ -3752,9 +3760,13 @@ function decadeBonus(x, p) {
       '<h2 class="hero-title">' + look.title + '</h2>' +
       '<p class="hero-sub">' + p.height + 'cm · ' + p.weight + 'kg · ' + d.bodyType + ' (BMI ' + d.bmi + ') 기준으로 준비했습니다. 실제 선택 상품 색상은 ' + pickedColors + ' 조합입니다. 위 아이템을 누르시면 상품을 만나보실 수 있는 곳으로 안내해 드리겠습니다.</p></div>' +
       '<div class="hero-advice"><h3>이 코디, 왜 어울릴까요?</h3>' + advice + '</div>' +
-      '<div class="hero-total">한 벌 합계 <strong>'+won(total)+'</strong> · 예산 '+alloc.tier.label+' '+alloc.tier.range+budgetGapText(total, alloc.tier)+(budgetInRange?'':' 범위에서 가장 가까운 구성이에요.')+'</div>' + candHtmlFinal +
+      '<div class="hero-total">한 벌 합계 <strong>'+won(total)+'</strong> · 예산 '+alloc.tier.label+' '+alloc.tier.range+budgetGapText(total, alloc.tier)+(budgetInRange?'':' 범위에서 가장 가까운 구성이에요.')+'</div>' +
+      '<button type="button" class="variant-btn" data-variant-next>다른 코디 보기'+(outfitVariant>0?' · '+(outfitVariant+1)+'번째 코디':'')+'</button>' + candHtmlFinal +
       '<p class="hero-note">실시간 쇼핑몰 연동이 아닙니다. 테무·알리익스프레스·네이버쇼핑·쿠팡·무신사는 공식 데이터 연동 자격이 확인되지 않아 <strong>미연동</strong> 상태이며, 표시 상품은 확인 시점에 수동으로 확인한 큐레이션 정보입니다. 판매량·판매순을 확인할 수 없어 가장 잘 팔리는 상품이라고 표시하지 않습니다. 정렬 기준은 예산·스펙 적합도와 확인된 상품 정보입니다. 마지막 데이터 확인: '+fmtDateSafe(REAL_CHECKED)+' · 매일 새벽 3시 자동 갱신은 아직 실제 실행이 검증되지 않아 완료로 표시하지 않습니다. 표시 가격은 확인일 기준이며 실시간 가격·재고를 보증하지 않으니, 구매 전 판매처에서 가격과 재고를 확인해 주세요.</p>' +
       '</div>';
+    box.querySelectorAll('[data-variant-next]').forEach(function(btn) {
+      btn.addEventListener('click', function() { outfitVariant = (outfitVariant + 1) % 9; renderResult(); });
+    });
     box.querySelectorAll('[data-hero-occ]').forEach(function(btn) {
       btn.addEventListener('click', function() { heroOcc = btn.dataset.heroOcc; lastSpecDim = ''; renderResult(); });
     });
