@@ -14,6 +14,7 @@ from audit_product_urls import probe, select_batch, expand_product_triage
 from validate_price_history import validate_history
 from prepare_image_review_patch import prepare as prepare_image_review_patch, PackageError
 from rollback_image_review_patch import rollback as rollback_image_review_patch, RollbackError
+from record_image_review_approval import record_decision as record_image_review_decision, ApprovalError
 from unittest.mock import patch
 from urllib.error import HTTPError
 
@@ -350,6 +351,49 @@ def main() -> int:
             raise AssertionError("path traversal must be rejected")
         except RollbackError as error:
             assert "escapes rollback package" in str(error)
+
+        # Human approval decisions are immutable, package-bound, and do not apply catalogue changes.
+        approval_audit = base / "approval-audit.jsonl"
+        decision = record_image_review_decision(
+            package_path, approval_audit, approver="QA reviewer",
+            decision="approved", reason="Visual evidence checked against seller page.",
+            reference="review-ticket-001"
+        )
+        assert decision["decision"] == "approved"
+        assert decision["applied"] is False
+        recorded = json.loads(approval_audit.read_text(encoding="utf-8").splitlines()[0])
+        assert recorded["package_sha256"] == decision["package_sha256"]
+        assert recorded["approver"] == "QA reviewer"
+        assert recorded["reason"] == "Visual evidence checked against seller page."
+        assert recorded["reference"] == "review-ticket-001"
+        try:
+            record_image_review_decision(
+                package_path, approval_audit, approver="Another reviewer",
+                decision="approved", reason="Second approval"
+            )
+            raise AssertionError("duplicate decision for same package must be rejected")
+        except ApprovalError as error:
+            assert "already been recorded" in str(error)
+        try:
+            record_image_review_decision(
+                package_path, approval_audit, approver="",
+                decision="approved", reason="Missing approver"
+            )
+            raise AssertionError("missing approver must be rejected")
+        except ApprovalError as error:
+            assert "approver is required" in str(error)
+        rejected_package = dict(package)
+        rejected_package["approval"] = {"status": "approved", "rollback_required": True}
+        rejected_path = base / "already-decided.json"
+        rejected_path.write_text(json.dumps(rejected_package), encoding="utf-8")
+        try:
+            record_image_review_decision(
+                rejected_path, base / "rejected-audit.jsonl", approver="QA reviewer",
+                decision="rejected", reason="Already processed"
+            )
+            raise AssertionError("non-pending package must be rejected")
+        except ApprovalError as error:
+            assert "not pending" in str(error)
 
     node = subprocess.run(["node", "--version"], capture_output=True, text=True)
     if node.returncode == 0:
