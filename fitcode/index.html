@@ -3413,16 +3413,19 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
     const stock = prod.stock_checked_at || prod.stockCheckedAt || '';
     const url = prod.url_checked_at || prod.urlCheckedAt || '';
     const image = prod.image_checked_at || prod.imageCheckedAt || '';
-    const match = prod.image_match_status || prod.imageMatchStatus || 'unverified';
+    const match = String(prod.image_match_status || prod.imageMatchStatus || 'unverified').toLowerCase();
     let score = 0;
     if (match === 'mismatch') score -= 100;
-    else if (match === 'matched') score += 8;
+    else if (match === 'matched') score += 12;
+    else if (match === 'unclear') score -= 8;
+    else score -= 4; // 미확인 이미지는 배제하지 않되, 검증된 이미지보다 추천 순위를 낮춘다.
     if (price) score += 2;
     if (stock) score += 2;
     if (url) score += 3;
     if (image) score += 1;
     return score;
   }
+  window.__mfProductEvidenceScore = function(product) { return productEvidenceScore(product || {}); };
   let heroPicks = {}; // kind -> {product, sizeLabel}
 
   function escHtml(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
