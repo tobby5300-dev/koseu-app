@@ -94,7 +94,12 @@ def main() -> int:
                           "mimeType": "application/json",
                           "buffer": json.dumps(import_record, ensure_ascii=False).encode("utf-8")
                         })
-                        import_preview_text = page.locator("#opsImageReviewImportPreview").text_content() or ""
+                        import_preview = page.locator("#opsImageReviewImportPreview")
+                        page.wait_for_function("""() => {
+                          const text = document.querySelector('#opsImageReviewImportPreview')?.textContent || '';
+                          return text.includes('검증 통과') || text.includes('가져오기 거부') || text.includes('파일을 읽지 못했습니다.');
+                        }""", timeout=5000)
+                        import_preview_text = import_preview.text_content() or ""
                         assert "검증 통과" in import_preview_text, f"{label}: exact image URL review import was rejected: {import_preview_text}"
                         review_storage_before_invalid_import = page.evaluate("localStorage.getItem('majorfit_ops_image_review_v1')")
                         import_record["reviews"][0]["image_url"] += "?changed=1"
@@ -103,7 +108,11 @@ def main() -> int:
                           "mimeType": "application/json",
                           "buffer": json.dumps(import_record, ensure_ascii=False).encode("utf-8")
                         })
-                        preview_text = page.locator("#opsImageReviewImportPreview").text_content() or ""
+                        page.wait_for_function("""() => {
+                          const text = document.querySelector('#opsImageReviewImportPreview')?.textContent || '';
+                          return text.includes('가져오기 거부') || text.includes('검증 통과') || text.includes('파일을 읽지 못했습니다.');
+                        }""", timeout=5000)
+                        preview_text = import_preview.text_content() or ""
                         assert "가져오기 거부" in preview_text and "image_url" in preview_text, f"{label}: changed image URL was not rejected: {preview_text}"
                         assert page.evaluate("localStorage.getItem('majorfit_ops_image_review_v1')") == review_storage_before_invalid_import, f"{label}: rejected import partially changed local review state"
                     assert page.evaluate("window.__mfProductGenderAllowed('zigzag-173855135')") is False, f"{label}: female-model image mismatch was not excluded"
