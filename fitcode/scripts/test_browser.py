@@ -41,12 +41,19 @@ def main() -> int:
                     page = context.new_page()
                     page.on("pageerror", lambda error: errors.append(str(error)))
                     page.route("**/*", block_external)
-                    response = page.goto(f"http://127.0.0.1:{server.server_port}/index.html", wait_until="domcontentloaded", timeout=30000)
+                    response = page.goto(f"http://127.0.0.1:{server.server_port}/index.html?ops=1", wait_until="domcontentloaded", timeout=30000)
                     assert response and response.ok, f"{label}: app entry did not load"
                     page.wait_for_function(
                         "() => window.__mfProductsState && window.__mfProductsState().state === 'ready'",
                         timeout=90000,
                     )
+                    assert page.locator("#opsDashboard").is_visible(), f"{label}: image review workbench did not open"
+                    assert page.locator("#opsImageReviewGender").input_value() == "M", f"{label}: image review did not default to male-tagged products"
+                    assert "남성 이미지 검토 대기" in page.locator("#opsMetrics").inner_text(), f"{label}: male image review backlog metric missing"
+                    review_rows = page.locator("#opsImageReviewList article")
+                    for row_index in range(review_rows.count()):
+                        row_text = review_rows.nth(row_index).inner_text()
+                        assert "남성" in row_text, f"{label}: non-male product leaked into default male review queue: {row_text}"
                     assert page.evaluate("window.__mfProductGenderAllowed('zigzag-173855135')") is False, f"{label}: female-model image mismatch was not excluded"
                     assert page.evaluate("window.__mfProductGenderAllowed('test-explicit-mismatch', 'mismatch')") is False, f"{label}: explicitly mismatched catalogue image was not excluded"
                     local_review_excluded = page.evaluate("""() => {
