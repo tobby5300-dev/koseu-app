@@ -92,6 +92,10 @@ def main() -> int:
     assert "function productEvidenceText" in source and "개별 확인 기록 없음" in source
     assert ".prod-image-fallback" in source and "상품 이미지 확인 필요" in source
     assert "image_match_status" in source and "개별 검증 현황" in source
+    assert "function productEvidenceScore" in source
+    assert "productEvidenceScore(x)" in source
+    assert "if (match === 'mismatch') score -= 100" in source
+    assert "else if (match === 'matched') score += 8" in source
     assert "실제 확인된 상품만 추천합니다" not in source
     assets_match = re.search(r"const ASSETS = \[(.*?)\];", sw_source, re.S)
     assert assets_match, "service worker ASSETS list missing"
