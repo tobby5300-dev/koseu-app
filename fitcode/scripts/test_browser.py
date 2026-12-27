@@ -124,6 +124,11 @@ def main() -> int:
                         assert "가져오기 거부" in preview_text and "image_url" in preview_text, f"{label}: changed image URL was not rejected: {preview_text}"
                         assert page.evaluate("localStorage.getItem('majorfit_ops_image_review_v1')") == review_storage_before_invalid_import, f"{label}: rejected import partially changed local review state"
                     assert page.evaluate("window.__mfProductGenderAllowed('zigzag-173855135')") is False, f"{label}: female-model image mismatch was not excluded"
+                    for conflicted_product_id in (
+                        "ably-33244234", "ably-52568589", "ably-37275068",
+                        "ably-76616854", "29cm-4278754", "wconcept-304472210",
+                    ):
+                        assert page.evaluate("(id) => window.__mfProductGenderAllowed(id)", conflicted_product_id) is False, f"{label}: confirmed gender-mismatched product was not excluded: {conflicted_product_id}"
                     assert page.evaluate("window.__mfProductGenderAllowed('test-explicit-mismatch', 'mismatch')") is False, f"{label}: explicitly mismatched catalogue image was not excluded"
                     local_review_excluded = page.evaluate("""() => {
                       localStorage.setItem('majorfit_ops_image_review_v1', JSON.stringify({'test-local-review-mismatch':'mismatch'}));
