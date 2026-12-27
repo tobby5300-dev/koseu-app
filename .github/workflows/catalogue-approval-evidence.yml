@@ -3,6 +3,8 @@ name: Catalogue change approval evidence
 on:
   pull_request:
     types: [opened, synchronize, reopened, edited, ready_for_review]
+  pull_request_review:
+    types: [submitted, edited, dismissed]
   workflow_dispatch:
 
 permissions:
