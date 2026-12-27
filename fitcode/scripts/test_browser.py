@@ -51,6 +51,13 @@ def main() -> int:
                     assert page.evaluate("window.__mfProductGenderAllowed('test-explicit-mismatch', 'mismatch')") is False, f"{label}: explicitly mismatched catalogue image was not excluded"
                     assert page.evaluate("window.__mfProductGenderAllowed('test-unverified-image', 'unverified')") is True, f"{label}: unverified image was incorrectly excluded"
                     assert page.evaluate("window.__mfProductGenderAllowed('musinsa-7059357')") is True, f"{label}: valid product was incorrectly excluded"
+                    evidence_scores = page.evaluate("""() => ({
+                      matched: window.__mfProductEvidenceScore({image_match_status:'matched'}),
+                      unverified: window.__mfProductEvidenceScore({image_match_status:'unverified'}),
+                      unclear: window.__mfProductEvidenceScore({image_match_status:'unclear'}),
+                      mismatch: window.__mfProductEvidenceScore({image_match_status:'mismatch'})
+                    })""")
+                    assert evidence_scores["matched"] > evidence_scores["unverified"] > evidence_scores["unclear"] > evidence_scores["mismatch"], f"{label}: verified image evidence ranking is incorrect: {evidence_scores}"
                     state = page.evaluate("window.__mfProductsState()")
                     assert state.get("count", 0) >= 1000, f"{label}: catalogue failed to load: {state}"
                     assert page.locator("#portalView").is_visible(), f"{label}: first onboarding step is not visible"
