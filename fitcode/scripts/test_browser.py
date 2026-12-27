@@ -48,6 +48,8 @@ def main() -> int:
                         timeout=90000,
                     )
                     assert page.evaluate("window.__mfProductGenderAllowed('zigzag-173855135')") is False, f"{label}: female-model image mismatch was not excluded"
+                    assert page.evaluate("window.__mfProductGenderAllowed('test-explicit-mismatch', 'mismatch')") is False, f"{label}: explicitly mismatched catalogue image was not excluded"
+                    assert page.evaluate("window.__mfProductGenderAllowed('test-unverified-image', 'unverified')") is True, f"{label}: unverified image was incorrectly excluded"
                     assert page.evaluate("window.__mfProductGenderAllowed('musinsa-7059357')") is True, f"{label}: valid product was incorrectly excluded"
                     state = page.evaluate("window.__mfProductsState()")
                     assert state.get("count", 0) >= 1000, f"{label}: catalogue failed to load: {state}"
