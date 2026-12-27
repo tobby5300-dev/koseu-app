@@ -43,7 +43,8 @@ def main() -> int:
                     assert state.get("count", 0) >= 1000, f"{label}: catalogue failed to load: {state}"
                     assert page.locator("#portalView").is_visible(), f"{label}: first onboarding step is not visible"
                     hidden_state = page.locator("#detailsView").evaluate("(el) => ({className: el.className, display: getComputedStyle(el).display, visibility: getComputedStyle(el).visibility})")
-                    print(f"{label} initial details state: {hidden_state}")
+                    style_state = page.evaluate("() => Array.from(document.styleSheets).map(s => ({href:s.href, rules:(() => { try { return Array.from(s.cssRules).filter(r => r.selectorText === '.hidden').map(r => r.cssText); } catch(e) { return [String(e)]; } })()}))")
+                    print(f"{label} initial details state: {hidden_state}; styles: {style_state}")
                     assert "hidden" in hidden_state["className"].split() and hidden_state["display"] == "none", f"{label}: second step should start hidden: {hidden_state}"
                     page.locator("#inAge").fill("35")
                     page.locator("#inHeight").fill("175")
