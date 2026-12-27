@@ -27,3 +27,8 @@ GitHub Actions workflow: `.github/workflows/majorfit-quality.yml`
 - 누락된 계절 태그를 임의로 전체 계절로 채우지 않는다. 상품 상세나 명시된 근거가 확보되면 그때 태그를 보정한다.
 
 - 기존 데이터의 `autumn` 및 `spring/autumn` 태그는 앱 로더가 각각 `fall`, `spring+fall`로 정규화하므로 검증기에서는 호환 경고로 허용한다. 다른 미등록 태그는 오류다.
+
+
+## count 메타데이터 정책
+- `products.json`의 `count`는 해당 파일 배열 길이(8,306) 또는 전체 3개 카탈로그 병합 수(12,558)만 허용한다.
+- 전체 카탈로그를 검사할 때 두 값 외의 수량은 오류로 처리한다. `products-ably.json`과 `products-temuali.json`은 각 파일 배열 길이와 일치해야 한다.
