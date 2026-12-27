@@ -11,6 +11,7 @@ from pathlib import Path
 
 from validate_products import metadata_count_valid, validate
 from audit_product_urls import probe, select_batch, expand_product_triage
+from validate_price_history import validate_history
 from unittest.mock import patch
 from urllib.error import HTTPError
 
@@ -200,6 +201,24 @@ def main() -> int:
     assert triage[0]["product_id"] == "musinsa-1234567"
     assert triage[1]["seller"] == "에이블리"
     assert all(row["classification"] == "blocked_or_rate_limited" for row in triage)
+
+    valid_snapshot = {
+        "snapshot_id":"snap-001","product_id":"musinsa-1234567","seller":"무신사",
+        "observed_at":"2026-12-27T10:00:00+09:00","price_krw":59000,
+        "availability":"in_stock","source_type":"manual_check","source_name":"manual product page review",
+        "source_url":"https://shop.example/products/1234567","currency":"KRW"
+    }
+    history = {"schema_version":1,"snapshots":[valid_snapshot]}
+    assert validate_history(history, {"musinsa-1234567"}) == []
+    assert any("timezone" in e for e in validate_history({"schema_version":1,"snapshots":[dict(valid_snapshot, observed_at="2026-12-27T10:00:00")]}, {"musinsa-1234567"}))
+    assert any("unknown product_id" in e for e in validate_history({"schema_version":1,"snapshots":[dict(valid_snapshot, product_id="missing-123")]}, {"musinsa-1234567"}))
+    assert any("positive integer" in e for e in validate_history({"schema_version":1,"snapshots":[dict(valid_snapshot, price_krw=0)]}, {"musinsa-1234567"}))
+    api_snapshot = dict(valid_snapshot, source_type="official_api", permission_confirmed=False, permission_reference="")
+    api_errors = validate_history({"schema_version":1,"snapshots":[api_snapshot]}, {"musinsa-1234567"})
+    assert any("permission_confirmed=true" in e for e in api_errors)
+    assert any("permission_reference" in e for e in api_errors)
+    duplicate_history = {"schema_version":1,"snapshots":[valid_snapshot, valid_snapshot]}
+    assert any("duplicate snapshot_id" in e for e in validate_history(duplicate_history, {"musinsa-1234567"}))
 
     node = subprocess.run(["node", "--version"], capture_output=True, text=True)
     if node.returncode == 0:
