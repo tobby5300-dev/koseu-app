@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+"""Fast, dependency-free regression checks for the MAJORFIT static app."""
+from __future__ import annotations
+
+import json
+import re
+import subprocess
+import tempfile
+from html.parser import HTMLParser
+from pathlib import Path
+
+from validate_products import validate
+
+ROOT = Path(__file__).resolve().parents[1]
+INDEX = ROOT / "index.html"
+SW = ROOT / "sw.js"
+CSS = ROOT / "assets" / "majorfit-editorial.css"
+
+
+class AppParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=False)
+        self.ids: list[str] = []
+        self.scripts: list[tuple[str, str]] = []
+        self._script_type = ""
+        self._script_src = ""
+        self._script_data: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        values = dict(attrs)
+        element_id = values.get("id")
+        if element_id:
+            self.ids.append(element_id)
+        if tag.lower() == "script":
+            self._script_type = values.get("type", "") or ""
+            self._script_src = values.get("src", "") or ""
+            self._script_data = []
+
+    def handle_data(self, data: str) -> None:
+        if self._script_type is not None and not self._script_src:
+            self._script_data.append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag.lower() == "script":
+            if not self._script_src and self._script_type != "application/ld+json":
+                self.scripts.append((self._script_type, "".join(self._script_data)))
+            self._script_type = ""
+            self._script_src = ""
+            self._script_data = []
+
+
+def main() -> int:
+    source = INDEX.read_text(encoding="utf-8")
+    parser = AppParser()
+    parser.feed(source)
+
+    duplicates = sorted({value for value in parser.ids if parser.ids.count(value) > 1})
+    assert not duplicates, f"duplicate HTML ids: {duplicates}"
+
+    portal_start = source.index('id="portalView"')
+    details_start = source.index('id="detailsView"')
+    first_step = source[portal_start:details_start]
+    second_step = source[details_start:source.index('id="resultView"')]
+    for required in ("inAge", "inHeight", "inWeight", "toDetailsBtn", "portalBudgetChips"):
+        assert f'id="{required}"' in first_step, f"first step missing {required}"
+    for forbidden in ("portalOccChips", "portalTasteChips", "mfPhotoInput"):
+        assert f'id="{forbidden}"' not in first_step, f"{forbidden} leaked into first step"
+    for required in ("portalOccChips", "portalTasteChips", "mfPhotoInput", "calcBtn", "skipDetailsBtn", "detailsBackBtn"):
+        assert f'id="{required}"' in second_step, f"second step missing {required}"
+
+    for token in (
+        "function showIntakeStep",
+        "function renderResultNow",
+        "function sizeFitEvidence",
+        "function sizeFitEvidenceText",
+        "function renderWardrobe",
+        "function loadProducts",
+    ):
+        assert token in source, f"expected app behavior missing: {token}"
+
+    assert "키·몸무게와 일반적인 사이즈 기준으로 계산한 추정값" in source
+    assert "반복 경향을 판단하기에는 기록이 아직 부족합니다" in source
+    assert "buy-fit-evidence" in CSS.read_text(encoding="utf-8")
+    assert "round56" in source and "round56" in SW.read_text(encoding="utf-8")
+    assert "const purchaseDefs = defs.filter" in source
+    assert "옷장 보유 품목은 먼저 활용" in source
+    assert "closet_mix_changed" in source
+    assert (ROOT / "data" / "products.json").is_file()
+    assert (ROOT / "data" / "products-ably.json").is_file()
+    assert (ROOT / "data" / "products-temuali.json").is_file()
+
+    # An empty season tag means the catalogue has no season-specific evidence.
+    # It is a warning, not a fabricated all-season assignment or a schema failure.
+    valid_product = {
+        "id": "musinsa-1234567", "kind": "top", "gender": "M",
+        "brand": "테스트", "name": "테스트 상품", "site": "무신사",
+        "url": "https://www.musinsa.com/products/1234567", "img": "https://example.com/image.webp",
+        "price": 10000, "color": "블랙", "occ": ["daily"], "season": []
+    }
+    with tempfile.TemporaryDirectory() as tmp:
+        fixture = Path(tmp) / "catalogue.json"
+        fixture.write_text(json.dumps([valid_product], ensure_ascii=False), encoding="utf-8")
+        count, errors, warnings = validate(fixture, {}, {})
+        assert count == 1 and not errors, f"empty season tag should be a warning: {errors}"
+        assert any("season untagged" in warning for warning in warnings), warnings
+        invalid = dict(valid_product, season=["monsoon"])
+        fixture.write_text(json.dumps([invalid], ensure_ascii=False), encoding="utf-8")
+        _, errors, _ = validate(fixture, {}, {})
+        assert any("invalid season" in error for error in errors), errors
+        legacy = dict(valid_product, season=["autumn", "winter"])
+        fixture.write_text(json.dumps([legacy], ensure_ascii=False), encoding="utf-8")
+        _, errors, warnings = validate(fixture, {}, {})
+        assert not errors and any("legacy season alias" in warning for warning in warnings), (errors, warnings)
+
+    node = subprocess.run(["node", "--version"], capture_output=True, text=True)
+    if node.returncode == 0:
+        checked = 0
+        for _, script in parser.scripts:
+            if not script.strip():
+                continue
+            with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as handle:
+                handle.write(script)
+                handle.flush()
+                result = subprocess.run(["node", "--check", handle.name], capture_output=True, text=True)
+            assert result.returncode == 0, result.stderr
+            checked += 1
+        print(f"PASS: HTML ids, two-step onboarding, feature guards, assets and {checked} inline JS block(s)")
+    else:
+        print("PASS: HTML ids, two-step onboarding, feature guards and assets (Node.js unavailable; JS syntax check skipped)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
