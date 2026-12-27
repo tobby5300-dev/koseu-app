@@ -6103,8 +6103,8 @@ function decadeBonus(x, p) {
       const el=document.getElementById(id);el.addEventListener(id==='opsImageReviewSearch'?'input':'change',function(){opsImageReviewLimit=100;renderOpsImageReviewQueue();});
     });
     document.getElementById('opsImageReviewExport').addEventListener('click',function(){
-      const reviews=getOpsImageReview(),rows=Object.keys(reviews).map(function(id){const p=REAL_PRODUCTS.find(function(x){return String(x.id)===id;});return {id:id,status:reviews[id],name:p&&p.name||'',site:p&&p.site||'',gender:p&&p.gender||'',url:p&&p.url||'',reviewed_at:new Date().toISOString()};});
-      const blob=new Blob([JSON.stringify({format:'majorfit-image-review-v1',exported_at:new Date().toISOString(),reviews:rows},null,2)],{type:'application/json'});
+      const reviews=getOpsImageReview(),rows=Object.keys(reviews).map(function(id){const p=REAL_PRODUCTS.find(function(x){return String(x.id)===id;});return {id:id,status:reviews[id],name:p&&p.name||'',site:p&&p.site||'',gender:p&&p.gender||'',url:p&&p.url||'',image_url:p&&p.img||'',reviewed_at:new Date().toISOString()};});
+      const blob=new Blob([JSON.stringify({format:'majorfit-image-review-v2',exported_at:new Date().toISOString(),reviews:rows},null,2)],{type:'application/json'});
       const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='majorfit-image-review.json';a.click();URL.revokeObjectURL(url);
     });
     let pendingOpsImageReviewImport=null;
@@ -6123,6 +6123,7 @@ function decadeBonus(x, p) {
           seller:String(product.site||''),
           gender:String(product.gender||''),
           product_url:String(product.url||''),
+          current_image_url:String(product.img||''),
           current_image_match_status:current,
           proposed_image_match_status:proposed,
           operation:'manual_review_required'
@@ -6166,7 +6167,7 @@ function decadeBonus(x, p) {
         let payload,parsed=false;
         try{payload=JSON.parse(String(reader.result||''));parsed=true;}catch(e){errors.push('JSON 형식이 올바르지 않습니다.');}
         if(parsed){
-          if(!payload||typeof payload!=='object'||Array.isArray(payload)||payload.format!=='majorfit-image-review-v1'||!Array.isArray(payload.reviews))errors.push('지원하지 않는 검토 파일 형식입니다.');
+          if(!payload||typeof payload!=='object'||Array.isArray(payload)||payload.format!=='majorfit-image-review-v2'||!Array.isArray(payload.reviews))errors.push('지원하지 않는 검토 파일 형식입니다.');
           else if(payload.reviews.length>5000)errors.push('검토 기록은 파일당 5,000개까지 허용합니다.');
           else payload.reviews.forEach(function(row,index){
             const label='기록 '+(index+1);
@@ -6177,7 +6178,7 @@ function decadeBonus(x, p) {
             const product=REAL_PRODUCTS.find(function(p){return String(p.id)===id;});
             if(!product){errors.push(label+': 현재 카탈로그에 없는 상품 ID '+id);return;}
             if(['matched','mismatch','unclear'].indexOf(status)<0){errors.push(label+': 허용되지 않는 판정 '+status);return;}
-            const checks=[['name',product.name||''],['site',product.site||''],['gender',product.gender||''],['url',product.url||'']];
+            const checks=[['name',product.name||''],['site',product.site||''],['gender',product.gender||''],['url',product.url||''],['image_url',product.img||'']];
             checks.forEach(function(pair){if(String(row[pair[0]]==null?'':row[pair[0]])!==String(pair[1]))errors.push(label+': '+pair[0]+' 상품 정보가 현재 카탈로그와 다릅니다.');});
             if(!row.reviewed_at||Number.isNaN(Date.parse(row.reviewed_at)))errors.push(label+': 검토 시각이 없거나 올바르지 않습니다.');
             accepted.push({id:id,status:status});
