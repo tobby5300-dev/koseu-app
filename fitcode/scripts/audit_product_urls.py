@@ -24,14 +24,14 @@ def host_lock(url):
         if host not in HOSTS: HOSTS[host]=threading.Semaphore(1)
         return HOSTS[host]
 
-def probe(url,timeout):
+def probe(url,timeout,retry_not_found=False):
     start=time.monotonic()
     headers={"User-Agent":UA,"Accept":"*/*"}
     try:
         with urllib.request.urlopen(urllib.request.Request(url,headers=headers,method="HEAD"),timeout=timeout) as r:
             return r.status,"HEAD",r.geturl(),time.monotonic()-start
     except urllib.error.HTTPError as e:
-        if e.code not in (405,501): return e.code,"HEAD",e.geturl(),time.monotonic()-start
+        if e.code not in (405,501) and not (retry_not_found and e.code in (404,410)): return e.code,"HEAD",e.geturl(),time.monotonic()-start
     except (urllib.error.URLError,TimeoutError,OSError) as e:
         return None,type(getattr(e,"reason",e)).__name__,url,time.monotonic()-start
     headers["Range"]="bytes=0-0"
@@ -85,7 +85,7 @@ def main():
             host=(urlsplit(url).hostname or "").lower()
             wait=a.host_delay-(time.monotonic()-HOST_LAST_REQUEST.get(host,0))
             if wait>0: time.sleep(wait)
-            code,method,final,elapsed=probe(url,a.timeout)
+            code,method,final,elapsed=probe(url,a.timeout,retry_not_found=(field=="img"))
             HOST_LAST_REQUEST[host]=time.monotonic()
         return {"field":field,"url":url,"status":code,"classification":classify(code),"method":method,"final_url":final,"elapsed_seconds":round(elapsed,3),"reference_count":len(refs),"references":refs}
     with concurrent.futures.ThreadPoolExecutor(max_workers=a.workers) as pool: rows=list(pool.map(one,items))
