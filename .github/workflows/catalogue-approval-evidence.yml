@@ -208,9 +208,11 @@ jobs:
             );
             // The default GITHUB_TOKEN cannot read collaborator permissions.
             // Supply a fine-grained token with Administration: read as a repository secret.
-            const { getOctokit } = require("@actions/github");
+            // github is an Octokit instance supplied by actions/github-script.
+            // Reuse its constructor to create a client authenticated with the read-only
+            // repository-scoped permission token; do not rely on undeclared modules.
             const permissionClient = process.env.REVIEW_PERMISSION_TOKEN
-              ? getOctokit(process.env.REVIEW_PERMISSION_TOKEN)
+              ? new github.constructor({ auth: process.env.REVIEW_PERMISSION_TOKEN })
               : github;
             const permissionByLogin = {};
             const currentApprovals = selectCurrentHeadApprovals(reviews, pr.user.login, pr.head.sha);
