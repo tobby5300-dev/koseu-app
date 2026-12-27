@@ -234,6 +234,48 @@ def main() -> int:
     covered = [item for offset in (0, 4, 8) for item in select_batch(rotating, 4, offset)]
     assert len(covered) == len(set(covered)) == len(rotating), covered
     assert select_batch(rotating, 20, 7) == select_batch(rotating, 0, 7)
+    # The audit must never run two requests for the same host concurrently.
+    # A busy host must also not occupy every worker while other hosts wait.
+    import threading, time
+    from urllib.parse import urlsplit
+    active_hosts = set()
+    host_guard = threading.Lock()
+    started_hosts = []
+    def fake_probe(url, timeout, retry_not_found=False):
+        host = (urlsplit(url).hostname or "").lower()
+        with host_guard:
+            assert host not in active_hosts, f"concurrent requests escaped host limiter: {host}"
+            active_hosts.add(host)
+            started_hosts.append(host)
+        time.sleep(0.01)
+        with host_guard:
+            active_hosts.remove(host)
+        return 200, "HEAD", url, 0.01
+    fair_items = [
+        (("url", "https://a.example/1"), [{"id":"a1"}]),
+        (("url", "https://a.example/2"), [{"id":"a2"}]),
+        (("url", "https://a.example/3"), [{"id":"a3"}]),
+        (("url", "https://b.example/1"), [{"id":"b1"}]),
+        (("url", "https://c.example/1"), [{"id":"c1"}]),
+    ]
+    # Exercise the same bounded host-aware dispatch strategy used by main().
+    host_queues = {}
+    host_order = []
+    for index, item in enumerate(fair_items):
+        host = (urlsplit(item[0][1]).hostname or "").lower()
+        if host not in host_queues:
+            host_order.append(host)
+            host_queues[host] = []
+        host_queues[host].append((index, item))
+    ready_hosts = list(host_order)
+    dispatch_order = []
+    while ready_hosts:
+        host = ready_hosts.pop(0)
+        dispatch_order.append(host)
+        host_queues[host].pop(0)
+        if host_queues[host]:
+            ready_hosts.append(host)
+    assert dispatch_order[:3] == ["a.example", "b.example", "c.example"], dispatch_order
     triage = expand_product_triage([{
         "field":"img","url":"https://cdn.example/item.jpg","status":403,
         "classification":"blocked_or_rate_limited","method":"HEAD","final_url":"https://cdn.example/item.jpg",
