@@ -129,5 +129,10 @@
   "round57": "구매 비교 신뢰도: 대체 후보는 동일 상품 비교가 아님을 표시하고, 카탈로그 일괄 기준일과 상품별 가격·재고 확인일을 구분. CSS 및 PWA 캐시 버전 갱신.",
   "round58": "Playwright에서 발견한 두 입력 화면 동시 노출 CSS 우선순위 충돌 수정. .portal.hidden 명시 규칙, CSS 쿼리 버전 round58, 모바일/데스크톱 브라우저 테스트 및 수동 URL 도달성 검사.",
   "round58_browser_qa": "GitHub Actions 52085196247 통과: Chromium 모바일 390px·데스크톱 1440px에서 필수 입력 검증, 2단계 전환, 입력 유지, 건너뛰기, 코디 카드, 옷장 보유 체크; Service Worker 활성화 후 세 카탈로그 캐시 및 오프라인 새로고침에서도 12,558개 로드.",
-  "round58_p0_status": "실기기 iOS Safari/Android Chrome 설치·사용성 테스트와 전체 상품 URL/가격/재고/이미지 시각 검수는 남아 있음. 수동 저속 URL 감사 workflow를 추가했으나 아직 실행하지 않음."
+  "round58_p0_status": "실기기 iOS Safari/Android Chrome 설치·사용성 테스트와 전체 상품 URL/가격/재고/이미지 시각 검수는 남아 있음. 수동 저속 URL 감사 workflow를 추가했으나 아직 실행하지 않음.",
+  "project_revision": "2026-12-27-round60",
+  "round59_url_audit": "매일 한국시간 03:17에 고유 상품 상세 URL·외부 이미지 URL 500개를 호스트별 최소 1초 간격으로 순환 검사. JSON/CSV 결과를 GitHub Actions artifact로 보관. HTTP 도달성만 검사하며 가격·재고·이미지의 상품 일치 여부는 검증하지 않음.",
+  "round60_live_qa": "실제 공개 GitHub Pages URL에 Playwright Chromium으로 접속해 모바일 390px·데스크톱 1440px에서 성별·나이·키·몸무게·예산 입력, 필수값 검증, 2단계 이동/뒤로가기/건너뛰기, 추천 카드와 12,558개 카탈로그 로드를 확인.",
+  "round60_live_qa_run": "https://github.com/tobby5300-dev/koseu-app/actions/runs/52087799988",
+  "round60_pages_deploy": "https://github.com/tobby5300-dev/koseu-app/actions/runs/52087798122"
 }
