@@ -1456,8 +1456,8 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
   const DEFAULTS = Object.assign({ gender: 'M', age: '', height: '', weight: '', season: 'auto', taste: 'minimal', budgetTier: 'auto' }, CFG.defaults || {});
   const STORE_PROFILE = 'fitcode_profile_v2';
   /* GEMINI_REVIEW_V29: 데이터 파일 캐시 무력화용 버전 쿼리. 데이터 갱신 배포 때 이 값만 올린다. */
-  const DATA_VERSION = '2026-12-27-round47';
-  const APP_VERSION = '2026-12-27 · round47';
+  const DATA_VERSION = '2026-12-27-round48-products12435';
+  const APP_VERSION = '2026-12-27 · round48';
   const STORE_WARDROBE = 'fitcode_wardrobe_v1';
 
   const SEASONS = ['spring', 'summer', 'fall', 'winter'];
@@ -3403,9 +3403,10 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
   function loadProducts() {
     if (productsLoadPromise) return productsLoadPromise;
     productsState = 'loading'; productsLoadError = '';
+    const fetchJson = function(path){ return fetch(path + '?v=' + DATA_VERSION, { cache: 'no-store' }).then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); };
     const req = (typeof fetch === 'function')
-      ? fetch('data/products.json?v=' + DATA_VERSION, { cache: 'no-store' })
-          .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      ? Promise.all([fetchJson('data/products.json'), fetchJson('data/products-ably.json'), fetchJson('data/products-temuali.json')])
+          .then(function(parts){ const all = []; parts.forEach(function(p){ const l = normalizeProductsPayload(p); if (l) all.push.apply(all, l); }); return { schema_version: parts[0].schema_version, updated_at: parts[0].updated_at, checked_at: parts[0].checked_at, count: all.length, products: all }; })
       : Promise.reject(new Error('fetch를 지원하지 않는 브라우저예요'));
     productsLoadPromise = req
       .then(function(d){
