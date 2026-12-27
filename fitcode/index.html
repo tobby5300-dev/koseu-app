@@ -2793,7 +2793,7 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
       const m=getClosetMix();Object.keys(m).forEach(function(k){if(m[k]===id)delete m[k];});try{localStorage.setItem(STORE_CLOSET_MIX,JSON.stringify(m));}catch(e){}
       renderResult();toast('옷장 아이템을 삭제했어요');
     });});
-    box.querySelectorAll('[data-closet-mix]').forEach(function(sel){sel.value=mix[sel.dataset.closetMix]||'';sel.addEventListener('change',function(){
+    box.querySelectorAll('[data-closet-mix]').forEach(function(sel){const k=sel.dataset.closetMix,choices=getClosetItems().filter(function(x){return x.kind===k;});sel.value=mix[k]||(choices[0]&&choices[0].id)||'';sel.addEventListener('change',function(){
       const next=getClosetMix();if(sel.value)next[sel.dataset.closetMix]=sel.value;else delete next[sel.dataset.closetMix];
       try{localStorage.setItem(STORE_CLOSET_MIX,JSON.stringify(next));}catch(e){}
       trackLocalEvent('closet_mix_changed',{kind:sel.dataset.closetMix});renderWardrobe();
@@ -3997,12 +3997,13 @@ function decadeBonus(x, p) {
     const x = overrideProd || pick.product;
     trackLocalEvent('product_detail_open',{productId:x.id,kind:kind,site:x.site,price:x.price});
     const sizeLabel = overrideSize || pick.sizeLabel;
+    const fitHint = sizeFitHint(x.brand,kind);
     const overlay = document.getElementById('buyOverlay');
     const sheet = document.getElementById('buySheet');
     sheet.innerHTML =
       '<img src="'+escHtml(x.img)+'" alt="'+escHtml(x.brand+' '+x.name)+'" decoding="async" referrerpolicy="no-referrer">' +
       '<p class="buy-q">'+'이 상품은 '+escHtml(x.site)+'에서 만나보실 수 있습니다. 연결해 드릴까요?</p>' +
-      '<p class="buy-meta"><span class="'+srcClass(x.site)+'">'+escHtml(x.site)+'</span> '+escHtml(x.brand)+'<br>'+escHtml(x.name)+'<br><strong>'+won(x.price)+'</strong> ('+fmtDateSafe(REAL_CHECKED)+' 확인 가격 · 변동 가능) · 배송비 '+(x.shippingFee!==undefined&&x.shippingFee!==null?won(x.shippingFee):'미확인')+' · 색상 '+escHtml(x.color)+'<br>공식 연동이 아닌 수동 확인 큐레이션 정보입니다.</p>' +
+      '<p class="buy-meta"><span class="'+srcClass(x.site)+'">'+escHtml(x.site)+'</span> '+escHtml(x.brand)+'<br>'+escHtml(x.name)+'<br><strong>'+won(x.price)+'</strong> ('+fmtDateSafe(REAL_CHECKED)+' 확인 가격 · 변동 가능) · 배송비 '+(x.shippingFee!==undefined&&x.shippingFee!==null?won(x.shippingFee):'미확인')+' · 색상 '+escHtml(x.color)+'<br>공식 연동이 아닌 수동 확인 큐레이션 정보입니다.</p>' +      (fitHint?'<p class="buy-meta" style="font-size:12px;color:#8a744c">내 '+escHtml(x.brand)+' '+escHtml(ITEM_KO[kind]||'상품')+' 핏 기록: '+escHtml(fitHint)+'</p>':'') +
       '<div class="buy-size">참고 사이즈입니다. 신체 치수만으로 착용감·사이즈가 확정되지 않습니다<br><b>'+escHtml(sizeLabel)+'</b><br>결제창에 정보를 대신 입력해 드리지는 못합니다. 사이트에서 위 사이즈를 선택해 주세요.</div>' +
       '<button type="button" class="buy-copy" id="buyCopy">사이즈와 상품 정보 복사해 두기</button>' +
       '<div class="buy-actions"><button type="button" class="buy-cancel" id="buyCancel">취소</button>' +
