@@ -95,6 +95,7 @@ def main() -> int:
                           "buffer": json.dumps(import_record, ensure_ascii=False).encode("utf-8")
                         })
                         assert "검증 통과" in page.locator("#opsImageReviewImportPreview").inner_text(), f"{label}: exact image URL review import was rejected"
+                        review_storage_before_invalid_import = page.evaluate("localStorage.getItem('majorfit_ops_image_review_v1')")
                         import_record["reviews"][0]["image_url"] += "?changed=1"
                         upload.set_input_files({
                           "name": "review-tampered.json",
@@ -103,6 +104,7 @@ def main() -> int:
                         })
                         preview_text = page.locator("#opsImageReviewImportPreview").inner_text()
                         assert "가져오기 거부" in preview_text and "image_url" in preview_text, f"{label}: changed image URL was not rejected: {preview_text}"
+                        assert page.evaluate("localStorage.getItem('majorfit_ops_image_review_v1')") == review_storage_before_invalid_import, f"{label}: rejected import partially changed local review state"
                     assert page.evaluate("window.__mfProductGenderAllowed('zigzag-173855135')") is False, f"{label}: female-model image mismatch was not excluded"
                     assert page.evaluate("window.__mfProductGenderAllowed('test-explicit-mismatch', 'mismatch')") is False, f"{label}: explicitly mismatched catalogue image was not excluded"
                     local_review_excluded = page.evaluate("""() => {
