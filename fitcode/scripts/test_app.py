@@ -12,6 +12,7 @@ from pathlib import Path
 from validate_products import metadata_count_valid, validate
 from audit_product_urls import probe, select_batch, expand_product_triage
 from validate_price_history import validate_history
+from prepare_image_review_patch import prepare as prepare_image_review_patch, PackageError
 from unittest.mock import patch
 from urllib.error import HTTPError
 
@@ -252,6 +253,71 @@ def main() -> int:
     assert any("permission_reference" in e for e in api_errors)
     duplicate_history = {"schema_version":1,"snapshots":[valid_snapshot, valid_snapshot]}
     assert any("duplicate snapshot_id" in e for e in validate_history(duplicate_history, {"musinsa-1234567"}))
+
+    # Image review patch preparation must validate provenance and never mutate source catalogues.
+    with tempfile.TemporaryDirectory() as temporary:
+        base = Path(temporary)
+        catalog_dir = base / "catalogues"
+        catalog_dir.mkdir()
+        output_dir = base / "output"
+        sample = {
+            "id": "musinsa-1234567", "name": "테스트 상품", "site": "무신사",
+            "gender": "M", "url": "https://shop.example/item/1234567",
+            "image_match_status": "unverified"
+        }
+        for filename in ("products.json", "products-ably.json", "products-temuali.json"):
+            payload = {"count": 1, "products": [dict(sample)]} if filename == "products.json" else {"products": []}
+            (catalog_dir / filename).write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+        package = {
+            "format": "majorfit-image-review-approval-v1",
+            "repository": "tobby5300-dev/koseu-app",
+            "change_count": 1,
+            "changes": [{
+                "product_id": "musinsa-1234567", "product_name": "테스트 상품",
+                "seller": "무신사", "gender": "M",
+                "product_url": "https://shop.example/item/1234567",
+                "current_image_match_status": "unverified",
+                "proposed_image_match_status": "matched",
+                "operation": "manual_review_required"
+            }],
+            "approval": {"status": "pending_human_approval", "rollback_required": True}
+        }
+        package_path = base / "approval.json"
+        package_path.write_text(json.dumps(package, ensure_ascii=False), encoding="utf-8")
+        original_bytes = {name: (catalog_dir / name).read_bytes() for name in ("products.json", "products-ably.json", "products-temuali.json")}
+        manifest = prepare_image_review_patch(package_path, catalog_dir, output_dir)
+        assert manifest["status"] == "prepared_for_human_review_not_applied"
+        assert manifest["total_change_count"] == 1 and manifest["catalogue_file_count"] == 1
+        assert manifest["source_catalogues_modified"] is False
+        assert all((catalog_dir / name).read_bytes() == data for name, data in original_bytes.items())
+        preview = json.loads((output_dir / "preview" / "products.json").read_text(encoding="utf-8"))
+        assert preview["products"][0]["image_match_status"] == "matched"
+        assert (output_dir / "backups" / "products.json").read_bytes() == original_bytes["products.json"]
+        assert (output_dir / "diffs" / "products.json.diff").exists()
+        duplicate = dict(package)
+        duplicate["changes"] = package["changes"] + [dict(package["changes"][0])]
+        duplicate["change_count"] = 2
+        package_path.write_text(json.dumps(duplicate, ensure_ascii=False), encoding="utf-8")
+        try:
+            prepare_image_review_patch(package_path, catalog_dir, base / "duplicate-output")
+            raise AssertionError("duplicate package IDs must be rejected")
+        except PackageError as error:
+            assert "duplicate product_id" in str(error)
+        stale = dict(package)
+        stale["changes"] = [dict(package["changes"][0], current_image_match_status="mismatch")]
+        package_path.write_text(json.dumps(stale, ensure_ascii=False), encoding="utf-8")
+        try:
+            prepare_image_review_patch(package_path, catalog_dir, base / "stale-output")
+            raise AssertionError("stale source status must be rejected")
+        except PackageError as error:
+            assert "stale status" in str(error)
+        (catalog_dir / "products-ably.json").write_text(json.dumps({"products": [dict(sample)]}), encoding="utf-8")
+        package_path.write_text(json.dumps(package, ensure_ascii=False), encoding="utf-8")
+        try:
+            prepare_image_review_patch(package_path, catalog_dir, base / "ambiguous-output")
+            raise AssertionError("duplicate cross-catalogue IDs must be rejected")
+        except PackageError as error:
+            assert "ambiguous across catalogues" in str(error)
 
     node = subprocess.run(["node", "--version"], capture_output=True, text=True)
     if node.returncode == 0:
