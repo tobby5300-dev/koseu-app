@@ -166,6 +166,9 @@ def main() -> int:
                     assert evidence_scores["matched"] > evidence_scores["unverified"] > evidence_scores["unclear"] > evidence_scores["mismatch"], f"{label}: verified image evidence ranking is incorrect: {evidence_scores}"
                     state = page.evaluate("window.__mfProductsState()")
                     assert state.get("count", 0) >= 1000, f"{label}: catalogue failed to load: {state}"
+                    gender_audit = page.evaluate("window.__mfProductGenderAudit()")
+                    assert gender_audit.get("total", 0) == state.get("count", 0), f"{label}: gender audit did not cover the complete loaded catalogue: {gender_audit}"
+                    assert not gender_audit.get("leaked"), f"{label}: gender-tag conflicts leaked through the recommendation guard: {gender_audit}"
                     assert page.locator("#portalView").is_visible(), f"{label}: first onboarding step is not visible"
                     hidden_state = page.locator("#detailsView").evaluate("(el) => ({className: el.className, display: getComputedStyle(el).display})")
                     assert "hidden" in hidden_state["className"].split() and hidden_state["display"] == "none", f"{label}: second step should start hidden: {hidden_state}"
