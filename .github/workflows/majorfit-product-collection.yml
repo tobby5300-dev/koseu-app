@@ -45,8 +45,8 @@ jobs:
       - name: Check API credentials
         id: credentials
         env:
-          NAVER_CLIENT_ID: \${{ secrets.NAVER_CLIENT_ID }}
-          NAVER_CLIENT_SECRET: \${{ secrets.NAVER_CLIENT_SECRET }}
+          NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
+          NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
         run: |
           if [ -z "$NAVER_CLIENT_ID" ] || [ -z "$NAVER_CLIENT_SECRET" ]; then
             echo "::warning::Set NAVER_CLIENT_ID and NAVER_CLIENT_SECRET in repository Actions secrets to enable collection."
@@ -55,33 +55,29 @@ jobs:
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
       - name: Validate current catalog
-        if: steps.credentials.outputs.ready == 'true'
         run: python fitcode/scripts/validate_products.py --quiet
       - name: Refresh coverage before searching
-        if: steps.credentials.outputs.ready == 'true'
         run: python fitcode/scripts/coverage_report.py
       - name: Collect Naver Shopping candidates
         if: steps.credentials.outputs.ready == 'true'
         env:
-          NAVER_CLIENT_ID: \${{ secrets.NAVER_CLIENT_ID }}
-          NAVER_CLIENT_SECRET: \${{ secrets.NAVER_CLIENT_SECRET }}
-          GITHUB_RUN_ID: \${{ github.run_id }}
-          MAX_TARGETS: \${{ github.event.inputs.max_targets || '12' }}
-          PER_QUERY: \${{ github.event.inputs.per_query || '30' }}
+          NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
+          NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          MAX_TARGETS: ${{ github.event.inputs.max_targets || '12' }}
+          PER_QUERY: ${{ github.event.inputs.per_query || '30' }}
         run: |
           python fitcode/scripts/collect_naver_products.py --max-targets "$MAX_TARGETS" --per-query "$PER_QUERY"
       - name: Promote manually verified candidates
-        if: steps.credentials.outputs.ready == 'true' && github.event_name == 'workflow_dispatch' && inputs.promote_verified == true
+        if: github.event_name == 'workflow_dispatch' && inputs.promote_verified == true
         run: python fitcode/scripts/promote_verified_products.py
       - name: Validate and recalculate coverage
-        if: steps.credentials.outputs.ready == 'true'
         run: |
           python fitcode/scripts/validate_products.py --quiet
           python fitcode/scripts/coverage_report.py
       - name: Create or update review pull request
-        if: steps.credentials.outputs.ready == 'true'
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -e
           BRANCH="automation/majorfit-product-candidates"
@@ -95,8 +91,9 @@ jobs:
           fi
           git commit -m "data: refresh MAJORFIT product candidates and coverage"
           git push --force origin "HEAD:$BRANCH"
-          if gh pr view "$BRANCH" --json number >/dev/null 2>&1; then
-            gh pr edit "$BRANCH" --title "메이저핏 상품 후보 수집 및 커버리지 갱신" --body "네이버 쇼핑 검색 API에서 수집한 후보를 검토 큐에 추가했습니다. 미검증 후보는 실제 추천 DB에 반영하지 않습니다. 실제 상품 페이지·썸네일·가격·URL·계절·상황 태그를 사람이 확인한 뒤에만 반영됩니다."
+          PR_NUMBER="$(gh pr list --head "$BRANCH" --base main --state open --json number --jq '.[0].number')"
+          if [ -n "$PR_NUMBER" ]; then
+            gh pr edit "$PR_NUMBER" --title "메이저핏 상품 후보 수집 및 커버리지 갱신" --body "네이버 쇼핑 검색 API 후보와 최신 커버리지 리포트입니다. 미검증 후보는 실제 추천 DB에 반영하지 않습니다. 실제 상품 페이지·썸네일·가격·URL·계절·상황 태그를 사람이 확인한 뒤에만 반영됩니다."
           else
-            gh pr create --base main --head "$BRANCH" --title "메이저핏 상품 후보 수집 및 커버리지 갱신" --body "네이버 쇼핑 검색 API에서 수집한 후보를 검토 큐에 추가했습니다. 미검증 후보는 실제 추천 DB에 반영하지 않습니다. 실제 상품 페이지·썸네일·가격·URL·계절·상황 태그를 사람이 확인한 뒤에만 반영됩니다."
+            gh pr create --base main --head "$BRANCH" --title "메이저핏 상품 후보 수집 및 커버리지 갱신" --body "네이버 쇼핑 검색 API 후보와 최신 커버리지 리포트입니다. 미검증 후보는 실제 추천 DB에 반영하지 않습니다. 실제 상품 페이지·썸네일·가격·URL·계절·상황 태그를 사람이 확인한 뒤에만 반영됩니다."
           fi
