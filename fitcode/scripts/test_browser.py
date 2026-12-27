@@ -113,9 +113,13 @@ def main() -> int:
                     assert "최종 결제액 비교" in price_text and "테스트 판매처" in price_text, f"{label}: final checkout comparison was not rendered"
                     assert "최근 최종 결제액" in price_text and "59,000원" in price_text, f"{label}: saved checkout total was not rendered"
                     checkout_button = page.locator("[data-checkout-total]").first
-                    page.once("dialog", lambda dialog: dialog.accept("58000"))
+                    page.once("dialog", lambda dialog: dialog.accept("60000"))
+                    page.once("dialog", lambda dialog: dialog.accept("3000"))
+                    page.once("dialog", lambda dialog: dialog.accept("5000"))
                     checkout_button.click()
-                    assert "58,000원" in page.locator("#priceWatchBody").inner_text(), f"{label}: manual final checkout total was not saved"
+                    checkout_text = page.locator("#priceWatchBody").inner_text()
+                    assert "58,000원" in checkout_text, f"{label}: item + shipping - discount total was not calculated"
+                    assert "상품 60,000원 + 배송 3,000원 − 할인 5,000원" in checkout_text, f"{label}: checkout cost breakdown was not rendered"
                     assert not errors, f"{label}: uncaught browser errors: {errors}"
                     print(f"PASS {label}: catalogue {state['count']:,}, validation, 2-step flow, wardrobe and outfit cards")
                     context.close()
