@@ -69,22 +69,40 @@ jobs:
               github.rest.pulls.listReviews,
               { owner, repo, pull_number: pr.number, per_page: 100 }
             );
-            // GitHub returns reviews in chronological order today, but sort explicitly
-            // so the latest state per reviewer is deterministic.
-            reviews.sort((a, b) =>
-              new Date(a.submitted_at || 0).getTime() - new Date(b.submitted_at || 0).getTime()
-            );
-            const latestByReviewer = new Map();
-            for (const review of reviews) {
-              if (review.user?.login && review.user.login !== pr.user.login) {
-                latestByReviewer.set(review.user.login, review);
+            // Select only each non-author reviewer's latest review, and only
+            // approvals tied to the exact current PR head commit.
+            function selectCurrentHeadApprovals(allReviews, authorLogin, headSha) {
+              const ordered = [...allReviews].sort((a, b) =>
+                new Date(a.submitted_at || 0).getTime() - new Date(b.submitted_at || 0).getTime()
+              );
+              const latestByReviewer = new Map();
+              for (const review of ordered) {
+                if (review.user?.login && review.user.login !== authorLogin) {
+                  latestByReviewer.set(review.user.login, review);
+                }
               }
+              return [...latestByReviewer.values()].filter(review =>
+                review.state === "APPROVED" && review.commit_id === headSha
+              );
             }
-            // An approval on an older commit is stale after a new push. Require
-            // the review to approve the exact head SHA being checked by this run.
-            const approved = [...latestByReviewer.values()].filter(review =>
-              review.state === "APPROVED" && review.commit_id === pr.head.sha
-            );
+
+            // Regression fixtures: stale approvals, later rejection, author self-approval,
+            // and a fresh approval on the exact head SHA.
+            const fixture = [
+              { user: { login: "stale" }, state: "APPROVED", commit_id: "old", submitted_at: "2026-01-01T00:00:00Z" },
+              { user: { login: "changed" }, state: "APPROVED", commit_id: "head", submitted_at: "2026-01-01T00:00:00Z" },
+              { user: { login: "changed" }, state: "CHANGES_REQUESTED", commit_id: "head", submitted_at: "2026-01-02T00:00:00Z" },
+              { user: { login: "author" }, state: "APPROVED", commit_id: "head", submitted_at: "2026-01-03T00:00:00Z" },
+              { user: { login: "fresh" }, state: "APPROVED", commit_id: "head", submitted_at: "2026-01-04T00:00:00Z" }
+            ];
+            const fixtureApprovals = selectCurrentHeadApprovals(fixture, "author", "head");
+            if (fixtureApprovals.length !== 1 || fixtureApprovals[0].user.login !== "fresh") {
+              core.setFailed("Approval-selection regression tests failed.");
+              return;
+            }
+            core.info("Approval-selection regression tests passed.");
+
+            const approved = selectCurrentHeadApprovals(reviews, pr.user.login, pr.head.sha);
             let qualified = [];
             for (const review of approved) {
               try {
