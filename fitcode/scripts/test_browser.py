@@ -145,6 +145,16 @@ def main() -> int:
                     assert page.evaluate("window.__mfProductGenderAllowed('test-en-f-title', 'unverified', 'M', 'Womens running jacket')") is False, f"{label}: English female-only title leaked into male recommendations"
                     assert page.evaluate("window.__mfProductGenderAllowed('test-en-m-title', 'unverified', 'F', 'Mens relaxed fit shirt')") is False, f"{label}: English male-only title leaked into female recommendations"
                     assert page.evaluate("window.__mfProductGenderAllowed('test-en-unisex-title', 'unverified', 'M', 'Unisex hoodie for men and women')") is True, f"{label}: English unisex product was incorrectly excluded"
+                    evidence_texts = page.evaluate("""() => ({
+                      unverified: window.__mfProductEvidenceText({image_match_status:'unverified'}),
+                      matched: window.__mfProductEvidenceText({image_match_status:'matched'}),
+                      mismatch: window.__mfProductEvidenceText({image_match_status:'mismatch'}),
+                      unclear: window.__mfProductEvidenceText({image_match_status:'unclear'})
+                    })""")
+                    assert "상품 사진 미검증" in evidence_texts["unverified"], f"{label}: unverified image status was not explicit"
+                    assert "상품 사진 일치 검증 완료" in evidence_texts["matched"], f"{label}: matched image evidence label missing"
+                    assert "상품 사진 불일치 · 추천 제외" in evidence_texts["mismatch"], f"{label}: mismatch image warning missing"
+                    assert "검토 필요" in evidence_texts["unclear"], f"{label}: unclear image review status missing"
                     evidence_scores = page.evaluate("""() => ({
                       matched: window.__mfProductEvidenceScore({image_match_status:'matched'}),
                       unverified: window.__mfProductEvidenceScore({image_match_status:'unverified'}),
