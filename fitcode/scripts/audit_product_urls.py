@@ -7,7 +7,8 @@ terms, or whether an image visually matches its product.
 """
 from __future__ import annotations
 import argparse, concurrent.futures, csv, json, threading, time, urllib.error, urllib.request
-from collections import Counter
+from concurrent.futures import FIRST_COMPLETED, wait
+from collections import Counter, defaultdict, deque
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -101,26 +102,45 @@ def main():
                     unique.setdefault((field,u),[]).append({"catalogue":file.name,"id":p.get("id",""),"site":p.get("site",""),"name":p.get("name","")})
     all_items=list(unique.items())
     items=select_batch(all_items,a.limit,a.offset)
-    def one(item):
+    def one(item,host):
         (field,url),refs=item
-        with host_lock(url):
-            host=(urlsplit(url).hostname or "").lower()
-            wait=a.host_delay-(time.monotonic()-HOST_LAST_REQUEST.get(host,0))
-            if wait>0: time.sleep(wait)
-            code,method,final,elapsed=probe(url,a.timeout,retry_not_found=(field=="img"))
-            HOST_LAST_REQUEST[host]=time.monotonic()
+        wait_seconds=a.host_delay-(time.monotonic()-HOST_LAST_REQUEST.get(host,0))
+        if wait_seconds>0: time.sleep(wait_seconds)
+        code,method,final,elapsed=probe(url,a.timeout,retry_not_found=(field=="img"))
+        HOST_LAST_REQUEST[host]=time.monotonic()
         return {"field":field,"url":url,"status":code,"classification":classify(code,method),"method":method,"final_url":final,"elapsed_seconds":round(elapsed,3),"reference_count":len(refs),"references":refs}
-    # Report incremental progress so long full-catalogue audits are visibly active
-    # in Actions logs instead of appearing stalled until every URL has finished.
+
+    # Dispatch at most one URL per host at a time. A host returns to the end
+    # of the ready queue after each response, so a large seller/CDN queue cannot
+    # occupy every worker while other hosts wait behind its rate limiter.
+    host_queues=defaultdict(deque)
+    host_order=[]
+    for index,item in enumerate(items):
+        host=(urlsplit(item[0][1]).hostname or "").lower()
+        if host not in host_queues: host_order.append(host)
+        host_queues[host].append((index,item))
+    ready_hosts=deque(host_order)
     rows_by_index={}
     with concurrent.futures.ThreadPoolExecutor(max_workers=a.workers) as pool:
-        futures={pool.submit(one,item):index for index,item in enumerate(items)}
+        active={}
+        def dispatch():
+            while ready_hosts and len(active)<a.workers:
+                host=ready_hosts.popleft()
+                index,item=host_queues[host].popleft()
+                future=pool.submit(one,item,host)
+                active[future]=(host,index)
+        dispatch()
         completed=0
-        for future in concurrent.futures.as_completed(futures):
-            rows_by_index[futures[future]]=future.result()
-            completed+=1
-            if completed==1 or completed%25==0 or completed==len(items):
-                print(f"URL audit progress: {completed:,}/{len(items):,} completed",flush=True)
+        while active:
+            done,_=wait(active,return_when=FIRST_COMPLETED)
+            for future in sorted(done,key=lambda f:active[f][1]):
+                host,index=active.pop(future)
+                rows_by_index[index]=future.result()
+                completed+=1
+                if host_queues[host]: ready_hosts.append(host)
+                if completed==1 or completed%25==0 or completed==len(items):
+                    print(f"URL audit progress: {completed:,}/{len(items):,} completed",flush=True)
+            dispatch()
     rows=[rows_by_index[index] for index in range(len(items))]
     a.output.mkdir(parents=True,exist_ok=True)
     counts=Counter(x["classification"] for x in rows)
