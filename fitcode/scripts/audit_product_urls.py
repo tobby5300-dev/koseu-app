@@ -51,7 +51,10 @@ def select_batch(items,limit,offset):
     return items[start:min(start+limit,len(items))]
 
 def classify(code,method="HEAD"):
-    # Some image CDNs reject even a one-byte Range GET with 501; that says\n    # the probe method is unsupported, not that the image itself is dead.\n    if code == 501 and method == "RANGE_GET": return "inconclusive"\n    if code is None: return "network_error"
+    # Some image CDNs reject even a one-byte Range GET with 501; that says
+    # the probe method is unsupported, not that the image itself is dead.
+    if code == 501 and method == "RANGE_GET": return "inconclusive"
+    if code is None: return "network_error"
     if 200<=code<400: return "reachable"
     if code in (401,403,407,429): return "blocked_or_rate_limited"
     if code in (404,410): return "not_found"
@@ -92,7 +95,8 @@ def main():
     a.output.mkdir(parents=True,exist_ok=True)
     counts=Counter(x["classification"] for x in rows)
     payload={"generated_at_utc":time.strftime("%Y-%m-%dT%H:%M:%SZ",time.gmtime()),"unique_urls_checked":len(rows),"unique_urls_in_catalogues":len(unique),"batch_offset":a.offset,"host_delay_seconds":a.host_delay,"scope":"HTTP reachability only; no price, inventory, terms, or visual-match verification","summary":dict(counts),"results":rows}
-    (a.output/"url-audit.json").write_text(json.dumps(payload,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    (a.output/"url-audit.json").write_text(json.dumps(payload,ensure_ascii=False,indent=2)+"
+",encoding="utf-8")
     with (a.output/"url-audit.csv").open("w",encoding="utf-8-sig",newline="") as f:
         w=csv.DictWriter(f,fieldnames=["field","url","status","classification","method","final_url","elapsed_seconds","reference_count"]);w.writeheader()
         for row in rows: w.writerow({k:row[k] for k in w.fieldnames})
