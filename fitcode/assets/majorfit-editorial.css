@@ -359,3 +359,6 @@ button{transition:background-color .18s ease,border-color .18s ease,color .18s e
 .worn-owned img{width:34px;height:42px;object-fit:cover;border-radius:5px;margin-left:auto}
 
 .cand-name small{display:block;margin-top:3px;color:var(--ink-3);font-size:11px;font-weight:600;line-height:1.35}
+
+/* ROUND58: portal display rules are !important; retain hidden state when switching steps. */
+.portal.hidden{display:none!important}
