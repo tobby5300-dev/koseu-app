@@ -107,11 +107,9 @@ def main() -> int:
     assert "locallyReviewedMismatch" in source and "localReviews[id] === 'mismatch'" in source
 
     # Execute the real gender-title conflict helper against both profile directions.
-    gender_helper = re.search(
-        r"function productTitleGenderConflict\\(product\\) \\{.*?\\n  \\}",
-        source, re.S
-    )
-    assert gender_helper, "gender title conflict helper missing"
+    helper_start = source.index("function productTitleGenderConflict(product) {")
+    helper_end = source.index("\\n  function productGenderImageAllowed", helper_start)
+    gender_helper = source[helper_start:helper_end]
     gender_cases = r"""
 const cases = [
   [{gender:"M", name:"여성 오버핏 코트"}, true],
@@ -128,7 +126,7 @@ for (const [product, expected] of cases) {
 }
 """
     gender_test = subprocess.run(
-        ["node", "-e", gender_helper.group(0) + "\\n" + gender_cases],
+        ["node", "-e", gender_helper + "\\n" + gender_cases],
         capture_output=True, text=True
     )
     assert gender_test.returncode == 0, gender_test.stderr
