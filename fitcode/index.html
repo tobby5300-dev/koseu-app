@@ -3380,6 +3380,24 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
       '이미지 ' + (match === 'matched' ? '상품 일치 확인' : match === 'mismatch' ? '불일치 확인' : match === 'unclear' ? '일치 여부 불명' : image ? '점검 ' + fmtDateSafe(image) + ' · 일치 미확인' : '일치 확인 전')
     ].join(' · ');
   }
+
+  // 상품 적합도와 별개로, 실제 기록된 검증 근거만 보수적으로 가점/감점한다.
+  // 확인 기록이 없다는 이유만으로 상품을 배제하지 않으며, 이미지 불일치만 강하게 감점한다.
+  function productEvidenceScore(prod) {
+    const price = prod.price_checked_at || prod.priceCheckedAt || '';
+    const stock = prod.stock_checked_at || prod.stockCheckedAt || '';
+    const url = prod.url_checked_at || prod.urlCheckedAt || '';
+    const image = prod.image_checked_at || prod.imageCheckedAt || '';
+    const match = prod.image_match_status || prod.imageMatchStatus || 'unverified';
+    let score = 0;
+    if (match === 'mismatch') score -= 100;
+    else if (match === 'matched') score += 8;
+    if (price) score += 2;
+    if (stock) score += 2;
+    if (url) score += 3;
+    if (image) score += 1;
+    return score;
+  }
   let heroPicks = {}; // kind -> {product, sizeLabel}
 
   function escHtml(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -4019,7 +4037,7 @@ function decadeBonus(x, p) {
   function productScore(x, p, look, target, tierKey) {
     return weatherScore(x) + ageScore(x,p) + bodyScore(x,p) * 3 + occScore(x, look.occ) + decadeBonus(x, p)
       + fitScore(x, p, look.occ) * 2 + heightScore(x, p) * 2 + trendKeywordScore(x) + segmentScore(x, p) + ageBestScore(x, p) + ageBand5Score(x, p) + budgetScore(x, tierKey, target)
-      + lookScore(x, look) + productFeedbackScore(x);
+      + lookScore(x, look) + productFeedbackScore(x) + productEvidenceScore(x);
   }
   function candidatesFor(kind, p, look, target, tierKey) {
     const pool = REAL_PRODUCTS.filter(function(x){ return x.kind===kind && x.gender===p.gender; });
