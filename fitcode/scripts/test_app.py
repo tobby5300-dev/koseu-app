@@ -115,6 +115,7 @@ def main() -> int:
     assert "opsImageReviewSeller" in source
     assert "opsImageReviewGender" in source
     assert "opsImageReviewStatus" in source
+    assert "opsImageReviewLoadMore" in source and "opsImageReviewLimit+=100" in source, "image review queue must let reviewers reach candidates beyond the first 100"
     assert "검토 결과 "+"" in source
     assert "최대 100개" in source
     assert "opsImageReviewImportFile" in source
