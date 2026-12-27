@@ -37,6 +37,8 @@ jobs:
           node-version: "22"
       - name: Validate all product catalogues
         run: python fitcode/scripts/validate_products.py
+      - name: Validate price history provenance
+        run: python fitcode/scripts/validate_price_history.py
       - name: Check app structure and inline JavaScript syntax
         run: python fitcode/scripts/test_app.py
       - name: Install Playwright browser
