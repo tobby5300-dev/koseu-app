@@ -105,6 +105,8 @@ def main() -> int:
     assert "material:box.querySelector('#closetMaterial').value" in source
     assert "occ:box.querySelector('#closetOcc').value" in source
     assert "계절 미지정" in source
+    assert 'data-closet-filter="season"' in source and 'data-closet-filter="material"' in source and 'data-closet-filter="occ"' in source
+    assert "applyClosetFilters" in source and "data-closet-season" in source
     assert (ROOT / "data" / "products.json").is_file()
     assert (ROOT / "data" / "products-ably.json").is_file()
     assert (ROOT / "data" / "products-temuali.json").is_file()
