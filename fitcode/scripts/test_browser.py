@@ -49,6 +49,12 @@ def main() -> int:
                     )
                     assert page.evaluate("window.__mfProductGenderAllowed('zigzag-173855135')") is False, f"{label}: female-model image mismatch was not excluded"
                     assert page.evaluate("window.__mfProductGenderAllowed('test-explicit-mismatch', 'mismatch')") is False, f"{label}: explicitly mismatched catalogue image was not excluded"
+                    local_review_excluded = page.evaluate("""() => {
+                      localStorage.setItem('majorfit_ops_image_review_v1', JSON.stringify({'test-local-review-mismatch':'mismatch'}));
+                      return window.__mfProductGenderAllowed('test-local-review-mismatch', 'unverified');
+                    }""")
+                    assert local_review_excluded is False, f"{label}: locally reviewed mismatch was not immediately excluded"
+                    page.evaluate("localStorage.removeItem('majorfit_ops_image_review_v1')")
                     assert page.evaluate("window.__mfProductGenderAllowed('test-unverified-image', 'unverified')") is True, f"{label}: unverified image was incorrectly excluded"
                     assert page.evaluate("window.__mfProductGenderAllowed('musinsa-7059357')") is True, f"{label}: valid product was incorrectly excluded"
                     evidence_scores = page.evaluate("""() => ({
