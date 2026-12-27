@@ -165,6 +165,8 @@ def main() -> int:
                     assert page.evaluate("window.__mfProductGenderAllowed('musinsa-7059357')") is True, f"{label}: valid product was incorrectly excluded"
                     assert page.evaluate("window.__mfProductGenderAllowed('test-m-tag-female-title', 'unverified', 'M', '여성용 블라우스')") is False, f"{label}: female-only title leaked into male recommendations"
                     assert page.evaluate("window.__mfProductGenderAllowed('test-f-tag-male-title', 'unverified', 'F', '남성용 셔츠')") is False, f"{label}: male-only title leaked into female recommendations"
+                    assert page.evaluate("window.__mfProductGenderAllowed('test-f-title-dongnam', 'unverified', 'F', '동남아 여성 원피스')") is True, f"{label}: the substring '남아' in '동남아' incorrectly excluded a women's product"
+                    assert page.evaluate("window.__mfProductGenderAllowed('test-f-tag-boy-title', 'unverified', 'F', '남아용 주니어 후드')") is False, f"{label}: a boys-only title leaked into female recommendations"
                     assert page.evaluate("window.__mfProductGenderAllowed('test-unisex-title', 'unverified', 'M', '남녀 공용 오버핏 후드')") is True, f"{label}: explicitly unisex product was incorrectly excluded"
                     assert page.evaluate("window.__mfProductGenderAllowed('test-generic-shared-female-title', 'unverified', 'M', '여성용 공용 블라우스')") is False, f"{label}: generic shared-use wording overrode a female-only title"
                     assert page.evaluate("window.__mfProductGenderAllowed('test-mixed-gender-title', 'unverified', 'M', '남성 여성 공용 오버핏 후드')") is False, f"{label}: mixed-gender wording without an explicit unisex marker was accepted for male recommendations"
