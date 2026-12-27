@@ -1,0 +1,38 @@
+name: MAJORFIT quality gates
+
+on:
+  push:
+    branches:
+      - main
+      - improve/majorfit-round56-rebased
+    paths:
+      - "fitcode/**"
+      - ".github/workflows/majorfit-quality.yml"
+  pull_request:
+    paths:
+      - "fitcode/**"
+      - ".github/workflows/majorfit-quality.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Catalogue and app regression checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate all product catalogues
+        run: python fitcode/scripts/validate_products.py
+      - name: Check app structure and inline JavaScript syntax
+        run: python fitcode/scripts/test_app.py
