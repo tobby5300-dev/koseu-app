@@ -47,8 +47,10 @@ def validate(path, ids, urls):
         if p.get("gender") not in GENDERS: errors.append(f"{loc}: invalid gender")
         for k,allowed in (("occ",OCC),("season",SEASONS)):
             v=p.get(k)
-            if not isinstance(v,list) or not v or any(x not in allowed for x in v): errors.append(f"{loc}: invalid {k}")
+            if not isinstance(v,list) or any(x not in allowed for x in v): errors.append(f"{loc}: invalid {k}")
             elif len(v)!=len(set(v)): errors.append(f"{loc}: duplicate {k} tags")
+            elif k=="occ" and not v: errors.append(f"{loc}: at least one occasion tag is required")
+            elif k=="season" and not v: warnings.append(f"{loc}: season untagged; no season-specific evidence (do not infer)")
         price=p.get("price")
         if not isinstance(price,int) or isinstance(price,bool): errors.append(f"{loc}: price must be integer")
         elif price<1000: errors.append(f"{loc}: price below 1,000 KRW")
