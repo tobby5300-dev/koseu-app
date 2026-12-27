@@ -5764,7 +5764,7 @@ function decadeBonus(x, p) {
       let duplicateIds=0, missingUrl=0, missingPrice=0, missingImage=0;
       REAL_PRODUCTS.forEach(function(p) {
         if (p.id) { if (ids[p.id]) duplicateIds++; ids[p.id]=1; }
-        if (!/^https?:\\/\\//i.test(p.url || '')) missingUrl++;
+        if (!/^https?:\/\//i.test(p.url || '')) missingUrl++;
         if (!(Number.isFinite(Number(p.price)) && Number(p.price)>0)) missingPrice++;
         if (!p.img) missingImage++;
         sellers[p.site || '미분류'] = (sellers[p.site || '미분류'] || 0) + 1;
