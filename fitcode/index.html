@@ -3363,6 +3363,22 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
     if (mo < 1 || mo > 12 || d < 1 || d > 31) return '확인일 미상';
     return y + '년 ' + mo + '월 ' + d + '일';
   }
+  function catalogueCheckedDate() {
+    return (productsMeta && productsMeta.checked_at) || REAL_CHECKED;
+  }
+  function productEvidenceText(prod) {
+    const price = prod.price_checked_at || prod.priceCheckedAt || '';
+    const stock = prod.stock_checked_at || prod.stockCheckedAt || '';
+    const url = prod.url_checked_at || prod.urlCheckedAt || '';
+    const image = prod.image_checked_at || prod.imageCheckedAt || '';
+    const match = prod.image_match_status || prod.imageMatchStatus || 'unverified';
+    return [
+      '가격 ' + (price ? '개별 확인 ' + fmtDateSafe(price) : '개별 확인 기록 없음'),
+      '재고 ' + (stock ? '개별 확인 ' + fmtDateSafe(stock) : '개별 확인 기록 없음'),
+      '링크 ' + (url ? '점검 ' + fmtDateSafe(url) : '점검 기록 없음'),
+      '이미지 ' + (match === 'matched' ? '상품 일치 확인' : match === 'mismatch' ? '불일치 확인' : match === 'unclear' ? '일치 여부 불명' : image ? '점검 ' + fmtDateSafe(image) + ' · 일치 미확인' : '일치 확인 전')
+    ].join(' · ');
+  }
   let heroPicks = {}; // kind -> {product, sizeLabel}
 
   function escHtml(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -4129,7 +4145,7 @@ function decadeBonus(x, p) {
     sheet.innerHTML =
       '<img src="'+escHtml(x.img)+'" alt="'+escHtml(x.brand+' '+x.name)+'" decoding="async" referrerpolicy="no-referrer">' +
       '<p class="buy-q">'+'이 상품은 '+escHtml(x.site)+'에서 만나보실 수 있습니다. 연결해 드릴까요?</p>' +
-      '<p class="buy-meta"><span class="'+srcClass(x.site)+'">'+escHtml(x.site)+'</span> '+escHtml(x.brand)+'<br>'+escHtml(x.name)+'<br><strong>'+won(x.price)+'</strong> ('+fmtDateSafe(REAL_CHECKED)+' 카탈로그 기준 가격 · 변동 가능) · 배송비 '+(x.shippingFee!==undefined&&x.shippingFee!==null?won(x.shippingFee):'미확인')+' · 색상 '+escHtml(x.color)+'<br>공식 연동이 아닌 수동 확인 큐레이션 정보입니다.</p>' +      '<p class="buy-fit-evidence">'+escHtml(fitEvidenceText)+'</p>' +
+      '<p class="buy-meta"><span class="'+srcClass(x.site)+'">'+escHtml(x.site)+'</span> '+escHtml(x.brand)+'<br>'+escHtml(x.name)+'<br><strong>'+won(x.price)+'</strong> ('+fmtDateSafe(catalogueCheckedDate())+' 카탈로그 기준 가격 · 변동 가능) · 배송비 '+(x.shippingFee!==undefined&&x.shippingFee!==null?won(x.shippingFee):'미확인')+' · 색상 '+escHtml(x.color)+'<br>공식 연동이 아닌 수동 확인 큐레이션 정보입니다.</p>' +      '<p class="buy-fit-evidence">'+escHtml(fitEvidenceText)+'</p>' +
       (fitHint?'<p class="buy-meta">핏 참고: '+escHtml(fitHint)+'</p>':'') +
       '<div class="buy-size">참고 사이즈입니다. 신체 치수만으로 착용감·사이즈가 확정되지 않습니다<br><b>'+escHtml(sizeLabel)+'</b><br>결제창에 정보를 대신 입력해 드리지는 못합니다. 사이트에서 위 사이즈를 선택해 주세요.</div>' +
       '<button type="button" class="buy-copy" id="buyCopy">사이즈와 상품 정보 복사해 두기</button>' +
@@ -4382,7 +4398,7 @@ function decadeBonus(x, p) {
         '<span class="prod-name" style="display:block">'+escHtml(prod.name)+'</span>' +
         '<span class="prod-brand" style="display:block">'+escHtml(prod.brand)+' · '+escHtml(prod.color)+'</span>' +
          '<span class="prod-price" style="display:block"><span class="price-caption">카탈로그 기준</span> '+won(prod.price)+(prod.priceNote?' <small>('+escHtml(prod.priceNote)+')</small>':'')+'</span>' +
-          '<span class="prod-status-row"><span class="prod-unlinked" title="공식 연동 자격 미확인 · 수동 확인 큐레이션">미연동</span><span class="prod-verified">카탈로그 등록</span><span class="prod-checked">'+fmtDateSafe(REAL_CHECKED)+' 카탈로그 일괄 기준일 · 상품별 확인일 아님</span></span>' +
+          '<span class="prod-status-row"><span class="prod-unlinked" title="공식 연동 자격 미확인 · 수동 확인 큐레이션">미연동</span><span class="prod-verified" title="상품별 검증 기록을 별도로 확인합니다">개별 검증 현황</span><span class="prod-checked">카탈로그 기준일 '+fmtDateSafe(catalogueCheckedDate())+' · '+escHtml(productEvidenceText(prod))+'</span></span>' +
          '<span class="prod-meta" style="display:block">'+segmentFitLabel(prod,p)+' · 참고 사이즈 '+escHtml(pick.sizeLabel)+' (신체 치수만으로 확정되지 않으니 상세 실측 확인) · 배송비 '+(prod.shippingFee!==undefined&&prod.shippingFee!==null?won(prod.shippingFee):'미확인(합계 제외)')+' · 큐레이션 추천'+ownedNote+'</span>' +
         '<span class="price-watch-action"><span role="button" tabindex="0" data-price-watch-id="'+escHtml(prod.id)+'" data-price-watch-name="'+escHtml(prod.brand+' '+prod.name)+'" data-price-watch-url="'+escHtml(prod.url)+'" data-price-watch-site="'+escHtml(prod.site)+'" data-price-watch-price="'+Number(prod.price||0)+'">가격 기록</span></span>' +
          '<span class="fit-signal"><span>실제 착용 후 핏:</span><span role="button" tabindex="0" data-size-fit="small" data-size-fit-id="'+escHtml(prod.id)+'" data-size-fit-brand="'+escHtml(prod.brand)+'" data-size-fit-kind="'+x[0]+'" aria-label="작아요">작아요</span><span role="button" tabindex="0" data-size-fit="good" data-size-fit-id="'+escHtml(prod.id)+'" data-size-fit-brand="'+escHtml(prod.brand)+'" data-size-fit-kind="'+x[0]+'" aria-label="잘 맞아요">잘 맞아요</span><span role="button" tabindex="0" data-size-fit="large" data-size-fit-id="'+escHtml(prod.id)+'" data-size-fit-brand="'+escHtml(prod.brand)+'" data-size-fit-kind="'+x[0]+'" aria-label="커요">커요</span>'+(sizeHint?'<span class="fit-signal-note">'+escHtml(sizeHint)+'</span>':'')+'</span>' +
@@ -4436,7 +4452,7 @@ function decadeBonus(x, p) {
       '<div class="hero-advice"><h3>스타일링 포인트</h3>' + advice + '</div>' +
       '<div class="hero-total">새 구매 합계 <strong>'+won(total)+'</strong> · 옷장 보유 '+Object.keys(closetPicks).length+'개'+(purchaseDefs.length?' · 예산 '+alloc.tier.label+' '+alloc.tier.range+budgetGapText(total,alloc.tier):' · 모든 품목을 옷장에서 구성')+(purchaseDefs.length&&!budgetInRange?' · 선택 예산 범위에서 가장 가까운 구성이에요.':'')+'</div>' +
       '<div class="variant-row"><button type="button" class="variant-btn prev-btn" data-variant-prev'+(outfitHistory.length?'':' disabled')+'>이전 코디'+(outfitHistory.length?' · '+outfitHistory.length:'')+'</button><button type="button" class="variant-btn" data-variant-next>다른 코디 보기'+(outfitVariant>0?' · '+(outfitVariant+1)+'번째 코디':'')+'</button></div>' + candHtmlFinal +
-      '<p class="hero-note">실시간 쇼핑몰 연동이 아닙니다. 테무·알리익스프레스·네이버쇼핑·쿠팡·무신사·에이블리는 공식 데이터 연동 자격이 확인되지 않아 <strong>미연동</strong> 상태이며, 표시 상품은 확인 시점에 수동으로 확인한 큐레이션 정보입니다. 판매량·판매순을 확인할 수 없어 가장 잘 팔리는 상품이라고 표시하지 않습니다. 정렬 기준은 예산·스펙 적합도와 확인된 상품 정보입니다. 카탈로그 일괄 기준일: '+fmtDateSafe(REAL_CHECKED)+' · 상품별 가격·재고 확인일은 별도로 기록되지 않았습니다. 상품은 실시간 연동이 아닌 수동 큐레이션입니다. 표시 가격은 확인일 기준이며 실시간 가격·재고를 보증하지 않으니, 구매 전 판매처에서 가격과 재고를 확인해 주세요.</p>' +
+      '<p class="hero-note">실시간 쇼핑몰 연동이 아닙니다. 테무·알리익스프레스·네이버쇼핑·쿠팡·무신사·에이블리는 공식 데이터 연동 자격이 확인되지 않아 <strong>미연동</strong> 상태이며, 표시 상품은 확인 시점에 수동으로 확인한 큐레이션 정보입니다. 판매량·판매순을 확인할 수 없어 가장 잘 팔리는 상품이라고 표시하지 않습니다. 정렬 기준은 예산·스펙 적합도와 확인된 상품 정보입니다. 카탈로그 일괄 기준일: '+fmtDateSafe(catalogueCheckedDate())+' · 상품별 가격·재고 확인일은 별도로 기록되지 않았습니다. 상품은 실시간 연동이 아닌 수동 큐레이션입니다. 표시 가격은 확인일 기준이며 실시간 가격·재고를 보증하지 않으니, 구매 전 판매처에서 가격과 재고를 확인해 주세요.</p>' +
       '</div>';
     // Optional photo try-on now follows the primary outfit recommendations.
     box.querySelectorAll('[data-variant-next]').forEach(function(btn) {
