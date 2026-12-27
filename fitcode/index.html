@@ -1505,6 +1505,7 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
       <div><h3 id="opsImageReviewTitle" style="font-size:15px;margin:0 0 5px">이미지 시각 검증 작업대</h3><p style="font-size:11px;color:var(--ink-3);margin:0">미확인·판정 불명 이미지를 직접 살펴보고 판정 초안을 브라우저에 저장합니다.</p></div>
       <button type="button" id="opsImageReviewExport" style="padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);color:var(--ink)">검토 결과 JSON 내보내기</button>
+      <button type="button" id="opsImageReviewApprovalExport" style="padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);color:var(--ink)">승인용 변경 패키지 만들기</button>
       <label for="opsImageReviewImportFile" style="padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);color:var(--ink);font-size:12px;cursor:pointer">검토 JSON 가져오기</label>
       <input id="opsImageReviewImportFile" type="file" accept="application/json,.json" hidden>
     </div>
@@ -6087,6 +6088,50 @@ function decadeBonus(x, p) {
       const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='majorfit-image-review.json';a.click();URL.revokeObjectURL(url);
     });
     let pendingOpsImageReviewImport=null;
+    document.getElementById('opsImageReviewApprovalExport').addEventListener('click',function(){
+      const reviews=getOpsImageReview(),changes=[],skipped=[];
+      Object.keys(reviews).sort().forEach(function(id){
+        const product=REAL_PRODUCTS.find(function(p){return String(p.id)===id;});
+        const proposed=String(reviews[id]||'');
+        if(!product){skipped.push({id:id,reason:'상품 ID가 현재 카탈로그에 없음'});return;}
+        if(['matched','mismatch','unclear'].indexOf(proposed)<0){skipped.push({id:id,reason:'허용되지 않는 판정'});return;}
+        const current=String(product.image_match_status||product.imageMatchStatus||'unverified').toLowerCase();
+        if(current===proposed)return;
+        changes.push({
+          product_id:id,
+          product_name:String(product.name||''),
+          seller:String(product.site||''),
+          gender:String(product.gender||''),
+          product_url:String(product.url||''),
+          current_image_match_status:current,
+          proposed_image_match_status:proposed,
+          operation:'manual_review_required'
+        });
+      });
+      const pack={
+        format:'majorfit-image-review-approval-v1',
+        generated_at:new Date().toISOString(),
+        repository:'tobby5300-dev/koseu-app',
+        target_catalogues:['fitcode/data/products.json','fitcode/data/products-ably.json','fitcode/data/products-temuali.json'],
+        change_count:changes.length,
+        skipped_count:skipped.length,
+        changes:changes,
+        skipped:skipped,
+        approval:{
+          status:'pending_human_approval',
+          approved_by:'',
+          approved_at:'',
+          applied_at:'',
+          rollback_required:true,
+          note:'이 파일은 변경 제안서입니다. 승인·코드 검토·별도 배포 전까지 카탈로그 원본을 수정하지 않습니다.'
+        }
+      };
+      const blob=new Blob([JSON.stringify(pack,null,2)],{type:'application/json'});
+      const url=URL.createObjectURL(blob),a=document.createElement('a');
+      a.href=url;a.download='majorfit-image-review-approval.json';a.click();URL.revokeObjectURL(url);
+      const preview=document.getElementById('opsImageReviewImportPreview');
+      if(preview){preview.style.display='block';preview.textContent='승인용 변경 패키지 생성 · 변경 제안 '+changes.length+'건 · 제외 '+skipped.length+'건. 카탈로그 원본은 변경하지 않았습니다.';}
+    });
     const importInput=document.getElementById('opsImageReviewImportFile');
     const importPreview=document.getElementById('opsImageReviewImportPreview');
     importInput.addEventListener('change',function(){
