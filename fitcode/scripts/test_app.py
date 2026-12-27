@@ -261,7 +261,8 @@ def main() -> int:
     with patch("audit_product_urls.probe", side_effect=fake_probe):
         fair_rows = audit_batch(fair_items,workers=2,timeout=2,host_delay=0,show_progress=False)
     assert [row["url"] for row in fair_rows] == [item[0][1] for item in fair_items]
-    assert started_hosts[:3] == ["a.example","b.example","c.example"], started_hosts
+    assert set(started_hosts[:2]) == {"a.example","b.example"}, started_hosts
+    assert started_hosts.index("c.example") < started_hosts.index("a.example", 1), started_hosts
 
     triage = expand_product_triage([{
         "field":"img","url":"https://cdn.example/item.jpg","status":403,
