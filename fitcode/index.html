@@ -2574,7 +2574,8 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
       const f = ageLookFile(p, look.occ);
       return AGE5_IMG[f] || MISSING_LOOK_IMG[f] || ('assets/looks-age/' + f);
     }
-    const g = look.id.indexOf('f-') === 0 ? 'f' : 'm';
+    // The current profile is authoritative; look IDs describe the template, not the user's gender.
+    const g = p && p.gender === 'F' ? 'f' : 'm';
     return 'assets/looks/' + s + '-' + g + '-' + imgOcc;
   }
 
