@@ -95,6 +95,27 @@ jobs:
               return ["write", "maintain", "admin"].includes(permission);
             }
 
+            function verifiedPermission({ tokenConfigured, lookupSucceeded, permission }) {
+              if (!tokenConfigured || !lookupSucceeded || !hasQualifyingPermission(permission)) {
+                return null;
+              }
+              return permission;
+            }
+
+            const permissionLookupFixtures = [
+              [verifiedPermission({ tokenConfigured: false, lookupSucceeded: true, permission: "admin" }), null],
+              [verifiedPermission({ tokenConfigured: true, lookupSucceeded: false, permission: "admin" }), null],
+              [verifiedPermission({ tokenConfigured: true, lookupSucceeded: true, permission: "read" }), null],
+              [verifiedPermission({ tokenConfigured: true, lookupSucceeded: true, permission: "write" }), "write"],
+              [verifiedPermission({ tokenConfigured: true, lookupSucceeded: true, permission: "maintain" }), "maintain"],
+              [verifiedPermission({ tokenConfigured: true, lookupSucceeded: true, permission: "admin" }), "admin"]
+            ];
+            if (permissionLookupFixtures.some(([actual, expected]) => actual !== expected)) {
+              core.setFailed("Permission-lookup fail-closed regression tests failed.");
+              return;
+            }
+            core.info("Permission-lookup fail-closed regression tests passed.");
+
             // Shared decision function used by both fixtures and the live catalogue path.
             function evaluateCatalogueApproval({ body, required, reviews, authorLogin, headSha, permissions }) {
               const missing = findMissingChecklistItems(body, required);
@@ -200,7 +221,11 @@ jobs:
                 const result = await permissionClient.rest.repos.getCollaboratorPermissionLevel({
                   owner, repo, username: review.user.login
                 });
-                permissionByLogin[review.user.login] = result.data.permission;
+                permissionByLogin[review.user.login] = verifiedPermission({
+                  tokenConfigured: Boolean(process.env.REVIEW_PERMISSION_TOKEN),
+                  lookupSucceeded: true,
+                  permission: result.data.permission
+                });
               } catch (error) {
                 core.warning("Could not verify repository permission for " + review.user.login + ": " + error.message);
               }
