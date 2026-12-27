@@ -76,7 +76,7 @@ jobs:
             }
 
             const checklistFixture = ["항목 A", "항목 B"];
-            if (findMissingChecklistItems("- [x] 항목 A\\n- [X] 항목 B", checklistFixture).length !== 0 ||
+            if (findMissingChecklistItems("- [x] 항목 A\n- [X] 항목 B", checklistFixture).length !== 0 ||
                 findMissingChecklistItems("- [x] 항목 A", checklistFixture).join(",") !== "항목 B") {
               core.setFailed("Checklist-validation regression tests failed.");
               return;
