@@ -481,7 +481,7 @@ def main() -> int:
 let reviewValue = "{}";
 const window = { localStorage: { getItem: () => reviewValue } };
 """ + gender_guard + """
-const cases = JSON.parse(process.argv[1]);
+const cases = JSON.parse(process.argv[2]);
 for (const item of cases) {
   reviewValue = JSON.stringify(item.review || {});
   const actual = productGenderImageAllowed(item.product);
