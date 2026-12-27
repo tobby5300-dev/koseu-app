@@ -13,6 +13,7 @@ from validate_products import metadata_count_valid, validate
 from audit_product_urls import probe, select_batch, expand_product_triage
 from validate_price_history import validate_history
 from prepare_image_review_patch import prepare as prepare_image_review_patch, PackageError
+from rollback_image_review_patch import rollback as rollback_image_review_patch, RollbackError
 from unittest.mock import patch
 from urllib.error import HTTPError
 
@@ -318,6 +319,37 @@ def main() -> int:
             raise AssertionError("duplicate cross-catalogue IDs must be rejected")
         except PackageError as error:
             assert "ambiguous across catalogues" in str(error)
+
+        # Rollback is dry-run by default, checks hashes, and records every operation.
+        manifest_path = output_dir / "manifest.json"
+        prepared_preview = (output_dir / "preview" / "products.json").read_bytes()
+        (catalog_dir / "products.json").write_bytes(prepared_preview)
+        preflight = rollback_image_review_patch(manifest_path, catalog_dir)
+        assert preflight["status"] == "rollback_preflight_passed"
+        assert preflight["applied"] is False
+        assert (catalog_dir / "products.json").read_bytes() == prepared_preview
+        audit_path = output_dir / "rollback-audit.jsonl"
+        audit_lines = audit_path.read_text(encoding="utf-8").splitlines()
+        assert json.loads(audit_lines[-1])["event"] == "rollback_preflight_passed"
+        applied = rollback_image_review_patch(manifest_path, catalog_dir, apply=True)
+        assert applied["status"] == "rollback_applied" and applied["applied"] is True
+        assert (catalog_dir / "products.json").read_bytes() == original_bytes["products.json"]
+        assert json.loads(audit_path.read_text(encoding="utf-8").splitlines()[-1])["verified_after_restore"] is True
+        (catalog_dir / "products.json").write_text('{"products": []}', encoding="utf-8")
+        try:
+            rollback_image_review_patch(manifest_path, catalog_dir, apply=True)
+            raise AssertionError("unexpected current catalogue must block rollback")
+        except RollbackError as error:
+            assert "current SHA-256 does not match" in str(error)
+        traversal_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        traversal_manifest["files"][0]["backup"] = "../../outside.json"
+        bad_manifest = output_dir / "bad-manifest.json"
+        bad_manifest.write_text(json.dumps(traversal_manifest), encoding="utf-8")
+        try:
+            rollback_image_review_patch(bad_manifest, catalog_dir)
+            raise AssertionError("path traversal must be rejected")
+        except RollbackError as error:
+            assert "escapes rollback package" in str(error)
 
     node = subprocess.run(["node", "--version"], capture_output=True, text=True)
     if node.returncode == 0:
