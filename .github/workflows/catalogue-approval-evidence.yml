@@ -10,7 +10,6 @@ on:
 permissions:
   contents: read
   pull-requests: read
-  administration: read
 
 jobs:
   catalogue-approval-evidence:
@@ -19,6 +18,8 @@ jobs:
     steps:
       - name: Validate catalogue PR evidence and independent GitHub approval
         uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7 pinned to verified commit
+        env:
+          REVIEW_PERMISSION_TOKEN: ${{ secrets.REVIEW_PERMISSION_TOKEN }}
         with:
           script: |
             const pr = context.payload.pull_request;
@@ -146,10 +147,18 @@ jobs:
               { owner, repo, pull_number: pr.number, per_page: 100 }
             );
             const approved = selectCurrentHeadApprovals(reviews, pr.user.login, pr.head.sha);
+            // The default GITHUB_TOKEN cannot read collaborator permissions.
+            // Supply a fine-grained token with Administration: read as a repository secret.
+            const permissionClient = process.env.REVIEW_PERMISSION_TOKEN
+              ? github.getOctokit(process.env.REVIEW_PERMISSION_TOKEN)
+              : github;
             let qualified = [];
             for (const review of approved) {
               try {
-                const result = await github.rest.repos.getCollaboratorPermissionLevel({
+                if (!process.env.REVIEW_PERMISSION_TOKEN) {
+                  throw new Error("REVIEW_PERMISSION_TOKEN secret is not configured (requires Administration: read)");
+                }
+                const result = await permissionClient.rest.repos.getCollaboratorPermissionLevel({
                   owner, repo, username: review.user.login
                 });
                 const permission = result.data.permission;
