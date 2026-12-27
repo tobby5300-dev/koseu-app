@@ -5,9 +5,11 @@ on:
     branches:
       - main
       - improve/majorfit-round56-rebased
+      - improve/catalog-integrity-round53
     paths:
       - "fitcode/**"
       - ".github/workflows/majorfit-quality.yml"
+      - ".github/workflows/majorfit-url-audit.yml"
   pull_request:
     paths:
       - "fitcode/**"
