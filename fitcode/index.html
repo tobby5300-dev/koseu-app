@@ -4372,7 +4372,7 @@ function decadeBonus(x, p) {
         '<span class="prod-name" style="display:block">'+escHtml(prod.name)+'</span>' +
         '<span class="prod-brand" style="display:block">'+escHtml(prod.brand)+' · '+escHtml(prod.color)+'</span>' +
          '<span class="prod-price" style="display:block"><span class="price-caption">카탈로그 기준</span> '+won(prod.price)+(prod.priceNote?' <small>('+escHtml(prod.priceNote)+')</small>':'')+'</span>' +
-          '<span class="prod-status-row"><span class="prod-unlinked" title="공식 연동 자격 미확인 · 수동 확인 큐레이션">미연동</span><span class="prod-verified">실상품 DB 등록</span><span class="prod-checked">'+fmtDateSafe(REAL_CHECKED)+' 기준일</span></span>' +
+          '<span class="prod-status-row"><span class="prod-unlinked" title="공식 연동 자격 미확인 · 수동 확인 큐레이션">미연동</span><span class="prod-verified">실상품 DB 등록</span><span class="prod-checked">'+fmtDateSafe(REAL_CHECKED)+' 카탈로그 일괄 기준일 · 상품별 확인일 아님</span></span>' +
          '<span class="prod-meta" style="display:block">'+segmentFitLabel(prod,p)+' · 참고 사이즈 '+escHtml(pick.sizeLabel)+' (신체 치수만으로 확정되지 않으니 상세 실측 확인) · 배송비 '+(prod.shippingFee!==undefined&&prod.shippingFee!==null?won(prod.shippingFee):'미확인(합계 제외)')+' · 큐레이션 추천'+ownedNote+'</span>' +
         '<span class="price-watch-action"><span role="button" tabindex="0" data-price-watch-id="'+escHtml(prod.id)+'" data-price-watch-name="'+escHtml(prod.brand+' '+prod.name)+'" data-price-watch-url="'+escHtml(prod.url)+'" data-price-watch-site="'+escHtml(prod.site)+'" data-price-watch-price="'+Number(prod.price||0)+'">가격 기록</span></span>' +
          '<span class="fit-signal"><span>실제 착용 후 핏:</span><span role="button" tabindex="0" data-size-fit="small" data-size-fit-id="'+escHtml(prod.id)+'" data-size-fit-brand="'+escHtml(prod.brand)+'" data-size-fit-kind="'+x[0]+'" aria-label="작아요">작아요</span><span role="button" tabindex="0" data-size-fit="good" data-size-fit-id="'+escHtml(prod.id)+'" data-size-fit-brand="'+escHtml(prod.brand)+'" data-size-fit-kind="'+x[0]+'" aria-label="잘 맞아요">잘 맞아요</span><span role="button" tabindex="0" data-size-fit="large" data-size-fit-id="'+escHtml(prod.id)+'" data-size-fit-brand="'+escHtml(prod.brand)+'" data-size-fit-kind="'+x[0]+'" aria-label="커요">커요</span>'+(sizeHint?'<span class="fit-signal-note">'+escHtml(sizeHint)+'</span>':'')+'</span>' +
@@ -4384,7 +4384,7 @@ function decadeBonus(x, p) {
     }).join('');
     const candByKind = {};
     const candHtml = purchaseDefs.length ? '<div class="cand-box"><p class="cand-title">새로 구매할 후보 상품</p>' +
-      '<p class="cand-sub">' + alloc.tier.label + ' ' + alloc.tier.range + ' 안에서 옷장 보유 품목을 제외한 나머지만 제안합니다. 판매처에서 가격·재고·배송비를 확인해 주세요.</p>' +
+      '<p class="cand-sub">' + alloc.tier.label + ' ' + alloc.tier.range + ' 안에서 옷장 보유 품목을 제외한 나머지만 제안합니다. 아래는 같은 종류의 대체 후보이며 동일 상품을 여러 판매처에서 비교한 결과가 아닙니다. 가격·재고·배송비는 판매처에서 확인해 주세요.</p>' +
       purchaseDefs.map(function(x){
         const kind = x[0], cap = Math.max((alloc.amounts[kind]||0) * 1.2, (alloc.amounts[kind]||0) + 20000);
         let list = candidatesFor(kind, p, look, alloc.amounts[kind] || 0, tierKey).filter(function(e){ return e.x.price <= cap; }).slice(0, 6);
@@ -4396,7 +4396,7 @@ function decadeBonus(x, p) {
             const prod = e.x;
             return '<button type="button" class="cand-row" data-cand-kind="' + kind + '" data-cand-idx="' + i + '">' +
               '<span class="' + srcClass(prod.site) + '">' + escHtml(prod.site) + '</span>' +
-              '<span class="cand-name">' + escHtml(prod.brand) + ' ' + escHtml(prod.name) + '</span>' +
+              '<span class="cand-name">' + escHtml(prod.brand) + ' ' + escHtml(prod.name) + '<small>같은 종류의 대체 후보 · 동일 상품 비교 아님</small></span>' +
               (pickProd === prod ? '<span class="cand-picked">선택됨</span>' : '<span class="cand-apply" data-cand-apply-kind="' + kind + '" data-cand-apply-idx="' + i + '" role="button" aria-label="이 상품을 코디에 넣기">코디에 넣기</span>') +
               '<span class="cand-price">' + won(prod.price) + '</span></button>';
           }).join('') + '</div>';
@@ -4426,7 +4426,7 @@ function decadeBonus(x, p) {
       '<div class="hero-advice"><h3>스타일링 포인트</h3>' + advice + '</div>' +
       '<div class="hero-total">새 구매 합계 <strong>'+won(total)+'</strong> · 옷장 보유 '+Object.keys(closetPicks).length+'개'+(purchaseDefs.length?' · 예산 '+alloc.tier.label+' '+alloc.tier.range+budgetGapText(total,alloc.tier):' · 모든 품목을 옷장에서 구성')+(purchaseDefs.length&&!budgetInRange?' · 선택 예산 범위에서 가장 가까운 구성이에요.':'')+'</div>' +
       '<div class="variant-row"><button type="button" class="variant-btn prev-btn" data-variant-prev'+(outfitHistory.length?'':' disabled')+'>이전 코디'+(outfitHistory.length?' · '+outfitHistory.length:'')+'</button><button type="button" class="variant-btn" data-variant-next>다른 코디 보기'+(outfitVariant>0?' · '+(outfitVariant+1)+'번째 코디':'')+'</button></div>' + candHtmlFinal +
-      '<p class="hero-note">실시간 쇼핑몰 연동이 아닙니다. 테무·알리익스프레스·네이버쇼핑·쿠팡·무신사·에이블리는 공식 데이터 연동 자격이 확인되지 않아 <strong>미연동</strong> 상태이며, 표시 상품은 확인 시점에 수동으로 확인한 큐레이션 정보입니다. 판매량·판매순을 확인할 수 없어 가장 잘 팔리는 상품이라고 표시하지 않습니다. 정렬 기준은 예산·스펙 적합도와 확인된 상품 정보입니다. 마지막 데이터 확인: '+fmtDateSafe(REAL_CHECKED)+' · 상품은 실시간 연동이 아닌 확인일 기준 수동 큐레이션입니다. 표시 가격은 확인일 기준이며 실시간 가격·재고를 보증하지 않으니, 구매 전 판매처에서 가격과 재고를 확인해 주세요.</p>' +
+      '<p class="hero-note">실시간 쇼핑몰 연동이 아닙니다. 테무·알리익스프레스·네이버쇼핑·쿠팡·무신사·에이블리는 공식 데이터 연동 자격이 확인되지 않아 <strong>미연동</strong> 상태이며, 표시 상품은 확인 시점에 수동으로 확인한 큐레이션 정보입니다. 판매량·판매순을 확인할 수 없어 가장 잘 팔리는 상품이라고 표시하지 않습니다. 정렬 기준은 예산·스펙 적합도와 확인된 상품 정보입니다. 카탈로그 일괄 기준일: '+fmtDateSafe(REAL_CHECKED)+' · 상품별 가격·재고 확인일은 별도로 기록되지 않았습니다. 상품은 실시간 연동이 아닌 수동 큐레이션입니다. 표시 가격은 확인일 기준이며 실시간 가격·재고를 보증하지 않으니, 구매 전 판매처에서 가격과 재고를 확인해 주세요.</p>' +
       '</div>';
     // Optional photo try-on now follows the primary outfit recommendations.
     box.querySelectorAll('[data-variant-next]').forEach(function(btn) {
