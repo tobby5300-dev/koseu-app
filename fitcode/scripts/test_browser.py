@@ -98,9 +98,10 @@ def main() -> int:
                       ];
                       item.price = 59000;
                       item.checkoutHistory = [{date:'2026-12-27',totalPrice:59000}];
+                      item.comparisonKey = 'brand-model-black-medium';
                       all['comparison-test'] = {
                         id:'comparison-test', name:item.name, url:'https://example.com/item',
-                        site:'테스트 판매처', price:61000, history:[{date:'2026-12-27',price:61000}], checkoutHistory:[{date:'2026-12-27',totalPrice:61500}]
+                        site:'테스트 판매처', price:61000, history:[{date:'2026-12-27',price:61000}], comparisonKey:'brand-model-black-medium', checkoutHistory:[{date:'2026-12-27',totalPrice:61500}]
                       };
                       localStorage.setItem(key, JSON.stringify(all));
                     }""")
@@ -110,10 +111,11 @@ def main() -> int:
                     assert "목표가 도달" in price_text, f"{label}: target price threshold was not applied"
                     assert "관측 최저가" in price_text, f"{label}: observed low price missing"
                     assert "기록상 최저가권" in price_text, f"{label}: purchase timing signal was not rendered"
-                    assert "최종 결제액 비교" in price_text and "테스트 판매처" in price_text, f"{label}: final checkout comparison was not rendered"
+                    assert "최종 결제액 비교" in price_text and "테스트 판매처" in price_text, f"{label}: confirmed identical-product checkout comparison was not rendered"
                     assert "최근 최종 결제액" in price_text and "59,000원" in price_text, f"{label}: saved checkout total was not rendered"
                     checkout_button = page.locator("[data-checkout-total]").first
                     checkout_dialog_values = iter(["60000", "3000", "5000"])
+                    page.remove_all_listeners("dialog")
                     page.on("dialog", lambda dialog: dialog.accept(next(checkout_dialog_values)))
                     checkout_button.click()
                     checkout_text = page.locator("#priceWatchBody").inner_text()
