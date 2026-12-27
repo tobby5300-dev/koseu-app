@@ -10,7 +10,9 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 from validate_products import metadata_count_valid, validate
-from audit_product_urls import select_batch
+from audit_product_urls import probe, select_batch
+from unittest.mock import patch
+from urllib.error import HTTPError
 
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = ROOT / "index.html"
@@ -162,6 +164,21 @@ def main() -> int:
     assert classify(500) == "server_error"
     assert classify(None) == "network_error"
     assert classify(400) == "http_error"
+    class FakeImageResponse:
+        status = 200
+        def __enter__(self): return self
+        def __exit__(self, *args): return False
+        def geturl(self): return "https://image.example/item.jpg"
+        def read(self, size=-1): return b"x"
+    head_404 = HTTPError("https://image.example/item.jpg", 404, "Not Found", {}, None)
+    with patch("audit_product_urls.urllib.request.urlopen", side_effect=[head_404, FakeImageResponse()]) as mocked:
+        status, method, _, _ = probe("https://image.example/item.jpg", 2, retry_not_found=True)
+        assert (status, method) == (200, "RANGE_GET")
+        assert mocked.call_count == 2
+    with patch("audit_product_urls.urllib.request.urlopen", side_effect=[head_404]) as mocked:
+        status, method, _, _ = probe("https://shop.example/product", 2)
+        assert (status, method) == (404, "HEAD")
+        assert mocked.call_count == 1
     # Rotating scheduled batches should cover every URL exactly once per cycle.
     rotating = list(range(11))
     covered = [item for offset in (0, 4, 8) for item in select_batch(rotating, 4, offset)]
