@@ -94,7 +94,8 @@ def main() -> int:
                           "mimeType": "application/json",
                           "buffer": json.dumps(import_record, ensure_ascii=False).encode("utf-8")
                         })
-                        assert "검증 통과" in page.locator("#opsImageReviewImportPreview").inner_text(), f"{label}: exact image URL review import was rejected"
+                        import_preview_text = page.locator("#opsImageReviewImportPreview").inner_text()
+                        assert "검증 통과" in import_preview_text, f"{label}: exact image URL review import was rejected: {import_preview_text}"
                         review_storage_before_invalid_import = page.evaluate("localStorage.getItem('majorfit_ops_image_review_v1')")
                         import_record["reviews"][0]["image_url"] += "?changed=1"
                         upload.set_input_files({
