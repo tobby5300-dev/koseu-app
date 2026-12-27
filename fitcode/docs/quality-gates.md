@@ -32,9 +32,10 @@ GitHub Actions workflow: `.github/workflows/majorfit-quality.yml`
 
 
 ## count 메타데이터 정책
-- `products.json`의 `count`는 해당 파일 배열 길이(8,388) 또는 전체 3개 카탈로그 병합 수(12,640)만 허용한다.
-- 전체 카탈로그를 검사할 때 두 값 외의 수량은 오류로 처리한다. `products-ably.json`과 `products-temuali.json`은 각 파일 배열 길이와 일치해야 한다.
-
+- 2026-12-27 현재 `main` 브랜치의 `products.json` 메타데이터 `count`는 12,689이며, 실제 배열은 8,437개다. 이 필드는 단일 파일 행 수가 아니라 3개 카탈로그의 병합 총계를 기록한다.
+- `products-ably.json`은 메타데이터/배열 모두 2,012개, `products-temuali.json`은 모두 2,240개다. 전체 배열 합계는 8,437 + 2,012 + 2,240 = 12,689개다.
+- 검증기는 `products.json`의 count가 해당 파일 배열 길이 또는 3개 파일 전체 배열 합계와 일치하는 경우를 허용한다. 나머지 파일은 각 배열 길이와 일치해야 한다.
+- 문서의 수량 기준은 PR 병합 대상인 `main`의 카탈로그를 기준으로 확인하며, 카탈로그 변경 시 메타데이터 count, 실제 배열 합계, 검증기 결과를 함께 확인한다.
 
 ## 수동 URL 도달성 검사
 - workflow `.github/workflows/majorfit-url-audit.yml`을 GitHub Actions에서 수동 실행할 수 있다. 기본은 카탈로그의 고유 HTTPS 상품 URL 및 외부 이미지 URL 전체 검사이며, 저속·호스트별 동시 1개로 제한한다.
@@ -197,3 +198,13 @@ GitHub Actions workflow: `.github/workflows/majorfit-quality.yml`
 - 예시: `python fitcode/scripts/record_image_review_approval.py approval.json --audit-log approval-audit.jsonl --manifest output/manifest.json --verify-only`
 - 검증 결과는 기록 내용과 파일 무결성의 일치 여부만 확인한다. 검토자 신원 인증, 전자서명, 변조 방지 저장소를 제공하지 않으며 로그 파일 자체는 권한 있는 사용자가 수정할 수 있다.
 - 승인 기록은 카탈로그를 변경하지 않는다. 실제 반영은 별도 코드 변경, 검토, 테스트 및 배포 절차를 거쳐야 한다.
+
+
+## 카탈로그 변경 PR 승인 게이트
+- `.github/workflows/catalogue-approval-evidence.yml`는 세 상품 카탈로그 JSON 파일이 변경된 PR에 대해 필수 체크리스트와 작성자가 아닌 검토자의 최신 `APPROVED` 리뷰가 현재 PR head SHA에 연결되어 있는지 확인한다.
+- 검토자의 저장소 권한 조회는 GitHub 기본 `GITHUB_TOKEN`만으로 수행할 수 없으므로, 저장소 Actions secret `REVIEW_PERMISSION_TOKEN`을 별도로 설정해야 한다. Fine-grained PAT에는 해당 저장소에 대한 `Administration: read` 권한이 필요하며, 토큰은 최소 권한·만료일을 적용해 관리한다.
+- secret이 없거나 권한 조회가 실패하면 승인 게이트는 통과하지 않고 실패한다. 권한 조회 실패를 승인으로 간주하지 않는다.
+- 회귀 테스트는 토큰 미설정, 권한 조회 실패, `read` 권한의 거부와 `write`·`maintain`·`admin` 권한의 허용을 독립 fixture로 확인한다. 이 테스트는 실제 secret의 존재나 GitHub API 권한 조회 성공을 증명하지 않는다.
+- PR 리뷰가 제출·수정·철회되면 워크플로가 다시 실행되어 최신 리뷰 상태를 재평가한다.
+- 현재 PR에 카탈로그 파일 변경이 없으면 카탈로그 전용 체크리스트 및 실승인 검증은 적용하지 않지만, 경로 판별과 승인 선택 회귀 테스트는 실행한다.
+- 이 워크플로만으로 브랜치 보호 규칙이 설정되는 것은 아니다. 병합 전 저장소 관리자가 필수 상태 검사와 리뷰 요구사항을 별도로 설정·검증해야 한다.

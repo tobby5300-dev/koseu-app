@@ -10,7 +10,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 from validate_products import metadata_count_valid, validate
-from audit_product_urls import probe, select_batch, expand_product_triage
+from audit_product_urls import probe, select_batch, expand_product_triage, audit_batch
 from validate_price_history import validate_history
 from prepare_image_review_patch import prepare as prepare_image_review_patch, PackageError
 from rollback_image_review_patch import rollback as rollback_image_review_patch, RollbackError
@@ -97,12 +97,17 @@ def main() -> int:
     assert ".prod-image-fallback" in source and "상품 이미지 확인 필요" in source
     assert "image_match_status" in source and "개별 검증 현황" in source
     assert "function productEvidenceScore" in source
+    assert "const g = p && p.gender === 'F' ? 'f' : 'm';" in source, "lookbook image gender must follow the active profile, not a template ID"
     assert "productEvidenceScore(x)" in source
     assert "if (match === 'mismatch') score -= 100" in source
     assert "else if (match === 'matched') score += 12" in source
     assert "else if (match === 'unclear') score -= 8" in source
     assert "else score -= 4" in source
     assert "window.__mfProductEvidenceScore" in source
+    assert "locallyReviewedMismatch" in source and "localReviews[id] === 'mismatch'" in source
+    assert source.count("productGenderImageAllowed(pr)") >= 3 and source.count("productGenderImageAllowed(x)") >= 2, "manual picks, locked items and favourites must reject locally reviewed mismatches"
+    assert '<option value="M" selected>남성 태그</option>' in source, "image review workbench should open on male-tagged products"
+    assert "maleImageReviewPending" in source and "남성 이미지 검토 대기" in source, "ops dashboard must report unverified male image review backlog"
     assert "이미지 시각 검증 작업대" in source
     assert "majorfit_ops_image_review_v1" in source
     assert "검토 결과 JSON 내보내기" in source
@@ -111,13 +116,15 @@ def main() -> int:
     assert "opsImageReviewSeller" in source
     assert "opsImageReviewGender" in source
     assert "opsImageReviewStatus" in source
+    assert "opsImageReviewLoadMore" in source and "opsImageReviewLimit+=100" in source, "image review queue must let reviewers reach candidates beyond the first 100"
     assert "검토 결과 "+"" in source
-    assert "최대 100개" in source
+    assert "opsImageReviewLimit" in source and "화면 표시" in source, "image review queue should report progressive result count"
     assert "opsImageReviewImportFile" in source
     assert "opsImageReviewImportPreview" in source
-    assert "majorfit-image-review-v1" in source
+    assert "majorfit-image-review-v2" in source
     assert "현재 카탈로그에 없는 상품 ID" in source
     assert "상품 정보가 현재 카탈로그와 다릅니다" in source
+    assert "image_url:p&&p.img||''" in source and "current_image_url:String(product.img||'')" in source
     assert "중복 상품 ID" in source
     assert "검증된 검토 기록 반영" in source
     assert "카탈로그 원본은 변경하지 않았습니다" in source
@@ -227,6 +234,36 @@ def main() -> int:
     covered = [item for offset in (0, 4, 8) for item in select_batch(rotating, 4, offset)]
     assert len(covered) == len(set(covered)) == len(rotating), covered
     assert select_batch(rotating, 20, 7) == select_batch(rotating, 0, 7)
+    # Exercise the real scheduler: one in-flight request per host and
+    # round-robin progress to other hosts while a busy host has queued URLs.
+    import threading, time
+    from urllib.parse import urlsplit
+    active_hosts = set()
+    host_guard = threading.Lock()
+    started_hosts = []
+    def fake_probe(url, timeout, retry_not_found=False):
+        host = (urlsplit(url).hostname or "").lower()
+        with host_guard:
+            assert host not in active_hosts, f"concurrent requests escaped host limiter: {host}"
+            active_hosts.add(host)
+            started_hosts.append(host)
+        time.sleep(0.01)
+        with host_guard:
+            active_hosts.remove(host)
+        return 200, "HEAD", url, 0.01
+    fair_items = [
+        (("url", "https://a.example/1"), [{"id":"a1"}]),
+        (("url", "https://a.example/2"), [{"id":"a2"}]),
+        (("url", "https://a.example/3"), [{"id":"a3"}]),
+        (("url", "https://b.example/1"), [{"id":"b1"}]),
+        (("url", "https://c.example/1"), [{"id":"c1"}]),
+    ]
+    with patch("audit_product_urls.probe", side_effect=fake_probe):
+        fair_rows = audit_batch(fair_items,workers=2,timeout=2,host_delay=0,show_progress=False)
+    assert [row["url"] for row in fair_rows] == [item[0][1] for item in fair_items]
+    assert set(started_hosts[:2]) == {"a.example","b.example"}, started_hosts
+    assert started_hosts.index("c.example") < started_hosts.index("a.example", 1), started_hosts
+
     triage = expand_product_triage([{
         "field":"img","url":"https://cdn.example/item.jpg","status":403,
         "classification":"blocked_or_rate_limited","method":"HEAD","final_url":"https://cdn.example/item.jpg",

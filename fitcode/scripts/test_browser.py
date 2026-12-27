@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import http.server
+import json
 import threading
 from pathlib import Path
 
@@ -41,16 +42,103 @@ def main() -> int:
                     page = context.new_page()
                     page.on("pageerror", lambda error: errors.append(str(error)))
                     page.route("**/*", block_external)
-                    response = page.goto(f"http://127.0.0.1:{server.server_port}/index.html", wait_until="domcontentloaded", timeout=30000)
+                    response = page.goto(f"http://127.0.0.1:{server.server_port}/index.html?ops=1", wait_until="domcontentloaded", timeout=30000)
                     assert response and response.ok, f"{label}: app entry did not load"
                     page.wait_for_function(
                         "() => window.__mfProductsState && window.__mfProductsState().state === 'ready'",
                         timeout=90000,
                     )
+                    assert page.locator("#opsDashboard").is_visible(), f"{label}: image review workbench did not open"
+                    assert page.locator("#opsImageReviewGender").input_value() == "M", f"{label}: image review did not default to male-tagged products"
+                    assert "남성 이미지 검토 대기" in page.locator("#opsMetrics").inner_text(), f"{label}: male image review backlog metric missing"
+                    review_rows = page.locator("#opsImageReviewList article")
+                    load_more = page.locator("#opsImageReviewLoadMore")
+                    if load_more.count():
+                        before_count = review_rows.count()
+                        load_more.click()
+                        assert page.locator("#opsImageReviewList article").count() > before_count, f"{label}: load-more did not reveal additional review candidates"
+                        review_rows = page.locator("#opsImageReviewList article")
+                    for row_index in range(review_rows.count()):
+                        row = review_rows.nth(row_index)
+                        row_text = row.inner_text()
+                        assert "남성" in row_text, f"{label}: non-male product leaked into default male review queue: {row_text}"
+                        assert "이미지 미확인" in row_text, f"{label}: review queue does not distinguish product gender tag from image verification"
+                        preview_image = row.locator("img")
+                        assert preview_image.count() == 1, f"{label}: review card image preview is missing"
+                        assert "112px" in (preview_image.get_attribute("style") or ""), f"{label}: review image preview was not enlarged"
+                        image_link = row.locator("a[data-ops-image-preview]")
+                        assert image_link.count() == 1, f"{label}: explicit full-size image preview link is missing"
+                        assert image_link.get_attribute("href") == preview_image.get_attribute("src"), f"{label}: full-size image link does not target the exact preview image"
+
+                    if review_rows.count():
+                        review_item = review_rows.nth(0).evaluate("""article => {
+                          const image = article.querySelector('img');
+                          const title = article.querySelector('strong');
+                          const meta = article.querySelector('small');
+                          const link = article.querySelector('a');
+                          const selector = article.querySelector('select[data-ops-image-review]');
+                          const parts = (meta?.textContent || '').split(' · ');
+                          return {
+                            id: selector?.getAttribute('data-ops-image-review'),
+                            name: title?.textContent || '',
+                            site: parts[0] === '판매처 미상' ? '' : (parts[0] || ''),
+                            gender: parts[1] === '남성' ? 'M' : parts[1] === '여성' ? 'F' : '',
+                            url: (link?.getAttribute('href') || '') === '#' ? '' : (link?.getAttribute('href') || ''),
+                            image_url: image?.getAttribute('src') || ''
+                          };
+                        }""")
+                        assert review_item["id"] and review_item["image_url"], f"{label}: review row lacks stable product/image identity"
+                        import_record = {
+                          "format": "majorfit-image-review-v2",
+                          "reviews": [{
+                            **review_item,
+                            "status": "matched",
+                            "reviewed_at": "2026-12-27T00:00:00Z"
+                          }]
+                        }
+                        upload = page.locator("#opsImageReviewImportFile")
+                        upload.set_input_files({
+                          "name": "review.json",
+                          "mimeType": "application/json",
+                          "buffer": json.dumps(import_record, ensure_ascii=False).encode("utf-8")
+                        })
+                        import_preview = page.locator("#opsImageReviewImportPreview")
+                        page.wait_for_function("""() => {
+                          const text = document.querySelector('#opsImageReviewImportPreview')?.textContent || '';
+                          return text.includes('검증 통과') || text.includes('가져오기 거부') || text.includes('파일을 읽지 못했습니다.');
+                        }""", timeout=5000)
+                        import_preview_text = import_preview.text_content() or ""
+                        assert "검증 통과" in import_preview_text, f"{label}: exact image URL review import was rejected: {import_preview_text}"
+                        review_storage_before_invalid_import = page.evaluate("localStorage.getItem('majorfit_ops_image_review_v1')")
+                        import_record["reviews"][0]["image_url"] += "?changed=1"
+                        upload.set_input_files({
+                          "name": "review-tampered.json",
+                          "mimeType": "application/json",
+                          "buffer": json.dumps(import_record, ensure_ascii=False).encode("utf-8")
+                        })
+                        page.wait_for_function("""() => {
+                          const text = document.querySelector('#opsImageReviewImportPreview')?.textContent || '';
+                          return text.includes('가져오기 거부') || text.includes('검증 통과') || text.includes('파일을 읽지 못했습니다.');
+                        }""", timeout=5000)
+                        preview_text = import_preview.text_content() or ""
+                        assert "가져오기 거부" in preview_text and "image_url" in preview_text, f"{label}: changed image URL was not rejected: {preview_text}"
+                        assert page.evaluate("localStorage.getItem('majorfit_ops_image_review_v1')") == review_storage_before_invalid_import, f"{label}: rejected import partially changed local review state"
                     assert page.evaluate("window.__mfProductGenderAllowed('zigzag-173855135')") is False, f"{label}: female-model image mismatch was not excluded"
                     assert page.evaluate("window.__mfProductGenderAllowed('test-explicit-mismatch', 'mismatch')") is False, f"{label}: explicitly mismatched catalogue image was not excluded"
+                    local_review_excluded = page.evaluate("""() => {
+                      localStorage.setItem('majorfit_ops_image_review_v1', JSON.stringify({'test-local-review-mismatch':'mismatch'}));
+                      return window.__mfProductGenderAllowed('test-local-review-mismatch', 'unverified');
+                    }""")
+                    assert local_review_excluded is False, f"{label}: locally reviewed mismatch was not immediately excluded"
+                    page.evaluate("localStorage.removeItem('majorfit_ops_image_review_v1')")
                     assert page.evaluate("window.__mfProductGenderAllowed('test-unverified-image', 'unverified')") is True, f"{label}: unverified image was incorrectly excluded"
                     assert page.evaluate("window.__mfProductGenderAllowed('musinsa-7059357')") is True, f"{label}: valid product was incorrectly excluded"
+                    assert page.evaluate("window.__mfProductGenderAllowed('test-m-tag-female-title', 'unverified', 'M', '여성용 블라우스')") is False, f"{label}: female-only title leaked into male recommendations"
+                    assert page.evaluate("window.__mfProductGenderAllowed('test-f-tag-male-title', 'unverified', 'F', '남성용 셔츠')") is False, f"{label}: male-only title leaked into female recommendations"
+                    assert page.evaluate("window.__mfProductGenderAllowed('test-unisex-title', 'unverified', 'M', '남성 여성 공용 오버핏 후드')") is True, f"{label}: explicitly unisex product was incorrectly excluded"
+                    assert page.evaluate("window.__mfProductGenderAllowed('test-en-f-title', 'unverified', 'M', 'Womens running jacket')") is False, f"{label}: English female-only title leaked into male recommendations"
+                    assert page.evaluate("window.__mfProductGenderAllowed('test-en-m-title', 'unverified', 'F', 'Mens relaxed fit shirt')") is False, f"{label}: English male-only title leaked into female recommendations"
+                    assert page.evaluate("window.__mfProductGenderAllowed('test-en-unisex-title', 'unverified', 'M', 'Unisex hoodie for men and women')") is True, f"{label}: English unisex product was incorrectly excluded"
                     evidence_scores = page.evaluate("""() => ({
                       matched: window.__mfProductEvidenceScore({image_match_status:'matched'}),
                       unverified: window.__mfProductEvidenceScore({image_match_status:'unverified'}),
@@ -81,6 +169,12 @@ def main() -> int:
                     assert page.locator("#resultView").is_visible(), f"{label}: recommendation result did not open"
                     page.wait_for_selector("#outfitGrid .look-card", timeout=90000)
                     assert page.locator("#outfitGrid .look-card").count() >= 1, f"{label}: no outfit cards rendered"
+                    # Verification evidence belongs to the individual product cards in the hero recommendation,
+                    # not the separate lookbook cards rendered inside #outfitGrid.
+                    evidence_rows = page.locator("#heroTry .prod-card .prod-checked")
+                    assert evidence_rows.count() >= 1, f"{label}: individual recommended product cards must show verification evidence"
+                    evidence_texts = [evidence_rows.nth(i).inner_text() for i in range(evidence_rows.count())]
+                    assert any("이미지 일치 확인 전" in value for value in evidence_texts), f"{label}: unverified image status is not clearly disclosed on product cards: {evidence_texts}"
                     assert not page.locator("#portalView").is_visible(), f"{label}: portal remained visible after result"
 
                     page.locator("#wardrobe summary").click()

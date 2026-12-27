@@ -1513,7 +1513,7 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0">
       <input id="opsImageReviewSearch" type="search" placeholder="상품명·상품 ID 검색" aria-label="상품명 또는 상품 ID 검색" style="min-width:0;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)">
       <select id="opsImageReviewSeller" aria-label="판매처 필터" style="padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)"><option value="">모든 판매처</option></select>
-      <select id="opsImageReviewGender" aria-label="성별 필터" style="padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)"><option value="">모든 성별 태그</option><option value="M">남성 태그</option><option value="F">여성 태그</option><option value="invalid">성별 태그 오류</option></select>
+      <select id="opsImageReviewGender" aria-label="성별 필터" style="padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)"><option value="">모든 성별 태그</option><option value="M" selected>남성 태그</option><option value="F">여성 태그</option><option value="invalid">성별 태그 오류</option></select>
       <select id="opsImageReviewStatus" aria-label="검토 상태 필터" style="padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)"><option value="pending">검토 대기</option><option value="reviewed">검토 기록 있음</option><option value="all">전체 후보</option></select>
     </div>
     <div id="opsImageReviewImportPreview" aria-live="polite" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);font-size:12px"></div>
@@ -1540,8 +1540,8 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
   const DEFAULTS = Object.assign({ gender: 'M', age: '', height: '', weight: '', season: 'auto', taste: 'minimal', budgetTier: 'auto' }, CFG.defaults || {});
   const STORE_PROFILE = 'fitcode_profile_v2';
   /* GEMINI_REVIEW_V29: 데이터 파일 캐시 무력화용 버전 쿼리. 데이터 갱신 배포 때 이 값만 올린다. */
-  const DATA_VERSION = '2026-12-27-round58-browser-qa';
-  const APP_VERSION = '2026-12-27 · round58';
+  const DATA_VERSION = '2026-12-27-round77-cache-refresh';
+  const APP_VERSION = '2026-12-27 · round77';
   const STORE_WARDROBE = 'fitcode_wardrobe_v1';
 
   const SEASONS = ['spring', 'summer', 'fall', 'winter'];
@@ -2574,7 +2574,8 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
       const f = ageLookFile(p, look.occ);
       return AGE5_IMG[f] || MISSING_LOOK_IMG[f] || ('assets/looks-age/' + f);
     }
-    const g = look.id.indexOf('f-') === 0 ? 'f' : 'm';
+    // The current profile is authoritative; look IDs describe the template, not the user's gender.
+    const g = p && p.gender === 'F' ? 'f' : 'm';
     return 'assets/looks/' + s + '-' + g + '-' + imgOcc;
   }
 
@@ -3392,9 +3393,29 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
     if (!product) return false;
     const id = String(product.id || '');
     const imageMatch = String(product.image_match_status || product.imageMatchStatus || '').toLowerCase();
-    return !PRODUCT_GENDER_IMAGE_EXCLUSIONS[id] && imageMatch !== 'mismatch';
+    const gender = String(product.gender || '').toUpperCase();
+    const productName = String(product.name || '') + ' ' + String(product.brand || '');
+    // Conservative metadata guard: block explicitly single-gender titles that
+    // contradict the catalogue tag, but retain listings explicitly marked for both.
+    const femaleTitle = /여성|여자|우먼즈|\bwomen(?:'s|s)?\b|\bwoman(?:'s)?\b|\blad(?:y|ies)\b|\bgirls?\b|키작녀|키큰녀|여아/i.test(productName);
+    const maleTitle = /남성|남자|맨즈|\bmen(?:'s|s)?\b|\bman(?:'s)?\b|\bboys?\b|남아/i.test(productName);
+    const unisexTitle = /남녀공용|남여공용|공용|유니섹스|\bunisex\b|men\s*(?:and|&)\s*women/i.test(productName);
+    const explicitTitleGenderConflict = !unisexTitle && (
+      (gender === 'M' && femaleTitle && !maleTitle) ||
+      (gender === 'F' && maleTitle && !femaleTitle)
+    );
+    // A mismatch selected in the local review workbench must take effect immediately
+    // on this device, before an approved catalogue patch is prepared and merged.
+    let locallyReviewedMismatch = false;
+    try {
+      const localReviews = JSON.parse(window.localStorage.getItem('majorfit_ops_image_review_v1') || '{}');
+      locallyReviewedMismatch = !!localReviews && typeof localReviews === 'object' && localReviews[id] === 'mismatch';
+    } catch (error) {
+      // Storage may be unavailable (private browsing/quota); retain catalogue-level checks.
+    }
+    return !PRODUCT_GENDER_IMAGE_EXCLUSIONS[id] && imageMatch !== 'mismatch' && !locallyReviewedMismatch && !explicitTitleGenderConflict;
   }
-  window.__mfProductGenderAllowed = function(id, imageMatchStatus) { return productGenderImageAllowed({id:id, image_match_status:imageMatchStatus}); };
+  window.__mfProductGenderAllowed = function(id, imageMatchStatus, gender, name) { return productGenderImageAllowed({id:id, image_match_status:imageMatchStatus, gender:gender, name:name}); };
   let REAL_PRODUCTS = [];
   let productsState = 'loading'; // 'loading' | 'ready' | 'error'
   let productsLoadPromise = null;
@@ -4605,7 +4626,7 @@ function decadeBonus(x, p) {
     purchaseDefs.forEach(function(x){
       const url = itemPick[x[0]];
       if (!url || !heroPicks[x[0]]) return;
-      const prod = REAL_PRODUCTS.filter(function(pr){ return pr.url === url && pr.kind === x[0] && pr.gender === p.gender; })[0];
+      const prod = REAL_PRODUCTS.filter(function(pr){ return pr.url === url && pr.kind === x[0] && pr.gender === p.gender && productGenderImageAllowed(pr); })[0];
       if (!prod) { delete itemPick[x[0]]; return; }
       total += prod.price - heroPicks[x[0]].product.price;
       heroPicks[x[0]] = { product: prod, sizeLabel: sizeFor(x[0], ev, prod.site), label: x[1] };
@@ -4614,7 +4635,7 @@ function decadeBonus(x, p) {
     purchaseDefs.forEach(function(x){
       const url = itemLock[x[0]];
       if (!url || !heroPicks[x[0]]) return;
-      const prod = REAL_PRODUCTS.filter(function(pr){ return pr.url === url && pr.kind === x[0] && pr.gender === p.gender; })[0];
+      const prod = REAL_PRODUCTS.filter(function(pr){ return pr.url === url && pr.kind === x[0] && pr.gender === p.gender && productGenderImageAllowed(pr); })[0];
       if (!prod) { delete itemLock[x[0]]; return; }
       total += prod.price - heroPicks[x[0]].product.price;
       heroPicks[x[0]] = { product: prod, sizeLabel: sizeFor(x[0], ev, prod.site), label: x[1] };
@@ -4768,14 +4789,14 @@ function decadeBonus(x, p) {
       const bar = document.getElementById('favBar'); if (!bar) return;
       const favs = getFavs();
       if (!favs.length) { bar.innerHTML = ''; return; }
-      const items = favs.map(function(u){ return REAL_PRODUCTS.filter(function(pr){ return pr.url === u; })[0]; }).filter(Boolean);
+      const items = favs.map(function(u){ return REAL_PRODUCTS.filter(function(pr){ return pr.url === u && productGenderImageAllowed(pr); })[0]; }).filter(Boolean);
       const favTotal = items.reduce(function(sum, pr){ return sum + (pr.price || 0); }, 0);
       bar.innerHTML = '<span class="fav-label">★ 찜 '+items.length+' · 합계 '+won(favTotal)+'</span>' + items.map(function(pr){
         return '<button type="button" class="fav-chip" data-fav-open="'+escHtml(pr.url)+'">'+escHtml(pr.brand)+' '+escHtml(pr.name)+' · '+won(pr.price)+'</button>';
       }).join('');
       bar.querySelectorAll('[data-fav-open]').forEach(function(btn){
         btn.addEventListener('click', function(){
-          const pr = REAL_PRODUCTS.filter(function(x){ return x.url === btn.dataset.favOpen; })[0];
+          const pr = REAL_PRODUCTS.filter(function(x){ return x.url === btn.dataset.favOpen && productGenderImageAllowed(x); })[0];
           if (pr) openBuy(pr.kind, pr, sizeFor(pr.kind, ev, pr.site));
         });
       });
@@ -5994,7 +6015,7 @@ function decadeBonus(x, p) {
       }
       const total = REAL_PRODUCTS.length;
       const ids = Object.create(null), sellers = Object.create(null), matches = {matched:0,mismatch:0,unclear:0,unverified:0};
-      let duplicateIds=0, missingUrl=0, missingPrice=0, missingImage=0, invalidGender=0;
+      let duplicateIds=0, missingUrl=0, missingPrice=0, missingImage=0, invalidGender=0, maleImageReviewPending=0;
       REAL_PRODUCTS.forEach(function(p) {
         if (p.id) { if (ids[p.id]) duplicateIds++; ids[p.id]=1; }
         if (!/^https?:\/\//i.test(p.url || '')) missingUrl++;
@@ -6004,6 +6025,7 @@ function decadeBonus(x, p) {
         sellers[p.site || '미분류'] = (sellers[p.site || '미분류'] || 0) + 1;
         const m = String(p.image_match_status || p.imageMatchStatus || 'unverified').toLowerCase();
         matches[m] = (matches[m] || 0) + 1;
+        if (p.gender === 'M' && p.img && (m === 'unverified' || m === 'unclear')) maleImageReviewPending++;
       });
       const priceChecked=countField('price_checked_at','priceCheckedAt');
       const stockChecked=countField('stock_checked_at','stockCheckedAt');
@@ -6019,6 +6041,7 @@ function decadeBonus(x, p) {
         metric('이미지 데이터 누락',fmt(missingImage),'이미지 필드가 없는 상품'),
         metric('성별 태그 오류',fmt(invalidGender),invalidGender?'M/F 외 값 확인 필요':'M/F 값 형식 정상'),
         metric('이미지 불일치 판정',fmt(matches.mismatch||0),'명시적으로 불일치 처리된 상품'),
+        metric('남성 이미지 검토 대기',fmt(maleImageReviewPending),'남성 태그 · 이미지 미확인 또는 판정 불명'),
         metric('가격 개별 확인',fmt(priceChecked),'확인일 기록 보유'),
         metric('재고 개별 확인',fmt(stockChecked),'확인일 기록 보유'),
         metric('링크 점검일 기록',fmt(urlChecked),'실제 접속 가능 여부와 별개'),
@@ -6035,6 +6058,7 @@ function decadeBonus(x, p) {
     };
     const OPS_IMAGE_REVIEW_KEY = 'majorfit_ops_image_review_v1';
     function getOpsImageReview(){try{const v=JSON.parse(localStorage.getItem(OPS_IMAGE_REVIEW_KEY)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}}
+    let opsImageReviewLimit=100;
     function renderOpsImageReviewQueue(){
       const list=document.getElementById('opsImageReviewList'),meta=document.getElementById('opsImageReviewMeta');
       if(!list||!meta)return;
@@ -6055,19 +6079,29 @@ function decadeBonus(x, p) {
         if(search && !(String(p.name||'').toLowerCase().includes(search)||String(p.id||'').toLowerCase().includes(search)))return false;
         return true;
       });
-      const candidates=filtered.slice(0,100);
+      const candidates=filtered.slice(0,opsImageReviewLimit);
       const reviewed=filtered.filter(function(p){return !!reviews[p.id];}).length;
-      meta.textContent='전체 검토 후보 '+allCandidates.length.toLocaleString('ko-KR')+'개 · 필터 결과 '+filtered.length.toLocaleString('ko-KR')+'개 · 화면 표시 '+candidates.length+'개 (최대 100개) · 필터 결과 중 기록 '+reviewed+'개';
+      meta.textContent='전체 검토 후보 '+allCandidates.length.toLocaleString('ko-KR')+'개 · 필터 결과 '+filtered.length.toLocaleString('ko-KR')+'개 · 화면 표시 '+candidates.length+'개 · 필터 결과 중 기록 '+reviewed+'개';
       if(!candidates.length){list.innerHTML='<p style="font-size:12px;color:var(--ink-3)">조건에 맞는 검토 후보가 없습니다.</p>';return;}
       list.innerHTML=candidates.map(function(p){
         const status=reviews[p.id]||'';
         const opts=[['','판정 선택'],['matched','상품 이미지 일치'],['mismatch','이미지 불일치'],['unclear','판정 불명']];
-        return '<article style="display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)">'+
-          '<a href="'+escHtml(p.url||'#')+'" target="_blank" rel="noopener noreferrer" aria-label="판매처 상품 페이지 열기"><img src="'+escHtml(p.img)+'" alt="'+escHtml(p.name||'상품 이미지')+'" loading="lazy" style="width:76px;height:96px;object-fit:contain;border-radius:7px;background:var(--surface)"></a>'+
+        return '<article style="display:grid;grid-template-columns:116px minmax(0,1fr);gap:10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)">'+
+          '<a href="'+escHtml(p.url||'#')+'" target="_blank" rel="noopener noreferrer" aria-label="판매처 상품 페이지 열기"><img src="'+escHtml(p.img)+'" alt="'+escHtml(p.name||'상품 이미지')+'" loading="lazy" style="width:112px;height:148px;object-fit:contain;border-radius:7px;background:var(--surface)"></a>'+
           '<div style="min-width:0"><strong style="font-size:12px;display:block">'+escHtml(p.name||'상품명 없음')+'</strong><small style="display:block;color:var(--ink-3);margin:4px 0 7px">'+escHtml(p.site||'판매처 미상')+' · '+escHtml(p.gender==='M'?'남성':p.gender==='F'?'여성':'성별 태그 오류')+' · '+escHtml(p.kind||'분류 미상')+' · '+escHtml(String(p.id||''))+'</small>'+
+          '<p style="font-size:11px;color:var(--ink-3);margin:0 0 7px">이미지 미확인 · 상품 성별 태그만 확인됨</p>'+
           '<select data-ops-image-review="'+escHtml(p.id)+'" aria-label="'+escHtml(p.name||'상품')+' 이미지 판정" style="max-width:100%;padding:7px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink)">'+opts.map(function(o){return '<option value="'+o[0]+'"'+(status===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>'+
+          '<a data-ops-image-preview href="'+escHtml(p.img)+'" target="_blank" rel="noopener noreferrer" aria-label="상품 이미지 원본 크게 보기" style="display:inline-block;margin-left:7px;font-size:11px">이미지 크게 보기 ↗</a>'+
           '<a href="'+escHtml(p.url||'#')+'" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-left:7px;font-size:11px">판매처에서 대조 ↗</a></div></article>';
       }).join('');
+      if(filtered.length>candidates.length){
+        const more=document.createElement('button');
+        more.type='button';more.id='opsImageReviewLoadMore';
+        more.textContent='검토 항목 100개 더 보기 ('+(filtered.length-candidates.length).toLocaleString('ko-KR')+'개 남음)';
+        more.style.cssText='padding:11px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);cursor:pointer';
+        more.addEventListener('click',function(){opsImageReviewLimit+=100;renderOpsImageReviewQueue();});
+        list.appendChild(more);
+      }
       list.querySelectorAll('[data-ops-image-review]').forEach(function(sel){sel.addEventListener('change',function(){
         const id=sel.getAttribute('data-ops-image-review'),all=getOpsImageReview();
         if(sel.value)all[id]=sel.value;else delete all[id];
@@ -6080,11 +6114,11 @@ function decadeBonus(x, p) {
       const option=document.createElement('option');option.value=site;option.textContent=site;opsSellerFilter.appendChild(option);
     });
     ['opsImageReviewSearch','opsImageReviewSeller','opsImageReviewGender','opsImageReviewStatus'].forEach(function(id){
-      const el=document.getElementById(id);el.addEventListener(id==='opsImageReviewSearch'?'input':'change',renderOpsImageReviewQueue);
+      const el=document.getElementById(id);el.addEventListener(id==='opsImageReviewSearch'?'input':'change',function(){opsImageReviewLimit=100;renderOpsImageReviewQueue();});
     });
     document.getElementById('opsImageReviewExport').addEventListener('click',function(){
-      const reviews=getOpsImageReview(),rows=Object.keys(reviews).map(function(id){const p=REAL_PRODUCTS.find(function(x){return String(x.id)===id;});return {id:id,status:reviews[id],name:p&&p.name||'',site:p&&p.site||'',gender:p&&p.gender||'',url:p&&p.url||'',reviewed_at:new Date().toISOString()};});
-      const blob=new Blob([JSON.stringify({format:'majorfit-image-review-v1',exported_at:new Date().toISOString(),reviews:rows},null,2)],{type:'application/json'});
+      const reviews=getOpsImageReview(),rows=Object.keys(reviews).map(function(id){const p=REAL_PRODUCTS.find(function(x){return String(x.id)===id;});return {id:id,status:reviews[id],name:p&&p.name||'',site:p&&p.site||'',gender:p&&p.gender||'',url:p&&p.url||'',image_url:p&&p.img||'',reviewed_at:new Date().toISOString()};});
+      const blob=new Blob([JSON.stringify({format:'majorfit-image-review-v2',exported_at:new Date().toISOString(),reviews:rows},null,2)],{type:'application/json'});
       const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='majorfit-image-review.json';a.click();URL.revokeObjectURL(url);
     });
     let pendingOpsImageReviewImport=null;
@@ -6103,6 +6137,7 @@ function decadeBonus(x, p) {
           seller:String(product.site||''),
           gender:String(product.gender||''),
           product_url:String(product.url||''),
+          current_image_url:String(product.img||''),
           current_image_match_status:current,
           proposed_image_match_status:proposed,
           operation:'manual_review_required'
@@ -6146,7 +6181,7 @@ function decadeBonus(x, p) {
         let payload,parsed=false;
         try{payload=JSON.parse(String(reader.result||''));parsed=true;}catch(e){errors.push('JSON 형식이 올바르지 않습니다.');}
         if(parsed){
-          if(!payload||typeof payload!=='object'||Array.isArray(payload)||payload.format!=='majorfit-image-review-v1'||!Array.isArray(payload.reviews))errors.push('지원하지 않는 검토 파일 형식입니다.');
+          if(!payload||typeof payload!=='object'||Array.isArray(payload)||payload.format!=='majorfit-image-review-v2'||!Array.isArray(payload.reviews))errors.push('지원하지 않는 검토 파일 형식입니다.');
           else if(payload.reviews.length>5000)errors.push('검토 기록은 파일당 5,000개까지 허용합니다.');
           else payload.reviews.forEach(function(row,index){
             const label='기록 '+(index+1);
@@ -6157,7 +6192,7 @@ function decadeBonus(x, p) {
             const product=REAL_PRODUCTS.find(function(p){return String(p.id)===id;});
             if(!product){errors.push(label+': 현재 카탈로그에 없는 상품 ID '+id);return;}
             if(['matched','mismatch','unclear'].indexOf(status)<0){errors.push(label+': 허용되지 않는 판정 '+status);return;}
-            const checks=[['name',product.name||''],['site',product.site||''],['gender',product.gender||''],['url',product.url||'']];
+            const checks=[['name',product.name||''],['site',product.site||''],['gender',product.gender||''],['url',product.url||''],['image_url',product.img||'']];
             checks.forEach(function(pair){if(String(row[pair[0]]==null?'':row[pair[0]])!==String(pair[1]))errors.push(label+': '+pair[0]+' 상품 정보가 현재 카탈로그와 다릅니다.');});
             if(!row.reviewed_at||Number.isNaN(Date.parse(row.reviewed_at)))errors.push(label+': 검토 시각이 없거나 올바르지 않습니다.');
             accepted.push({id:id,status:status});

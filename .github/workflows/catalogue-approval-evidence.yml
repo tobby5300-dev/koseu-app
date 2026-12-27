@@ -1,0 +1,249 @@
+name: Catalogue change approval evidence
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+  pull_request_review:
+    types: [submitted, edited, dismissed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  catalogue-approval-evidence:
+    name: Require approval evidence for catalogue changes
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate catalogue PR evidence and independent GitHub approval
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8 pinned to verified commit
+        env:
+          REVIEW_PERMISSION_TOKEN: ${{ secrets.REVIEW_PERMISSION_TOKEN }}
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            if (!pr) {
+              core.info("Manual run: no pull request context; nothing to validate.");
+              return;
+            }
+            const { owner, repo } = context.repo;
+            const files = await github.paginate(
+              github.rest.pulls.listFiles,
+              { owner, repo, pull_number: pr.number, per_page: 100 }
+            );
+            function isCataloguePath(filename) {
+              return /^fitcode\/data\/products(?:-ably|-temuali)?\.json$/.test(filename);
+            }
+            const catalogueFiles = files.filter(file => isCataloguePath(file.filename));
+            const cataloguePathFixtures = [
+              ["fitcode/data/products.json", true],
+              ["fitcode/data/products-ably.json", true],
+              ["fitcode/data/products-temuali.json", true],
+              ["fitcode/data/products-extra.json", false],
+              ["fitcode/data/archive-products.json", false],
+              ["fitcode/index.html", false]
+            ];
+            if (cataloguePathFixtures.some(([filename, expected]) =>
+              isCataloguePath(filename) !== expected
+            )) {
+              core.setFailed("Catalogue-path detection regression tests failed.");
+              return;
+            }
+            core.info("Catalogue-path detection regression tests passed.");
+            // Select only each non-author reviewer's latest review, and only
+            // approvals tied to the exact current PR head commit.
+            function selectCurrentHeadApprovals(allReviews, authorLogin, headSha) {
+              const ordered = [...allReviews].sort((a, b) =>
+                new Date(a.submitted_at || 0).getTime() - new Date(b.submitted_at || 0).getTime()
+              );
+              const latestByReviewer = new Map();
+              for (const review of ordered) {
+                if (review.user?.login && review.user.login !== authorLogin) {
+                  latestByReviewer.set(review.user.login, review);
+                }
+              }
+              return [...latestByReviewer.values()].filter(review =>
+                review.state === "APPROVED" && review.commit_id === headSha
+              );
+            }
+
+            // Regression fixtures: stale approvals, later rejection, author self-approval,
+            // and a fresh approval on the exact head SHA.
+            const fixture = [
+              { user: { login: "stale" }, state: "APPROVED", commit_id: "old", submitted_at: "2026-01-01T00:00:00Z" },
+              { user: { login: "changed" }, state: "APPROVED", commit_id: "head", submitted_at: "2026-01-01T00:00:00Z" },
+              { user: { login: "changed" }, state: "CHANGES_REQUESTED", commit_id: "head", submitted_at: "2026-01-02T00:00:00Z" },
+              { user: { login: "author" }, state: "APPROVED", commit_id: "head", submitted_at: "2026-01-03T00:00:00Z" },
+              { user: { login: "fresh" }, state: "APPROVED", commit_id: "head", submitted_at: "2026-01-04T00:00:00Z" }
+            ];
+            const fixtureApprovals = selectCurrentHeadApprovals(fixture, "author", "head");
+            if (fixtureApprovals.length !== 1 || fixtureApprovals[0].user.login !== "fresh") {
+              core.setFailed("Approval-selection regression tests failed.");
+              return;
+            }
+            core.info("Approval-selection regression tests passed.");
+
+            function findMissingChecklistItems(body, required) {
+              const lines = (body || "").split(/\r?\n/).map(line => line.trim());
+              return required.filter(item =>
+                !lines.includes("- [x] " + item) && !lines.includes("- [X] " + item)
+              );
+            }
+
+            function hasQualifyingPermission(permission) {
+              return ["write", "maintain", "admin"].includes(permission);
+            }
+
+            function verifiedPermission({ tokenConfigured, lookupSucceeded, permission }) {
+              if (!tokenConfigured || !lookupSucceeded || !hasQualifyingPermission(permission)) {
+                return null;
+              }
+              return permission;
+            }
+
+            const permissionLookupFixtures = [
+              [verifiedPermission({ tokenConfigured: false, lookupSucceeded: true, permission: "admin" }), null],
+              [verifiedPermission({ tokenConfigured: true, lookupSucceeded: false, permission: "admin" }), null],
+              [verifiedPermission({ tokenConfigured: true, lookupSucceeded: true, permission: "read" }), null],
+              [verifiedPermission({ tokenConfigured: true, lookupSucceeded: true, permission: "write" }), "write"],
+              [verifiedPermission({ tokenConfigured: true, lookupSucceeded: true, permission: "maintain" }), "maintain"],
+              [verifiedPermission({ tokenConfigured: true, lookupSucceeded: true, permission: "admin" }), "admin"]
+            ];
+            if (permissionLookupFixtures.some(([actual, expected]) => actual !== expected)) {
+              core.setFailed("Permission-lookup fail-closed regression tests failed.");
+              return;
+            }
+            core.info("Permission-lookup fail-closed regression tests passed.");
+
+            // Shared decision function used by both fixtures and the live catalogue path.
+            function evaluateCatalogueApproval({ body, required, reviews, authorLogin, headSha, permissions }) {
+              const missing = findMissingChecklistItems(body, required);
+              const approvals = selectCurrentHeadApprovals(reviews, authorLogin, headSha);
+              const qualified = approvals.filter(review =>
+                hasQualifyingPermission(permissions[review.user.login])
+              ).map(review => ({
+                login: review.user.login,
+                permission: permissions[review.user.login]
+              }));
+              return { missing, qualified };
+            }
+
+            const fixtureRequired = ["Evidence A", "Evidence B"];
+            const fixtureReviews = [
+              { user: { login: "old-reviewer" }, state: "APPROVED", commit_id: "old", submitted_at: "2026-01-01T00:00:00Z" },
+              { user: { login: "read-only" }, state: "APPROVED", commit_id: "head", submitted_at: "2026-01-02T00:00:00Z" },
+              { user: { login: "writer" }, state: "APPROVED", commit_id: "head", submitted_at: "2026-01-03T00:00:00Z" },
+              { user: { login: "author" }, state: "APPROVED", commit_id: "head", submitted_at: "2026-01-04T00:00:00Z" }
+            ];
+            const fixtureBody = "- [x] Evidence A\n- [X] Evidence B";
+            const fixtureResult = evaluateCatalogueApproval({
+              body: fixtureBody, required: fixtureRequired, reviews: fixtureReviews,
+              authorLogin: "author", headSha: "head",
+              permissions: { "old-reviewer": "admin", "read-only": "read", writer: "write" }
+            });
+            const noApprovalResult = evaluateCatalogueApproval({
+              body: fixtureBody, required: fixtureRequired, reviews: fixtureReviews,
+              authorLogin: "author", headSha: "head",
+              permissions: { "old-reviewer": "admin", "read-only": "read", writer: "read" }
+            });
+            const incompleteResult = evaluateCatalogueApproval({
+              body: "- [x] Evidence A", required: fixtureRequired, reviews: fixtureReviews,
+              authorLogin: "author", headSha: "head", permissions: { writer: "write" }
+            });
+            if (fixtureResult.missing.length !== 0 ||
+                fixtureResult.qualified.length !== 1 ||
+                fixtureResult.qualified[0].login !== "writer" ||
+                noApprovalResult.qualified.length !== 0 ||
+                incompleteResult.missing.join(",") !== "Evidence B") {
+              core.setFailed("Catalogue approval decision regression tests failed.");
+              return;
+            }
+            core.info("Catalogue approval decision regression tests passed.");
+
+            const checklistFixture = ["항목 A", "항목 B"];
+            if (findMissingChecklistItems("- [x] 항목 A\n- [X] 항목 B", checklistFixture).length !== 0 ||
+                findMissingChecklistItems("- [x] 항목 A", checklistFixture).join(",") !== "항목 B") {
+              core.setFailed("Checklist-validation regression tests failed.");
+              return;
+            }
+            if (!hasQualifyingPermission("write") ||
+                !hasQualifyingPermission("maintain") ||
+                !hasQualifyingPermission("admin") ||
+                hasQualifyingPermission("read") ||
+                hasQualifyingPermission("none")) {
+              core.setFailed("Reviewer-permission regression tests failed.");
+              return;
+            }
+            core.info("Checklist and reviewer-permission regression tests passed.");
+
+            if (catalogueFiles.length === 0) {
+              core.info("Approval-selection regression tests passed. No product catalogue files changed; catalogue-specific evidence gate is not applicable.");
+              return;
+            }
+
+            const required = [
+              "승인 패키지 파일과 SHA-256을 첨부했다.",
+              "패치 매니페스트 파일과 SHA-256을 첨부했다.",
+              "승인 로그의 `--verify-only` 검증 결과를 첨부했다.",
+              "승인 기록의 검토자·사유·시간대가 확인되었다.",
+              "검토자 신원 및 저장소 권한은 GitHub 리뷰 기록으로 별도 확인했다.",
+              "변경 대상 상품 ID와 변경 전/후 상태를 확인했다.",
+              "카탈로그별 diff 및 백업을 검토했다.",
+              "원본 해시와 패치 매니페스트의 source SHA-256이 일치한다.",
+              "롤백 절차와 복구 파일을 확인했다.",
+              "변경이 이미지 검토 상태 외 다른 상품 필드를 수정하지 않는지 확인했다.",
+              "MAJORFIT 품질 게이트 통과",
+              "브라우저 회귀 검사 통과",
+              "변경 후 카탈로그 검사 통과",
+              "병합 전 배포 대상 및 영향 범위 확인",
+              "이 PR 이전에는 원본 카탈로그가 변경되지 않았다.",
+              "승인 로그는 신원 인증 또는 변조 방지 서명으로 오인되지 않도록 설명했다.",
+              "승인되지 않은 상품 변경은 포함하지 않았다."
+            ];
+
+            const reviews = await github.paginate(
+              github.rest.pulls.listReviews,
+              { owner, repo, pull_number: pr.number, per_page: 100 }
+            );
+            // The default GITHUB_TOKEN cannot read collaborator permissions.
+            // Supply a fine-grained token with Administration: read as a repository secret.
+            // github is an Octokit instance supplied by actions/github-script.
+            // Reuse its constructor to create a client authenticated with the read-only
+            // repository-scoped permission token; do not rely on undeclared modules.
+            const permissionClient = process.env.REVIEW_PERMISSION_TOKEN
+              ? new github.constructor({ auth: process.env.REVIEW_PERMISSION_TOKEN })
+              : github;
+            const permissionByLogin = {};
+            const currentApprovals = selectCurrentHeadApprovals(reviews, pr.user.login, pr.head.sha);
+            for (const review of currentApprovals) {
+              try {
+                if (!process.env.REVIEW_PERMISSION_TOKEN) {
+                  throw new Error("REVIEW_PERMISSION_TOKEN secret is not configured (requires Administration: read)");
+                }
+                const result = await permissionClient.rest.repos.getCollaboratorPermissionLevel({
+                  owner, repo, username: review.user.login
+                });
+                permissionByLogin[review.user.login] = verifiedPermission({
+                  tokenConfigured: Boolean(process.env.REVIEW_PERMISSION_TOKEN),
+                  lookupSucceeded: true,
+                  permission: result.data.permission
+                });
+              } catch (error) {
+                core.warning("Could not verify repository permission for " + review.user.login + ": " + error.message);
+              }
+            }
+            const decision = evaluateCatalogueApproval({
+              body: pr.body || "", required, reviews, authorLogin: pr.user.login,
+              headSha: pr.head.sha, permissions: permissionByLogin
+            });
+            if (decision.missing.length) {
+              core.setFailed("Catalogue PR checklist is incomplete: " + decision.missing.join(" / "));
+              return;
+            }
+            if (decision.qualified.length === 0) {
+              core.setFailed("A fresh APPROVED GitHub review on the exact current PR head SHA, from a non-author with write/maintain/admin permission, is required. Older approvals and checked PR-body boxes do not qualify.");
+              return;
+            }
+            core.info("Catalogue evidence checklist passed; independent GitHub approval verified: " +
+              decision.qualified.map(item => item.login + " (" + item.permission + ")").join(", "));
