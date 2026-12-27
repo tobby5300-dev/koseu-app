@@ -1,5 +1,5 @@
 /* 메이저핏 MAJORFIT — 경량 Service Worker (오프라인/홈 화면 앱 지원) */
-const CACHE = 'majorfit-2026-12-27-v10';
+const CACHE = 'majorfit-2026-12-27-v11';
 const ASSETS = [
   './',
   './index.html',
@@ -62,6 +62,7 @@ const ASSETS = [
   './icon-maskable-512.png',
   './og-image.png',
   './assets/logo-majorfit.png',
+  './assets/ai-stylist-hero.svg',
   './assets/looks/fall-f-daily.webp',
   './assets/looks/fall-f-date.webp',
   './assets/looks/fall-f-formal.webp',
@@ -168,7 +169,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.indexOf('majorfit-') === 0 && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

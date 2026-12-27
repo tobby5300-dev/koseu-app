@@ -1,10 +1,10 @@
 # 메이저핏 MAJORFIT — 공개 웹앱 (PWA)
 
-나이·키·몸무게를 입력하면 체형·BMI를 분석해 **계절(현재 월 자동)** 과 **취향(미니멀·캐주얼·댄디)** 에 맞춘 코디 4가지(주말·카페 / 출근·비즈니스 / 소개팅·모임 / 하객·격식), 아이템별 예산 배분, 실제 스펙 착장 링크를 추천하는 무료 정적 웹앱입니다.
+나이·키·몸무게를 입력하면 체형·BMI를 분석해 **계절(현재 월 자동)**, **첫 화면에서 고른 상황·취향·예산**에 맞춘 코디 4가지(주말·카페 / 출근·비즈니스 / 소개팅·모임 / 하객·격식), 아이템별 예산 배분, 실제 스펙 착장 링크를 추천하는 무료 정적 웹앱입니다.
 
 - 공개 주소: **https://tobby5300-dev.github.io/koseu-app/fitcode/** (경로 유지)
 - GitHub: `tobby5300-dev/koseu-app` → `fitcode/` 폴더
-- 브랜드: **메이저핏 (MAJORFIT)** — 헤더·첫 화면 로고 `assets/logo-majorfit.png`, PWA 아이콘·파비콘·OG 이미지는 MF 모노그램 크롭본
+- 브랜드: **메이저핏 (MAJORFIT)** — 헤더·첫 화면 로고 `assets/logo-majorfit.png`, 첫 화면 히어로 일러스트 `assets/ai-stylist-hero.svg`, PWA 아이콘·파비콘·OG 이미지는 MF 모노그램 크롭본
 
 > ⚠️ **수익화 상태**: `config.js`의 제휴 ID·링크가 모두 비어 있어 **아직 제휴 수익화·GA4 통계는 연결되지 않았습니다.** 모든 구매 버튼은 수수료가 없는 **‘일반 검색 링크’**이며, 화면에도 그렇게 표시됩니다.
 
@@ -15,20 +15,22 @@
 | `index.html` | 앱 본체 (HTML + CSS + JS) — 첫 화면 포털 + 결과 화면 |
 | `privacy.html` | 개인정보 안내 (기기 안에서만 저장·처리, ‘저장값 삭제’ 버튼) |
 | `config.js` | **설정 파일** — 기본값, 플랫폼별 제휴 ID·링크 슬롯, 검색 URL 템플릿, 제휴 안내 문구 |
-| `data/trends.json` | 시즌 트렌드 + **성별 × 나이 5세 구간 40개(0~4 … 95~99) × 키 5cm 구간 40개(100~104 … 195~199)** v2 데이터. 구간별 `mood·silhouette·outer·top·bottom·shoes·colors·keywords·avoid·basis·tip`, `platform_status`(실측 확인/차단·미제공), `sources`. 2026-12-26 무신사 연령별 실시간 랭킹·에이블리·29CM·지그재그 발표로 15~44세 구간 실측 반영, 나머지는 `큐레이션 보정` 표기. `sw.js` 캐시 v5 |
+| `data/trends.json` | 시즌 트렌드 + **성별 × 나이 5세 구간 40개(0~4 … 95~99) × 키 5cm 구간 40개(100~104 … 195~199)** v2 데이터. 구간별 `mood·silhouette·outer·top·bottom·shoes·colors·keywords·avoid·basis·tip`, `platform_status`(실측 확인/차단·미제공), `sources`. 2026-12-26 무신사 연령별 실시간 랭킹·에이블리·29CM·지그재그 발표로 15~44세 구간 실측 반영, 나머지는 `큐레이션 보정` 표기. `sw.js` 캐시 v11 |
 | `data/celebrities.json` | ‘나와 비슷한 체형의 스타일 참고’ 공개 프로필 데이터 47명(남 23·여 24, 사진 0장, v1.0.0) — 매칭 규칙·면책 문구 포함 |
-| `data/products.json` | **실상품 354개 DB** (2026-12-27 round27에 `index.html` 내장 배열에서 손실 0건으로 분리; round26에서 306→354 확충분 포함). 필드: `id·kind·gender·brand·name·price·site·url·color·occ·img`(+선택 `priceNote·ageBest·rankNote`) · 파생 `season·seasonBasis`(상품명 키워드 기반 계절 추정). 앱은 `fetch('data/products.json?v='+DATA_VERSION)`로 불러오고, 실패 시 오류 안내 + ‘상품 다시 불러오기’ 버튼을 보여 준다 |
+| `data/products.json` | **실상품 458개 DB** (354개 분리본을 기반으로 추가 확충된 현재 검증 카탈로그; 실제 수는 JSON 메타의 `count` 기준). 필드: `id·kind·gender·brand·name·price·site·url·color·occ·img`(+선택 `priceNote·ageBest·rankNote`) · 파생 `season·seasonBasis`(상품명 키워드 기반 계절 추정). 앱은 `fetch('data/products.json?v='+DATA_VERSION)`로 불러오고, 실패 시 오류 안내 + ‘상품 다시 불러오기’ 버튼을 보여 준다 |
 | `data/coverage.json` · `docs/coverage-report.md` | **칸 커버리지 리포트** — 성별×계절×상황×나이대×카테고리×예산 구간 4,608칸의 상품 수, 빈칸(0개)·취약칸(1~2개), 우선순위 TOP 20, 1,440개 목표 도달 일정. `scripts/coverage_report.py`로 재생성 |
-| `data/product_queue.json` | **상품 후보 큐 스키마**(초기 빈 큐) — 매일 새벽 3시 조사 후보를 `pending`으로 쌓고 `thumbnail_matched·price_verified·url_live` 세 항목을 확인한 뒤에만 `verified`로 `products.json`에 반영 |
+| `data/product_queue.json` | **상품 후보 큐 스키마**(초기 빈 큐) — 운영자가 실제 상품 후보를 등록하고 `thumbnail_matched·price_verified·url_live` 세 항목과 색상·계절·상황 태그를 확인한 뒤에만 `verified`로 `products.json`에 반영 |
 | `scripts/validate_products.py` | `products.json` 자동 검증(필수 필드·중복 ID/URL·가격 형식/범위·허용값·https URL·썸네일 존재). 오류가 있으면 종료 코드 1 |
 | `scripts/coverage_report.py` | 칸 커버리지 집계 → `data/coverage.json`·`docs/coverage-report.md` 생성 |
+| `scripts/promote_verified_products.py` | 상품 페이지·가격·썸네일·URL·계절·상황을 직접 확인한 후보만 실제 상품 DB에 반영 |
 | `docs/celebrity-style-design.md` | 스타일 참고 섹션 매칭 규칙·표현 원칙·법적 안전 체크리스트 설계 문서 |
 | `manifest.json` | PWA 매니페스트 (홈 화면 설치용) |
-| `sw.js` | Service Worker (오프라인 캐시, 캐시 버전 `majorfit-2026-12-27-v9`) — `data/celebrities.json`·`assets/looks-age/` 포함. `index.html`·`data/trends.json`·`data/celebrities.json`·`data/products.json`·`config.js`는 항상 network-first(no-store)로 받아 옛 캐시가 남지 않습니다 |
+| `sw.js` | Service Worker (오프라인 캐시, 캐시 버전 `majorfit-2026-12-27-v11`) — `data/celebrities.json`·`assets/looks-age/` 포함. `index.html`·`data/trends.json`·`data/celebrities.json`·`data/products.json`·`config.js`는 항상 network-first(no-store)로 받아 옛 캐시가 남지 않습니다 |
 | `icon-192.png` `icon-512.png` `icon-maskable-512.png` | PWA 앱 아이콘 |
 | `apple-touch-icon.png` `favicon.svg` `favicon.png` `favicon-32.png` | iOS 홈 화면 아이콘·파비콘 |
 | `og-image.png` | SNS 공유 이미지 (1200×630) |
 | `assets/logo-majorfit.png` | 확정 로고 2안 가로 락업(투명 배경) |
+| `assets/ai-stylist-hero.svg` | 첫 화면 AI 스타일리스트 히어로 일러스트(1200×800, 오프라인 캐시 포함) |
 | `assets/logo-majorfit-symbol.png` | MF 모노그램 정사각 크롭 |
 | `assets/looks/{season}-{m,f}-{daily,work,date,formal}.{webp,jpg}` | 코디별 AI 생성 참고 이미지 32장 (4계절 × 남/여 × 4상황, 720×960, webp 우선·jpg 대체). 봄·여름·가을에 사용 |
 | `assets/looks-age/{f,m}_20s·30s·40s·50s-{daily,work,date,formal}.{webp,jpg}` · `{f,m}_body-heavy-*` · `{f,m}_height-tall/petite-*` | **겨울 나이대·체형·키별 AI 착장 참고 이미지 60장** (720×960, webp 우선·jpg 대체). 나이→나이대 사진(20대 초반·30대·40대·50대+), BMI≥25→풍채 체형 사진, 장신(남≥186·여≥173)/아담(<150)→키 구간 사진. 키즈(0~14세)·시니어(70세+)는 가장 가까운 나이대 사진으로 대체하며 화면 라벨에 표시. 히어로·코디 카드 사진 모두 `lookImageBase()`가 선택 |
@@ -39,22 +41,30 @@
 
 - 상품은 `data/products.json` 한 곳에만 있다. `index.html`은 페이지 시작 시 이 파일을 `fetch`하고, 받기 전에는 결과 화면 상단에 ‘추천 상품 데이터를 불러오는 중’ 안내만 보여 준다. 실패하면 체형·사이즈 안내와 검색 링크 결과는 그대로 두고, 상단에 오류 안내 + ‘상품 다시 불러오기’ 버튼을 띄운다(가짜 상품·폴백 상품을 지어내지 않음).
 - 상품을 추가할 때: ① `data/coverage.json`의 빈칸·취약칸(우선순위 Top 20)을 고른다 → ② 실제 상품 페이지에서 썸네일 일치·가격·URL 생존을 확인하고 `data/product_queue.json`에 `pending`으로 기록 → ③ 확인한 후보만 `products.json`에 넣고 `verified`로 바꾼다 → ④ `python3 fitcode/scripts/validate_products.py` 통과 → ⑤ `python3 fitcode/scripts/coverage_report.py`로 커버리지 재측정.
+- **상품 데이터 갱신 정책**: 네이버 개발자센터의 쇼핑 검색 API는 2026-07-31 종료됐으며 NAVER API HUB에도 대체 쇼핑 검색 API가 제공되지 않는다. 따라서 네이버 쇼핑 자동 수집 및 예약 실행은 사용하지 않는다. 새 데이터 소스는 무료 제공 범위·호출 한도·약관을 먼저 확인한 뒤 별도 검토한다.
+- **검증·반영 흐름**: 후보 상품 페이지에서 상품명·판매처·현재 가격·이미지·성별·카테고리를 확인한다. `product.color`, `product.occ`, `product.season`을 실제 정보로 수정하고 `thumbnail_matched`, `price_verified`, `url_live`를 모두 `true`로 표시한 뒤 `status: verified`로 바꾼다. Actions의 `MAJORFIT product candidate collection`을 수동 실행하고 `promote_verified`를 선택하면 검증기를 통과한 후보만 별도 PR로 제안된다. PR 검토·병합 후에만 공개 사이트에 반영된다.
+- 기존 상품 DB는 유지하며, 신규 상품은 실제 판매처 페이지·가격·썸네일·분류를 직접 확인한 후보만 검증 후 반영한다. 네이버 쇼핑 검색 API 종료에 따라 종료된 엔드포인트를 호출하지 않는다.
 - 검증 기준(썸네일 일치·실가격 확인·URL 생존)은 낮추지 않는다. 판매량·랭킹 근거가 없으면 ‘적합 상품’으로만 다루고 베스트셀러라고 표기하지 않는다.
 
-## 1. 첫 화면 (구글 포털형)
+## 1. 첫 화면 (AI 스타일리스트 온보딩)
 
-첫 화면에는 아래만 있습니다. **결과·칩·계절/취향 선택·안내문·하단 탭바는 첫 화면에 없습니다.**
+첫 화면은 메이저핏의 정체성을 먼저 전달한 뒤, 바로 맞춤 추천으로 이어지도록 구성합니다.
 
-1. 작은 `남 / 여` 토글
-2. 메이저핏 로고
-3. 큰 입력칸 3개 — 나이(선택) · 키 · 몸무게 (실제 `value`는 모두 빈칸 `""`, placeholder만 표시)
-   - 남성: `예) 30` / `예) 175` / `예) 77` (KOSIS 제8차 한국인 인체치수조사 30~34세 평균 175.0cm·77.4~77.7kg)
-   - 여성: `예) 30` / `예) 162` / `예) 58` (30~34세 평균 161.9cm·57.5~57.9kg)
-4. 검은 버튼 `내 코디 찾기` 하나
-5. 한 줄 문구 `로그인 없이 3초 · 입력값은 기기 안에만 저장됩니다` (클릭 → `privacy.html`)
+1. **브랜드 히어로**: “네가 나를 가장 잘 아는 AI 스타일리스트” 메시지와 전용 패션 스튜디오 일러스트.
+2. **반응형 레이아웃**: 데스크톱은 카피와 비주얼을 나란히, 모바일은 이미지·카피·입력 순으로 배치.
+3. **추천 가치 안내**: 체형에 맞춘 핏, 상황·취향별 코디, 예산 안의 실제 상품을 첫 화면에서 설명.
+4. **입력 부담 구분**: 성별 선택, 키·몸무게 필수, 나이·사진·예산 선택으로 명확히 안내.
+5. **입력 상태 피드백**: 키와 몸무게가 유효하게 입력되면 추천 준비가 완료됐음을 즉시 표시.
+6. **상황 선호**: 데일리·오피스·데이트·포멀 중 첫 추천의 상황을 선택.
+7. **스타일 선호**: 미니멀·캐주얼·댄디 중 첫 추천의 취향을 선택하고 브라우저에 저장.
+8. **예산 빠른 선택**: 예산 구간을 선택하지 않아도 진행 가능하며, 선택하면 첫 추천에 반영.
+9. **개인정보·상품 안내**: 사진과 체형 정보의 기기 내 처리, 상품 가격·구매 가능 여부의 판매처 최종 확인을 안내.
+10. **추천 결과 흐름**: 추천 이유와 실제 상품을 먼저 보여주고, 4가지 코디를 확인한 다음 선택 기능인 사진 합성으로 이어집니다.
 
-- 새로고침/첫 방문 시 `localStorage`의 나이·키·몸무게를 자동으로 채우거나 결과를 먼저 보여 주지 않습니다. 상세 취향 설정만 이어받습니다.
-- `내 코디 찾기`를 누른 뒤에만 결과 화면이 나타납니다. 결과 화면 상단의 `← 다시 찾기` 또는 로고로 첫 화면으로 돌아옵니다.
+- 키·몸무게를 입력하고 ‘내 맞춤 코디 4가지 보기’를 누르면 결과 화면으로 이동합니다.
+- 입력 조건·취향은 브라우저 안에서 처리하며 체형 정보를 서버로 전송하지 않습니다.
+- 상품 카드는 실제 상품 DB 등록 여부와 데이터 확인 기준일을 표시합니다. 판매 가격·재고는 판매처 페이지에서 최종 확인해야 합니다.
+- 결과 화면 상단 빠른 이동 메뉴에서 맞춤 상품, 4가지 코디, 사진 입혀보기를 선택할 수 있습니다.
 
 ## 2. 결과 화면 (사진 중심)
 
@@ -62,6 +72,7 @@
 - **코디 카드 기본 노출**: ① 사진(3:4, 크게) ② 코디명 ③ 아이템 구성 한 줄 ④ 예상 총액 · 아이템별 목표 가격 ⑤ 구매 버튼(플랫폼)
 - **‘자세히 보기’ 접이식**: 추천 이유 · 상의/하의 실측 사이즈 · 소재 · 아이템 구성 전체 · 액세서리(예산 제외) · 상세 체크리스트 · 검색 키워드
 - **추천 이유 분기**: 실제 키 구간(남 ≥186 / ≥179 / ≥170 / 그 미만, 여 ≥168 / ≥161 / 그 미만)과 실제 코디 컬러(`colorLabel`)에 맞춰 문장을 만듭니다. (175cm에 ‘큰 키의 비율’, 캐멀 코트에 ‘무채색 톤온톤’ 같은 불일치 없음)
+- **오늘 기온 선택**: 영하·0~9°·10~19°·20°+ 중 선택하면 상품명·계절 태그 기준으로 해당 기온대에 어울리는 상품을 우선 추천합니다. 기본은 선택 안 함이며 위치 정보나 외부 날씨 API를 사용하지 않습니다. 같은 칩을 다시 누르면 해제됩니다.
 - **페이지 1회만 표시**: `실제 스펙 착장 보기`(1→2→3차 검색어 확장, 무신사 스냅·네이버 이미지·구글 이미지)와 `AI 생성 참고 이미지` 안내. 카드마다 반복하지 않습니다.
 - **접이식 유지**: `더 정확하게 맞추기`(피부톤·얼굴형·헤어·체형 고민·상황·계절·취향), `내 옷장 체크`, `내 체형 사이즈·기장 가이드`, `쇼핑 체크리스트`, `공유·룩북 이미지 저장`, PWA 설치 안내.
 - **사진 로드 실패 시**: 엉뚱한 사진 대신 코디 컬러 스워치 블록으로 대체됩니다.

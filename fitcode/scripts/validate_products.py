@@ -24,10 +24,13 @@
 from __future__ import annotations
 
 import argparse
+import base64
+import binascii
 import collections
 import json
 import re
 import sys
+from urllib.parse import urlsplit
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]  # .../fitcode
@@ -47,6 +50,38 @@ PRICE_MAX = 2_000_000
 
 ID_RE = re.compile(r"^(?:[a-z0-9]+-[A-Za-z0-9]+|p-[0-9a-f]{10})$")
 URL_RE = re.compile(r"^https://[^\s/?#]+(?:[/?#][^\s]*)?$")
+
+def valid_https_url(value: str) -> bool:
+    """HTTPS 절대 URL인지 확인하고 사용자 정보·공백·잘못된 호스트를 거부한다."""
+    if not isinstance(value, str) or not value or any(ch.isspace() for ch in value):
+        return False
+    try:
+        parsed = urlsplit(value)
+        return (
+            parsed.scheme.lower() == "https"
+            and bool(parsed.hostname)
+            and parsed.username is None
+            and parsed.password is None
+            and bool(URL_RE.match(value))
+        )
+    except ValueError:
+        return False
+
+
+def valid_data_image(value: str) -> bool:
+    """내장 이미지의 MIME/기본64 인코딩을 실제로 확인한다."""
+    if not isinstance(value, str) or len(value) < 200:
+        return False
+    if value.startswith("data:image/svg+xml"):
+        return bool(DATA_IMG_RE.match(value))
+    match = re.match(r"^data:image/(?:jpeg|png|webp|gif);base64,([A-Za-z0-9+/=]+)$", value)
+    if not match:
+        return False
+    try:
+        base64.b64decode(match.group(1), validate=True)
+        return True
+    except (binascii.Error, ValueError):
+        return False
 DATA_IMG_RE = re.compile(r"^data:image/[a-z0-9.+-]+;?[^,]*;base64,[A-Za-z0-9+/=\s]+$|^data:image/svg\+xml[;,].+$")
 
 REQUIRED_STR = ("id", "kind", "gender", "brand", "name", "site", "url", "color", "img")
@@ -141,10 +176,8 @@ def validate(path: Path):
         # 5) URL
         url = p.get("url")
         if isinstance(url, str) and url.strip():
-            if not url.startswith("https://"):
-                errors.append(f"{where}: url 이 https:// 로 시작하지 않습니다: {url[:80]}")
-            elif not URL_RE.match(url):
-                errors.append(f"{where}: url 형식이 올바르지 않습니다: {url[:80]}")
+            if not valid_https_url(url):
+                errors.append(f"{where}: url 은 사용자 정보가 없고 호스트가 유효한 HTTPS 절대 주소여야 합니다: {url[:80]}")
             if url in seen_url:
                 errors.append(f"{where}: url 중복 — [{seen_url[url]}] 와 같습니다.")
             else:
@@ -154,11 +187,11 @@ def validate(path: Path):
         img = p.get("img")
         if isinstance(img, str) and img.strip():
             if img.startswith("data:image/"):
-                if not DATA_IMG_RE.match(img) or len(img) < 200:
-                    errors.append(f"{where}: data:image 썸네일 형식이 올바르지 않거나 너무 짧습니다(길이 {len(img)}).")
+                if not valid_data_image(img):
+                    errors.append(f"{where}: data:image 썸네일 MIME 또는 base64 데이터가 올바르지 않습니다(길이 {len(img)}).")
             elif img.startswith("https://"):
-                if not URL_RE.match(img):
-                    errors.append(f"{where}: 썸네일 URL 형식이 올바르지 않습니다: {img[:80]}")
+                if not valid_https_url(img):
+                    errors.append(f"{where}: 썸네일은 사용자 정보가 없고 호스트가 유효한 HTTPS 절대 주소여야 합니다: {img[:80]}")
             elif img.startswith("http://"):
                 warnings.append(f"{where}: 썸네일이 http:// 입니다(https 권장): {img[:80]}")
             else:
