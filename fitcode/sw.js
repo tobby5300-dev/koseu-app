@@ -1,5 +1,5 @@
 /* 메이저핏 MAJORFIT — 경량 Service Worker (오프라인/홈 화면 앱 지원) */
-const CACHE = 'majorfit-2026-12-27-v18';
+const CACHE = 'majorfit-2026-12-27-v17-round44';
 const ASSETS = [
   './',
   './index.html',
@@ -63,7 +63,7 @@ const ASSETS = [
   './icon-maskable-512.png',
   './og-image.png',
   './assets/logo-majorfit.png',
-  './assets/hero-fashion-editorial.webp',
+  './assets/ai-stylist-hero.svg',
   './assets/looks/fall-f-daily.webp',
   './assets/looks/fall-f-date.webp',
   './assets/looks/fall-f-formal.webp',

@@ -3,27 +3,27 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>MAJORFIT 메이저핏 | 퍼스널 스타일 큐레이션 · 핏 & 사이즈 가이드</title>
-<meta name="description" content="체형과 취향, 예산을 고려한 퍼스널 스타일 큐레이션. 상황별 코디와 확인된 상품 정보, 핏·사이즈 가이드를 한곳에서 만나보세요.">
+<title>메이저핏 MAJORFIT | 나이·키·몸무게 3초 코디 추천 · 핏·사이즈 가이드</title>
+<meta name="description" content="나이·키·몸무게만 입력하면 체형·BMI를 분석해 계절·상황별 코디와 상의·하의·기장 사이즈를 추천해 드립니다. 무신사·쿠팡·네이버에서 바로 찾아보세요.">
 <meta name="keywords" content="코디 추천, 남자 코디, 여자 코디, 키 190 코디, 장신 코디, 사이즈 추천, 핏 가이드, 무신사 코디, 쿠팡 코디, 계절 코디, PWA">
 <meta name="author" content="MAJORFIT">
 <meta name="robots" content="index, follow">
-<meta name="theme-color" content="#f7f6f2" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#181816" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f5f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121214" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://tobby5300-dev.github.io/koseu-app/fitcode/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="메이저핏 MAJORFIT">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:title" content="MAJORFIT 메이저핏 | 퍼스널 스타일 큐레이션">
-<meta property="og:description" content="체형과 취향, 예산을 고려한 퍼스널 스타일 큐레이션과 핏·사이즈 가이드.">
+<meta property="og:title" content="메이저핏 MAJORFIT | 나이·키·몸무게 3초 코디 추천">
+<meta property="og:description" content="나이·키·몸무게만 입력하면 체형·BMI를 분석해 계절·상황별 코디와 사이즈를 추천해 드립니다.">
 <meta property="og:url" content="https://tobby5300-dev.github.io/koseu-app/fitcode/">
 <meta property="og:image" content="https://tobby5300-dev.github.io/koseu-app/fitcode/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="메이저핏 MAJORFIT — 나이·키·몸무게 3초 코디 추천">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="MAJORFIT 메이저핏 | 퍼스널 스타일 큐레이션">
-<meta name="twitter:description" content="체형과 취향, 예산을 고려한 퍼스널 스타일 큐레이션과 핏·사이즈 가이드.">
+<meta name="twitter:title" content="메이저핏 MAJORFIT | 나이·키·몸무게 3초 코디 추천">
+<meta name="twitter:description" content="나이·키·몸무게만 입력하면 체형·BMI를 분석해 계절·상황별 코디와 사이즈를 추천해 드립니다.">
 <meta name="twitter:image" content="https://tobby5300-dev.github.io/koseu-app/fitcode/og-image.png">
 <!-- PWA -->
 <link rel="manifest" href="manifest.json">
@@ -349,7 +349,7 @@
   .item-val { color: var(--ink); }
   .kw-line { font-size: 13.5px; color: var(--ink-2); }
 
-  /* 유사 프로필 착장 참고 (페이지 1회) */
+  /* 실제 스펙 착장 보기 (페이지 1회) */
   .spec-try {
     background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
     padding: 16px 18px; margin-top: 18px;
@@ -532,6 +532,8 @@
   .lock-btn{display:block;margin-top:6px;text-align:center;border:1.5px dashed var(--line);border-radius:10px;padding:8px;font-size:13px;font-weight:800;color:var(--muted,#777)}
   .lock-btn.on{border-style:solid;border-color:#111;background:#111;color:#fff}
   .lock-btn:active{opacity:.6}
+  /* round44: 코디 액션 연타 가드 — 렌더 중 재클릭으로 코디가 건너뛰지 않게 흐리게 표시 */
+  .outfit-busy{opacity:.5!important;pointer-events:none}
   .hero-note{font-size:13px;color:var(--ink-3);line-height:1.6;margin:10px 0 0}
   .buy-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:90;display:none;align-items:flex-end;justify-content:center}
   .buy-overlay.show{display:flex}
@@ -837,7 +839,7 @@
   .quick-edit .qe-row{flex-basis:100%;display:flex;flex-wrap:nowrap;gap:8px;align-items:center}
   .quick-edit .qe-row label{display:flex;align-items:center;gap:4px;white-space:nowrap}
   .quick-edit .qe-row input{width:56px;padding:0 6px}
-  /* GEMINI_REVIEW_V29: 입력 변경이 눈에 보이게 — 스타일 기준 요약/착장 키 + 갱신 플래시 */
+  /* GEMINI_REVIEW_V29: 입력 변경이 눈에 보이게 — 현재 입력 요약/착장 키 + 갱신 플래시 */
   .input-key-bar{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;background:#141414;color:#fff;border-radius:12px;padding:10px 12px;margin:0 0 14px;font-size:13px;font-weight:700;line-height:1.45}
   .input-key-bar .ik-label{opacity:.72;font-weight:800}
   .input-key-bar .ik-key{margin-left:auto;background:rgba(255,255,255,.16);border-radius:999px;padding:2px 9px;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -1122,238 +1124,6 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
 .weather-tip{display:block;margin-top:5px;color:#78736a;font-size:10px;line-height:1.4}
 @media(max-width:760px){.closet-items{grid-template-columns:repeat(2,minmax(0,1fr))}.closet-card img,.closet-card .closet-placeholder{height:130px}.closet-mix-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.product-check-row{grid-template-columns:1fr}.product-check-row select{max-width:none}.closet-form{grid-template-columns:1fr}.closet-form .wide{grid-column:auto}}
 
-
-/* ROUND44 · EDITORIAL LUXURY SYSTEM */
-:root{
-  color-scheme:light dark;
-  --mf-paper:#f4f1e9;
-  --mf-ink:#28261f;
-  --mf-muted:#81796c;
-  --mf-line:rgba(92,77,52,.18);
-  --mf-surface:#fffdf8;
-  --mf-surface-soft:#eee9df;
-  --mf-gold:#a18455;
-  --mf-deep:#29271f;
-  --bg:var(--mf-paper);
-  --surface:var(--mf-surface);
-  --surface-2:var(--mf-surface-soft);
-  --ink:var(--mf-ink);
-  --ink-2:#5f594e;
-  --ink-3:var(--mf-muted);
-  --line:var(--mf-line);
-  --line-soft:rgba(92,77,52,.10);
-  --accent:var(--mf-gold);
-  --accent-soft:rgba(161,132,85,.12);
-  --radius:16px;
-}
-@media(prefers-color-scheme:dark){
-  :root{
-    --mf-paper:#171714;
-    --mf-ink:#eee9df;
-    --mf-muted:#aaa18f;
-    --mf-line:rgba(211,190,151,.18);
-    --mf-surface:#22211c;
-    --mf-surface-soft:#2b2922;
-    --mf-gold:#c3a775;
-    --mf-deep:#e8dfcf;
-    --ink-2:#c9c0af;
-    --line-soft:rgba(211,190,151,.11);
-  }
-}
-html,body{min-height:100%;background:var(--mf-paper)!important;color:var(--mf-ink);font-family:'Pretendard Variable','Pretendard',sans-serif;letter-spacing:-.015em}
-body{background-image:radial-gradient(ellipse 76% 42% at 50% -4%,rgba(190,166,124,.16),transparent 72%),linear-gradient(180deg,var(--mf-paper),var(--mf-paper))!important}
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.22;background-image:repeating-linear-gradient(0deg,transparent 0,transparent 3px,rgba(120,101,70,.025) 4px)}
-button,input,select{font-family:inherit}
-button{transition:background-color .2s ease,border-color .2s ease,color .2s ease,box-shadow .2s ease,transform .2s ease}
-:focus-visible{outline:2px solid var(--mf-gold)!important;outline-offset:3px}
-.portal{padding:clamp(22px,4vw,48px) 22px calc(48px + env(safe-area-inset-bottom));}
-.portal-box{max-width:1160px}
-.portal-brandline{margin-bottom:clamp(24px,3.5vw,42px)}
-.portal-brandline .portal-logo{width:min(190px,38vw);padding:0;background:transparent;border:0;border-radius:0;box-shadow:none}
-.portal-brandline .portal-update{padding:8px 14px;border:1px solid var(--mf-line);border-radius:999px;background:color-mix(in srgb,var(--mf-surface) 82%,transparent);color:var(--mf-muted);font-size:10px;letter-spacing:.09em}
-.portal-hero{gap:clamp(32px,5vw,72px);margin-bottom:26px}
-.portal-eyebrow{color:var(--mf-gold)!important;font-size:10px!important;letter-spacing:.24em!important;font-weight:800}
-.portal-hero .portal-greet{font-family:'Noto Serif KR',serif!important;font-size:clamp(38px,4.8vw,62px)!important;line-height:1.25!important;letter-spacing:-.06em!important;color:var(--mf-ink)!important;background:none!important;font-weight:600}
-.portal-hero .portal-greet span{color:var(--mf-gold)!important;background:none!important}
-.portal-hero .portal-greet-rule{width:52px;height:2px;background:var(--mf-gold)!important;border-radius:0;margin:0 0 20px}
-.portal-hero .portal-greet-sub{max-width:445px;font-size:15px;line-height:1.9;color:var(--ink-2)}
-.portal-visual{border:1px solid var(--mf-line);border-radius:18px;box-shadow:0 22px 54px rgba(51,42,29,.11);background:var(--mf-surface-soft)}
-.portal-visual:after{background:linear-gradient(180deg,transparent 46%,rgba(25,22,17,.52))}
-.portal-visual figcaption{left:24px;bottom:22px}
-.portal-visual figcaption span{font-size:9px;letter-spacing:.22em}
-.portal-visual figcaption b{font-family:'Noto Serif KR',serif;font-weight:500;font-size:17px}
-.portal-intake{max-width:100%;margin:30px auto 0;padding:clamp(20px,3vw,34px);border:1px solid var(--mf-line)!important;border-radius:18px!important;background:var(--mf-surface)!important;box-shadow:0 18px 48px rgba(47,39,25,.065)!important}
-.portal-intake-head{margin-bottom:20px}
-.portal-step{color:var(--mf-gold)!important;font-size:10px;letter-spacing:.2em}
-.portal-intake-head h2{font-family:'Noto Serif KR',serif!important;font-size:clamp(21px,2.4vw,27px);font-weight:600;color:var(--mf-ink)}
-.portal-progress{color:var(--mf-muted)}
-.portal-gender{border:1px solid var(--mf-line);border-radius:10px;background:var(--mf-surface-soft);padding:3px}
-.gender-btn{border-radius:7px;color:var(--mf-muted)}
-.gender-btn.active{background:var(--mf-deep)!important;color:var(--mf-paper)!important}
-.portal-field{background:var(--mf-surface)!important;border:1px solid var(--mf-line)!important;border-radius:11px!important;padding:12px 14px}
-.portal-field:focus-within{border-color:var(--mf-gold)!important;box-shadow:0 0 0 3px rgba(161,132,85,.10)!important}
-.portal-field label{font-size:12px;letter-spacing:.015em;color:var(--mf-muted)!important}
-.portal-field .required-mark{color:var(--mf-gold)!important}
-.portal-input-wrap{border:0;background:transparent}
-.portal-input-wrap input{font-family:'Noto Serif KR',serif!important;font-size:29px!important;font-weight:600;color:var(--mf-ink)!important}
-.portal-unit{color:var(--mf-muted)}
-.portal-choice-section{border-color:var(--line-soft);gap:22px;margin:20px 0 17px}
-.portal-choice-title,.portal-budget-label{font-size:12px;color:var(--ink-2)}
-.portal-choice{border:1px solid var(--mf-line);border-radius:9px!important;background:var(--mf-surface)!important;color:var(--ink-2);font-weight:650}
-.portal-choice.active{background:var(--mf-deep)!important;color:var(--mf-paper)!important;border-color:var(--mf-deep)!important;box-shadow:none!important}
-.portal-budget-chips{gap:8px}
-.pb-chip{border:1px solid var(--mf-line)!important;border-radius:9px!important;background:var(--mf-surface)!important;color:var(--ink-2)!important;box-shadow:none!important}
-.pb-chip.active{background:var(--mf-deep)!important;border-color:var(--mf-deep)!important;color:var(--mf-paper)!important}
-.pb-chip span{color:inherit;opacity:.72}
-.portal-budget-desc{color:var(--mf-muted)}
-.portal-intake .mf-photo-box{background:var(--mf-surface-soft)!important;border:1px solid var(--mf-line)!important;border-radius:11px!important}
-.portal-intake .mf-photo-box p{color:var(--ink-2)}
-.portal-intake .mf-photo-btn{border:1px solid var(--mf-line);border-radius:8px;background:var(--mf-surface);color:var(--ink-2)}
-.portal-intake .cta-btn{min-height:58px;margin-top:13px;border:1px solid var(--mf-deep)!important;border-radius:9px!important;background:var(--mf-deep)!important;color:var(--mf-paper)!important;box-shadow:0 10px 24px rgba(43,39,29,.13)!important;font-family:'Noto Serif KR',serif;font-weight:600;letter-spacing:.025em}
-.portal-intake .cta-btn:hover{background:var(--mf-gold)!important;border-color:var(--mf-gold)!important;color:#fff!important;transform:translateY(-1px)}
-.portal-privacy-line,.portal-line{color:var(--mf-muted)!important;font-size:11px}
-.portal-line:hover{color:var(--mf-gold)!important}
-.local-analytics-panel{border:1px solid var(--mf-line);border-radius:10px;background:var(--mf-surface-soft)}
-.local-analytics-panel summary{color:var(--mf-ink)}
-.local-analytics-actions button,.local-analytics-actions a{border-color:var(--mf-line);border-radius:8px;background:var(--mf-surface);color:var(--ink-2)}
-.r-header{background:color-mix(in srgb,var(--mf-paper) 92%,transparent)!important;border-bottom:1px solid var(--mf-line)!important;backdrop-filter:blur(14px)}
-.r-back{border:1px solid var(--mf-line);border-radius:8px;background:var(--mf-surface);color:var(--mf-ink)}
-.r-privacy{color:var(--mf-muted)}
-.r-main{padding-top:24px}
-.result-jump{background:color-mix(in srgb,var(--mf-paper) 94%,transparent)!important}
-.result-jump a{border-color:var(--mf-line)!important;background:var(--mf-surface)!important;color:var(--ink-2)!important}
-.hero-kicker,.prod-kind{color:var(--mf-gold)!important;letter-spacing:.16em!important}
-.hero-title,.summary-spec,.sec-head h2,.card-title,.panel>summary,.weekly-head h3,.guide-card h3{font-family:'Noto Serif KR',serif!important;font-weight:600}
-.hero-title{color:var(--mf-ink)}
-.hero-sub,.summary-sub{color:var(--ink-2)}
-.hero-advice,.hero-figure,.prod-card,.budget-bar,.panel,.look-card,.spec-try,.pwa-card,.weekly-plan,.mf-try{border:1px solid var(--mf-line)!important;border-radius:14px!important;background:var(--mf-surface)!important;box-shadow:0 10px 28px rgba(47,39,25,.045)!important}
-.hero-chip,.occ-chip,.budget-chip,.r-back,.mf-chip,.share-btn,.link-copy-btn{border-radius:9px!important}
-.hero-chip.active,.occ-chip.active,.budget-chip.active{background:var(--mf-deep)!important;border-color:var(--mf-deep)!important;color:var(--mf-paper)!important}
-.hero-figure,.card-media,.mf-stage{background:var(--mf-surface-soft)!important}
-.card-info{padding:16px}
-.look-card{overflow:hidden;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
-.look-card:hover{transform:translateY(-3px);border-color:rgba(161,132,85,.42)!important;box-shadow:0 16px 34px rgba(47,39,25,.09)!important}
-.card-badge{background:var(--mf-deep);color:var(--mf-paper)}
-.price-block,.card-details{border-color:var(--line-soft)!important}
-.panel>summary{padding:17px 19px;color:var(--mf-ink)}
-.panel-body{padding:14px 19px 19px}
-.weekly-day{border-color:var(--mf-line);border-radius:9px;background:var(--mf-surface-soft)}
-.weekly-day select,.weather-select,.product-check-row select{border-color:var(--mf-line);border-radius:8px;background:var(--mf-surface);color:var(--mf-ink)}
-.buy-actions button,.buy-actions a{border-radius:9px!important}
-.site-foot{color:var(--mf-muted)}
-@media(max-width:760px){
- .portal{padding:15px 14px calc(30px + env(safe-area-inset-bottom))}
- .portal-brandline{margin-bottom:15px}
- .portal-brandline .portal-logo{width:142px}
- .portal-brandline .portal-update{max-width:68%;font-size:9px;letter-spacing:.04em;padding:6px 8px}
- .portal-hero{grid-template-columns:1fr;gap:13px}
- .portal-visual{grid-row:1;aspect-ratio:16/9;border-radius:13px}
- .portal-visual img{aspect-ratio:16/9}
- .portal-hero-copy{grid-row:2;padding:12px 2px 4px}
- .portal-hero .portal-greet{font-size:clamp(32px,8vw,45px)!important}
- .portal-hero .portal-greet-sub{font-size:13.5px;line-height:1.75}
- .portal-intake{margin-top:18px;padding:19px 14px 16px}
- .portal-intake-head{align-items:flex-start;flex-direction:column;gap:5px}
- .portal-profile-row{grid-template-columns:1fr;gap:10px}
- .portal-profile-row .portal-gender{justify-self:start}
- .portal-choice-section{grid-template-columns:1fr;gap:14px;margin:15px 0 13px;padding:14px 0}
- .portal-budget-chips{grid-template-columns:repeat(2,minmax(0,1fr))}
- .portal-intake .cta-btn{position:static}
- .r-main{padding:18px 14px 48px}
- .weekly-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
- .weekly-day:last-child{grid-column:span 2}
-}
-@media(prefers-reduced-motion:reduce){button,.look-card{transition:none!important}}
-
-
-/* ROUND45 · QUIET LUXURY / CLEAN EDITORIAL */
-:root{
-  --mf-paper:#f7f6f2;
-  --mf-ink:#24231f;
-  --mf-muted:#77736b;
-  --mf-line:#e8e5de;
-  --mf-surface:#ffffff;
-  --mf-surface-soft:#f2f0ea;
-  --mf-gold:#9a825f;
-  --mf-deep:#25241f;
-  --bg:var(--mf-paper);
-  --surface:var(--mf-surface);
-  --surface-2:var(--mf-surface-soft);
-  --ink:var(--mf-ink);
-  --ink-2:#5e5b54;
-  --ink-3:var(--mf-muted);
-  --line:var(--mf-line);
-  --line-soft:#eeece7;
-  --accent:var(--mf-gold);
-  --accent-soft:rgba(154,130,95,.09);
-}
-@media(prefers-color-scheme:dark){
- :root{
-  --mf-paper:#181816;--mf-ink:#f1efe9;--mf-muted:#a8a49a;--mf-line:#37362f;
-  --mf-surface:#22221f;--mf-surface-soft:#2b2a26;--mf-gold:#c3ac86;--mf-deep:#f0eee8;
-  --ink-2:#c9c6be;--line-soft:#302f2a;
- }
-}
-html,body{background:var(--mf-paper)!important;color:var(--mf-ink)!important}
-body{background-image:none!important}
-body::before{display:none!important}
-.portal{background:transparent!important;padding-top:clamp(24px,3.8vw,42px)!important}
-.portal-box{max-width:1200px!important}
-.portal-brandline{margin-bottom:clamp(22px,3vw,34px)!important}
-.portal-brandline .portal-update{background:var(--mf-surface)!important;border-color:var(--mf-line)!important;color:var(--mf-muted)!important;box-shadow:none!important}
-.portal-hero{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)!important;gap:clamp(36px,5.5vw,78px)!important;margin-bottom:24px!important}
-.portal-hero-copy{padding:12px 0!important}
-.portal-eyebrow{color:var(--mf-gold)!important;letter-spacing:.2em!important;font-size:10px!important}
-.portal-hero .portal-greet{font-family:'Noto Serif KR',serif!important;font-size:clamp(38px,4.6vw,60px)!important;line-height:1.24!important;letter-spacing:-.055em!important;color:var(--mf-ink)!important}
-.portal-hero .portal-greet span{color:var(--mf-gold)!important}
-.portal-hero .portal-greet-rule{width:44px!important;height:1px!important;background:var(--mf-gold)!important;margin:0 0 20px!important}
-.portal-hero .portal-greet-sub{max-width:430px!important;color:var(--mf-muted)!important;font-size:15px!important;line-height:1.9!important}
-.portal-benefits{display:flex!important;gap:7px!important;margin-top:22px!important}
-.portal-benefits span{padding:8px 10px!important;border:1px solid var(--mf-line)!important;border-radius:4px!important;background:transparent!important;color:var(--ink-2)!important;font-size:11px!important;font-weight:600!important}
-.portal-benefits b{color:var(--mf-gold)!important;font-size:9px!important}
-.portal-visual{position:relative!important;aspect-ratio:3/2!important;overflow:hidden!important;border:0!important;border-radius:8px!important;background:var(--mf-surface-soft)!important;box-shadow:0 14px 34px rgba(34,31,25,.08)!important}
-.portal-visual:after{background:linear-gradient(180deg,transparent 55%,rgba(20,19,16,.42))!important}
-.portal-visual img{width:100%!important;height:100%!important;aspect-ratio:auto!important;object-fit:cover!important;object-position:62% 48%!important;display:block!important}
-.portal-visual figcaption{left:22px!important;bottom:19px!important;gap:4px!important}
-.portal-visual figcaption span{font-size:9px!important;letter-spacing:.18em!important}
-.portal-visual figcaption b{font-family:'Noto Serif KR',serif!important;font-size:15px!important;font-weight:500!important;letter-spacing:-.02em!important}
-.portal-intake{margin-top:28px!important;border:1px solid var(--mf-line)!important;border-radius:12px!important;background:var(--mf-surface)!important;box-shadow:0 8px 28px rgba(34,31,25,.035)!important}
-.portal-intake-head h2{font-family:'Noto Serif KR',serif!important;color:var(--mf-ink)!important}
-.portal-step,.portal-eyebrow{color:var(--mf-gold)!important}
-.portal-field{border:1px solid var(--mf-line)!important;border-radius:8px!important;background:#fff!important}
-.portal-field:focus-within{border-color:#b5a184!important;box-shadow:0 0 0 2px rgba(154,130,95,.08)!important}
-.portal-gender{background:var(--mf-surface-soft)!important;border:1px solid var(--mf-line)!important;border-radius:8px!important}
-.gender-btn{border-radius:5px!important}
-.gender-btn.active{background:var(--mf-deep)!important;color:var(--mf-surface)!important}
-.portal-choice-section{border-color:var(--line-soft)!important}
-.portal-choice,.pb-chip{border:1px solid var(--mf-line)!important;border-radius:7px!important;background:var(--mf-surface)!important;box-shadow:none!important}
-.portal-choice.active,.pb-chip.active{background:var(--mf-deep)!important;color:var(--mf-surface)!important;border-color:var(--mf-deep)!important}
-.portal-intake .cta-btn{border-radius:7px!important;background:var(--mf-deep)!important;color:var(--mf-surface)!important;box-shadow:none!important;font-family:'Pretendard Variable',sans-serif!important;font-weight:750!important;letter-spacing:0!important}
-.portal-intake .cta-btn:hover{background:var(--mf-gold)!important;border-color:var(--mf-gold)!important}
-.portal-privacy-line,.portal-line{color:var(--mf-muted)!important}
-.mf-photo-box,.local-analytics-panel{background:var(--mf-surface-soft)!important;border-color:var(--mf-line)!important}
-.r-header{background:color-mix(in srgb,var(--mf-paper) 96%,transparent)!important;border-color:var(--mf-line)!important;box-shadow:none!important}
-.r-main{background:transparent!important}
-.result-jump{background:color-mix(in srgb,var(--mf-paper) 97%,transparent)!important}
-.result-jump a{border-color:var(--mf-line)!important;background:var(--mf-surface)!important}
-.hero-advice,.hero-figure,.prod-card,.budget-bar,.panel,.look-card,.spec-try,.pwa-card,.weekly-plan,.mf-try{background:var(--mf-surface)!important;border-color:var(--mf-line)!important;box-shadow:0 6px 20px rgba(34,31,25,.03)!important}
-.look-card{border-radius:9px!important}
-.card-media{background:var(--mf-surface-soft)!important}
-.card-badge{background:var(--mf-deep)!important;color:var(--mf-surface)!important}
-.hero-chip.active,.occ-chip.active,.budget-chip.active{background:var(--mf-deep)!important;color:var(--mf-surface)!important;border-color:var(--mf-deep)!important}
-.panel>summary{font-family:'Noto Serif KR',serif!important}
-@media(max-width:760px){
- .portal-hero{grid-template-columns:1fr!important;gap:15px!important}
- .portal-visual{grid-row:1!important;aspect-ratio:16/9!important;border-radius:7px!important}
- .portal-visual img{aspect-ratio:16/9!important;object-position:62% 45%!important}
- .portal-hero-copy{grid-row:2!important;padding:8px 2px 4px!important}
- .portal-hero .portal-greet{font-size:clamp(33px,8.2vw,46px)!important}
- .portal-hero .portal-greet-sub{font-size:13.5px!important;line-height:1.75!important}
- .portal-benefits{gap:5px!important;margin-top:14px!important}
- .portal-benefits span{font-size:10px!important;padding:7px 8px!important}
- .portal-intake{margin-top:17px!important}
-}
-
 </style>
 </head>
 <body>
@@ -1361,19 +1131,19 @@ body::before{display:none!important}
 <!-- ───────── 첫 화면: AI 스타일리스트 히어로 + 맞춤 추천 입력 ───────── -->
 <main class="portal" id="portalView">
   <div class="portal-box">
-    <div class="portal-brandline"><img class="portal-logo" src="assets/logo-majorfit.png" alt="메이저핏 MAJORFIT" width="512" height="96"><p class="portal-update" id="portalUpdateLine" aria-live="polite">MAJORFIT SELECTED · 확인된 상품을 바탕으로 큐레이션합니다</p></div>
+    <div class="portal-brandline"><img class="portal-logo" src="assets/logo-majorfit.png" alt="메이저핏 MAJORFIT" width="512" height="96"><p class="portal-update" id="portalUpdateLine" aria-live="polite">상품 데이터 확인 중 · 실제 확인된 상품만 추천합니다</p></div>
     <section class="portal-hero" aria-labelledby="portalHeadline">
       <div class="portal-hero-copy">
-        <p class="portal-eyebrow">MAJORFIT · PERSONAL STYLE ATELIER</p>
-        <h1 class="portal-greet" id="portalHeadline">나를 이해하는<br><span>퍼스널 스타일 큐레이션</span></h1>
+        <p class="portal-eyebrow">MAJORFIT · YOUR PERSONAL STYLE</p>
+        <h1 class="portal-greet" id="portalHeadline">네가 나를 가장 잘 아는<br><span>AI 스타일리스트</span></h1>
         <div class="portal-greet-rule" aria-hidden="true"></div>
-        <p class="portal-greet-sub">체형과 취향, 예산을 세심하게 고려해 지금의 나에게 어울리는 스타일과 확인된 상품 정보를 제안합니다.</p>
-        <div class="portal-benefits" aria-label="메이저핏의 추천 기준"><span><b>01</b> 체형을 고려한 실루엣</span><span><b>02</b> 취향과 순간에 맞춘 스타일</span><span><b>03</b> 예산에 맞춘 아이템 셀렉션</span></div>
+        <p class="portal-greet-sub">체형과 취향, 예산을 바탕으로 지금 나에게 어울리는 코디와 실제 구매할 수 있는 상품을 함께 찾아드려요.</p>
+        <div class="portal-benefits" aria-label="메이저핏의 추천 기준"><span><b>01</b> 내 체형에 맞춘 핏</span><span><b>02</b> 취향과 상황별 코디</span><span><b>03</b> 예산 안의 실제 상품</span></div>
       </div>
-      <figure class="portal-visual"><img src="assets/hero-fashion-editorial.webp" alt="차콜 울 코트와 아이보리 니트를 매치한 미니멀 패션 에디토리얼 화보" width="640" height="427" fetchpriority="high" decoding="async"><figcaption><span>MAJORFIT · STYLE NOTE 01</span><b>오늘의 스타일을, 더 정교하게.</b></figcaption></figure>
+      <figure class="portal-visual"><img src="assets/ai-stylist-hero.svg" alt="메이저핏 AI 스타일리스트가 다양한 옷과 색상, 코디를 큐레이션하는 패션 스튜디오" width="1200" height="800" fetchpriority="high" decoding="async"><figcaption><span>YOUR STYLE, THOUGHTFULLY CURATED</span><b>나에게 어울리는 스타일을 발견하는 시간</b></figcaption></figure>
     </section>
     <section class="portal-intake" aria-labelledby="portalIntakeTitle">
-      <div class="portal-intake-head"><div><p class="portal-step">YOUR STYLE PROFILE · 01</p><h2 id="portalIntakeTitle">스타일 프로필 설정</h2></div><p class="portal-progress" id="portalInputState" role="status" aria-live="polite">프로필 정보를 입력해 주세요 · 나이는 선택</p></div>
+      <div class="portal-intake-head"><div><p class="portal-step">YOUR STYLE PROFILE · 01</p><h2 id="portalIntakeTitle">나에게 맞는 코디 찾기</h2></div><p class="portal-progress" id="portalInputState" role="status" aria-live="polite">키와 몸무게를 입력해 주세요 · 나이는 선택</p></div>
       <div class="portal-profile-row">
         <div class="portal-gender" id="genderToggle" role="group" aria-label="성별 선택"><button class="gender-btn active" data-g="M" type="button" aria-label="남성" aria-pressed="true">남성</button><button class="gender-btn" data-g="F" type="button" aria-label="여성" aria-pressed="false">여성</button></div>
         <div class="portal-inputs">
@@ -1383,17 +1153,17 @@ body::before{display:none!important}
         </div>
       </div>
       <div class="portal-choice-section">
-        <div class="portal-choice-block"><p class="portal-choice-title">스타일을 완성할 순간</p><div class="portal-choice-list" id="portalOccChips" role="group" aria-label="첫 추천 상황 선택"><button type="button" class="portal-choice active" data-portal-occ="daily" aria-pressed="true">데일리</button><button type="button" class="portal-choice" data-portal-occ="work" aria-pressed="false">오피스</button><button type="button" class="portal-choice" data-portal-occ="date" aria-pressed="false">데이트</button><button type="button" class="portal-choice" data-portal-occ="formal" aria-pressed="false">포멀</button></div></div>
-        <div class="portal-choice-block"><p class="portal-choice-title">선호하는 무드</p><div class="portal-choice-list" id="portalTasteChips" role="group" aria-label="첫 추천 취향 선택"><button type="button" class="portal-choice active" data-portal-taste="minimal" aria-pressed="true">미니멀</button><button type="button" class="portal-choice" data-portal-taste="casual" aria-pressed="false">캐주얼</button><button type="button" class="portal-choice" data-portal-taste="dandy" aria-pressed="false">댄디</button></div></div>
+        <div class="portal-choice-block"><p class="portal-choice-title">어떤 상황에 입을까요?</p><div class="portal-choice-list" id="portalOccChips" role="group" aria-label="첫 추천 상황 선택"><button type="button" class="portal-choice active" data-portal-occ="daily" aria-pressed="true">데일리</button><button type="button" class="portal-choice" data-portal-occ="work" aria-pressed="false">오피스</button><button type="button" class="portal-choice" data-portal-occ="date" aria-pressed="false">데이트</button><button type="button" class="portal-choice" data-portal-occ="formal" aria-pressed="false">포멀</button></div></div>
+        <div class="portal-choice-block"><p class="portal-choice-title">선호하는 스타일</p><div class="portal-choice-list" id="portalTasteChips" role="group" aria-label="첫 추천 취향 선택"><button type="button" class="portal-choice active" data-portal-taste="minimal" aria-pressed="true">미니멀</button><button type="button" class="portal-choice" data-portal-taste="casual" aria-pressed="false">캐주얼</button><button type="button" class="portal-choice" data-portal-taste="dandy" aria-pressed="false">댄디</button></div></div>
       </div>
       <div class="portal-budget"><p class="portal-budget-label">한 벌 예산 <span class="opt">(선택 사항)</span></p>
         <div class="portal-budget-chips" id="portalBudgetChips" role="group" aria-label="예산 선택"><button class="pb-chip active" data-tier="auto" type="button" aria-pressed="true">선택 안 함<span>예산 무관</span></button><button class="pb-chip" data-tier="low" type="button" aria-pressed="false">에센셜<span>22만 이하</span></button><button class="pb-chip" data-tier="basic" type="button" aria-pressed="false">시그니처<span>22~32만</span></button><button class="pb-chip" data-tier="solid" type="button" aria-pressed="false">프리미엄<span>32~45만</span></button><button class="pb-chip" data-tier="premium" type="button" aria-pressed="false">럭셔리<span>45만 이상</span></button></div>
-        <p class="portal-budget-desc" id="portalBudgetDesc"></p><p class="portal-budget-desc">가격과 재고는 각 판매처의 최신 안내를 기준으로 확인해 주세요.</p>
+        <p class="portal-budget-desc" id="portalBudgetDesc"></p><p class="portal-budget-desc">상품 가격과 재고는 판매처 페이지에서 최종 확인해 주세요.</p>
       </div>
       <p class="input-error" id="inAgeError" role="alert"></p><p class="input-error" id="inHeightError" role="alert"></p><p class="input-error" id="inWeightError" role="alert"></p>
-      <div class="mf-photo-box"><b>내 사진으로 스타일 프리뷰 <span class="opt">(선택 사항)</span></b><p>전신 사진에 추천 상품 이미지를 겹쳐 배치해 스타일을 미리 살펴볼 수 있습니다. 사진은 이 기기에서만 처리되며 서버로 전송되지 않습니다. 사진 없이도 모든 추천 기능을 이용할 수 있습니다.</p><label class="mf-photo-btn" for="mfPhotoInput">사진 올리기</label><input type="file" id="mfPhotoInput" accept="image/*" hidden><img class="mf-photo-thumb hidden" id="mfPhotoThumb" alt="올린 내 사진 미리보기"></div>
-      <button class="cta-btn" id="calcBtn" type="button">나를 위한 스타일 4가지 보기 <span aria-hidden="true">→</span></button>
-      <p class="portal-privacy-line"><span>필수 정보: 키·몸무게 · 선택 정보: 나이·사진·예산</span><span>회원 가입 없이 이용 · 입력 정보는 이 기기에서 처리됩니다</span></p>
+      <div class="mf-photo-box"><b>내 사진으로 입혀보기 <span class="opt">(선택 사항)</span></b><p>전신 사진을 올리면 추천 상품을 내 사진 위에 겹쳐 볼 수 있어요. 사진은 이 기기 안에서만 처리되며 서버로 전송되지 않습니다. 사진 없이도 추천을 받을 수 있어요.</p><label class="mf-photo-btn" for="mfPhotoInput">사진 올리기</label><input type="file" id="mfPhotoInput" accept="image/*" hidden><img class="mf-photo-thumb hidden" id="mfPhotoThumb" alt="올린 내 사진 미리보기"></div>
+      <button class="cta-btn" id="calcBtn" type="button">내 맞춤 코디 4가지 보기 <span aria-hidden="true">→</span></button>
+      <p class="portal-privacy-line"><span>키·몸무게 필수 · 나이·사진·예산 선택</span><span>회원 가입 없이 이용 · 체형 정보는 서버로 전송하지 않아요</span></p>
       <a class="portal-line" href="privacy.html">개인정보 처리 안내 및 저장값 삭제 방법</a>
       <details class="local-analytics-panel"><summary>서비스 개선 참여 (선택)</summary>
         <label class="local-analytics-toggle"><input type="checkbox" id="localAnalyticsOptIn"> 익명 이용 통계를 이 기기에만 저장하기</label>
@@ -1408,7 +1178,7 @@ body::before{display:none!important}
 <div id="resultView" class="hidden">
   <header class="r-header">
     <div class="r-header-inner">
-      <button class="r-back" id="backBtn" type="button">← 프로필 다시 설정</button>
+      <button class="r-back" id="backBtn" type="button">← 처음으로</button>
       <img class="r-logo" src="assets/logo-majorfit.png" alt="메이저핏 MAJORFIT" width="512" height="96">
       <a class="r-privacy" href="privacy.html">개인정보 안내</a>
     </div>
@@ -1417,18 +1187,18 @@ body::before{display:none!important}
   <main class="r-main">
     <!-- MAJORFIT_SEGMENT_V14: AI 착장 사진 + 실제 상품 출처 표시 + 구매 연결 -->
     <div class="quick-edit" id="quickEdit" aria-label="성별 나이 키 몸무게 바로 바꾸기">
-      <strong>프로필 빠른 조정</strong>
+      <strong>바로 바꿔보기</strong>
       <span class="qe-g"><button type="button" data-qg="M">남</button><button type="button" data-qg="F">여</button></span>
       <span class="qe-row"><label>키 <input type="number" id="qHeight" inputmode="numeric" min="0" max="199" step="1"></label><label>몸무게 <input type="number" id="qWeight" inputmode="numeric" min="1" max="180" step="1"></label><label>나이 <input type="number" id="qAge" inputmode="numeric" min="0" max="99" step="1"></label></span>
     </div>
-    <div class="input-key-bar" id="inputKeyBar" role="status" aria-live="polite"><span class="ik-label">스타일 기준</span><span id="inputKeyText">입력한 프로필이 표시됩니다</span><span class="ik-updated hidden" id="inputUpdated">반영 완료</span><span class="ik-key" id="inputKeyCode"></span><span class="ik-ver" id="appVersion"></span><button type="button" class="ik-reload" id="forceReloadBtn">최신 버전 적용</button></div>
+    <div class="input-key-bar" id="inputKeyBar" role="status" aria-live="polite"><span class="ik-label">현재 입력</span><span id="inputKeyText">입력하면 여기에 표시돼요</span><span class="ik-updated hidden" id="inputUpdated">업데이트됨</span><span class="ik-key" id="inputKeyCode"></span><span class="ik-ver" id="appVersion"></span><button type="button" class="ik-reload" id="forceReloadBtn">최신으로 새로고침</button></div>
     <div class="products-status hidden" id="productsStatus" role="status" aria-live="polite"></div>
-    <nav class="result-jump" aria-label="추천 결과 빠른 이동"><a href="#heroTry">추천 아이템</a><a href="#outfitSection">스타일 에디션</a><a href="#mfTry">내 사진에 입혀보기</a></nav>
+    <nav class="result-jump" aria-label="추천 결과 빠른 이동"><a href="#heroTry">내 맞춤 상품</a><a href="#outfitSection">코디 4가지</a><a href="#mfTry">내 사진에 입혀보기</a></nav>
     <section class="hero-try" id="heroTry" aria-label="내 체형 착장 코디와 추천 상품"></section>
 
-    <section id="outfitSection" aria-label="상황에 맞춘 스타일 에디션">
+    <section id="outfitSection" aria-label="자리별로 준비한 코디입니다">
       <div class="sec-head">
-        <h2>상황에 맞춘 스타일 에디션</h2>
+        <h2>자리별로 준비한 코디입니다</h2>
         <span id="occCountLabel">4개 추천</span>
       </div>
       <div class="occ-strip" id="occStrip" role="group" aria-label="상황 필터">
@@ -1438,15 +1208,15 @@ body::before{display:none!important}
         <button class="occ-chip" data-occ="date" type="button" title="부드럽고 호감 있게">데이트</button>
         <button class="occ-chip" data-occ="formal" type="button" title="격식 있고 우아하게">포멀</button>
       </div>
-      <p class="ai-note" id="aiNote">코디 사진은 <strong>AI 생성 참고 이미지</strong>이며 실제 사용자·모델의 착용 사진이 아닙니다. 실제 같은 스펙의 착장은 아래 ‘유사 프로필 착장 참고’에서 확인하세요.</p>
+      <p class="ai-note" id="aiNote">코디 사진은 <strong>AI 생성 참고 이미지</strong>이며 실제 사용자·모델의 착용 사진이 아닙니다. 실제 같은 스펙의 착장은 아래 ‘실제 스펙 착장 보기’에서 확인하세요.</p>
       <p class="aff-legend" id="affLegend"></p>
       <div class="mood-bar hidden" id="moodBar"></div>
       <div class="outfit-grid" id="outfitGrid"></div>
-      <section class="weekly-plan" id="weeklyPlan" aria-label="일주일 코디 계획"><div class="weekly-head"><div><h3>일주일 스타일 플랜</h3><p>요일별 일정과 날씨를 설정해 한 주의 옷차림을 계획해 보세요.</p></div></div><div class="weekly-grid" id="weeklyGrid"></div><div class="weekly-actions"><button type="button" id="weeklyCopyBtn">일주일 계획 복사</button></div></section>
+      <section class="weekly-plan" id="weeklyPlan" aria-label="일주일 코디 계획"><div class="weekly-head"><div><h3>이번 주 코디 계획</h3><p>요일별 코디와 날씨를 정하면 옷차림 팁을 함께 보여 드려요.</p></div></div><div class="weekly-grid" id="weeklyGrid"></div><div class="weekly-actions"><button type="button" id="weeklyCopyBtn">일주일 계획 복사</button></div></section>
     </section>
     <section class="mf-try" id="mfTry" aria-label="내 사진 입혀보기 시뮬레이션">
-      <h2>내 사진으로 스타일 프리뷰</h2>
-      <p class="mf-sub">추천 상품 이미지를 내 사진 위에 배치해 비율과 위치를 살펴보는 미리보기입니다. 아이템을 선택한 뒤 드래그해 크기와 위치를 조정하세요. 생성형 AI 합성이 아닌 이미지 오버레이 방식이며, 사진은 기기 밖으로 전송되지 않습니다.</p>
+      <h2>내 사진에 입혀보기</h2>
+      <p class="mf-sub">추천된 실제 상품 사진을 내 사진 위에 겹쳐 보는 로컬 합성 미리보기예요. 상품을 눌러 선택하고, 끌어서 위치와 크기를 맞춰보세요. 생성형 AI가 착장을 다시 그리는 기능은 아니며, 사진은 기기 밖으로 나가지 않아요.</p>
       <div class="mf-stage" id="mfStage">
         <div class="mf-empty" id="mfEmpty">사진을 올리면<br>여기에 추천 옷을 입혀 보여드려요</div>
       </div>
@@ -1463,7 +1233,7 @@ body::before{display:none!important}
     </section>
 
 
-    <details class="panel"><summary><span>체형 및 사이즈 리포트</span><span class="chev">펼치기 ▾</span></summary><div class="panel-body">
+    <details class="panel"><summary><span>내 체형·사이즈 요약</span><span class="chev">펼치기 ▾</span></summary><div class="panel-body">
     <section class="summary" aria-label="체형 요약">
       <h1 class="summary-spec" id="summarySpec">나이·키·몸무게 코디 추천</h1>
       <p class="summary-sub" id="summarySub">입력하신 스펙 기준으로 코디를 준비해 드립니다.</p>
@@ -1476,7 +1246,7 @@ body::before{display:none!important}
       </div>
     </section>
     </div></details>
-    <details class="panel"><summary><span>예산 범위 조정</span><span class="chev">펼치기 ▾</span></summary><div class="panel-body">
+    <details class="panel"><summary><span>예산 바꾸기</span><span class="chev">펼치기 ▾</span></summary><div class="panel-body">
     <section class="budget-bar" id="budgetBar" aria-label="예산 선택">
       <div class="budget-chips" id="budgetChips" role="group" aria-label="예산 등급">
         <button class="budget-chip" data-tier="low" type="button"><b>에센셜</b><span>22만 이하</span><span class="bc-desc">꼭 필요한 것만 스마트하게</span></button>
@@ -1490,17 +1260,17 @@ body::before{display:none!important}
       <p class="trend-line hidden" id="trendLine"></p>
     </section>
     </div></details>
-    <details class="panel"><summary><span>유사 프로필 착장 참고</span><span class="chev">펼치기 ▾</span></summary><div class="panel-body">
-    <section id="specTryBlock" aria-label="유사 프로필 착장 참고"></section>
+    <details class="panel"><summary><span>실제 스펙 착장 보기</span><span class="chev">펼치기 ▾</span></summary><div class="panel-body">
+    <section id="specTryBlock" aria-label="실제 스펙 착장 보기"></section>
     </div></details>
-    <details class="panel"><summary><span>체형별 스타일 레퍼런스</span><span class="chev">펼치기 ▾</span></summary><div class="panel-body">
+    <details class="panel"><summary><span>비슷한 체형 스타일 참고</span><span class="chev">펼치기 ▾</span></summary><div class="panel-body">
     <section id="celebBlock" class="celeb-block hidden" aria-label="나와 비슷한 체형의 스타일 참고"></section>
     </div></details>
 
 
 
     <details class="panel" id="refineBox">
-      <summary><span>스타일 프로필 정교하게 설정하기 <span style="font-weight:600;color:var(--ink-3);font-size:14px;">· 선택 사항</span></span><span class="chev">펼치기 ▾</span></summary>
+      <summary><span>조금 더 자세히 알려 주시겠어요? <span style="font-weight:600;color:var(--ink-3);font-size:14px;">· 선택 사항</span></span><span class="chev">펼치기 ▾</span></summary>
       <div class="panel-body">
         <p class="change-reason" id="changeReason"></p>
         <div class="refine-row">
@@ -1605,20 +1375,20 @@ body::before{display:none!important}
 
 
     <details class="panel" id="wardrobe" style="margin-top:16px;">
-      <summary><span>나의 옷장 · 스타일 조합</span><span class="chev">펼치기 ▾</span></summary>
+      <summary><span>나만의 옷장 · 코디 조합</span><span class="chev">펼치기 ▾</span></summary>
       <div class="panel-body" id="wardrobeBody"></div>
     </details>
 
-    <details class="panel" id="priceWatchPanel"><summary><span>찜한 상품 · 가격 노트 추가</span><span class="chev">펼치기 ▾</span></summary><div class="panel-body" id="priceWatchBody"></div></details>
-    <details class="panel" id="productCheckPanel"><summary><span>판매처 상태 확인 기록</span><span class="chev">펼치기 ▾</span></summary><div class="panel-body" id="productCheckBody"></div></details>
+    <details class="panel" id="priceWatchPanel"><summary><span>찜한 상품 · 가격 기록</span><span class="chev">펼치기 ▾</span></summary><div class="panel-body" id="priceWatchBody"></div></details>
+    <details class="panel" id="productCheckPanel"><summary><span>상품 판매상태 직접 확인</span><span class="chev">펼치기 ▾</span></summary><div class="panel-body" id="productCheckBody"></div></details>
 
     <details class="panel" id="guideBox">
-      <summary><span>사이즈 & 기장 가이드</span><span class="chev">펼치기 ▾</span></summary>
+      <summary><span>고객님 사이즈와 기장 안내</span><span class="chev">펼치기 ▾</span></summary>
       <div class="panel-body guide-block" id="guideContent"></div>
     </details>
-    <details class="panel" id="brandFitPanel"><summary><span>브랜드별 핏 노트</span><span class="chev">펼치기 ▾</span></summary><div class="panel-body"><div id="brandFitRecords"></div><button type="button" class="share-btn" id="brandFitClear" style="margin-top:10px">핏 기록 초기화</button><p class="muted" style="font-size:11px">같은 브랜드·종류·비슷한 신체 구간에서 2회 이상 남긴 기록이 모이면 추천 카드에 참고 안내가 나타납니다. 실제 사이즈표를 대신하지 않습니다.</p></div></details>
+    <details class="panel" id="brandFitPanel"><summary><span>내 브랜드별 핏 기록</span><span class="chev">펼치기 ▾</span></summary><div class="panel-body"><div id="brandFitRecords"></div><button type="button" class="share-btn" id="brandFitClear" style="margin-top:10px">핏 기록 초기화</button><p class="muted" style="font-size:11px">같은 브랜드·종류·비슷한 신체 구간에서 2회 이상 남긴 기록이 모이면 추천 카드에 참고 안내가 나타납니다. 실제 사이즈표를 대신하지 않습니다.</p></div></details>
     <details class="panel" id="fitComparePanel">
-      <summary><span>내 실측 기반 핏 비교</span><span class="chev">펼치기 ▾</span></summary>
+      <summary><span>내 실측으로 상품 핏 비교</span><span class="chev">펼치기 ▾</span></summary>
       <div class="panel-body">
         <p class="muted" style="font-size:12px;line-height:1.6">내 신체 둘레와 상품 상세 페이지의 옷 단면 실측을 비교합니다. 입력한 내 실측은 이 기기에만 저장됩니다.</p>
         <div class="fit-compare-grid">
@@ -1640,12 +1410,12 @@ body::before{display:none!important}
     </details>
 
     <details class="panel" id="tipsBox">
-      <summary><span>구매 전 체크 포인트</span><span class="chev">펼치기 ▾</span></summary>
+      <summary><span>구매하시기 전에 확인해 보세요</span><span class="chev">펼치기 ▾</span></summary>
       <div class="panel-body" id="tipsCard"></div>
     </details>
 
     <details class="panel" id="shareWrap">
-      <summary><span>나만의 룩북으로 보관하기</span><span class="chev">펼치기 ▾</span></summary>
+      <summary><span>룩북으로 저장해 두시겠어요?</span><span class="chev">펼치기 ▾</span></summary>
       <div class="panel-body">
         <div class="share-box" id="shareBox"></div>
         <div class="share-actions">
@@ -1686,8 +1456,8 @@ body::before{display:none!important}
   const DEFAULTS = Object.assign({ gender: 'M', age: '', height: '', weight: '', season: 'auto', taste: 'minimal', budgetTier: 'auto' }, CFG.defaults || {});
   const STORE_PROFILE = 'fitcode_profile_v2';
   /* GEMINI_REVIEW_V29: 데이터 파일 캐시 무력화용 버전 쿼리. 데이터 갱신 배포 때 이 값만 올린다. */
-  const DATA_VERSION = '2026-12-27-round43';
-  const APP_VERSION = '2026-12-27 · round45';
+  const DATA_VERSION = '2026-12-27-round44';
+  const APP_VERSION = '2026-12-27 · round44';
   const STORE_WARDROBE = 'fitcode_wardrobe_v1';
 
   const SEASONS = ['spring', 'summer', 'fall', 'winter'];
@@ -1868,7 +1638,7 @@ body::before{display:none!important}
     const wOk = /^\d+$/.test(wv) && Number(wv) >= 1 && Number(wv) <= 180;
     if (hOk && wOk) el.textContent = '기본 정보 입력 완료 · 나이와 사진은 선택 사항이에요';
     else if (hv || wv) el.textContent = '키와 몸무게를 모두 입력하면 추천을 시작할 수 있어요';
-    else el.textContent = '프로필 정보를 입력해 주세요 · 나이는 선택';
+    else el.textContent = '키와 몸무게를 입력해 주세요 · 나이는 선택';
   }
   function syncPortalInputs() {
     const a = document.getElementById('inAge'), h = document.getElementById('inHeight'), w = document.getElementById('inWeight');
@@ -2784,7 +2554,7 @@ body::before{display:none!important}
       '<p class="br-note">세로는 키, 가로는 BMI(몸무게)로 실루엣을 그렸고 막대는 추천 상의·하의 단면 실측입니다. 키·몸무게를 바꾸면 실루엣과 막대가 바로 달라져요.</p>';
   }
 
-  /* ───────────────────────── 유사 프로필 착장 참고 (페이지 1회) ───────────────────────── */
+  /* ───────────────────────── 실제 스펙 착장 보기 (페이지 1회) ───────────────────────── */
   function ageBand(age) {
     if (age === null || age === undefined || !Number.isFinite(age)) return '';
     const lo = Math.max(0, Math.min(95, Math.floor(age / 5) * 5));
@@ -2818,7 +2588,7 @@ body::before{display:none!important}
       '</div>';
     }).join('');
     return '<div class="spec-try" id="specTry">' +
-      '<div class="spec-try-head">유사 프로필 착장 참고 <span class="spec-try-spec">' + specLabel(p, seasonKo) + '</span></div>' +
+      '<div class="spec-try-head">실제 스펙 착장 보기 <span class="spec-try-spec">' + specLabel(p, seasonKo) + '</span></div>' +
       '<div class="spec-try-note">AI 생성 룩북이 아닌 실제 같은 스펙 착장은 단계별 검색으로 확인하세요. 무신사 스냅은 열린 뒤 [키/몸무게] 필터에서 직접 선택하면 됩니다.</div>' +
       '<div class="consent-box"><label><input type="checkbox" id="externalSpecConsent"> <span>외부 검색 동의: 네이버·구글 이미지 검색을 누르면 검색어에 성별·나이대·키·몸무게·계절이 포함되어 해당 서비스로 전달됩니다. 동의하지 않으면 링크가 열리지 않으며, 정보도 외부로 보내지 않습니다. 무신사 스냅 링크에는 스펙 숫자를 넣지 않습니다.</span></label></div>' +
       rows +
@@ -3370,7 +3140,7 @@ body::before{display:none!important}
     const tier = BUDGET_TIERS[p.budgetTier] || BUDGET_TIERS.auto;
     if (p.lovedTop || p.lovedBottom) { c.push('인생템 보정'); e.push('추천 사이즈 옆 ‘인생템 기준 보정’ 메모'); }
     if (p.budgetTier && p.budgetTier !== 'basic') { c.push('예산 ' + tier.label); e.push(tier.label + '(' + tier.range + ') 배분·플랫폼 우선순위'); }
-    if (!c.length) return '기본 추천 · 아무것도 고르지 않아도 체형 진단·사이즈·코디 4종이 완성돼요. ‘스타일 프로필 정교하게 설정하기’에서 고르면 바뀌는 이유가 여기에 한 줄로 표시돼요.';
+    if (!c.length) return '기본 추천 · 아무것도 고르지 않아도 체형 진단·사이즈·코디 4종이 완성돼요. ‘조금 더 자세히 알려 주시겠어요?’에서 고르면 바뀌는 이유가 여기에 한 줄로 표시돼요.';
     return c.join(' · ') + ' 선택 → ' + e.join(' · ') + ' 반영했어요.';
   }
 
@@ -3487,6 +3257,19 @@ body::before{display:none!important}
   /* round40(제미나이1 의견 축소): 이전 코디 되돌리기. 다른 코디/교체/후보 넣기 직전 상태를 최대 12개까지 쌓아
      마음에 든 조합을 잃어도 한 번에 돌아온다. 입력·상황·예산·기온이 바뀌면 초기화. */
   let outfitHistory = [];
+  /* round44(제미나이1·2 의견 축소): 다른코디/교체/후보/고정/이전코디를 빠르게 연타하면
+     렌더(rAF) 전에 상태만 여러 번 바뀌어 코디를 건너뛰고 히스토리가 쌓인다.
+     한 번 누르면 짧게 잠그고 눌린 버튼을 흐리게 표시해 한 번에 한 코디씩만 바뀐다. */
+  let outfitActionBusy = false;
+  function beginOutfitAction(btn){
+    if (outfitActionBusy) return false;
+    outfitActionBusy = true;
+    if (btn) { btn.classList.add('outfit-busy'); btn.setAttribute('aria-disabled','true'); if ('disabled' in btn) btn.disabled = true; }
+    const hero = document.getElementById('heroTry');
+    if (hero) hero.setAttribute('aria-busy','true');
+    setTimeout(function(){ outfitActionBusy = false; const h=document.getElementById('heroTry'); if (h) h.removeAttribute('aria-busy'); }, 220);
+    return true;
+  }
   function pushOutfitHistory(){ outfitHistory.push({v:outfitVariant,s:Object.assign({},itemSwap),p:Object.assign({},itemPick),l:Object.assign({},itemLock)}); if(outfitHistory.length>12) outfitHistory.shift(); }
   const HERO_OCC = [['daily','데일리 무드'],['work','오피스'],['date','데이트'],['formal','포멀']];
 
@@ -4271,7 +4054,7 @@ function decadeBonus(x, p) {
   function renderPriceWatch(){
     const box=document.getElementById('priceWatchBody');if(!box)return;
     const items=Object.values(getPriceWatch());
-    if(!items.length){box.innerHTML='<p class="muted">아직 가격을 기록한 상품이 없어요. 추천 상품에서 ‘가격 노트 추가’을 누르면 현재 확인한 가격을 저장할 수 있어요.</p>';return;}
+    if(!items.length){box.innerHTML='<p class="muted">아직 가격을 기록한 상품이 없어요. 추천 상품에서 ‘가격 기록’을 누르면 현재 확인한 가격을 저장할 수 있어요.</p>';return;}
     box.innerHTML='<div class="price-watch-list">'+items.map(function(x){const h=x.history||[];const first=h.length?h[0].price:x.price;const last=h.length?h[h.length-1].price:x.price;const diff=last-first;return '<div class="price-watch-item"><div><strong>'+escHtml(x.name)+'</strong><small>'+escHtml(x.site||'')+' · '+h.length+'회 기록 · 최근 '+escHtml(h.length?h[h.length-1].date:'기록 없음')+'</small></div><span class="price-watch-delta '+(diff<0?'down':diff>0?'up':'')+'">'+won(last)+(diff?'<small> '+(diff>0?'+':'')+won(diff)+'</small>':'')+'</span></div>';}).join('')+'</div><p class="muted" style="font-size:11px;margin-top:10px">가격은 사용자가 직접 확인해 기록한 값이며 자동 실시간 추적이나 할인 알림은 아닙니다.</p>';
   }
   const STORE_SIZE_FIT='fitcode_brand_size_fit_v1';
@@ -4312,7 +4095,7 @@ function decadeBonus(x, p) {
   function renderProductChecks(){
     const box=document.getElementById('productCheckBody');if(!box)return;
     const items=Object.values(getProductChecks()).sort(function(a,b){return String(b.addedAt||'').localeCompare(String(a.addedAt||''));});
-    if(!items.length){box.innerHTML='<p class="muted">상품 카드의 “판매처 확인 목록에 추가”를 누르고, 판매처 페이지에서 직접 확인한 상태를 기록해 주세요.</p>';return;}
+    if(!items.length){box.innerHTML='<p class="muted">상품 카드의 “판매상태 확인 목록에 추가”를 누르고, 판매처 페이지에서 직접 확인한 상태를 기록해 주세요.</p>';return;}
     const labels={pending:'아직 확인 안 함',available:'판매 중 확인',soldout:'품절 확인',linkerror:'링크 오류 확인'};
     box.innerHTML='<div class="product-check-list">'+items.map(function(x){
       const stale=!x.checkedAt||((Date.now()-new Date(x.checkedAt).getTime())>14*86400000);
@@ -4467,17 +4250,17 @@ function decadeBonus(x, p) {
          '<span class="prod-price" style="display:block"><span class="price-caption">확인일 기준</span> '+won(prod.price)+(prod.priceNote?' <small>('+escHtml(prod.priceNote)+')</small>':'')+'</span>' +
           '<span class="prod-status-row"><span class="prod-verified">실상품 DB 등록</span><span class="prod-checked">'+fmtDateSafe(REAL_CHECKED)+' 기준</span></span>' +
          '<span class="prod-meta" style="display:block">'+segmentFitLabel(prod,p)+' · 참고 사이즈 '+escHtml(pick.sizeLabel)+' (신체 치수만으로 확정되지 않으니 상세 실측 확인) · 배송비 '+(prod.shippingFee!==undefined&&prod.shippingFee!==null?won(prod.shippingFee):'미확인(합계 제외)')+' · 큐레이션 추천'+ownedNote+'</span>' +
-        '<span class="price-watch-action"><span role="button" tabindex="0" data-price-watch-id="'+escHtml(prod.id)+'" data-price-watch-name="'+escHtml(prod.brand+' '+prod.name)+'" data-price-watch-url="'+escHtml(prod.url)+'" data-price-watch-site="'+escHtml(prod.site)+'" data-price-watch-price="'+Number(prod.price||0)+'">가격 노트 추가</span></span>' +
-         '<span class="fit-signal"><span>실제 착용 후 핏 노트:</span><span role="button" tabindex="0" data-size-fit="small" data-size-fit-id="'+escHtml(prod.id)+'" data-size-fit-brand="'+escHtml(prod.brand)+'" data-size-fit-kind="'+x[0]+'" aria-label="작아요">작아요</span><span role="button" tabindex="0" data-size-fit="good" data-size-fit-id="'+escHtml(prod.id)+'" data-size-fit-brand="'+escHtml(prod.brand)+'" data-size-fit-kind="'+x[0]+'" aria-label="잘 맞아요">잘 맞아요</span><span role="button" tabindex="0" data-size-fit="large" data-size-fit-id="'+escHtml(prod.id)+'" data-size-fit-brand="'+escHtml(prod.brand)+'" data-size-fit-kind="'+x[0]+'" aria-label="커요">커요</span>'+(sizeHint?'<span class="fit-signal-note">'+escHtml(sizeHint)+'</span>':'')+'</span>' +
-         '<span class="price-watch-action"><span role="button" tabindex="0" data-product-check-id="'+escHtml(prod.id)+'" data-product-check-name="'+escHtml(prod.brand+' '+prod.name)+'" data-product-check-url="'+escHtml(prod.url)+'" data-product-check-site="'+escHtml(prod.site)+'" data-product-check-kind="'+x[0]+'">판매처 확인 목록에 추가</span></span>' +
-         '<span class="product-feedback" role="group" aria-label="추천 상품 피드백"><span>이 스타일 제안은 어떠신가요?</span><span role="button" tabindex="0" data-product-feedback="like" data-product-id="'+escHtml(prod.id)+'" data-product-brand="'+escHtml(prod.brand)+'" data-product-kind="'+x[0]+'" data-product-color="'+escHtml(prod.color)+'" aria-pressed="'+(feedbackValue(getProductFeedback()[prod.id])==='like'?'true':'false')+'">👍 좋아요</span><span role="button" tabindex="0" data-product-feedback="dislike" data-product-id="'+escHtml(prod.id)+'" data-product-brand="'+escHtml(prod.brand)+'" data-product-kind="'+x[0]+'" data-product-color="'+escHtml(prod.color)+'" aria-pressed="'+(feedbackValue(getProductFeedback()[prod.id])==='dislike'?'true':'false')+'">👎 별로예요</span></span>' +
+        '<span class="price-watch-action"><span role="button" tabindex="0" data-price-watch-id="'+escHtml(prod.id)+'" data-price-watch-name="'+escHtml(prod.brand+' '+prod.name)+'" data-price-watch-url="'+escHtml(prod.url)+'" data-price-watch-site="'+escHtml(prod.site)+'" data-price-watch-price="'+Number(prod.price||0)+'">가격 기록</span></span>' +
+         '<span class="fit-signal"><span>실제 착용 후 핏:</span><span role="button" tabindex="0" data-size-fit="small" data-size-fit-id="'+escHtml(prod.id)+'" data-size-fit-brand="'+escHtml(prod.brand)+'" data-size-fit-kind="'+x[0]+'" aria-label="작아요">작아요</span><span role="button" tabindex="0" data-size-fit="good" data-size-fit-id="'+escHtml(prod.id)+'" data-size-fit-brand="'+escHtml(prod.brand)+'" data-size-fit-kind="'+x[0]+'" aria-label="잘 맞아요">잘 맞아요</span><span role="button" tabindex="0" data-size-fit="large" data-size-fit-id="'+escHtml(prod.id)+'" data-size-fit-brand="'+escHtml(prod.brand)+'" data-size-fit-kind="'+x[0]+'" aria-label="커요">커요</span>'+(sizeHint?'<span class="fit-signal-note">'+escHtml(sizeHint)+'</span>':'')+'</span>' +
+         '<span class="price-watch-action"><span role="button" tabindex="0" data-product-check-id="'+escHtml(prod.id)+'" data-product-check-name="'+escHtml(prod.brand+' '+prod.name)+'" data-product-check-url="'+escHtml(prod.url)+'" data-product-check-site="'+escHtml(prod.site)+'" data-product-check-kind="'+x[0]+'">판매상태 확인 목록에 추가</span></span>' +
+         '<span class="product-feedback" role="group" aria-label="추천 상품 피드백"><span>이 추천은 어때요?</span><span role="button" tabindex="0" data-product-feedback="like" data-product-id="'+escHtml(prod.id)+'" data-product-brand="'+escHtml(prod.brand)+'" data-product-kind="'+x[0]+'" data-product-color="'+escHtml(prod.color)+'" aria-pressed="'+(feedbackValue(getProductFeedback()[prod.id])==='like'?'true':'false')+'">👍 좋아요</span><span role="button" tabindex="0" data-product-feedback="dislike" data-product-id="'+escHtml(prod.id)+'" data-product-brand="'+escHtml(prod.brand)+'" data-product-kind="'+x[0]+'" data-product-color="'+escHtml(prod.color)+'" aria-pressed="'+(feedbackValue(getProductFeedback()[prod.id])==='dislike'?'true':'false')+'">👎 별로예요</span></span>' +
         '<span class="prod-buy">'+escHtml(prod.site)+'에서 만나보기</span>' +
         '<span class="swap-btn" data-swap-kind="'+x[0]+'" role="button" aria-label="'+x[1]+'만 교체">'+x[1]+'만 교체'+((itemSwap[x[0]]||0)>0?' · '+(itemSwap[x[0]]+1)+'번째':'')+'</span>' +
         '<span class="lock-btn'+(itemLock[x[0]]===prod.url?' on':'')+'" data-lock-kind="'+x[0]+'" data-lock-url="'+escHtml(prod.url)+'" role="button" aria-pressed="'+(itemLock[x[0]]===prod.url?'true':'false')+'" aria-label="'+x[1]+' 고정 토글">'+(itemLock[x[0]]===prod.url?'고정됨 · 다른 코디에도 유지':'이 상품 고정')+'</span></span></button>';
     }).join('');
     const candByKind = {};
-    const candHtml = '<div class="cand-box"><p class="cand-title">예산별 아이템 셀렉션</p>' +
-      '<p class="cand-sub">' + alloc.tier.label + ' ' + alloc.tier.range + ' 안에서 확인된 상품 정보와 가격대를 비교해 보세요. 선택하면 판매처 상세 페이지로 이동합니다.</p>' +
+    const candHtml = '<div class="cand-box"><p class="cand-title">예산 안에서 찾은 상품군</p>' +
+      '<p class="cand-sub">' + alloc.tier.label + ' ' + alloc.tier.range + ' 안에서 아우터·상의·하의·신발별로 실제 검색·확인된 상품이에요. 누르면 출처 사이트로 연결해 드려요.</p>' +
       defs.map(function(x){
         const kind = x[0], cap = Math.max((alloc.amounts[kind]||0) * 1.2, (alloc.amounts[kind]||0) + 20000);
         let list = candidatesFor(kind, p, look, alloc.amounts[kind] || 0, tierKey).filter(function(e){ return e.x.price <= cap; }).slice(0, 6);
@@ -4494,14 +4277,13 @@ function decadeBonus(x, p) {
               '<span class="cand-price">' + won(prod.price) + '</span></button>';
           }).join('') + '</div>';
       }).join('') + '</div>';
-    const candHtmlFinal = REAL_PRODUCTS.length ? candHtml : '<div class="cand-box"><p class="cand-title">예산별 아이템 셀렉션</p><p class="cand-sub">상품 데이터를 불러오면 여기에 실제 상품을 보여 드려요. 위의 ‘상품 다시 불러오기’를 눌러 주세요.</p></div>';
+    const candHtmlFinal = REAL_PRODUCTS.length ? candHtml : '<div class="cand-box"><p class="cand-title">예산 안에서 찾은 상품군</p><p class="cand-sub">상품 데이터를 불러오면 여기에 실제 상품을 보여 드려요. 위의 ‘상품 다시 불러오기’를 눌러 주세요.</p></div>';
     const cardsFinal = cards || (REAL_PRODUCTS.length ? '' : '<p class="hero-note">상품 카드는 상품 데이터를 불러오면 표시돼요.</p>');
     const pickedColors = defs.map(function(x){ const pk = heroPicks[x[0]]; return pk ? x[1] + ' ' + pk.product.color : ''; }).filter(Boolean).join(' · ');
     const adviceLines = personalAdvice(p, d, look);
     const advice = adviceLines.slice(0,2).map(function(l){ return '<p>'+l+'</p>'; }).join('') +
-      (adviceLines.length>2 ? '<details><summary>스타일 제안의 근거 보기</summary>' + adviceLines.slice(2).map(function(l){ return '<p>'+l+'</p>'; }).join('') + '</details>' : '');
-    // personalAdvice() already escapes all interpolated values and emits only controlled <strong> emphasis tags.
-    const rationale = '<div class="match-rationale"><strong>큐레이션 기준</strong><p>'+(adviceLines[0] || (OCC_KO[look.occ]+' 상황과 '+tasteKo+' 취향, '+seasonKo+' 계절을 기준으로 골랐어요.'))+'</p></div>';
+      (adviceLines.length>2 ? '<details><summary>왜 어울리는지 더 보기</summary>' + adviceLines.slice(2).map(function(l){ return '<p>'+l+'</p>'; }).join('') + '</details>' : '');
+    const rationale = '<div class="match-rationale"><strong>이렇게 추천한 이유</strong><p>'+escHtml(adviceLines[0] || (OCC_KO[look.occ]+' 상황과 '+tasteKo+' 취향, '+seasonKo+' 계절을 기준으로 골랐어요.'))+'</p></div>';
     box.innerHTML =
       '<div class="hero-occ hero-occ-top" role="group" aria-label="상황 선택">' + chips + '</div>' +
       '<div class="hero-occ temp-row" role="group" aria-label="오늘 기온 선택"><span class="temp-label">오늘 기온</span>' +
@@ -4518,26 +4300,27 @@ function decadeBonus(x, p) {
       '</div>' +
       '<div class="fav-bar" id="favBar"></div>' +
       '<div class="hero-explain">' +
-      '<div class="hero-head"><p class="hero-kicker">THE STYLE EDIT · ' + seasonKo + '</p>' +
+      '<div class="hero-head"><p class="hero-kicker">오늘의 코디 · ' + seasonKo + '</p>' +
       '<h2 class="hero-title">' + look.title + '</h2>' +
-      '<p class="hero-sub">' + p.height + 'cm · ' + p.weight + 'kg · ' + d.bodyType + ' (BMI ' + d.bmi + ') 기준으로 준비했습니다. 선택한 아이템의 색상 조합은 ' + pickedColors + '입니다. 아이템을 선택하면 상세 정보와 판매처 페이지를 확인할 수 있습니다.</p></div>' +
-      '<div class="hero-advice"><h3>큐레이션 노트</h3>' + advice + '</div>' +
-      '<div class="hero-total">구성 상품 합계 <strong>'+won(total)+'</strong> · 예산 '+alloc.tier.label+' '+alloc.tier.range+budgetGapText(total, alloc.tier)+(budgetInRange?'':' 범위에서 가장 가까운 구성이에요.')+'</div>' +
+      '<p class="hero-sub">' + p.height + 'cm · ' + p.weight + 'kg · ' + d.bodyType + ' (BMI ' + d.bmi + ') 기준으로 준비했습니다. 실제 선택 상품 색상은 ' + pickedColors + ' 조합입니다. 위 아이템을 누르시면 상품을 만나보실 수 있는 곳으로 안내해 드리겠습니다.</p></div>' +
+      '<div class="hero-advice"><h3>스타일링 포인트</h3>' + advice + '</div>' +
+      '<div class="hero-total">한 벌 합계 <strong>'+won(total)+'</strong> · 예산 '+alloc.tier.label+' '+alloc.tier.range+budgetGapText(total, alloc.tier)+(budgetInRange?'':' 범위에서 가장 가까운 구성이에요.')+'</div>' +
       '<div class="variant-row"><button type="button" class="variant-btn prev-btn" data-variant-prev'+(outfitHistory.length?'':' disabled')+'>이전 코디'+(outfitHistory.length?' · '+outfitHistory.length:'')+'</button><button type="button" class="variant-btn" data-variant-next>다른 코디 보기'+(outfitVariant>0?' · '+(outfitVariant+1)+'번째 코디':'')+'</button></div>' + candHtmlFinal +
-      '<p class="hero-note">상품 정보는 실시간 쇼핑몰 연동이 아닌 확인일 기준 수동 큐레이션입니다. 판매량 순위나 실시간 재고를 제공하지 않으며, 표시 가격과 판매 가능 여부는 변경될 수 있습니다. 구매 전 판매처에서 최종 정보를 확인해 주세요. 마지막 확인일: '+fmtDateSafe(REAL_CHECKED)+'.</p>' +
+      '<p class="hero-note">실시간 쇼핑몰 연동이 아닙니다. 테무·알리익스프레스·네이버쇼핑·쿠팡·무신사·에이블리는 공식 데이터 연동 자격이 확인되지 않아 <strong>미연동</strong> 상태이며, 표시 상품은 확인 시점에 수동으로 확인한 큐레이션 정보입니다. 판매량·판매순을 확인할 수 없어 가장 잘 팔리는 상품이라고 표시하지 않습니다. 정렬 기준은 예산·스펙 적합도와 확인된 상품 정보입니다. 마지막 데이터 확인: '+fmtDateSafe(REAL_CHECKED)+' · 상품은 실시간 연동이 아닌 확인일 기준 수동 큐레이션입니다. 표시 가격은 확인일 기준이며 실시간 가격·재고를 보증하지 않으니, 구매 전 판매처에서 가격과 재고를 확인해 주세요.</p>' +
       '</div>';
     // Optional photo try-on now follows the primary outfit recommendations.
     box.querySelectorAll('[data-variant-next]').forEach(function(btn) {
-      btn.addEventListener('click', function() { pushOutfitHistory(); outfitVariant = (outfitVariant + 1) % 9; itemSwap = {}; itemPick = {}; renderResult(); });
+      btn.addEventListener('click', function() { if (!beginOutfitAction(btn)) return; pushOutfitHistory(); outfitVariant = (outfitVariant + 1) % 9; itemSwap = {}; itemPick = {}; renderResult(); });
     });
     box.querySelectorAll('[data-variant-prev]').forEach(function(btn) {
-      btn.addEventListener('click', function() { const prev = outfitHistory.pop(); if (!prev) return; outfitVariant = prev.v; itemSwap = prev.s; itemPick = prev.p; itemLock = prev.l; renderResult(); });
+      btn.addEventListener('click', function() { if (!outfitHistory.length || !beginOutfitAction(btn)) return; const prev = outfitHistory.pop(); outfitVariant = prev.v; itemSwap = prev.s; itemPick = prev.p; itemLock = prev.l; renderResult(); });
     });
     box.querySelectorAll('[data-swap-kind]').forEach(function(btn) {
       btn.addEventListener('click', function(e) {
         e.stopPropagation(); e.preventDefault();
         const k = btn.dataset.swapKind;
         if (itemLock[k]) { toast('고정을 풀면 교체할 수 있어요'); return; }
+        if (!beginOutfitAction(btn)) return;
         pushOutfitHistory(); itemSwap[k] = ((itemSwap[k] || 0) + 1) % 7;
         delete itemPick[k];
         renderResult();
@@ -4548,13 +4331,14 @@ function decadeBonus(x, p) {
         e.stopPropagation(); e.preventDefault();
         const kind = btn.dataset.candApplyKind;
         const prod = (candByKind[kind] || [])[parseInt(btn.dataset.candApplyIdx, 10)];
-        if (prod) { pushOutfitHistory(); itemPick[kind] = prod.url; delete itemLock[kind]; renderResult(); }
+        if (prod && beginOutfitAction(btn)) { pushOutfitHistory(); itemPick[kind] = prod.url; delete itemLock[kind]; renderResult(); }
       });
     });
     box.querySelectorAll('[data-lock-kind]').forEach(function(btn) {
       btn.addEventListener('click', function(e) {
         e.stopPropagation(); e.preventDefault();
         const k = btn.dataset.lockKind;
+        if (!beginOutfitAction(btn)) return;
         if (itemLock[k] === btn.dataset.lockUrl) delete itemLock[k]; else itemLock[k] = btn.dataset.lockUrl;
         renderResult();
       });
@@ -4603,7 +4387,7 @@ function decadeBonus(x, p) {
         const date=new Date().toISOString().slice(0,10);
         if(!existing)watch[id]={id:id,name:btn.dataset.priceWatchName,url:btn.dataset.priceWatchUrl,site:btn.dataset.priceWatchSite||'판매처',price:value,history:[{date:date,price:value}]};
         else{existing.history=existing.history||[];existing.history.push({date:date,price:value});existing.price=value;existing.history=existing.history.slice(-24);}
-        savePriceWatch(watch);trackLocalEvent('manual_price_record',{productId:id,site:btn.dataset.priceWatchSite,price:value});renderPriceWatch();toast(existing?'새 가격 노트 추가을 저장했어요':'가격 노트 추가을 시작했어요');
+        savePriceWatch(watch);trackLocalEvent('manual_price_record',{productId:id,site:btn.dataset.priceWatchSite,price:value});renderPriceWatch();toast(existing?'새 가격 기록을 저장했어요':'가격 기록을 시작했어요');
       }
       btn.addEventListener('click',recordPrice);btn.addEventListener('keydown',recordPrice);
     });
@@ -4854,7 +4638,7 @@ function decadeBonus(x, p) {
     document.querySelectorAll('#budgetChips .budget-chip').forEach(function(b) {
       b.classList.toggle('active', b.dataset.tier === (p.budgetTier || 'auto'));
     });
-    // 스타일 프로필 정교하게 설정하기 칩
+    // 조금 더 자세히 알려 주시겠어요? 칩
     document.querySelectorAll('#skinToggle .rchip').forEach(function(b) { b.classList.toggle('active', b.dataset.skin === (p.skin || 'unknown')); });
     document.querySelectorAll('#faceToggle .rchip').forEach(function(b) { b.classList.toggle('active', b.dataset.face === (p.face || 'unknown')); });
     document.querySelectorAll('#hairToggle .rchip').forEach(function(b) { b.classList.toggle('active', b.dataset.hair === (p.hair || 'unknown')); });
