@@ -25,7 +25,7 @@
 | `scripts/promote_verified_products.py` | 상품 페이지·가격·썸네일·URL·계절·상황을 직접 확인한 후보만 실제 상품 DB에 반영 |
 | `docs/celebrity-style-design.md` | 스타일 참고 섹션 매칭 규칙·표현 원칙·법적 안전 체크리스트 설계 문서 |
 | `manifest.json` | PWA 매니페스트 (홈 화면 설치용) |
-| `sw.js` | Service Worker (오프라인 캐시, 캐시 버전 `majorfit-2026-12-27-v28-round57`) — `data/celebrities.json`·`assets/looks-age/` 포함. `index.html`·`data/trends.json`·`data/celebrities.json`·`data/products.json`·`config.js`는 항상 network-first(no-store)로 받아 옛 캐시가 남지 않습니다 |
+| `sw.js` | Service Worker (오프라인 캐시, 캐시 버전 `majorfit-2026-12-27-v29-round58`) — `data/celebrities.json`·`assets/looks-age/` 포함. `index.html`·`data/trends.json`·`data/celebrities.json`·세 상품 카탈로그·`config.js`는 network-first(no-store)로 받아 최신본을 우선합니다 |
 | `icon-192.png` `icon-512.png` `icon-maskable-512.png` | PWA 앱 아이콘 |
 | `apple-touch-icon.png` `favicon.svg` `favicon.png` `favicon-32.png` | iOS 홈 화면 아이콘·파비콘 |
 | `og-image.png` | SNS 공유 이미지 (1200×630) |
@@ -156,3 +156,10 @@
 - 카탈로그의 기준일은 전체 데이터 파일의 일괄 기준일이며 상품별 실가격·재고 확인일과 같지 않습니다.
 - 카테고리 후보는 같은 종류의 대체 후보입니다. 같은 상품을 여러 판매처에서 비교한 것으로 표시하지 않습니다.
 - 판매처별 가격·배송비·재고는 구매 직전에 판매처에서 확인해야 합니다.
+
+
+## round58 품질 보강
+- 상품 카탈로그 수량은 등록 항목 수이며 상품별 URL·가격·재고 실시간 검증을 의미하지 않는다는 점을 첫 화면에 명시합니다.
+- Service Worker는 세 상품 카탈로그를 모두 network-first로 요청하고 성공 시 해당 버전의 응답을 캐시합니다.
+- GitHub Actions에 Playwright Chromium 모바일(390px)·데스크톱(1440px) 실제 브라우저 스모크 테스트를 추가했습니다. 온보딩, 이전 단계 입력 유지, 건너뛰기, 추천 카드 렌더링과 브라우저 예외를 확인합니다.
+- 별도 수동 실행 URL 점검은 저속 HTTP 도달성 검사만 수행합니다. 차단 응답은 링크 사망으로 간주하지 않으며, 가격·재고·이미지의 시각적 일치는 검증하지 않습니다.
