@@ -337,3 +337,11 @@ button{transition:background-color .18s ease,border-color .18s ease,color .18s e
  .portal-details-hero .portal-visual{aspect-ratio:16/9!important;max-height:none!important}
  .portal-details-grid{grid-template-columns:1fr!important;gap:15px;padding-bottom:8px}
 }
+
+
+/* round55 — 개인 착용 기록의 표본 수와 한계를 구매 확인 단계에서 분명히 표시 */
+.buy-fit-evidence{
+  margin:10px 0;padding:10px 12px;border:1px solid var(--line-soft);
+  border-radius:10px;background:var(--surface-2);color:var(--ink-2);
+  font-size:12px;line-height:1.6;font-weight:600;
+}
