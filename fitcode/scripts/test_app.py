@@ -105,6 +105,8 @@ def main() -> int:
     assert "window.__mfProductEvidenceScore" in source
     assert "locallyReviewedMismatch" in source and "localReviews[id] === 'mismatch'" in source
     assert source.count("productGenderImageAllowed(pr)") >= 3 and source.count("productGenderImageAllowed(x)") >= 2, "manual picks, locked items and favourites must reject locally reviewed mismatches"
+    assert '<option value="M" selected>남성 태그</option>' in source, "image review workbench should open on male-tagged products"
+    assert "maleImageReviewPending" in source and "남성 이미지 검토 대기" in source, "ops dashboard must report unverified male image review backlog"
     assert "이미지 시각 검증 작업대" in source
     assert "majorfit_ops_image_review_v1" in source
     assert "검토 결과 JSON 내보내기" in source
