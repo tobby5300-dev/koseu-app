@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Smoke-test the actually published MAJORFIT GitHub Pages site."""
+# This runs against the public URL after each live-QA workflow update.
 from __future__ import annotations
 import os
 from playwright.sync_api import sync_playwright
