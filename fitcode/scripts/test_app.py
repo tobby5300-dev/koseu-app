@@ -110,6 +110,16 @@ def main() -> int:
     assert "opsImageReviewStatus" in source
     assert "검토 결과 "+"" in source
     assert "최대 100개" in source
+    assert "opsImageReviewImportFile" in source
+    assert "opsImageReviewImportPreview" in source
+    assert "majorfit-image-review-v1" in source
+    assert "현재 카탈로그에 없는 상품 ID" in source
+    assert "상품 정보가 현재 카탈로그와 다릅니다" in source
+    assert "중복 상품 ID" in source
+    assert "검증된 검토 기록 반영" in source
+    assert "카탈로그 원본은 변경하지 않았습니다" in source
+    assert "file.size>2*1024*1024" in source
+    assert "payload.reviews.length>5000" in source
     assert "실제 확인된 상품만 추천합니다" not in source
     assets_match = re.search(r"const ASSETS = \[(.*?)\];", sw_source, re.S)
     assert assets_match, "service worker ASSETS list missing"
