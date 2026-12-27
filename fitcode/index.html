@@ -3139,6 +3139,9 @@
       } else if (band5 === 30) { // 30~34세: 정돈된 미니멀 — 블라우스·슬랙스·로퍼·코트
         if (has(/블라우스|슬랙스|로퍼|미디 코트|니트|첼시/)) sc += 80;
         if (has(/크롭|미니 스커트|스웨트|후드|로고/)) sc -= 85;
+      } else if (band5 >= 50) { // 50세 이상: 편안함·밴딩·가디건 중심, 30대와 상품이 겹치지 않게
+        if (has(/밴딩|하프밴딩|가디건|카라 니트|소프트|릴렉스|컴포트/)) sc += 110;
+        if (has(/웨이스트밴들리스|첼시|미디 코트|크롭|미니|후드|로고|플랫폼/)) sc -= 110;
       } else if (band5 >= 40) {
         if (has(/코트|블라우스|슬랙스|로퍼|니트|밴딩/)) sc += 70;
         if (has(/크롭|미니|후드|로고/)) sc -= 90;
@@ -3626,7 +3629,7 @@ function decadeBonus(x, p) {
       const favOn = getFavs().indexOf(prod.url) !== -1;
       return '<button type="button" class="prod-card" data-buy-kind="'+x[0]+'">' +
         '<span class="fav-star'+(favOn?' on':'')+'" data-fav-url="'+escHtml(prod.url)+'" role="button" aria-label="찜하기" title="찜하기">'+(favOn?'★':'☆')+'</span>' +
-        '<img src="'+escHtml(prod.img)+'" alt="'+escHtml(prod.brand+' '+prod.name)+'" loading="lazy" decoding="async" fetchpriority="low" referrerpolicy="no-referrer">' +
+        '<img src="'+escHtml(prod.img)+'" alt="'+escHtml(prod.brand+' '+prod.name)+'" loading="lazy" decoding="async" referrerpolicy="no-referrer">' +
         '<span class="prod-body" style="display:block">' +
         '<span class="prod-top"><span class="prod-kind">'+x[1]+'</span><span class="'+srcClass(prod.site)+'">'+escHtml(prod.site)+'</span></span>' +
         '<span class="prod-name" style="display:block">'+escHtml(prod.name)+'</span>' +
