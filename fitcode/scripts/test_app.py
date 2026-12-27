@@ -81,7 +81,7 @@ def main() -> int:
     assert "키·몸무게와 일반적인 사이즈 기준으로 계산한 추정값" in source
     assert "반복 경향을 판단하기에는 기록이 아직 부족합니다" in source
     assert "buy-fit-evidence" in CSS.read_text(encoding="utf-8")
-    assert "round56" in source and "round56" in SW.read_text(encoding="utf-8")
+    assert "round57" in source and "round57" in SW.read_text(encoding="utf-8")
     assert "const purchaseDefs = defs.filter" in source
     assert "옷장 보유 품목은 먼저 활용" in source
     assert "closet_mix_changed" in source
