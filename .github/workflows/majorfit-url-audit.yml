@@ -86,7 +86,11 @@ jobs:
               summary.write(f"- Unique URLs checked: **{data['unique_urls_checked']:,}**\n")
               for name, count in sorted(data["summary"].items()):
                   summary.write(f"- {name}: **{count:,}**\n")
-              summary.write("\nHTTP reachability only; this does not verify current price, inventory, terms, or visual image/product match.\n")
+              triage = json.load(open("url-audit-report/product-url-triage-summary.json", encoding="utf-8")) if os.path.exists("url-audit-report/product-url-triage-summary.json") else {}
+              summary.write(f"\n- Product URL references in triage: **{triage.get('product_url_references', 0):,}**\n")
+              summary.write(f"- Unique product IDs referenced: **{triage.get('unique_products_referenced', 0):,}**\n")
+              summary.write("- Detailed product/seller triage: product-url-triage.csv artifact\n")
+              summary.write("\nHTTP reachability only; this does not verify current price, inventory, terms, or visual image/product match. Catalogue data is not modified.\n")
           PY
           fi
       - name: Upload audit report
