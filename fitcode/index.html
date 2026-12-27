@@ -1214,7 +1214,7 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
     </section>
     <section class="mf-try" id="mfTry" aria-label="내 사진 입혀보기 시뮬레이션">
       <h2>내 사진에 입혀보기</h2>
-      <p class="mf-sub">추천된 실제 상품 사진을 내 사진 위에 겹쳐 보는 합성 미리보기예요. 상품을 눌러 선택하고, 끌어서 위치를, 슬라이더로 크기를 맞춰보세요. 사진은 기기 밖으로 나가지 않아요.</p>
+      <p class="mf-sub">추천된 실제 상품 사진을 내 사진 위에 겹쳐 보는 로컬 합성 미리보기예요. 상품을 눌러 선택하고, 끌어서 위치와 크기를 맞춰보세요. 생성형 AI가 착장을 다시 그리는 기능은 아니며, 사진은 기기 밖으로 나가지 않아요.</p>
       <div class="mf-stage" id="mfStage">
         <div class="mf-empty" id="mfEmpty">사진을 올리면<br>여기에 추천 옷을 입혀 보여드려요</div>
       </div>
@@ -1373,7 +1373,7 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
 
 
     <details class="panel" id="wardrobe" style="margin-top:16px;">
-      <summary><span>이미 가지고 계신 옷이 있으신가요?</span><span class="chev">펼치기 ▾</span></summary>
+      <summary><span>나만의 옷장 · 코디 조합</span><span class="chev">펼치기 ▾</span></summary>
       <div class="panel-body" id="wardrobeBody"></div>
     </details>
 
@@ -1384,6 +1384,7 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
       <summary><span>고객님 사이즈와 기장 안내</span><span class="chev">펼치기 ▾</span></summary>
       <div class="panel-body guide-block" id="guideContent"></div>
     </details>
+    <details class="panel" id="brandFitPanel"><summary><span>내 브랜드별 핏 기록</span><span class="chev">펼치기 ▾</span></summary><div class="panel-body"><div id="brandFitRecords"></div><button type="button" class="share-btn" id="brandFitClear" style="margin-top:10px">핏 기록 초기화</button><p class="muted" style="font-size:11px">같은 브랜드·종류·비슷한 신체 구간에서 2회 이상 남긴 기록이 모이면 추천 카드에 참고 안내가 나타납니다. 실제 사이즈표를 대신하지 않습니다.</p></div></details>
     <details class="panel" id="fitComparePanel">
       <summary><span>내 실측으로 상품 핏 비교</span><span class="chev">펼치기 ▾</span></summary>
       <div class="panel-body">
@@ -4060,6 +4061,19 @@ function decadeBonus(x, p) {
     return {fit:best,count:count,advice:advice};
   }
   function sizeFitHint(brand,kind){const x=sizeFitSummary(brand,kind);return x?x.advice+' ('+x.count+'회 기록)':'';}
+  function renderBrandFitRecords(){
+    const box=document.getElementById('brandFitRecords');if(!box)return;
+    const rows=getSizeFitLogs().filter(function(x){return x.profileKey===currentFitProfileKey();}),groups={};
+    rows.forEach(function(x){const key=x.brand+'|'+x.kind;groups[key]=groups[key]||{brand:x.brand,kind:x.kind,small:0,good:0,large:0,total:0};if(groups[key][x.fit]!==undefined){groups[key][x.fit]++;groups[key].total++;}});
+    const list=Object.values(groups).sort(function(a,b){return b.total-a.total;});
+    if(!list.length){box.innerHTML='<p class="muted">아직 착용 후 핏 기록이 없어요. 추천 상품 카드에서 작아요·잘 맞아요·커요를 선택해 주세요.</p>';}
+    else box.innerHTML='<div class="product-check-list">'+list.map(function(x){
+      const best=['small','good','large'].sort(function(a,b){return x[b]-x[a];})[0],label={small:'작았어요',good:'잘 맞았어요',large:'컸어요'}[best];
+      return '<div class="product-check-row"><div><strong>'+escHtml(x.brand)+' · '+escHtml(ITEM_KO[x.kind]||x.kind)+'</strong><small>'+x.total+'회 기록 · 작음 '+x.small+' · 잘 맞음 '+x.good+' · 큼 '+x.large+'</small></div><span class="fit-signal-note">'+(x.total>=2&&x[best]/x.total>=0.67?label+' 경향':'기록 수집 중')+'</span></div>';
+    }).join('')+'</div>';
+    const clear=document.getElementById('brandFitClear');
+    if(clear&&!clear.dataset.bound){clear.dataset.bound='1';clear.addEventListener('click',function(){try{localStorage.removeItem(STORE_SIZE_FIT);}catch(e){}renderBrandFitRecords();renderResult();toast('브랜드 핏 기록을 삭제했어요');});}
+  }
   function getProductChecks(){try{const v=JSON.parse(localStorage.getItem(STORE_PRODUCT_CHECKS)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}}
   function saveProductChecks(v){try{localStorage.setItem(STORE_PRODUCT_CHECKS,JSON.stringify(v));}catch(e){}}
   function renderProductChecks(){
@@ -4650,6 +4664,7 @@ function decadeBonus(x, p) {
     renderWardrobe();
     renderPriceWatch();
     renderProductChecks();
+    renderBrandFitRecords();
     renderCelebSection();
     if (_ikChanged) {
       setTimeout(function() {
