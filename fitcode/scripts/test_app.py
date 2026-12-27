@@ -108,7 +108,7 @@ def main() -> int:
 
     # Execute the real gender-title conflict helper against both profile directions.
     helper_start = source.index("function productTitleGenderConflict(product) {")
-    helper_end = source.index("\\n  function productGenderImageAllowed", helper_start)
+    helper_end = source.index("\n  function productGenderImageAllowed", helper_start)
     gender_helper = source[helper_start:helper_end]
     gender_cases = r"""
 const cases = [
@@ -126,7 +126,7 @@ for (const [product, expected] of cases) {
 }
 """
     gender_test = subprocess.run(
-        ["node", "-e", gender_helper + "\\n" + gender_cases],
+        ["node", "-e", gender_helper + "\n" + gender_cases],
         capture_output=True, text=True
     )
     assert gender_test.returncode == 0, gender_test.stderr
