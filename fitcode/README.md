@@ -1,6 +1,6 @@
 # 메이저핏 MAJORFIT — 공개 웹앱 (PWA)
 
-나이·키·몸무게를 입력하면 체형·BMI를 분석해 **계절(현재 월 자동)**, **첫 화면에서 고른 상황·취향·예산**에 맞춘 코디 4가지(주말·카페 / 출근·비즈니스 / 소개팅·모임 / 하객·격식), 아이템별 예산 배분, 실제 스펙 착장 링크를 추천하는 무료 정적 웹앱입니다.
+첫 화면에서 성별·나이·키·몸무게·예산을 입력하고, 두 번째 화면에서 상황·취향을 선택하면 체형·BMI와 **계절(현재 월 자동)**에 맞춘 코디 4가지(주말·카페 / 출근·비즈니스 / 소개팅·모임 / 하객·격식), 아이템별 예산 배분, 실제 스펙 착장 링크를 추천하는 무료 정적 웹앱입니다.
 
 - 공개 주소: **https://tobby5300-dev.github.io/koseu-app/fitcode/** (경로 유지)
 - GitHub: `tobby5300-dev/koseu-app` → `fitcode/` 폴더
@@ -17,7 +17,7 @@
 | `config.js` | **설정 파일** — 기본값, 플랫폼별 제휴 ID·링크 슬롯, 검색 URL 템플릿, 제휴 안내 문구 |
 | `data/trends.json` | 시즌 트렌드 + **성별 × 나이 5세 구간 40개(0~4 … 95~99) × 키 5cm 구간 40개(100~104 … 195~199)** v2 데이터. 구간별 `mood·silhouette·outer·top·bottom·shoes·colors·keywords·avoid·basis·tip`, `platform_status`(실측 확인/차단·미제공), `sources`. 2026-12-26 무신사 연령별 실시간 랭킹·에이블리·29CM·지그재그 발표로 15~44세 구간 실측 반영, 나머지는 `큐레이션 보정` 표기. `sw.js` 캐시 v11 |
 | `data/celebrities.json` | ‘나와 비슷한 체형의 스타일 참고’ 공개 프로필 데이터 47명(남 23·여 24, 사진 0장, v1.0.0) — 매칭 규칙·면책 문구 포함 |
-| `data/products.json` | **통합 상품 카탈로그 12,435개** (products.json 8,184개 + products-ably.json 2,011개 + products-temuali.json 2,240개. 항목 수이며 모든 상품의 개별 가격·재고·URL·썸네일이 현재 검증되었다는 뜻은 아님). 필드: `id·kind·gender·brand·name·price·site·url·color·occ·img`(+선택 `priceNote·ageBest·rankNote`) · 파생 `season·seasonBasis`(상품명 키워드 기반 계절 추정). 앱은 `fetch('data/products.json?v='+DATA_VERSION)`로 불러오고, 실패 시 오류 안내 + ‘상품 다시 불러오기’ 버튼을 보여 준다 |
+| `data/products.json` | **통합 상품 카탈로그 12,558개** (products.json 8,306개 + products-ably.json 2,012개 + products-temuali.json 2,240개. 항목 수이며 모든 상품의 개별 가격·재고·URL·썸네일이 현재 검증되었다는 뜻은 아님). 필드: `id·kind·gender·brand·name·price·site·url·color·occ·img`(+선택 `priceNote·ageBest·rankNote`) · 파생 `season·seasonBasis`(상품명 키워드 기반 계절 추정). 앱은 `fetch('data/products.json?v='+DATA_VERSION)`로 불러오고, 실패 시 오류 안내 + ‘상품 다시 불러오기’ 버튼을 보여 준다 |
 | `data/coverage.json` · `docs/coverage-report.md` | **칸 커버리지 리포트** — 성별×계절×상황×나이대×카테고리×예산 구간 4,608칸의 상품 수, 빈칸(0개)·취약칸(1~2개), 우선순위 TOP 20, 1,440개 목표 도달 일정. `scripts/coverage_report.py`로 재생성 |
 | `data/product_queue.json` | **상품 후보 큐 스키마**(초기 빈 큐) — 운영자가 실제 상품 후보를 등록하고 `thumbnail_matched·price_verified·url_live` 세 항목과 색상·계절·상황 태그를 확인한 뒤에만 `verified`로 `products.json`에 반영 |
 | `scripts/validate_products.py` | 3개 상품 카탈로그 전체 및 파일 간 중복 ID/URL 검증. 색상 누락·고가 상품은 경고로 표시하고 임의 보정하지 않음. 오류가 있으면 종료 코드 1 |
@@ -25,7 +25,7 @@
 | `scripts/promote_verified_products.py` | 상품 페이지·가격·썸네일·URL·계절·상황을 직접 확인한 후보만 실제 상품 DB에 반영 |
 | `docs/celebrity-style-design.md` | 스타일 참고 섹션 매칭 규칙·표현 원칙·법적 안전 체크리스트 설계 문서 |
 | `manifest.json` | PWA 매니페스트 (홈 화면 설치용) |
-| `sw.js` | Service Worker (오프라인 캐시, 캐시 버전 `majorfit-2026-12-27-v24-round53`) — `data/celebrities.json`·`assets/looks-age/` 포함. `index.html`·`data/trends.json`·`data/celebrities.json`·`data/products.json`·`config.js`는 항상 network-first(no-store)로 받아 옛 캐시가 남지 않습니다 |
+| `sw.js` | Service Worker (오프라인 캐시, 캐시 버전 `majorfit-2026-12-27-v27-round56`) — `data/celebrities.json`·`assets/looks-age/` 포함. `index.html`·`data/trends.json`·`data/celebrities.json`·`data/products.json`·`config.js`는 항상 network-first(no-store)로 받아 옛 캐시가 남지 않습니다 |
 | `icon-192.png` `icon-512.png` `icon-maskable-512.png` | PWA 앱 아이콘 |
 | `apple-touch-icon.png` `favicon.svg` `favicon.png` `favicon-32.png` | iOS 홈 화면 아이콘·파비콘 |
 | `og-image.png` | SNS 공유 이미지 (1200×630) |
@@ -150,3 +150,9 @@
 
 
 - **카탈로그 count 필드**: 현재 `products.json`의 top-level `count`는 12,558개 통합 수량을 가리킵니다. 검증기는 해당 파일의 배열 수(8,306) 또는 세 카탈로그 병합 수(12,558)만 허용하며, 나머지 파일은 각 파일의 배열 길이와 count가 일치해야 합니다.
+
+
+## 구매 후보·가격 확인일 표시 원칙 (round56)
+- 카탈로그의 기준일은 전체 데이터 파일의 일괄 기준일이며 상품별 실가격·재고 확인일과 같지 않습니다.
+- 카테고리 후보는 같은 종류의 대체 후보입니다. 같은 상품을 여러 판매처에서 비교한 것으로 표시하지 않습니다.
+- 판매처별 가격·배송비·재고는 구매 직전에 판매처에서 확인해야 합니다.
