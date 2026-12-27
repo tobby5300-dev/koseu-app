@@ -487,6 +487,32 @@ def main() -> int:
         {"product": {"id": "image-mismatch", "gender": "M", "name": "남성용 셔츠", "image_match_status": "mismatch"}, "expected": False},
         {"product": {"id": "zigzag-173855135", "gender": "M", "name": "남성용 셔츠"}, "expected": False},
     ]
+    # Feed every explicitly gender-conflicting real catalogue record through the same JS guard.
+    female_title = re.compile(r"여성|여자|우먼즈|\\bwomen(?:'s|s)?\\b|\\bwoman(?:'s)?\\b|\\blad(?:y|ies)\\b|\\bgirls?\\b|키작녀|키큰녀|여아", re.I)
+    male_title = re.compile(r"남성|남자|맨즈|\\bmen(?:'s|s)?\\b|\\bman(?:'s)?\\b|\\bboys?\\b|남아", re.I)
+    unisex_title = re.compile(r"남녀공용|남여공용|공용|유니섹스|\\bunisex\\b|men\\s*(?:and|&)\\s*women", re.I)
+    real_conflicts = []
+    for catalogue_name in ("products.json", "products-ably.json", "products-temuali.json"):
+        catalogue = json.loads((ROOT / "data" / catalogue_name).read_text(encoding="utf-8"))
+        products = catalogue.get("products", []) if isinstance(catalogue, dict) else catalogue
+        for product in products:
+            if not isinstance(product, dict):
+                continue
+            name = f"{product.get('name', '')} {product.get('brand', '')}"
+            gender = str(product.get("gender", "")).upper()
+            conflict = not unisex_title.search(name) and (
+                (gender == "M" and female_title.search(name) and not male_title.search(name))
+                or (gender == "F" and male_title.search(name) and not female_title.search(name))
+            )
+            if conflict:
+                real_conflicts.append(product)
+                gender_cases.append({
+                    "product": {"id": product.get("id", ""), "gender": gender, "name": name,
+                                "image_match_status": product.get("image_match_status", product.get("imageMatchStatus", ""))},
+                    "expected": False,
+                })
+    assert real_conflicts, "expected at least one real catalogue gender-conflict regression case"
+
     gender_harness = """
 let reviewValue = "{}";
 const window = { localStorage: { getItem: () => reviewValue } };
