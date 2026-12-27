@@ -1085,6 +1085,43 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
 @media(max-width:760px){.portal-hero{grid-template-columns:1fr;gap:15px}.portal-hero-copy{order:1}.portal-visual{order:0;max-height:220px}.portal-visual img{aspect-ratio:16/9}.portal-greet{font-size:34px}.portal-intake{border-radius:15px}.portal-profile-row{display:block}.portal-gender{display:flex;width:100%;margin-bottom:10px}.portal-inputs{grid-template-columns:repeat(3,minmax(0,1fr))}.portal-choice-section{grid-template-columns:1fr}.portal-budget-chips{grid-template-columns:repeat(2,minmax(0,1fr))}.result-jump{overflow-x:auto;white-space:nowrap}.weekly-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.weekly-day:last-child{grid-column:span 2}.weekly-head{align-items:flex-start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.look-card,.cta-btn,.panel{transition:none!important}}
 
+
+/* round43 · local wardrobe, fit logs, product checks and opt-in reporting */
+.local-analytics-panel{margin-top:12px;padding:12px;border:1px solid var(--mf-line,#e8e5de);border-radius:11px;background:rgba(255,255,255,.62);font-size:12px}
+.local-analytics-panel summary{cursor:pointer;font-weight:750;color:var(--ink,#222)}
+.local-analytics-panel p{font-size:11px;line-height:1.6;color:var(--muted,#777)}
+.local-analytics-toggle{display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--ink,#222);font-weight:700}
+.local-analytics-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.local-analytics-actions button,.local-analytics-actions a{padding:8px 10px;border:1px solid var(--mf-line,#ddd);border-radius:8px;background:#fff;color:var(--ink,#222);font:inherit;text-decoration:none}
+.closet-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0;padding:14px;border:1px solid var(--mf-line);border-radius:12px;background:#faf9f6}
+.closet-form label{display:grid;gap:5px;font-size:11px;font-weight:700;color:var(--mf-muted)}
+.closet-form input,.closet-form select{width:100%;min-width:0;padding:9px;border:1px solid var(--mf-line);border-radius:8px;background:#fff;color:var(--ink);font:inherit}
+.closet-form .wide{grid-column:1/-1}.closet-form button{padding:10px 12px;border:0;border-radius:9px;background:#292825;color:#fff;font-weight:750}
+.closet-items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:12px}
+.closet-card{min-width:0;overflow:hidden;border:1px solid var(--mf-line);border-radius:11px;background:#fff}
+.closet-card img,.closet-card .closet-placeholder{display:block;width:100%;height:118px;object-fit:cover;background:#f0eee8}
+.closet-card .closet-placeholder{display:grid;place-items:center;font-size:27px;color:#999}
+.closet-card strong{display:block;padding:8px 8px 2px;font-size:12px;overflow-wrap:anywhere}
+.closet-card small{display:block;padding:0 8px 8px;color:var(--mf-muted);font-size:10px;line-height:1.4}
+.closet-card button{margin:0 8px 8px;padding:6px 8px;border:1px solid var(--mf-line);border-radius:7px;background:#fff;font-size:10px}
+.closet-mix{margin-top:15px;padding:13px;border:1px solid var(--mf-line);border-radius:12px;background:#fff}
+.closet-mix-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.closet-mix-item{min-width:0;text-align:center}.closet-mix-item img{width:100%;height:85px;object-fit:cover;border-radius:8px;background:#f0eee8}.closet-mix-item select{width:100%;margin-top:6px;padding:7px 3px;border:1px solid var(--mf-line);border-radius:7px;background:#fff;font-size:10px}
+.fit-signal{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:7px;font-size:11px;color:var(--mf-muted)}
+.fit-signal [role=button]{padding:5px 8px;border:1px solid var(--mf-line);border-radius:999px;background:#fff;color:var(--ink);cursor:pointer}
+.fit-signal .active{background:#292825;color:#fff}
+.fit-signal-note{width:100%;font-size:10px;color:#8c754c}
+.product-check-list{display:grid;gap:8px}
+.product-check-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--mf-line)}
+.product-check-row:last-child{border-bottom:0}
+.product-check-row strong{display:block;font-size:12px;overflow-wrap:anywhere}
+.product-check-row small{display:block;margin-top:3px;color:var(--mf-muted);font-size:10px}
+.product-check-row select{max-width:138px;padding:8px;border:1px solid var(--mf-line);border-radius:8px;background:#fff;font-size:11px}
+.product-check-row .stale{color:#a34b37;font-weight:750}
+.weather-select{width:100%;margin-top:6px;padding:6px 3px;border:1px solid #e4e0d7;border-radius:7px;background:#fff;color:#333;font-size:10px}
+.weather-tip{display:block;margin-top:5px;color:#78736a;font-size:10px;line-height:1.4}
+@media(max-width:760px){.closet-items{grid-template-columns:repeat(2,minmax(0,1fr))}.closet-card img,.closet-card .closet-placeholder{height:130px}.closet-mix-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.product-check-row{grid-template-columns:1fr}.product-check-row select{max-width:none}.closet-form{grid-template-columns:1fr}.closet-form .wide{grid-column:auto}}
+
 </style>
 </head>
 <body>
@@ -1126,6 +1163,11 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
       <button class="cta-btn" id="calcBtn" type="button">내 맞춤 코디 4가지 보기 <span aria-hidden="true">→</span></button>
       <p class="portal-privacy-line"><span>키·몸무게 필수 · 나이·사진·예산 선택</span><span>회원 가입 없이 이용 · 체형 정보는 서버로 전송하지 않아요</span></p>
       <a class="portal-line" href="privacy.html">개인정보 처리 안내 및 저장값 삭제 방법</a>
+      <details class="local-analytics-panel"><summary>서비스 개선 참여 (선택)</summary>
+        <label class="local-analytics-toggle"><input type="checkbox" id="localAnalyticsOptIn"> 익명 이용 통계를 이 기기에만 저장하기</label>
+        <p>추천 생성·상품 상세 열기·판매처 이동·찜·반응만 기록합니다. 성별·나이·키·몸무게·사진·옷장 내용은 수집하지 않으며, 서버로 전송하지 않습니다. 기록 파일을 직접 내보내어 운영 리포트 도구에 가져올 때만 다른 기기와 집계할 수 있습니다.</p>
+        <div class="local-analytics-actions"><button type="button" id="localAnalyticsExport">익명 기록 내보내기</button><button type="button" id="localAnalyticsClear">기록 삭제</button><a href="insights.html">운영 리포트 도구</a></div>
+      </details>
     </section>
   </div>
 </main>
@@ -1168,11 +1210,11 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
       <p class="aff-legend" id="affLegend"></p>
       <div class="mood-bar hidden" id="moodBar"></div>
       <div class="outfit-grid" id="outfitGrid"></div>
-      <section class="weekly-plan" id="weeklyPlan" aria-label="일주일 코디 계획"><div class="weekly-head"><div><h3>이번 주 코디 계획</h3><p>추천 코디를 요일별로 배치하고 이 기기에 저장합니다.</p></div></div><div class="weekly-grid" id="weeklyGrid"></div><div class="weekly-actions"><button type="button" id="weeklyCopyBtn">일주일 계획 복사</button></div></section>
+      <section class="weekly-plan" id="weeklyPlan" aria-label="일주일 코디 계획"><div class="weekly-head"><div><h3>이번 주 코디 계획</h3><p>요일별 코디와 날씨를 정하면 옷차림 팁을 함께 보여 드려요.</p></div></div><div class="weekly-grid" id="weeklyGrid"></div><div class="weekly-actions"><button type="button" id="weeklyCopyBtn">일주일 계획 복사</button></div></section>
     </section>
     <section class="mf-try" id="mfTry" aria-label="내 사진 입혀보기 시뮬레이션">
       <h2>내 사진에 입혀보기</h2>
-      <p class="mf-sub">추천된 실제 상품 사진을 내 사진 위에 겹쳐 보는 합성 미리보기예요. 상품을 눌러 선택하고, 끌어서 위치를, 슬라이더로 크기를 맞춰보세요. 사진은 기기 밖으로 나가지 않아요.</p>
+      <p class="mf-sub">추천된 실제 상품 사진을 내 사진 위에 겹쳐 보는 로컬 합성 미리보기예요. 상품을 눌러 선택하고, 끌어서 위치와 크기를 맞춰보세요. 생성형 AI가 착장을 다시 그리는 기능은 아니며, 사진은 기기 밖으로 나가지 않아요.</p>
       <div class="mf-stage" id="mfStage">
         <div class="mf-empty" id="mfEmpty">사진을 올리면<br>여기에 추천 옷을 입혀 보여드려요</div>
       </div>
@@ -1331,16 +1373,18 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
 
 
     <details class="panel" id="wardrobe" style="margin-top:16px;">
-      <summary><span>이미 가지고 계신 옷이 있으신가요?</span><span class="chev">펼치기 ▾</span></summary>
+      <summary><span>나만의 옷장 · 코디 조합</span><span class="chev">펼치기 ▾</span></summary>
       <div class="panel-body" id="wardrobeBody"></div>
     </details>
 
     <details class="panel" id="priceWatchPanel"><summary><span>찜한 상품 · 가격 기록</span><span class="chev">펼치기 ▾</span></summary><div class="panel-body" id="priceWatchBody"></div></details>
+    <details class="panel" id="productCheckPanel"><summary><span>상품 판매상태 직접 확인</span><span class="chev">펼치기 ▾</span></summary><div class="panel-body" id="productCheckBody"></div></details>
 
     <details class="panel" id="guideBox">
       <summary><span>고객님 사이즈와 기장 안내</span><span class="chev">펼치기 ▾</span></summary>
       <div class="panel-body guide-block" id="guideContent"></div>
     </details>
+    <details class="panel" id="brandFitPanel"><summary><span>내 브랜드별 핏 기록</span><span class="chev">펼치기 ▾</span></summary><div class="panel-body"><div id="brandFitRecords"></div><button type="button" class="share-btn" id="brandFitClear" style="margin-top:10px">핏 기록 초기화</button><p class="muted" style="font-size:11px">같은 브랜드·종류·비슷한 신체 구간에서 2회 이상 남긴 기록이 모이면 추천 카드에 참고 안내가 나타납니다. 실제 사이즈표를 대신하지 않습니다.</p></div></details>
     <details class="panel" id="fitComparePanel">
       <summary><span>내 실측으로 상품 핏 비교</span><span class="chev">펼치기 ▾</span></summary>
       <div class="panel-body">
@@ -1410,8 +1454,8 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
   const DEFAULTS = Object.assign({ gender: 'M', age: '', height: '', weight: '', season: 'auto', taste: 'minimal', budgetTier: 'auto' }, CFG.defaults || {});
   const STORE_PROFILE = 'fitcode_profile_v2';
   /* GEMINI_REVIEW_V29: 데이터 파일 캐시 무력화용 버전 쿼리. 데이터 갱신 배포 때 이 값만 올린다. */
-  const DATA_VERSION = '2026-12-27-round42';
-  const APP_VERSION = '2026-12-27 · round42';
+  const DATA_VERSION = '2026-12-27-round43';
+  const APP_VERSION = '2026-12-27 · round43';
   const STORE_WARDROBE = 'fitcode_wardrobe_v1';
 
   const SEASONS = ['spring', 'summer', 'fall', 'winter'];
@@ -1600,15 +1644,51 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
     if (h) h.value = currentProfile.height || '';
     if (w) w.value = currentProfile.weight || '';
   }
-  function getWardrobe() {
-    try {
-      const s = JSON.parse(localStorage.getItem(STORE_WARDROBE) || '[]');
-      if (!Array.isArray(s)) return [];
-      return s.filter(function(id) { return WARDROBE_IDS.indexOf(id) !== -1; });
-    } catch (e) { return []; }
+  const STORE_CLOSET_ITEMS='fitcode_closet_items_v1';
+  const STORE_CLOSET_MIX='fitcode_closet_mix_v1';
+  function getManualWardrobe(){
+    try{const v=JSON.parse(localStorage.getItem(STORE_WARDROBE)||'[]');return Array.isArray(v)?v.filter(function(id){return WARDROBE_IDS.indexOf(id)!==-1;}):[];}catch(e){return [];}
+  }
+  function getClosetItems(){
+    try{
+      const v=JSON.parse(localStorage.getItem(STORE_CLOSET_ITEMS)||'[]');
+      if(!Array.isArray(v))return [];
+      return v.filter(function(x){return x&&typeof x==='object'&&WARDROBE_IDS.indexOf(x.kind)!==-1;}).slice(0,24);
+    }catch(e){return [];}
+  }
+  function saveClosetItems(items){try{localStorage.setItem(STORE_CLOSET_ITEMS,JSON.stringify(items.slice(0,24)));return true;}catch(e){return false;}}
+  function getClosetMix(){
+    try{const v=JSON.parse(localStorage.getItem(STORE_CLOSET_MIX)||'{}');return v&&typeof v==='object'?v:{};}catch(e){return {};}
+  }
+  function getWardrobe(){
+    const manual=getManualWardrobe(),items=getClosetItems();
+    const ids=manual.slice();
+    items.forEach(function(x){if(ids.indexOf(x.kind)===-1)ids.push(x.kind);});
+    return ids;
   }
   function setWardrobe(list) {
-    try { localStorage.setItem(STORE_WARDROBE, JSON.stringify(list)); } catch (e) {}
+    try { localStorage.setItem(STORE_WARDROBE, JSON.stringify(list.filter(function(id){return WARDROBE_IDS.indexOf(id)!==-1;}))); } catch (e) {}
+  }
+  function compressClosetPhoto(file){
+    return new Promise(function(resolve,reject){
+      if(!file||!file.type||file.type.indexOf('image/')!==0||file.type==='image/svg+xml'){reject(new Error('JPG, PNG, WEBP 사진을 선택해 주세요.'));return;}
+      if(file.size>6*1024*1024){reject(new Error('사진은 6MB 이하로 올려 주세요.'));return;}
+      const reader=new FileReader();
+      reader.onerror=function(){reject(new Error('사진을 읽지 못했어요.'));};
+      reader.onload=function(){
+        const img=new Image();
+        img.onerror=function(){reject(new Error('이미지 파일을 열지 못했어요.'));};
+        img.onload=function(){
+          const maxW=560,maxH=700,scale=Math.min(1,maxW/img.naturalWidth,maxH/img.naturalHeight);
+          const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+          const ctx=canvas.getContext('2d');if(!ctx){reject(new Error('사진 변환을 지원하지 않는 브라우저예요.'));return;}
+          ctx.drawImage(img,0,0,canvas.width,canvas.height);
+          try{resolve(canvas.toDataURL('image/jpeg',0.72));}catch(e){reject(new Error('사진 저장 공간이 부족할 수 있어요.'));}
+        };
+        img.src=String(reader.result||'');
+      };
+      reader.readAsDataURL(file);
+    });
   }
   function clearAllStorage() {
     let n = 0;
@@ -2667,37 +2747,58 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
     }
   }
 
-  /* ───────────────────────── 옷장 체크 ───────────────────────── */
+  /* ───────────────────────── 나만의 옷장 · 로컬 사진/조합 ───────────────────────── */
   function renderWardrobe() {
-    const box = document.getElementById('wardrobeBody');
-    if (!box) return;
-    const owned = getWardrobe();
-    const tierKey = currentProfile.budgetTier || 'auto';
-    const tier = BUDGET_TIERS[tierKey] || BUDGET_TIERS.auto;
-    const hasOuter = activeSeason() !== 'summer';
-    const alloc = allocateBudget(tierKey, hasOuter, owned);
-    const grid = WARDROBE_ITEMS.map(function(it) {
-      const on = owned.indexOf(it.id) !== -1;
-      return '<label class="wardrobe-item' + (on ? ' checked' : '') + '"><input type="checkbox" data-wid="' + it.id + '"' + (on ? ' checked' : '') + '><span>' + it.label + '</span></label>';
+    const box=document.getElementById('wardrobeBody');if(!box)return;
+    const manual=getManualWardrobe(),items=getClosetItems(),owned=getWardrobe();
+    const tierKey=currentProfile.budgetTier||'auto',tier=BUDGET_TIERS[tierKey]||BUDGET_TIERS.auto;
+    const alloc=allocateBudget(tierKey,activeSeason()!=='summer',owned);
+    const kinds=WARDROBE_ITEMS.map(function(it){
+      const on=owned.indexOf(it.id)!==-1,hasItems=items.some(function(x){return x.kind===it.id;});
+      const hint=hasItems?' · 옷장 등록 '+items.filter(function(x){return x.kind===it.id;}).length+'개':'';
+      return '<label class="wardrobe-item'+(on?' checked':'')+'"><input type="checkbox" data-wid="'+it.id+'"'+(on?' checked':'')+(hasItems&&!manual.includes(it.id)?' disabled':'')+'><span>'+it.label+hint+'</span></label>';
     }).join('');
-    const keys = Object.keys(alloc.amounts);
-    const rows = keys.map(function(k) {
-      const o = owned.indexOf(k) !== -1;
-      return '<li data-alloc="' + k + '" data-amount="' + (o ? 0 : alloc.amounts[k]) + '"><span>' + ITEM_KO[k] + (o ? ' (보유)' : '') + '</span><strong>' + (o ? '0원' : formatMan(alloc.amounts[k])) + '</strong></li>';
+    const rows=Object.keys(alloc.amounts).map(function(k){const o=owned.indexOf(k)!==-1;return '<li><span>'+ITEM_KO[k]+(o?' (보유)':'')+'</span><strong>'+(o?'0원':formatMan(alloc.amounts[k]))+'</strong></li>';}).join('');
+    const result=alloc.allOwned?'<div class="wardrobe-result"><strong>전부 보유 · 새 구매 예산 0원</strong><ul class="wardrobe-alloc">'+rows+'</ul></div>':
+      '<div class="wardrobe-result">'+(owned.length?'보유 아이템은 구매 목록에서 제외하고 예산을 나머지 아이템에 재배분했어요.':'가진 아이템을 체크하거나 옷장에 등록하면 해당 아이템 예산을 제외해요.')+' ('+tier.label+' · '+tier.range+')<ul class="wardrobe-alloc">'+rows+'</ul></div>';
+    const mix=getClosetMix();
+    const mixGrid=WARDROBE_ITEMS.map(function(it){
+      const choices=items.filter(function(x){return x.kind===it.id;});
+      const chosen=choices.filter(function(x){return x.id===mix[it.id];})[0]||choices[0];
+      const options='<option value="">선택 안 함</option>'+choices.map(function(x){return '<option value="'+escHtml(x.id)+'">'+escHtml(x.name)+(x.color?' · '+escHtml(x.color):'')+'</option>';}).join('');
+      return '<div class="closet-mix-item">'+(chosen&&chosen.photo?'<img src="'+chosen.photo+'" alt="'+escHtml(chosen.name)+'">':'<div class="closet-placeholder">'+({outer:'🧥',top:'👕',bottom:'👖',shoes:'👟'}[it.id])+'</div>')+'<small>'+it.label+'</small><select data-closet-mix="'+it.id+'" aria-label="'+it.label+' 조합 선택">'+options+'</select></div>';
     }).join('');
-
-    let result;
-    if (alloc.allOwned) {
-      result = '<div class="wardrobe-result"><strong>전부 갖고 있어요 · 0원</strong><br>아우터·상의·하의·신발을 모두 보유 중이라 이번 한 벌에 새로 쓸 예산이 없어요.</div>';
-    } else if (owned.length) {
-      const names = owned.filter(function(k) { return keys.indexOf(k) !== -1; }).map(function(k) { return ITEM_KO[k]; }).join(' · ');
-      result = '<div class="wardrobe-result"><strong>' + names + '</strong> 보유분은 구매 목록에서 빼고, 그 예산을 나머지 아이템에 비례 재배분했어요. (' + tier.label + ' · ' + tier.range + ' 기준)' +
-        '<ul class="wardrobe-alloc">' + rows + '</ul></div>';
-    } else {
-      result = '<div class="wardrobe-result">가진 아이템을 체크하면 그 몫의 예산이 나머지 아이템에 자동으로 재배분돼요. (' + tier.label + ' · ' + tier.range + ' 기준)' +
-        '<ul class="wardrobe-alloc">' + rows + '</ul></div>';
-    }
-    box.innerHTML = '<div class="wardrobe-grid">' + grid + '</div>' + result;
+    const closetCards=items.length?'<div class="closet-items">'+items.map(function(x){
+      const pic=x.photo?'<img src="'+x.photo+'" alt="'+escHtml(x.name)+'">':'<div class="closet-placeholder">👔</div>';
+      return '<article class="closet-card">'+pic+'<strong>'+escHtml(x.name)+'</strong><small>'+escHtml(x.brand||'브랜드 미입력')+' · '+escHtml(x.color||'색상 미입력')+'<br>'+escHtml(SEASON_KO[x.season]||'사계절')+'</small><button type="button" data-closet-delete="'+escHtml(x.id)+'">삭제</button></article>';
+    }).join('')+'</div>':'<p class="muted" style="font-size:12px">아직 등록한 옷이 없어요. 자주 입는 옷부터 사진과 함께 등록해 보세요.</p>';
+    box.innerHTML='<p class="muted" style="font-size:12px;line-height:1.6">옷을 사진·브랜드·색상·계절별로 등록하면 보유 아이템 예산을 제외하고, 내가 가진 옷끼리 조합을 만들 수 있어요. 사진과 정보는 이 기기에만 저장됩니다.</p>'+
+      '<div class="wardrobe-grid">'+kinds+'</div>'+result+
+      '<form class="closet-form" id="closetAddForm"><label>종류<select id="closetKind"><option value="outer">아우터</option><option value="top">상의</option><option value="bottom">하의</option><option value="shoes">신발</option></select></label><label>옷 이름<input id="closetName" maxlength="50" required placeholder="예: 네이비 울 코트"></label><label>브랜드 (선택)<input id="closetBrand" maxlength="40" placeholder="브랜드"></label><label>색상 (선택)<input id="closetColor" maxlength="24" placeholder="예: 네이비"></label><label>계절<select id="closetSeason"><option value="all">사계절</option><option value="spring">봄</option><option value="summer">여름</option><option value="fall">가을</option><option value="winter">겨울</option></select></label><label>사진 (선택)<input id="closetPhoto" type="file" accept="image/jpeg,image/png,image/webp"></label><button class="wide" type="submit"'+(items.length>=24?' disabled':'')+'>내 옷장에 등록 ('+items.length+'/24)</button></form>'+
+      '<div class="closet-mix"><strong style="font-size:13px">내 옷으로 코디 조합 만들기</strong><p class="muted" style="font-size:11px;margin:4px 0 10px">종류별로 한 가지씩 골라 나만의 조합을 저장하세요.</p><div class="closet-mix-grid">'+mixGrid+'</div></div>'+closetCards;
+    let pendingPhoto='',photoPending=false;
+    const photoInput=box.querySelector('#closetPhoto'),addButton=box.querySelector('#closetAddForm button[type="submit"]');
+    if(photoInput)photoInput.addEventListener('change',function(){const file=photoInput.files&&photoInput.files[0];if(!file){pendingPhoto='';photoPending=false;if(addButton)addButton.disabled=items.length>=24;return;}photoPending=true;if(addButton)addButton.disabled=true;compressClosetPhoto(file).then(function(data){pendingPhoto=data;photoPending=false;if(addButton)addButton.disabled=items.length>=24;toast('사진을 기기 안에 저장할 준비가 됐어요');}).catch(function(e){pendingPhoto='';photoPending=false;if(addButton)addButton.disabled=items.length>=24;toast(e.message);photoInput.value='';});});
+    const form=box.querySelector('#closetAddForm');
+    if(form)form.addEventListener('submit',function(e){
+      e.preventDefault();if(photoPending){toast('사진 처리가 끝난 뒤 등록해 주세요');return;}const name=box.querySelector('#closetName').value.trim();if(!name){toast('옷 이름을 입력해 주세요');return;}
+      const list=getClosetItems();if(list.length>=24){toast('옷장에는 최대 24개까지 등록할 수 있어요');return;}
+      const kind=box.querySelector('#closetKind').value;
+      const item={id:'cl-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),kind:kind,name:name,brand:box.querySelector('#closetBrand').value.trim(),color:box.querySelector('#closetColor').value.trim(),season:box.querySelector('#closetSeason').value,photo:pendingPhoto,createdAt:new Date().toISOString().slice(0,10)};
+      list.unshift(item);if(!saveClosetItems(list)){toast('기기 저장 공간이 부족해요. 사진 크기를 줄이거나 옷을 삭제해 주세요.');return;}
+      trackLocalEvent('closet_item_added',{kind:kind});
+      renderResult();toast('내 옷장에 저장했어요');
+    });
+    box.querySelectorAll('[data-closet-delete]').forEach(function(btn){btn.addEventListener('click',function(){
+      const id=btn.dataset.closetDelete;const next=getClosetItems().filter(function(x){return x.id!==id;});saveClosetItems(next);
+      const m=getClosetMix();Object.keys(m).forEach(function(k){if(m[k]===id)delete m[k];});try{localStorage.setItem(STORE_CLOSET_MIX,JSON.stringify(m));}catch(e){}
+      renderResult();toast('옷장 아이템을 삭제했어요');
+    });});
+    box.querySelectorAll('[data-closet-mix]').forEach(function(sel){const k=sel.dataset.closetMix,choices=getClosetItems().filter(function(x){return x.kind===k;});sel.value=mix[k]||(choices[0]&&choices[0].id)||'';sel.addEventListener('change',function(){
+      const next=getClosetMix();if(sel.value)next[sel.dataset.closetMix]=sel.value;else delete next[sel.dataset.closetMix];
+      try{localStorage.setItem(STORE_CLOSET_MIX,JSON.stringify(next));}catch(e){}
+      trackLocalEvent('closet_mix_changed',{kind:sel.dataset.closetMix});renderWardrobe();
+    });});
   }
 
   /* ───────────────────────── 룩북 이미지 (Canvas 1080×1350) ───────────────────────── */
@@ -3895,13 +3996,15 @@ function decadeBonus(x, p) {
     const pick = heroPicks[kind];
     if (!pick && !overrideProd) return;
     const x = overrideProd || pick.product;
+    trackLocalEvent('product_detail_open',{productId:x.id,kind:kind,site:x.site,price:x.price});
     const sizeLabel = overrideSize || pick.sizeLabel;
+    const fitHint = sizeFitHint(x.brand,kind);
     const overlay = document.getElementById('buyOverlay');
     const sheet = document.getElementById('buySheet');
     sheet.innerHTML =
       '<img src="'+escHtml(x.img)+'" alt="'+escHtml(x.brand+' '+x.name)+'" decoding="async" referrerpolicy="no-referrer">' +
       '<p class="buy-q">'+'이 상품은 '+escHtml(x.site)+'에서 만나보실 수 있습니다. 연결해 드릴까요?</p>' +
-      '<p class="buy-meta"><span class="'+srcClass(x.site)+'">'+escHtml(x.site)+'</span> '+escHtml(x.brand)+'<br>'+escHtml(x.name)+'<br><strong>'+won(x.price)+'</strong> ('+fmtDateSafe(REAL_CHECKED)+' 확인 가격 · 변동 가능) · 배송비 '+(x.shippingFee!==undefined&&x.shippingFee!==null?won(x.shippingFee):'미확인')+' · 색상 '+escHtml(x.color)+'<br>공식 연동이 아닌 수동 확인 큐레이션 정보입니다.</p>' +
+      '<p class="buy-meta"><span class="'+srcClass(x.site)+'">'+escHtml(x.site)+'</span> '+escHtml(x.brand)+'<br>'+escHtml(x.name)+'<br><strong>'+won(x.price)+'</strong> ('+fmtDateSafe(REAL_CHECKED)+' 확인 가격 · 변동 가능) · 배송비 '+(x.shippingFee!==undefined&&x.shippingFee!==null?won(x.shippingFee):'미확인')+' · 색상 '+escHtml(x.color)+'<br>공식 연동이 아닌 수동 확인 큐레이션 정보입니다.</p>' +      (fitHint?'<p class="buy-meta" style="font-size:12px;color:#8a744c">내 '+escHtml(x.brand)+' '+escHtml(ITEM_KO[kind]||'상품')+' 핏 기록: '+escHtml(fitHint)+'</p>':'') +
       '<div class="buy-size">참고 사이즈입니다. 신체 치수만으로 착용감·사이즈가 확정되지 않습니다<br><b>'+escHtml(sizeLabel)+'</b><br>결제창에 정보를 대신 입력해 드리지는 못합니다. 사이트에서 위 사이즈를 선택해 주세요.</div>' +
       '<button type="button" class="buy-copy" id="buyCopy">사이즈와 상품 정보 복사해 두기</button>' +
       '<div class="buy-actions"><button type="button" class="buy-cancel" id="buyCancel">취소</button>' +
@@ -3914,7 +4017,7 @@ function decadeBonus(x, p) {
         navigator.clipboard.writeText(text).then(function(){ toast('복사했어요'); }, function(){ toast(text); });
       } else toast(text);
     });
-    document.getElementById('buyGo').addEventListener('click', closeBuy);
+    document.getElementById('buyGo').addEventListener('click', function(){trackLocalEvent('outbound_click',{productId:x.id,kind:kind,site:x.site,price:x.price});closeBuy();});
   }
   function closeBuy(){ document.getElementById('buyOverlay').classList.remove('show'); }
 
@@ -3937,6 +4040,88 @@ function decadeBonus(x, p) {
     const items=Object.values(getPriceWatch());
     if(!items.length){box.innerHTML='<p class="muted">아직 가격을 기록한 상품이 없어요. 추천 상품에서 ‘가격 기록’을 누르면 현재 확인한 가격을 저장할 수 있어요.</p>';return;}
     box.innerHTML='<div class="price-watch-list">'+items.map(function(x){const h=x.history||[];const first=h.length?h[0].price:x.price;const last=h.length?h[h.length-1].price:x.price;const diff=last-first;return '<div class="price-watch-item"><div><strong>'+escHtml(x.name)+'</strong><small>'+escHtml(x.site||'')+' · '+h.length+'회 기록 · 최근 '+escHtml(h.length?h[h.length-1].date:'기록 없음')+'</small></div><span class="price-watch-delta '+(diff<0?'down':diff>0?'up':'')+'">'+won(last)+(diff?'<small> '+(diff>0?'+':'')+won(diff)+'</small>':'')+'</span></div>';}).join('')+'</div><p class="muted" style="font-size:11px;margin-top:10px">가격은 사용자가 직접 확인해 기록한 값이며 자동 실시간 추적이나 할인 알림은 아닙니다.</p>';
+  }
+  const STORE_SIZE_FIT='fitcode_brand_size_fit_v1';
+  const STORE_PRODUCT_CHECKS='fitcode_product_checks_v1';
+  const STORE_ANALYTICS_OPTIN='fitcode_local_analytics_optin_v1';
+  const STORE_ANALYTICS_EVENTS='fitcode_local_analytics_events_v1';
+  function currentFitProfileKey(){
+    const p=currentProfile||{};
+    return [p.gender||'M',Number.isFinite(p.height)?Math.floor(p.height/5):'h?',Number.isFinite(p.weight)?Math.floor(p.weight/5):'w?'].join('-');
+  }
+  function getSizeFitLogs(){try{const v=JSON.parse(localStorage.getItem(STORE_SIZE_FIT)||'[]');return Array.isArray(v)?v.slice(-160):[];}catch(e){return [];}}
+  function saveSizeFitLogs(v){try{localStorage.setItem(STORE_SIZE_FIT,JSON.stringify(v.slice(-160)));}catch(e){}}
+  function sizeFitSummary(brand,kind){
+    const rows=getSizeFitLogs().filter(function(x){return x.brand===brand&&x.kind===kind&&x.profileKey===currentFitProfileKey();});
+    if(rows.length<2)return null;
+    const tally={small:0,good:0,large:0};rows.forEach(function(x){if(tally[x.fit]!==undefined)tally[x.fit]++;});
+    const best=Object.keys(tally).sort(function(a,b){return tally[b]-tally[a];})[0],count=tally[best];
+    if(count<2||count/rows.length<0.67)return null;
+    const advice=best==='small'?'내 기록에서는 이 브랜드의 '+ITEM_KO[kind]+'가 작게 느껴졌어요. 한 치수 큰 옵션도 실측과 함께 비교해 보세요.':best==='large'?'내 기록에서는 이 브랜드의 '+ITEM_KO[kind]+'가 크게 느껴졌어요. 한 치수 작은 옵션도 실측과 함께 비교해 보세요.':'내 기록에서는 이 브랜드의 '+ITEM_KO[kind]+'가 대체로 잘 맞았어요.';
+    return {fit:best,count:count,advice:advice};
+  }
+  function sizeFitHint(brand,kind){const x=sizeFitSummary(brand,kind);return x?x.advice+' ('+x.count+'회 기록)':'';}
+  function renderBrandFitRecords(){
+    const box=document.getElementById('brandFitRecords');if(!box)return;
+    const rows=getSizeFitLogs().filter(function(x){return x.profileKey===currentFitProfileKey();}),groups={};
+    rows.forEach(function(x){const key=x.brand+'|'+x.kind;groups[key]=groups[key]||{brand:x.brand,kind:x.kind,small:0,good:0,large:0,total:0};if(groups[key][x.fit]!==undefined){groups[key][x.fit]++;groups[key].total++;}});
+    const list=Object.values(groups).sort(function(a,b){return b.total-a.total;});
+    if(!list.length){box.innerHTML='<p class="muted">아직 착용 후 핏 기록이 없어요. 추천 상품 카드에서 작아요·잘 맞아요·커요를 선택해 주세요.</p>';}
+    else box.innerHTML='<div class="product-check-list">'+list.map(function(x){
+      const best=['small','good','large'].sort(function(a,b){return x[b]-x[a];})[0],label={small:'작았어요',good:'잘 맞았어요',large:'컸어요'}[best];
+      return '<div class="product-check-row"><div><strong>'+escHtml(x.brand)+' · '+escHtml(ITEM_KO[x.kind]||x.kind)+'</strong><small>'+x.total+'회 기록 · 작음 '+x.small+' · 잘 맞음 '+x.good+' · 큼 '+x.large+'</small></div><span class="fit-signal-note">'+(x.total>=2&&x[best]/x.total>=0.67?label+' 경향':'기록 수집 중')+'</span></div>';
+    }).join('')+'</div>';
+    const clear=document.getElementById('brandFitClear');
+    if(clear&&!clear.dataset.bound){clear.dataset.bound='1';clear.addEventListener('click',function(){try{localStorage.removeItem(STORE_SIZE_FIT);}catch(e){}renderBrandFitRecords();renderResult();toast('브랜드 핏 기록을 삭제했어요');});}
+  }
+  function getProductChecks(){try{const v=JSON.parse(localStorage.getItem(STORE_PRODUCT_CHECKS)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}}
+  function saveProductChecks(v){try{localStorage.setItem(STORE_PRODUCT_CHECKS,JSON.stringify(v));}catch(e){}}
+  function renderProductChecks(){
+    const box=document.getElementById('productCheckBody');if(!box)return;
+    const items=Object.values(getProductChecks()).sort(function(a,b){return String(b.addedAt||'').localeCompare(String(a.addedAt||''));});
+    if(!items.length){box.innerHTML='<p class="muted">상품 카드의 “판매상태 확인 목록에 추가”를 누르고, 판매처 페이지에서 직접 확인한 상태를 기록해 주세요.</p>';return;}
+    const labels={pending:'아직 확인 안 함',available:'판매 중 확인',soldout:'품절 확인',linkerror:'링크 오류 확인'};
+    box.innerHTML='<div class="product-check-list">'+items.map(function(x){
+      const stale=!x.checkedAt||((Date.now()-new Date(x.checkedAt).getTime())>14*86400000);
+      return '<div class="product-check-row"><div><strong>'+escHtml(x.name)+'</strong><small>'+escHtml(x.site||'')+' · '+(x.checkedAt?'마지막 직접 확인 '+escHtml(x.checkedAt.slice(0,10)):'직접 확인 기록 없음')+(stale?' · <span class="stale">재확인 권장</span>':'')+'</small><small><a href="'+escHtml(x.url)+'" target="_blank" rel="noopener noreferrer">판매처 페이지 열기 ↗</a></small></div><select data-product-check-status="'+escHtml(x.id)+'" aria-label="'+escHtml(x.name)+' 판매 상태"><option value="pending"'+(x.status==='pending'?' selected':'')+'>확인 필요</option><option value="available"'+(x.status==='available'?' selected':'')+'>판매 중</option><option value="soldout"'+(x.status==='soldout'?' selected':'')+'>품절</option><option value="linkerror"'+(x.status==='linkerror'?' selected':'')+'>링크 오류</option></select></div>';
+    }).join('')+'</div><p class="muted" style="font-size:11px;line-height:1.55;margin-top:10px">이 상태는 판매처 페이지를 직접 열어 사용자가 기록한 결과입니다. 자동 재고 감시나 실시간 가격 확인이 아닙니다. 14일이 지난 기록은 다시 확인해 주세요.</p>';
+    box.querySelectorAll('[data-product-check-status]').forEach(function(sel){sel.addEventListener('change',function(){
+      const all=getProductChecks(),x=all[sel.dataset.productCheckStatus];if(!x)return;
+      x.status=sel.value;x.checkedAt=sel.value==='pending'?'':new Date().toISOString();saveProductChecks(all);
+      trackLocalEvent('product_status_recorded',{productId:x.id,kind:x.kind,site:x.site,status:x.status});
+      renderProductChecks();toast('직접 확인한 판매 상태를 저장했어요');
+    });});
+  }
+  function addProductCheck(item){
+    const all=getProductChecks();
+    if(!all[item.id])all[item.id]={id:item.id,name:item.name,site:item.site,url:item.url,kind:item.kind,status:'pending',checkedAt:'',addedAt:new Date().toISOString()};
+    saveProductChecks(all);renderProductChecks();toast('상품 확인 목록에 추가했어요');
+    trackLocalEvent('product_check_added',{productId:item.id,kind:item.kind,site:item.site});
+  }
+  function localAnalyticsEnabled(){try{return localStorage.getItem(STORE_ANALYTICS_OPTIN)==='1';}catch(e){return false;}}
+  function trackLocalEvent(eventName,meta){
+    if(!localAnalyticsEnabled())return;
+    try{
+      const rows=JSON.parse(localStorage.getItem(STORE_ANALYTICS_EVENTS)||'[]');if(!Array.isArray(rows))return;
+      const m=meta||{};const event={id:'ev-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),at:new Date().toISOString(),event:eventName,version:APP_VERSION};
+      ['productId','kind','site','status'].forEach(function(k){if(typeof m[k]==='string'&&m[k].length<100)event[k]=m[k];});
+      if(Number.isFinite(Number(m.price))&&m.price>0)event.price=Number(m.price);
+      rows.push(event);localStorage.setItem(STORE_ANALYTICS_EVENTS,JSON.stringify(rows.slice(-1000)));
+    }catch(e){}
+  }
+  function exportLocalAnalytics(){
+    try{
+      const events=JSON.parse(localStorage.getItem(STORE_ANALYTICS_EVENTS)||'[]');
+      const payload={schema:'majorfit-local-analytics-v1',exportedAt:new Date().toISOString(),eventCount:Array.isArray(events)?events.length:0,events:Array.isArray(events)?events:[]};
+      const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+      const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='majorfit-anonymous-events-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(function(){URL.revokeObjectURL(url);},1000);
+    }catch(e){toast('익명 기록을 내보내지 못했어요');}
+  }
+  function initLocalAnalytics(){
+    const toggle=document.getElementById('localAnalyticsOptIn');
+    if(toggle){toggle.checked=localAnalyticsEnabled();toggle.addEventListener('change',function(){try{localStorage.setItem(STORE_ANALYTICS_OPTIN,toggle.checked?'1':'0');}catch(e){}toast(toggle.checked?'이 기기에서만 익명 이용 기록을 시작해요':'이 기기의 익명 이용 기록을 중단했어요');});}
+    const exp=document.getElementById('localAnalyticsExport');if(exp)exp.addEventListener('click',function(){if(!localAnalyticsEnabled()){toast('먼저 익명 이용 기록에 동의해 주세요');return;}exportLocalAnalytics();});
+    const clear=document.getElementById('localAnalyticsClear');if(clear)clear.addEventListener('click',function(){try{localStorage.removeItem(STORE_ANALYTICS_EVENTS);}catch(e){}toast('이 기기의 익명 통계를 삭제했어요');});
   }
   function getProductFeedback(){ try { const v=JSON.parse(localStorage.getItem(STORE_FEEDBACK)||'{}'); return v&&typeof v==='object'&&!Array.isArray(v)?v:{}; } catch(e){ return {}; } }
   function setProductFeedback(v){ try { localStorage.setItem(STORE_FEEDBACK,JSON.stringify(v)); } catch(e){} }
@@ -4038,6 +4223,7 @@ function decadeBonus(x, p) {
       const prod = pick.product;
       const ownedNote = owned.indexOf(x[0])!==-1 ? '<br>내 옷장 보유로 체크한 아이템이에요' : '';
       const favOn = getFavs().indexOf(prod.url) !== -1;
+      const sizeHint = sizeFitHint(prod.brand,x[0]);
       return '<button type="button" class="prod-card" data-buy-kind="'+x[0]+'">' +
         '<span class="fav-star'+(favOn?' on':'')+'" data-fav-url="'+escHtml(prod.url)+'" role="button" aria-label="찜하기" title="찜하기">'+(favOn?'★':'☆')+'</span>' +
         '<img src="'+escHtml(prod.img)+'" alt="'+escHtml(prod.brand+' '+prod.name)+'" loading="lazy" decoding="async" referrerpolicy="no-referrer">' +
@@ -4049,6 +4235,8 @@ function decadeBonus(x, p) {
           '<span class="prod-status-row"><span class="prod-verified">실상품 DB 등록</span><span class="prod-checked">'+fmtDateSafe(REAL_CHECKED)+' 기준</span></span>' +
          '<span class="prod-meta" style="display:block">'+segmentFitLabel(prod,p)+' · 참고 사이즈 '+escHtml(pick.sizeLabel)+' (신체 치수만으로 확정되지 않으니 상세 실측 확인) · 배송비 '+(prod.shippingFee!==undefined&&prod.shippingFee!==null?won(prod.shippingFee):'미확인(합계 제외)')+' · 큐레이션 추천'+ownedNote+'</span>' +
         '<span class="price-watch-action"><span role="button" tabindex="0" data-price-watch-id="'+escHtml(prod.id)+'" data-price-watch-name="'+escHtml(prod.brand+' '+prod.name)+'" data-price-watch-url="'+escHtml(prod.url)+'" data-price-watch-site="'+escHtml(prod.site)+'" data-price-watch-price="'+Number(prod.price||0)+'">가격 기록</span></span>' +
+         '<span class="fit-signal"><span>실제 착용 후 핏:</span><span role="button" tabindex="0" data-size-fit="small" data-size-fit-id="'+escHtml(prod.id)+'" data-size-fit-brand="'+escHtml(prod.brand)+'" data-size-fit-kind="'+x[0]+'" aria-label="작아요">작아요</span><span role="button" tabindex="0" data-size-fit="good" data-size-fit-id="'+escHtml(prod.id)+'" data-size-fit-brand="'+escHtml(prod.brand)+'" data-size-fit-kind="'+x[0]+'" aria-label="잘 맞아요">잘 맞아요</span><span role="button" tabindex="0" data-size-fit="large" data-size-fit-id="'+escHtml(prod.id)+'" data-size-fit-brand="'+escHtml(prod.brand)+'" data-size-fit-kind="'+x[0]+'" aria-label="커요">커요</span>'+(sizeHint?'<span class="fit-signal-note">'+escHtml(sizeHint)+'</span>':'')+'</span>' +
+         '<span class="price-watch-action"><span role="button" tabindex="0" data-product-check-id="'+escHtml(prod.id)+'" data-product-check-name="'+escHtml(prod.brand+' '+prod.name)+'" data-product-check-url="'+escHtml(prod.url)+'" data-product-check-site="'+escHtml(prod.site)+'" data-product-check-kind="'+x[0]+'">판매상태 확인 목록에 추가</span></span>' +
          '<span class="product-feedback" role="group" aria-label="추천 상품 피드백"><span>이 추천은 어때요?</span><span role="button" tabindex="0" data-product-feedback="like" data-product-id="'+escHtml(prod.id)+'" data-product-brand="'+escHtml(prod.brand)+'" data-product-kind="'+x[0]+'" data-product-color="'+escHtml(prod.color)+'" aria-pressed="'+(feedbackValue(getProductFeedback()[prod.id])==='like'?'true':'false')+'">👍 좋아요</span><span role="button" tabindex="0" data-product-feedback="dislike" data-product-id="'+escHtml(prod.id)+'" data-product-brand="'+escHtml(prod.brand)+'" data-product-kind="'+x[0]+'" data-product-color="'+escHtml(prod.color)+'" aria-pressed="'+(feedbackValue(getProductFeedback()[prod.id])==='dislike'?'true':'false')+'">👎 별로예요</span></span>' +
         '<span class="prod-buy">'+escHtml(prod.site)+'에서 만나보기</span>' +
         '<span class="swap-btn" data-swap-kind="'+x[0]+'" role="button" aria-label="'+x[1]+'만 교체">'+x[1]+'만 교체'+((itemSwap[x[0]]||0)>0?' · '+(itemSwap[x[0]]+1)+'번째':'')+'</span>' +
@@ -4181,9 +4369,25 @@ function decadeBonus(x, p) {
         const date=new Date().toISOString().slice(0,10);
         if(!existing)watch[id]={id:id,name:btn.dataset.priceWatchName,url:btn.dataset.priceWatchUrl,site:btn.dataset.priceWatchSite||'판매처',price:value,history:[{date:date,price:value}]};
         else{existing.history=existing.history||[];existing.history.push({date:date,price:value});existing.price=value;existing.history=existing.history.slice(-24);}
-        savePriceWatch(watch);renderPriceWatch();toast(existing?'새 가격 기록을 저장했어요':'가격 기록을 시작했어요');
+        savePriceWatch(watch);trackLocalEvent('manual_price_record',{productId:id,site:btn.dataset.priceWatchSite,price:value});renderPriceWatch();toast(existing?'새 가격 기록을 저장했어요':'가격 기록을 시작했어요');
       }
       btn.addEventListener('click',recordPrice);btn.addEventListener('keydown',recordPrice);
+    });
+    box.querySelectorAll('[data-product-check-id]').forEach(function(btn){
+      btn.addEventListener('click',function(e){e.stopPropagation();e.preventDefault();addProductCheck({id:btn.dataset.productCheckId,name:btn.dataset.productCheckName,url:btn.dataset.productCheckUrl,site:btn.dataset.productCheckSite,kind:btn.dataset.productCheckKind});});
+    });
+    box.querySelectorAll('[data-size-fit]').forEach(function(btn){
+      function saveFit(e){
+        if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;
+        e.stopPropagation();e.preventDefault();
+        const rows=getSizeFitLogs(),id=btn.dataset.sizeFitId,fit=btn.dataset.sizeFit;
+        const item={id:id,brand:btn.dataset.sizeFitBrand||'',kind:btn.dataset.sizeFitKind||'',fit:fit,profileKey:currentFitProfileKey(),date:new Date().toISOString().slice(0,10)};
+        const ix=rows.findIndex(function(x){return x.id===id&&x.profileKey===item.profileKey;});
+        if(ix>=0)rows[ix]=item;else rows.push(item);
+        saveSizeFitLogs(rows);trackLocalEvent('brand_fit_feedback',{productId:id,kind:item.kind,status:fit});
+        renderResult();toast(fit==='small'?'작게 느낀 기록을 저장했어요':fit==='large'?'크게 느낀 기록을 저장했어요':'잘 맞은 기록을 저장했어요');
+      }
+      btn.addEventListener('click',saveFit);btn.addEventListener('keydown',saveFit);
     });
     box.querySelectorAll('[data-product-feedback]').forEach(function(btn){
       function applyFeedback(e){
@@ -4209,7 +4413,7 @@ function decadeBonus(x, p) {
         let favs = getFavs();
         if (favs.indexOf(url) !== -1) { favs = favs.filter(function(u){ return u !== url; }); star.textContent = '☆'; star.classList.remove('on'); }
         else { favs.unshift(url); star.textContent = '★'; star.classList.add('on'); }
-        setFavs(favs); renderFavBar();
+        setFavs(favs);trackLocalEvent('favorite_toggle',{status:favs.indexOf(url)!==-1?'added':'removed'}); renderFavBar();
       });
     });
     // 360도 회전: 각도별 AI 이미지 전환 (드래그 + 슬라이더)
@@ -4459,6 +4663,8 @@ function decadeBonus(x, p) {
     renderShare(p, d, ev, seasonKo, tasteKo, allLooks, hasAge);
     renderWardrobe();
     renderPriceWatch();
+    renderProductChecks();
+    renderBrandFitRecords();
     renderCelebSection();
     if (_ikChanged) {
       setTimeout(function() {
@@ -4478,13 +4684,33 @@ function decadeBonus(x, p) {
       return valid;
     } catch(e) { const o={};WEEK_DAYS.forEach(function(day,i){o[day]=looks[i%looks.length].id;});return o; }
   }
+  const STORE_WEEKLY_WEATHER='fitcode_weekly_weather_v1';
+  const WEATHER_OPTIONS={auto:'날씨 선택',cold:'추워요',hot:'더워요',rain:'비·눈',wind:'바람 강함',mild:'온화해요'};
+  function getWeeklyWeather(){try{const v=JSON.parse(localStorage.getItem(STORE_WEEKLY_WEATHER)||'{}');return v&&typeof v==='object'?v:{};}catch(e){return {};}}
+  function weeklyWeatherTip(weather){
+    return ({auto:'날씨를 선택하면 옷차림 팁을 보여 드려요.',cold:'보온 아우터와 얇은 이너를 겹쳐 입으세요.',hot:'통기성 좋은 소재와 가벼운 신발을 추천해요.',rain:'방수 신발과 어두운 하의, 우산을 챙기세요.',wind:'바람막이와 여밈이 안정적인 아우터를 골라요.',mild:'가벼운 겉옷 하나로 온도 변화에 대비해요.'})[weather]||'날씨를 선택해 주세요.';
+  }
   function renderWeeklyPlan(looks) {
     const grid=document.getElementById('weeklyGrid');if(!grid||!looks||!looks.length)return;
-    const plan=getWeeklyPlan(looks);
+    const plan=getWeeklyPlan(looks),weather=getWeeklyWeather();
     const opts=looks.map(function(l){return '<option value="'+escHtml(l.id)+'">'+escHtml(l.title)+'</option>';}).join('');
-    grid.innerHTML=WEEK_DAYS.map(function(day){const l=looks.filter(function(x){return x.id===plan[day];})[0]||looks[0];return '<label class="weekly-day"><b>'+day+'요일</b><select data-week-day="'+day+'" aria-label="'+day+'요일 코디">'+opts+'</select><small>'+escHtml(l.colorLabel||'추천 코디')+'</small></label>';}).join('');
-    grid.querySelectorAll('[data-week-day]').forEach(function(sel){sel.value=plan[sel.dataset.weekDay];sel.addEventListener('change',function(){const next=getWeeklyPlan(looks);next[sel.dataset.weekDay]=sel.value;try{localStorage.setItem(STORE_WEEKLY_PLAN,JSON.stringify(next));}catch(e){}renderWeeklyPlan(looks);});});
-    const copy=document.getElementById('weeklyCopyBtn');if(copy){copy._weeklyLooks=looks;if(!copy.dataset.bound){copy.dataset.bound='1';copy.addEventListener('click',function(){const activeLooks=copy._weeklyLooks||[];if(!activeLooks.length)return;const current=getWeeklyPlan(activeLooks);const lines=WEEK_DAYS.map(function(day){const l=activeLooks.filter(function(x){return x.id===current[day];})[0]||activeLooks[0];return day+'요일: '+l.title+' ('+l.colorLabel+')';});const value='MAJORFIT 이번 주 코디\n'+lines.join('\n');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(value).then(function(){toast('일주일 코디를 복사했어요');}).catch(function(){toast('복사 권한을 확인해 주세요');});else toast('이 브라우저에서는 복사를 지원하지 않아요');});}}
+    const weatherOpts=Object.keys(WEATHER_OPTIONS).map(function(k){return '<option value="'+k+'">'+WEATHER_OPTIONS[k]+'</option>';}).join('');
+    grid.innerHTML=WEEK_DAYS.map(function(day){const l=looks.filter(function(x){return x.id===plan[day];})[0]||looks[0];const w=weather[day]||'auto';return '<label class="weekly-day"><b>'+day+'요일</b><select data-week-day="'+day+'" aria-label="'+day+'요일 코디">'+opts+'</select><small>'+escHtml(l.colorLabel||'추천 코디')+'</small><select class="weather-select" data-week-weather="'+day+'" aria-label="'+day+'요일 날씨">'+weatherOpts+'</select><small class="weather-tip">'+escHtml(weeklyWeatherTip(w))+'</small></label>';}).join('');
+    grid.querySelectorAll('[data-week-day]').forEach(function(sel){sel.value=plan[sel.dataset.weekDay];sel.addEventListener('change',function(){
+      const next=getWeeklyPlan(looks);next[sel.dataset.weekDay]=sel.value;try{localStorage.setItem(STORE_WEEKLY_PLAN,JSON.stringify(next));}catch(e){}
+      trackLocalEvent('weekly_outfit_changed',{kind:sel.dataset.weekDay});renderWeeklyPlan(looks);
+    });});
+    grid.querySelectorAll('[data-week-weather]').forEach(function(sel){sel.value=weather[sel.dataset.weekWeather]||'auto';sel.addEventListener('change',function(){
+      const next=getWeeklyWeather();next[sel.dataset.weekWeather]=sel.value;try{localStorage.setItem(STORE_WEEKLY_WEATHER,JSON.stringify(next));}catch(e){}
+      trackLocalEvent('weekly_weather_selected',{kind:sel.value});renderWeeklyPlan(looks);
+    });});
+    const copy=document.getElementById('weeklyCopyBtn');if(copy){copy._weeklyLooks=looks;if(!copy.dataset.bound){copy.dataset.bound='1';copy.addEventListener('click',function(){
+      const activeLooks=copy._weeklyLooks||[];if(!activeLooks.length)return;
+      const current=getWeeklyPlan(activeLooks),wx=getWeeklyWeather();
+      const lines=WEEK_DAYS.map(function(day){const l=activeLooks.filter(function(x){return x.id===current[day];})[0]||activeLooks[0];const w=wx[day]||'auto';return day+'요일: '+l.title+' ('+l.colorLabel+') · '+WEATHER_OPTIONS[w]+' — '+weeklyWeatherTip(w);});
+      const value='MAJORFIT 이번 주 코디\n'+lines.join('\n');
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(value).then(function(){toast('일주일 코디를 복사했어요');}).catch(function(){toast('복사 권한을 확인해 주세요');});else toast('이 브라우저에서는 복사를 지원하지 않아요');
+    });}}
   }
 
   function showView(v) {
@@ -5030,6 +5256,7 @@ function decadeBonus(x, p) {
     selectedCelebId = null;
     saveProfile(currentProfile);
     hasResult = true;
+    trackLocalEvent('recommendation_created',{});
     heroOcc = portalOcc || 'daily';
     showView('result');
     renderResult(true);
@@ -5108,7 +5335,7 @@ function decadeBonus(x, p) {
   document.getElementById('wardrobeBody').addEventListener('change', function(e) {
     const t = e.target;
     if (!t || !t.dataset || !t.dataset.wid) return;
-    const list = getWardrobe();
+    const list = getManualWardrobe();
     const i = list.indexOf(t.dataset.wid);
     if (t.checked && i === -1) list.push(t.dataset.wid);
     if (!t.checked && i !== -1) list.splice(i, 1);
@@ -5281,6 +5508,7 @@ function decadeBonus(x, p) {
     syncPortalBudgetDesc();
   }
   initFitComparator();
+  initLocalAnalytics();
   syncPortalBudget();
   syncPortalOcc(); syncPortalTaste(); updatePortalInputState();
   buildLovedBottomOptions();

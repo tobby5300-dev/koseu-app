@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>MAJORFIT · 운영 리포트</title>
+<style>
+:root{color-scheme:light;--paper:#f7f6f2;--ink:#24231f;--muted:#77736c;--line:#e7e3da;--gold:#9b8050}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1040px;margin:0 auto;padding:32px 18px 64px}.head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}.eyebrow{font-size:10px;letter-spacing:.18em;color:var(--gold);font-weight:800}.head h1{margin:4px 0 0;font-size:30px;letter-spacing:-.05em}.head a{color:var(--muted);font-size:12px}
+.panel{margin:14px 0;padding:18px;border:1px solid var(--line);border-radius:15px;background:#fff}.panel h2{margin:0 0 9px;font-size:17px;letter-spacing:-.03em}.muted{color:var(--muted);font-size:12px;line-height:1.65}.upload{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0}.upload input{max-width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:#faf9f6}.btn{border:0;border-radius:9px;padding:10px 14px;background:#292825;color:white;font-weight:750;cursor:pointer}.btn.secondary{background:#f4f2ed;color:var(--ink);border:1px solid var(--line)}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.metric{padding:14px;border:1px solid var(--line);border-radius:11px;background:#faf9f6}.metric strong{display:block;font-size:25px;letter-spacing:-.04em}.metric span{font-size:11px;color:var(--muted)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.bar-row{display:grid;grid-template-columns:minmax(90px,1fr) 2fr auto;align-items:center;gap:9px;margin:9px 0;font-size:12px}.bar{height:8px;border-radius:99px;background:#efede7;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold);border-radius:99px}.bar-row b{font-variant-numeric:tabular-nums;font-size:11px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--muted);font-weight:700}td:last-child,th:last-child{text-align:right}.notice{padding:12px;border-radius:10px;background:#f7f5ef;color:#676157;font-size:11px;line-height:1.65}.empty{padding:24px 10px;text-align:center;color:var(--muted);font-size:13px}
+@media(max-width:680px){main{padding-top:22px}.head h1{font-size:25px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}.bar-row{grid-template-columns:85px 1fr auto}}
+</style>
+</head>
+<body>
+<main>
+  <header class="head"><div><div class="eyebrow">MAJORFIT · LOCAL REPORT</div><h1>운영 리포트</h1><p class="muted">여러 기기에서 내보낸 익명 기록 파일을 불러와 한곳에서 합산합니다.</p></div><a href="./">서비스로 돌아가기 ↗</a></header>
+  <section class="panel">
+    <h2>익명 기록 파일 가져오기</h2>
+    <p class="muted">메이저핏 각 기기에서 ‘서비스 개선 참여’에 동의하고 내보낸 JSON 파일을 선택하세요. 파일은 이 화면 안에서만 처리되며 서버로 업로드되지 않습니다. 같은 이벤트 ID는 중복 집계하지 않습니다.</p>
+    <div class="upload"><input id="files" type="file" accept=".json,application/json" multiple><button class="btn" id="load">리포트 만들기</button><button class="btn secondary" id="csv">요약 CSV 저장</button><button class="btn secondary" id="reset">초기화</button></div>
+    <p id="status" class="muted" aria-live="polite">아직 파일을 불러오지 않았습니다.</p>
+  </section>
+  <section class="panel"><h2>전체 지표</h2><div class="metrics" id="metrics"><div class="empty">익명 JSON 파일을 불러오면 지표가 표시됩니다.</div></div></section>
+  <div class="grid">
+    <section class="panel"><h2>이용 흐름</h2><div id="funnel" class="empty">분석할 데이터가 없습니다.</div></section>
+    <section class="panel"><h2>행동 유형</h2><div id="eventTypes" class="empty">분석할 데이터가 없습니다.</div></section>
+    <section class="panel"><h2>판매처별 이동</h2><div id="sites" class="empty">분석할 데이터가 없습니다.</div></section>
+    <section class="panel"><h2>상품 유형별 관심</h2><div id="kinds" class="empty">분석할 데이터가 없습니다.</div></section>
+  </div>
+  <section class="panel"><h2>관심 상품 상위 10개</h2><div class="table-wrap" id="topProducts"><div class="empty">분석할 데이터가 없습니다.</div></div></section>
+  <section class="panel"><h2>운영 참고</h2><div id="recommendations" class="notice">상품 상세 열기와 판매처 이동은 구매 완료를 의미하지 않습니다. 이 리포트는 구매 전환의 대리 지표만 보여줍니다.</div></section>
+</main>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+let imported=[];
+function escapeHtml(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function barRows(map){const entries=Object.entries(map).sort((a,b)=>b[1]-a[1]);if(!entries.length)return '<div class="empty">기록이 없습니다.</div>';const max=Math.max(1,...entries.map(x=>x[1]));return entries.slice(0,10).map(([k,v])=>'<div class="bar-row"><span>'+escapeHtml(k)+'</span><div class="bar"><i style="width:'+(v/max*100)+'%"></i></div><b>'+v+'</b></div>').join('');}
+function render(events,files){
+ const count=name=>events.filter(e=>e.event===name).length;
+ const rec=count('recommendation_created'),detail=count('product_detail_open'),out=count('outbound_click');
+ const rate=detail?Math.round(out/detail*100):0;
+ $('metrics').innerHTML=[['이벤트 합계',events.length],['추천 생성',rec],['상품 상세 열기',detail],['판매처 이동률',rate+'%']].map(x=>'<div class="metric"><strong>'+x[1]+'</strong><span>'+x[0]+'</span></div>').join('');
+ $('funnel').innerHTML=barRows({'추천 생성':rec,'상품 상세 열기':detail,'판매처 이동':out,'찜 추가':count('favorite_toggle')});
+ const types={};events.forEach(e=>{types[e.event]=(types[e.event]||0)+1;});$('eventTypes').innerHTML=barRows(types);
+ const sites={},kinds={};events.forEach(e=>{if(e.site)sites[e.site]=(sites[e.site]||0)+1;if(e.kind)kinds[e.kind]=(kinds[e.kind]||0)+1;});
+ $('sites').innerHTML=barRows(sites);$('kinds').innerHTML=barRows(kinds);
+ const products={};events.filter(e=>['product_detail_open','outbound_click','favorite_toggle','manual_price_record'].includes(e.event)).forEach(e=>{if(!e.productId)return;const k=e.productId;products[k]=products[k]||{id:k,opens:0,outbound:0,fav:0,price:0};if(e.event==='product_detail_open')products[k].opens++;if(e.event==='outbound_click')products[k].outbound++;if(e.event==='favorite_toggle'&&e.status==='added')products[k].fav++;if(e.event==='manual_price_record')products[k].price++;});
+ const top=Object.values(products).sort((a,b)=>(b.outbound*4+b.opens+b.fav*2)-(a.outbound*4+a.opens+a.fav*2)).slice(0,10);
+ $('topProducts').innerHTML=top.length?'<table><thead><tr><th>상품 ID</th><th>상세</th><th>판매처 이동</th><th>찜</th></tr></thead><tbody>'+top.map(x=>'<tr><td>'+escapeHtml(x.id)+'</td><td>'+x.opens+'</td><td>'+x.outbound+'</td><td>'+x.fav+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">상품 관련 기록이 없습니다.</div>';
+ $('status').textContent=files+'개 파일에서 '+events.length+'개의 고유 이벤트를 집계했습니다. 중복 이벤트 ID는 한 번만 계산했습니다.';
+ const notes=[];if(rec&&detail/rec<0.3)notes.push('추천 생성 대비 상품 상세 열기가 낮습니다. 첫 추천 상품 설명과 이동 버튼의 가독성을 점검해 보세요.');
+ if(detail&&out/detail<0.15)notes.push('상품 상세 열기 대비 판매처 이동이 낮습니다. 가격·사이즈 안내와 판매처 링크를 점검해 보세요.');
+ if(count('product_status_recorded'))notes.push('판매 상태 직접 확인 기록이 '+count('product_status_recorded')+'건 있습니다. 품절·링크 오류 상품을 우선 정리하세요.');
+ if(!notes.length)notes.push('이용 기록을 더 모으면 개선 우선순위를 비교할 수 있습니다.');
+ $('recommendations').innerHTML=escapeHtml(notes.join(' '))+'<br><br>※ 판매처 이동은 구매 완료가 아닙니다. 이 페이지는 구매 완료율이나 매출을 측정하지 않습니다. 파일에 들어 있는 익명 이벤트 외의 개인 정보는 읽지 않습니다.';
+}
+$('load').addEventListener('click',async function(){
+ const files=Array.from($('files').files||[]);if(!files.length){$('status').textContent='JSON 파일을 먼저 선택해 주세요.';return;}
+ const byId=new Map();let accepted=0,rejected=0;
+ for(const file of files){
+  try{const text=await file.text(),payload=JSON.parse(text);if(payload.schema!=='majorfit-local-analytics-v1'||!Array.isArray(payload.events)){rejected++;continue;}accepted++;
+   payload.events.forEach(e=>{if(e&&typeof e.id==='string'&&typeof e.event==='string'&&!byId.has(e.id)){const clean={id:e.id,event:e.event};['at','version','productId','kind','site','status'].forEach(k=>{if(typeof e[k]==='string')clean[k]=e[k].slice(0,160);});if(Number.isFinite(e.price))clean.price=e.price;byId.set(e.id,clean);}});
+  }catch(e){rejected++;}
+ }
+ imported=Array.from(byId.values());render(imported,accepted);
+ if(rejected)$('status').textContent+=' · 형식이 맞지 않는 파일 '+rejected+'개는 제외했습니다.';
+});
+$('reset').addEventListener('click',function(){$('files').value='';imported=[];$('metrics').innerHTML='<div class="empty">익명 JSON 파일을 불러오면 지표가 표시됩니다.</div>';['funnel','eventTypes','sites','kinds'].forEach(id=>$(id).innerHTML='<div class="empty">분석할 데이터가 없습니다.</div>');$('topProducts').innerHTML='<div class="empty">분석할 데이터가 없습니다.</div>';$('status').textContent='초기화했습니다.';});
+$('csv').addEventListener('click',function(){
+ if(!imported.length){$('status').textContent='먼저 익명 JSON 파일을 불러와 주세요.';return;}
+ const counts={};imported.forEach(e=>{counts[e.event]=(counts[e.event]||0)+1;});
+ const rows=[['지표','값'],['이벤트 합계',imported.length],['추천 생성',counts.recommendation_created||0],['상품 상세 열기',counts.product_detail_open||0],['판매처 이동',counts.outbound_click||0],['찜 반응',counts.favorite_toggle||0],['핏 피드백',counts.brand_fit_feedback||0],['상품 상태 기록',counts.product_status_recorded||0]];
+ Object.entries(counts).forEach(([k,v])=>rows.push(['이벤트 '+k,v]));
+ const csv=rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+ const blob=new Blob(['\\uFEFF'+csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='majorfit-operations-summary.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+})();
+</script>
+</body>
+</html>
