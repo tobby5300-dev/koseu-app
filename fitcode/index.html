@@ -3403,8 +3403,8 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
     const productName = String(product.name || '') + ' ' + String(product.brand || '');
     // Block gender-specific title markers that contradict the catalogue tag,
     // unless the title explicitly identifies the item as unisex.
-    const femaleTitle = /여성|여자|우먼즈|\bwomen(?:'s|s)?\b|\bwoman(?:'s)?\b|\blad(?:y|ies)\b|\bgirls?\b|키작녀|키큰녀|여아/i.test(productName);
-    const maleTitle = /남성|남자|맨즈|\bmen(?:'s|s)?\b|\bman(?:'s)?\b|\bboys?\b|남아/i.test(productName);
+    const femaleTitle = /여성|여자|우먼즈|\bwomen(?:'s|s)?\b|\bwoman(?:'s)?\b|\blad(?:y|ies)\b|\bgirls?\b|키작녀|키큰녀|(^|[^가-힣])여아(?:용)?($|[^가-힣])/i.test(productName);
+    const maleTitle = /남성|남자|맨즈|\bmen(?:'s|s)?\b|\bman(?:'s)?\b|\bboys?\b|(^|[^가-힣])남아(?:용)?($|[^가-힣])/i.test(productName);
     const unisexTitle = /남녀\s*공용|남여\s*공용|유니섹스|\bunisex\b|men\s*(?:and|&)\s*women/i.test(productName);
     return !unisexTitle && ((gender === 'M' && femaleTitle) || (gender === 'F' && maleTitle));
   }
