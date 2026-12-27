@@ -120,6 +120,16 @@ def main() -> int:
     assert "카탈로그 원본은 변경하지 않았습니다" in source
     assert "file.size>2*1024*1024" in source
     assert "payload.reviews.length>5000" in source
+    assert "opsImageReviewApprovalExport" in source
+    assert "majorfit-image-review-approval-v1" in source
+    assert "pending_human_approval" in source
+    assert "manual_review_required" in source
+    assert "current_image_match_status" in source
+    assert "proposed_image_match_status" in source
+    assert "approved_by" in source and "approved_at" in source
+    assert "rollback_required:true" in source
+    assert "majorfit-image-review-approval.json" in source
+    assert "카탈로그 원본은 변경하지 않았습니다" in source
     assert "실제 확인된 상품만 추천합니다" not in source
     assets_match = re.search(r"const ASSETS = \[(.*?)\];", sw_source, re.S)
     assert assets_match, "service worker ASSETS list missing"
