@@ -1,6 +1,11 @@
 name: MAJORFIT opt-in URL audit
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/majorfit-url-audit.yml"
+      - "fitcode/scripts/audit_product_urls.py"
   schedule:
     - cron: "17 18 * * *"
   workflow_dispatch:
@@ -40,9 +45,14 @@ jobs:
           if [ "$EVENT_NAME" = "schedule" ]; then
             LIMIT=500
             OFFSET=$(( ($(date -u +%s) / 86400) * 500 ))
-          else
+          elif [ "$EVENT_NAME" = "workflow_dispatch" ]; then
             LIMIT="${INPUT_LIMIT:-0}"
             OFFSET="${INPUT_OFFSET:-0}"
+          else
+            # First push after enabling the audit runs a safe 500-URL sample,
+            # never the full catalogue by accident.
+            LIMIT=500
+            OFFSET=0
           fi
           python fitcode/scripts/audit_product_urls.py --limit "$LIMIT" --offset "$OFFSET" --workers 10 --timeout 8 --host-delay 1 --output url-audit-report
       - name: Add audit summary
