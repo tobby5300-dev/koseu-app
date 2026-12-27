@@ -69,13 +69,22 @@ jobs:
               github.rest.pulls.listReviews,
               { owner, repo, pull_number: pr.number, per_page: 100 }
             );
+            // GitHub returns reviews in chronological order today, but sort explicitly
+            // so the latest state per reviewer is deterministic.
+            reviews.sort((a, b) =>
+              new Date(a.submitted_at || 0).getTime() - new Date(b.submitted_at || 0).getTime()
+            );
             const latestByReviewer = new Map();
             for (const review of reviews) {
               if (review.user?.login && review.user.login !== pr.user.login) {
                 latestByReviewer.set(review.user.login, review);
               }
             }
-            const approved = [...latestByReviewer.values()].filter(review => review.state === "APPROVED");
+            // An approval on an older commit is stale after a new push. Require
+            // the review to approve the exact head SHA being checked by this run.
+            const approved = [...latestByReviewer.values()].filter(review =>
+              review.state === "APPROVED" && review.commit_id === pr.head.sha
+            );
             let qualified = [];
             for (const review of approved) {
               try {
@@ -91,7 +100,7 @@ jobs:
               }
             }
             if (qualified.length === 0) {
-              core.setFailed("A real APPROVED GitHub review from a non-author with write/maintain/admin permission is required. A checked PR-body box is not approval.");
+              core.setFailed("A fresh APPROVED GitHub review on the exact current PR head SHA, from a non-author with write/maintain/admin permission, is required. Older approvals and checked PR-body boxes do not qualify.");
               return;
             }
             core.info("Catalogue evidence checklist passed; independent GitHub approval verified: " +
