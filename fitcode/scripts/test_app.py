@@ -133,6 +133,22 @@ def main() -> int:
     assert not metadata_count_valid(Path("products-ably.json"), {"count":12558}, 2012, 12558, True)
     assert select_batch(list(range(10)), 3, 8) == [8, 9, 0]
     assert select_batch(list(range(5)), 0, 2) == [2, 3, 4, 0, 1]
+    # URL audit classifications must not mislabel anti-bot responses as dead links.
+    from audit_product_urls import classify
+    assert classify(200) == "reachable"
+    assert classify(302) == "reachable"
+    assert classify(403) == "blocked_or_rate_limited"
+    assert classify(429) == "blocked_or_rate_limited"
+    assert classify(404) == "not_found"
+    assert classify(410) == "not_found"
+    assert classify(500) == "server_error"
+    assert classify(None) == "network_error"
+    assert classify(400) == "http_error"
+    # Rotating scheduled batches should cover every URL exactly once per cycle.
+    rotating = list(range(11))
+    covered = [item for offset in (0, 4, 8) for item in select_batch(rotating, 4, offset)]
+    assert len(covered) == len(set(covered)) == len(rotating), covered
+    assert select_batch(rotating, 20, 7) == select_batch(rotating, 0, 7)
 
     node = subprocess.run(["node", "--version"], capture_output=True, text=True)
     if node.returncode == 0:
