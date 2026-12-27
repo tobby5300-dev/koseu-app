@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_FILES = [ROOT/"data/products.json", ROOT/"data/products-ably.json", ROOT/"data/products-temuali.json"]
 KINDS={"outer","top","bottom","shoes"}; GENDERS={"M","F"}
-OCC={"daily","work","date","formal"}; SEASONS={"spring","summer","fall","winter"}
+OCC={"daily","work","date","formal"}; SEASONS={"spring","summer","fall","winter"}; SEASON_ALIASES={"autumn","spring/autumn"}
 SITES={"무신사","29CM","SSF샵","테무","쿠팡","네이버쇼핑","알리익스프레스","에이블리","지그재그","W컨셉"}
 ID_RE=re.compile(r"^(?:[a-z0-9]+-[A-Za-z0-9]+|p-[0-9a-f]{10})$")
 
@@ -47,10 +47,11 @@ def validate(path, ids, urls):
         if p.get("gender") not in GENDERS: errors.append(f"{loc}: invalid gender")
         for k,allowed in (("occ",OCC),("season",SEASONS)):
             v=p.get(k)
-            if not isinstance(v,list) or any(x not in allowed for x in v): errors.append(f"{loc}: invalid {k}")
+            if not isinstance(v,list) or any(x not in (allowed | SEASON_ALIASES if k=="season" else allowed) for x in v): errors.append(f"{loc}: invalid {k}")
             elif len(v)!=len(set(v)): errors.append(f"{loc}: duplicate {k} tags")
             elif k=="occ" and not v: errors.append(f"{loc}: at least one occasion tag is required")
             elif k=="season" and not v: warnings.append(f"{loc}: season untagged; no season-specific evidence (do not infer)")
+            elif k=="season" and any(x in SEASON_ALIASES for x in v): warnings.append(f"{loc}: legacy season alias; app normalizes autumn/spring-autumn at runtime")
         price=p.get("price")
         if not isinstance(price,int) or isinstance(price,bool): errors.append(f"{loc}: price must be integer")
         elif price<1000: errors.append(f"{loc}: price below 1,000 KRW")
