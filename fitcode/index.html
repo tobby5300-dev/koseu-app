@@ -3367,10 +3367,15 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
   /* 2026-12-27 round28: 상품 DB를 data/products.json으로 분리했다(354개 손실 0건, 원본 필드 그대로).
      여기에는 로더 상태만 두고, 실제 상품은 loadProducts()가 fetch로 채운다.
      불러오기 실패 시 결과 화면 상단에 안전한 오류 안내 + 다시 시도 버튼을 보여 준다. */
-  // Confirmed image/metadata gender mismatches are excluded from both gender recommendation pools.
+  // Confirmed image/metadata gender mismatches and explicitly mismatched images are excluded from both pools.
   const PRODUCT_GENDER_IMAGE_EXCLUSIONS = { 'zigzag-173855135': 'female-model image conflicts with gender=M metadata' };
-  function productGenderImageAllowed(product) { return !!product && !PRODUCT_GENDER_IMAGE_EXCLUSIONS[String(product.id || '')]; }
-  window.__mfProductGenderAllowed = function(id) { return productGenderImageAllowed({id:id}); };
+  function productGenderImageAllowed(product) {
+    if (!product) return false;
+    const id = String(product.id || '');
+    const imageMatch = String(product.image_match_status || product.imageMatchStatus || '').toLowerCase();
+    return !PRODUCT_GENDER_IMAGE_EXCLUSIONS[id] && imageMatch !== 'mismatch';
+  }
+  window.__mfProductGenderAllowed = function(id, imageMatchStatus) { return productGenderImageAllowed({id:id, image_match_status:imageMatchStatus}); };
   let REAL_PRODUCTS = [];
   let productsState = 'loading'; // 'loading' | 'ready' | 'error'
   let productsLoadPromise = null;
