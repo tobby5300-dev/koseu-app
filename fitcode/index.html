@@ -487,6 +487,7 @@
   .hero-advice p{margin:0 0 6px;font-size:14.5px;color:var(--ink-2);line-height:1.6}
   .hero-advice p:last-child{margin-bottom:0}
   .hero-advice .tip{font-weight:700;color:var(--ink)}
+  .temp-row{align-items:center;gap:6px;margin-top:6px}.temp-label{font-size:12px;opacity:.75;margin-right:2px}
   .hero-occ{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.hero-occ-top{margin:0 0 8px}
   .hero-chip{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:14px;font-weight:700;cursor:pointer}
   .hero-chip.active{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -1242,8 +1243,8 @@
   const DEFAULTS = Object.assign({ gender: 'M', age: '', height: '', weight: '', season: 'auto', taste: 'minimal', budgetTier: 'auto' }, CFG.defaults || {});
   const STORE_PROFILE = 'fitcode_profile_v2';
   /* GEMINI_REVIEW_V29: 데이터 파일 캐시 무력화용 버전 쿼리. 데이터 갱신 배포 때 이 값만 올린다. */
-  const DATA_VERSION = '2026-12-27-round31';
-  const APP_VERSION = '2026-12-27 · round31';
+  const DATA_VERSION = '2026-12-27-round32';
+  const APP_VERSION = '2026-12-27 · round32';
   const STORE_WARDROBE = 'fitcode_wardrobe_v1';
 
   const SEASONS = ['spring', 'summer', 'fall', 'winter'];
@@ -2979,6 +2980,7 @@
   let outfitVariantKey = '';
   /* round29(제미나이2 의견 축소): 카드별 '이것만 교체'. 나머지 3개는 그대로 두고 그 종류만 후보 다음 순번으로 바꾼다. 입력·상황·예산·다른코디 변경 시 초기화. */
   let itemSwap = {};
+  let tempBand = ''; // round32: 오늘 기온 칩(선택 안 함이 기본, 위치·외부 API 없음)
   const HERO_OCC = [['daily','데일리 무드'],['work','오피스'],['date','데이트'],['formal','포멀']];
 
 
@@ -3587,8 +3589,20 @@ function decadeBonus(x, p) {
     if (/패딩/.test(n)) sc += 20;
     return sc;
   }
+  // round32: 기온 칩을 고르면 상품명·계절 태그 기준으로 맞는 상품을 우선한다.
+  function tempScore(x) {
+    if (!tempBand) return 0;
+    const seas = Array.isArray(x.season) ? x.season : [];
+    const wintery = x.seasonBasis === 'winter-keyword' || /패딩|코트|플리스|후리스|기모|울 |무스탕|퍼 /.test(x.name || '');
+    const summery = seas.indexOf('summer') !== -1 && seas.indexOf('winter') === -1;
+    if (tempBand === 'cold') return (wintery ? 320 : 0) + (summery ? -420 : 0);
+    if (tempBand === 'cool') return (wintery ? 200 : 0) + (summery ? -260 : 0);
+    if (tempBand === 'mild') return (wintery ? -140 : 60) + (summery ? -80 : 0);
+    if (tempBand === 'warm') return (summery ? 320 : 0) + (wintery ? -420 : 0) + (seas.indexOf('summer') === -1 ? -220 : 0);
+    return 0;
+  }
   function productScore(x, p, look, target, tierKey) {
-    return ageScore(x,p) + bodyScore(x,p) * 3 + occScore(x, look.occ) + decadeBonus(x, p)
+    return tempScore(x) + ageScore(x,p) + bodyScore(x,p) * 3 + occScore(x, look.occ) + decadeBonus(x, p)
       + fitScore(x, p, look.occ) * 2 + heightScore(x, p) * 2 + trendKeywordScore(x) + segmentScore(x, p) + ageBestScore(x, p) + ageBand5Score(x, p) + budgetScore(x, tierKey, target)
       + lookScore(x, look);
   }
@@ -3615,7 +3629,7 @@ function decadeBonus(x, p) {
     // 큐레이션 해시는 후보마다 한 번만 계산한다(조합마다 재계산하지 않음).
     candLists.forEach(function(list, i){
       list.forEach(function(e){
-        e.bonus = specHash([p.gender, (p.age>=0&&p.age<100)?ageBand5Of(p.age):(p.age||0), p.height, p.weight, look.occ, tierKey, defs[i][0], e.x.name].join('|')) % 40
+        e.bonus = specHash([p.gender, (p.age>=0&&p.age<100)?ageBand5Of(p.age):(p.age||0), p.height, p.weight, look.occ, tierKey, tempBand, defs[i][0], e.x.name].join('|')) % 40
           + (outfitVariant > 0 ? specHash(['variant', outfitVariant, defs[i][0], e.x.name].join('|')) % 180 : 0);
       });
     });
@@ -3751,7 +3765,7 @@ function decadeBonus(x, p) {
     const seasonKo = SEASON_KO[activeSeason()];
     evTop = ev.topLabel; evBottom = ev.bottomLabel;
     const tierKey = currentProfile.budgetTier || 'auto';
-    const _vKey = [p.gender, p.age, p.height, p.weight, look.occ, tierKey].join('|');
+    const _vKey = [p.gender, p.age, p.height, p.weight, look.occ, tierKey, tempBand].join('|');
     if (_vKey !== outfitVariantKey) { outfitVariantKey = _vKey; outfitVariant = 0; itemSwap = {}; }
     const alloc = allocateBudget(tierKey, look.hasOuter, getWardrobe());
     const owned = getWardrobe();
@@ -3849,6 +3863,10 @@ function decadeBonus(x, p) {
     const rationale = '<div class="match-rationale"><strong>이렇게 추천한 이유</strong><p>'+escHtml(adviceLines[0] || (OCC_KO[look.occ]+' 상황과 '+tasteKo+' 취향, '+seasonKo+' 계절을 기준으로 골랐어요.'))+'</p></div>';
     box.innerHTML =
       '<div class="hero-occ hero-occ-top" role="group" aria-label="상황 선택">' + chips + '</div>' +
+      '<div class="hero-occ temp-row" role="group" aria-label="오늘 기온 선택"><span class="temp-label">오늘 기온</span>' +
+      [['cold','영하'],['cool','0~9°'],['mild','10~19°'],['warm','20°+']].map(function(t){
+        return '<button type="button" class="hero-chip temp-chip' + (tempBand === t[0] ? ' active' : '') + '" data-temp-band="' + t[0] + '">' + t[1] + '</button>';
+      }).join('') + '</div>' +
       '<p class="hero-occ-desc">' + escHtml(OCC_KO[look.occ] || '') + ' — ' + escHtml(OCC_DESC[look.occ] || '') + '</p>' +
       rationale +
       '<div class="hero-grid hero-photos-first">' +
@@ -3881,6 +3899,9 @@ function decadeBonus(x, p) {
     });
     box.querySelectorAll('[data-hero-occ]').forEach(function(btn) {
       btn.addEventListener('click', function() { heroOcc = btn.dataset.heroOcc; lastSpecDim = ''; renderResult(); });
+    });
+    box.querySelectorAll('[data-temp-band]').forEach(function(btn) {
+      btn.addEventListener('click', function() { tempBand = (tempBand === btn.dataset.tempBand) ? '' : btn.dataset.tempBand; renderResult(); });
     });
     box.querySelectorAll('[data-buy-kind]').forEach(function(btn) {
       btn.addEventListener('click', function() { openBuy(btn.dataset.buyKind); });
