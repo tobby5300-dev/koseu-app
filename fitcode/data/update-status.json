@@ -75,32 +75,19 @@
   "round25": "내 사진 입혀보기 시뮬레이션(사진 업로드·상품 합성·색상 분석, 사진 기기 내 처리). 다른 세션 배포 31bd7d3 보존.",
   "round26": "제미나이1·2·Groq 의견 중 포멀 약한 칸 실상품 확충과 찜 합계 표시만 채택. 무신사 페이지 직접 확인 48개 추가(306→354, 남녀 종류별 각 6개, 포멀 46·오피스 48 태그). 무드 필터/새 창/공유/예산 합계는 이미 있어 제외, 대체 카드 베스트셀러 문구·툴팁·믹스매치 바는 가짜/안내 늘리기라 제외. 미연동·사진 먼저·예산·준비 범위 유지.",
   "catalog_audit": {
-    "audited_at_kst": "2026-12-27T17:00:00+09:00",
-    "app_build": "round54",
+    "audited_at_kst": "2026-12-27",
+    "app_build": "round58",
     "catalogue_files": {
-      "data/products.json": 8184,
-      "data/products-ably.json": 2011,
+      "data/products.json": 8306,
+      "data/products-ably.json": 2012,
       "data/products-temuali.json": 2240
     },
-    "combined_catalogue_items": 12435,
+    "combined_catalogue_items": 12558,
     "duplicate_ids": 0,
     "duplicate_urls": 0,
-    "missing_color": 257,
-    "prices_above_2000000": [
-      {
-        "id": "musinsa-7325864",
-        "price": 2280000
-      },
-      {
-        "id": "musinsa-7491514",
-        "price": 2680000
-      },
-      {
-        "id": "wconcept-309153239",
-        "price": 3290000
-      }
-    ],
-    "verification_limit": "정적 구조 감사이며 URL 현재 접속, 실시간 가격·재고, 썸네일과 상품 일치 여부는 검사하지 않음. 개별 상품 확인일·증빙은 존재하지 않음."
+    "structural_errors": 0,
+    "ci_warnings": 939,
+    "verification_limit": "CI 구조 감사 결과. URL 실접속·현재 가격·재고·배송·썸네일 시각 일치 및 상품별 확인일은 아직 검증하지 않음."
   },
   "audit_round53": "3개 카탈로그의 실제 배열 수와 통합 수를 분리 표기하고 파일 간 중복 ID/URL 검사. 색상 누락과 고가 상품은 임의 보정하지 않고 경고 대상으로 분류. 검증기는 3개 카탈로그 전체를 검사.",
   "onboarding": {
@@ -140,5 +127,7 @@
   },
   "round56_purchase_trust": "상품별 확인일과 카탈로그 일괄 기준일을 구분하고, 동일 상품으로 확인되지 않은 후보는 같은 종류의 대체 후보라고 표시한다. 상품별 가격·재고 확인일은 현재 별도 저장되지 않음을 명시.",
   "round57": "구매 비교 신뢰도: 대체 후보는 동일 상품 비교가 아님을 표시하고, 카탈로그 일괄 기준일과 상품별 가격·재고 확인일을 구분. CSS 및 PWA 캐시 버전 갱신.",
-  "round58": "Playwright에서 발견한 두 입력 화면 동시 노출 CSS 우선순위 충돌 수정. .portal.hidden 명시 규칙, CSS 쿼리 버전 round58, 모바일/데스크톱 브라우저 테스트 및 수동 URL 도달성 검사."
+  "round58": "Playwright에서 발견한 두 입력 화면 동시 노출 CSS 우선순위 충돌 수정. .portal.hidden 명시 규칙, CSS 쿼리 버전 round58, 모바일/데스크톱 브라우저 테스트 및 수동 URL 도달성 검사.",
+  "round58_browser_qa": "GitHub Actions 52085196247 통과: Chromium 모바일 390px·데스크톱 1440px에서 필수 입력 검증, 2단계 전환, 입력 유지, 건너뛰기, 코디 카드, 옷장 보유 체크; Service Worker 활성화 후 세 카탈로그 캐시 및 오프라인 새로고침에서도 12,558개 로드.",
+  "round58_p0_status": "실기기 iOS Safari/Android Chrome 설치·사용성 테스트와 전체 상품 URL/가격/재고/이미지 시각 검수는 남아 있음. 수동 저속 URL 감사 workflow를 추가했으나 아직 실행하지 않음."
 }
