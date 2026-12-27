@@ -59,11 +59,11 @@ def main() -> int:
         with sync_playwright() as p:
             browser = p.chromium.launch(headless=True)
             try:
-                for label, width, height in (("mobile", 390, 844), ("desktop", 1440, 1000)):
+                for label, width, height, profile_gender in (("mobile", 390, 844, "M"), ("desktop", 1440, 1000, "F")):
                     context = browser.new_context(viewport={"width": width, "height": height}, service_workers="block")
                     male_fav, female_fav = gender_test_favourites()
                     seeded_favourites = json.dumps([male_fav["url"], female_fav["url"]], ensure_ascii=False)
-                    context.add_init_script("localStorage.setItem('fitcode_profile_v2', JSON.stringify({gender:'M'})); localStorage.setItem('fitcode_favs_v1', " + json.dumps(seeded_favourites) + ");")
+                    context.add_init_script("localStorage.setItem('fitcode_profile_v2', JSON.stringify({gender:" + json.dumps(profile_gender) + "})); localStorage.setItem('fitcode_favs_v1', " + json.dumps(seeded_favourites) + ");")
                     page = context.new_page()
                     page.on("pageerror", lambda error: errors.append(str(error)))
                     page.route("**/*", block_external)
@@ -226,12 +226,15 @@ def main() -> int:
                     # A male profile may show male favourites only, even when local storage contains both genders.
                     fav_bar = page.locator("#favBar")
                     fav_buttons = fav_bar.locator("[data-fav-open]")
-                    assert fav_buttons.count() == 1, f"{label}: opposite-gender favourite leaked into male profile: {fav_bar.inner_text()}"
-                    assert fav_buttons.first.get_attribute("data-fav-open") == male_fav["url"], f"{label}: male favourite was not retained or favourite URL changed"
-                    assert female_fav["name"] not in fav_bar.inner_text(), f"{label}: female favourite title leaked into male profile"
+                    expected_favourite = male_fav if profile_gender == "M" else female_fav
+                    excluded_favourite = female_fav if profile_gender == "M" else male_fav
+                    profile_label = "male" if profile_gender == "M" else "female"
+                    assert fav_buttons.count() == 1, f"{label}: opposite-gender favourite leaked into {profile_label} profile: {fav_bar.inner_text()}"
+                    assert fav_buttons.first.get_attribute("data-fav-open") == expected_favourite["url"], f"{label}: {profile_label} favourite was not retained or favourite URL changed"
+                    assert excluded_favourite["name"] not in fav_bar.inner_text(), f"{label}: opposite-gender favourite title leaked into {profile_label} profile"
                     fav_buttons.first.click()
-                    assert page.locator("#buyOverlay").is_visible(), f"{label}: clicking the allowed male favourite did not open its product detail"
-                    assert male_fav["name"] in page.locator("#buySheet").inner_text(), f"{label}: favourite detail opened a different product"
+                    assert page.locator("#buyOverlay").is_visible(), f"{label}: clicking the allowed {profile_label} favourite did not open its product detail"
+                    assert expected_favourite["name"] in page.locator("#buySheet").inner_text(), f"{label}: favourite detail opened a different product"
                     page.locator("#buyCancel").click()
                     assert not page.locator("#buyOverlay").is_visible(), f"{label}: favourite detail overlay did not close"
 
