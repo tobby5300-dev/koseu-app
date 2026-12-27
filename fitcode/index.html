@@ -4623,7 +4623,7 @@ function decadeBonus(x, p) {
     purchaseDefs.forEach(function(x){
       const url = itemLock[x[0]];
       if (!url || !heroPicks[x[0]]) return;
-      const prod = REAL_PRODUCTS.filter(function(pr){ return pr.url === url && pr.kind === x[0] && pr.gender === p.gender; })[0];
+      const prod = REAL_PRODUCTS.filter(function(pr){ return pr.url === url && pr.kind === x[0] && pr.gender === p.gender && productGenderImageAllowed(pr); })[0];
       if (!prod) { delete itemLock[x[0]]; return; }
       total += prod.price - heroPicks[x[0]].product.price;
       heroPicks[x[0]] = { product: prod, sizeLabel: sizeFor(x[0], ev, prod.site), label: x[1] };
