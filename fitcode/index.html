@@ -4809,14 +4809,14 @@ function decadeBonus(x, p) {
       const bar = document.getElementById('favBar'); if (!bar) return;
       const favs = getFavs();
       if (!favs.length) { bar.innerHTML = ''; return; }
-      const items = favs.map(function(u){ return REAL_PRODUCTS.filter(function(pr){ return pr.url === u && productGenderImageAllowed(pr); })[0]; }).filter(Boolean);
+      const items = favs.map(function(u){ return REAL_PRODUCTS.filter(function(pr){ return pr.url === u && pr.gender === p.gender && productGenderImageAllowed(pr); })[0]; }).filter(Boolean);
       const favTotal = items.reduce(function(sum, pr){ return sum + (pr.price || 0); }, 0);
       bar.innerHTML = '<span class="fav-label">★ 찜 '+items.length+' · 합계 '+won(favTotal)+'</span>' + items.map(function(pr){
         return '<button type="button" class="fav-chip" data-fav-open="'+escHtml(pr.url)+'">'+escHtml(pr.brand)+' '+escHtml(pr.name)+' · '+won(pr.price)+'</button>';
       }).join('');
       bar.querySelectorAll('[data-fav-open]').forEach(function(btn){
         btn.addEventListener('click', function(){
-          const pr = REAL_PRODUCTS.filter(function(x){ return x.url === btn.dataset.favOpen && productGenderImageAllowed(x); })[0];
+          const pr = REAL_PRODUCTS.filter(function(x){ return x.url === btn.dataset.favOpen && x.gender === p.gender && productGenderImageAllowed(x); })[0];
           if (pr) openBuy(pr.kind, pr, sizeFor(pr.kind, ev, pr.site));
         });
       });
