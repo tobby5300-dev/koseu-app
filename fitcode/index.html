@@ -6046,6 +6046,7 @@ function decadeBonus(x, p) {
     };
     const OPS_IMAGE_REVIEW_KEY = 'majorfit_ops_image_review_v1';
     function getOpsImageReview(){try{const v=JSON.parse(localStorage.getItem(OPS_IMAGE_REVIEW_KEY)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}}
+    let opsImageReviewLimit=100;
     function renderOpsImageReviewQueue(){
       const list=document.getElementById('opsImageReviewList'),meta=document.getElementById('opsImageReviewMeta');
       if(!list||!meta)return;
@@ -6066,9 +6067,9 @@ function decadeBonus(x, p) {
         if(search && !(String(p.name||'').toLowerCase().includes(search)||String(p.id||'').toLowerCase().includes(search)))return false;
         return true;
       });
-      const candidates=filtered.slice(0,100);
+      const candidates=filtered.slice(0,opsImageReviewLimit);
       const reviewed=filtered.filter(function(p){return !!reviews[p.id];}).length;
-      meta.textContent='전체 검토 후보 '+allCandidates.length.toLocaleString('ko-KR')+'개 · 필터 결과 '+filtered.length.toLocaleString('ko-KR')+'개 · 화면 표시 '+candidates.length+'개 (최대 100개) · 필터 결과 중 기록 '+reviewed+'개';
+      meta.textContent='전체 검토 후보 '+allCandidates.length.toLocaleString('ko-KR')+'개 · 필터 결과 '+filtered.length.toLocaleString('ko-KR')+'개 · 화면 표시 '+candidates.length+'개 · 필터 결과 중 기록 '+reviewed+'개';
       if(!candidates.length){list.innerHTML='<p style="font-size:12px;color:var(--ink-3)">조건에 맞는 검토 후보가 없습니다.</p>';return;}
       list.innerHTML=candidates.map(function(p){
         const status=reviews[p.id]||'';
@@ -6079,6 +6080,14 @@ function decadeBonus(x, p) {
           '<select data-ops-image-review="'+escHtml(p.id)+'" aria-label="'+escHtml(p.name||'상품')+' 이미지 판정" style="max-width:100%;padding:7px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink)">'+opts.map(function(o){return '<option value="'+o[0]+'"'+(status===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>'+
           '<a href="'+escHtml(p.url||'#')+'" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-left:7px;font-size:11px">판매처에서 대조 ↗</a></div></article>';
       }).join('');
+      if(filtered.length>candidates.length){
+        const more=document.createElement('button');
+        more.type='button';more.id='opsImageReviewLoadMore';
+        more.textContent='검토 항목 100개 더 보기 ('+(filtered.length-candidates.length).toLocaleString('ko-KR')+'개 남음)';
+        more.style.cssText='padding:11px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);cursor:pointer';
+        more.addEventListener('click',function(){opsImageReviewLimit+=100;renderOpsImageReviewQueue();});
+        list.appendChild(more);
+      }
       list.querySelectorAll('[data-ops-image-review]').forEach(function(sel){sel.addEventListener('change',function(){
         const id=sel.getAttribute('data-ops-image-review'),all=getOpsImageReview();
         if(sel.value)all[id]=sel.value;else delete all[id];
@@ -6091,7 +6100,7 @@ function decadeBonus(x, p) {
       const option=document.createElement('option');option.value=site;option.textContent=site;opsSellerFilter.appendChild(option);
     });
     ['opsImageReviewSearch','opsImageReviewSeller','opsImageReviewGender','opsImageReviewStatus'].forEach(function(id){
-      const el=document.getElementById(id);el.addEventListener(id==='opsImageReviewSearch'?'input':'change',renderOpsImageReviewQueue);
+      const el=document.getElementById(id);el.addEventListener(id==='opsImageReviewSearch'?'input':'change',function(){opsImageReviewLimit=100;renderOpsImageReviewQueue();});
     });
     document.getElementById('opsImageReviewExport').addEventListener('click',function(){
       const reviews=getOpsImageReview(),rows=Object.keys(reviews).map(function(id){const p=REAL_PRODUCTS.find(function(x){return String(x.id)===id;});return {id:id,status:reviews[id],name:p&&p.name||'',site:p&&p.site||'',gender:p&&p.gender||'',url:p&&p.url||'',reviewed_at:new Date().toISOString()};});
