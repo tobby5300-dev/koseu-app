@@ -1,6 +1,11 @@
 name: MAJORFIT live Pages smoke test
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/majorfit-live-smoke.yml'
+      - 'fitcode/scripts/test_live_browser.py'
   workflow_run:
     workflows: ["pages build and deployment"]
     types: [completed]
