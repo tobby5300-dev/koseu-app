@@ -227,7 +227,11 @@ def main() -> int:
         print("성별:", " · ".join(f"{GENDER_KO.get(g, g)} {n}개" for g, n in sorted(collections.Counter(p.get("gender") for p in products).items())))
         print("카테고리:", " · ".join(f"{KIND_KO.get(k, k)} {n}개" for k, n in sorted(collections.Counter(p.get("kind") for p in products).items(), key=lambda kv: KINDS.index(kv[0]) if kv[0] in KINDS else 9)))
         print("판매처:", " · ".join(f"{s} {n}개" for s, n in collections.Counter(p.get("site") for p in products).most_common()))
-        print("가격 최저/최고:", f"{min(p.get('price', 0) for p in products):,}원 / {max(p.get('price', 0) for p in products):,}원")
+        prices = [p.get("price") for p in products if is_int(p.get("price"))]
+        if prices:
+            print("가격 최저/최고:", f"{min(prices):,}원 / {max(prices):,}원")
+        else:
+            print("가격 최저/최고: (유효한 정수 가격 없음)")
 
     for w in warnings:
         print("WARN  " + w)
