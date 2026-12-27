@@ -103,6 +103,8 @@ def main() -> int:
     assert "else if (match === 'unclear') score -= 8" in source
     assert "else score -= 4" in source
     assert "window.__mfProductEvidenceScore" in source
+    assert "locallyReviewedMismatch" in source and "localReviews[id] === 'mismatch'" in source
+    assert source.count("productGenderImageAllowed(pr)") >= 3, "manual picks and favourites must reject locally reviewed mismatches"
     assert "이미지 시각 검증 작업대" in source
     assert "majorfit_ops_image_review_v1" in source
     assert "검토 결과 JSON 내보내기" in source
