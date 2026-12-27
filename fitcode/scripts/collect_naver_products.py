@@ -69,7 +69,7 @@ def main():
             mall=str(it.get("mallName","")).strip(); typ=str(it.get("productType","")).strip(); api_id=str(it.get("productId","")).strip()
             try: price=int(str(it.get("lprice","0")).replace(",",""))
             except ValueError: price=0
-            if not title or price<=0 or not is_https(link) or not is_https(img): counts["url"]+=1; continue
+            if not title or price<1000 or price>2000000 or not is_https(link) or not is_https(img): counts["url"]+=1; continue
             if typ and typ not in {"1","2","3"}: counts["other"]+=1; continue
             if not kind_ok(it,target["kind"]): counts["kind"]+=1; continue
             if gender_conflict(it,target["gender"]): counts["gender"]+=1; continue
