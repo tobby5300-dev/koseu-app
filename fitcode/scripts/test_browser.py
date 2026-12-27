@@ -51,6 +51,12 @@ def main() -> int:
                     assert page.locator("#opsImageReviewGender").input_value() == "M", f"{label}: image review did not default to male-tagged products"
                     assert "남성 이미지 검토 대기" in page.locator("#opsMetrics").inner_text(), f"{label}: male image review backlog metric missing"
                     review_rows = page.locator("#opsImageReviewList article")
+                    load_more = page.locator("#opsImageReviewLoadMore")
+                    if load_more.count():
+                        before_count = review_rows.count()
+                        load_more.click()
+                        assert page.locator("#opsImageReviewList article").count() > before_count, f"{label}: load-more did not reveal additional review candidates"
+                        review_rows = page.locator("#opsImageReviewList article")
                     for row_index in range(review_rows.count()):
                         row_text = review_rows.nth(row_index).inner_text()
                         assert "남성" in row_text, f"{label}: non-male product leaked into default male review queue: {row_text}"
