@@ -524,6 +524,9 @@
   .variant-btn:active{opacity:.6}
   .swap-btn{display:block;margin-top:8px;text-align:center;border:1.5px solid var(--line);border-radius:10px;padding:9px;font-size:13.5px;font-weight:800;color:var(--ink)}
   .swap-btn:active{opacity:.6}
+  .lock-btn{display:block;margin-top:6px;text-align:center;border:1.5px dashed var(--line);border-radius:10px;padding:8px;font-size:13px;font-weight:800;color:var(--muted,#777)}
+  .lock-btn.on{border-style:solid;border-color:#111;background:#111;color:#fff}
+  .lock-btn:active{opacity:.6}
   .hero-note{font-size:13px;color:var(--ink-3);line-height:1.6;margin:10px 0 0}
   .buy-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:90;display:none;align-items:flex-end;justify-content:center}
   .buy-overlay.show{display:flex}
@@ -1248,8 +1251,8 @@
   const DEFAULTS = Object.assign({ gender: 'M', age: '', height: '', weight: '', season: 'auto', taste: 'minimal', budgetTier: 'auto' }, CFG.defaults || {});
   const STORE_PROFILE = 'fitcode_profile_v2';
   /* GEMINI_REVIEW_V29: 데이터 파일 캐시 무력화용 버전 쿼리. 데이터 갱신 배포 때 이 값만 올린다. */
-  const DATA_VERSION = '2026-12-27-round35';
-  const APP_VERSION = '2026-12-27 · round35';
+  const DATA_VERSION = '2026-12-27-round36';
+  const APP_VERSION = '2026-12-27 · round36';
   const STORE_WARDROBE = 'fitcode_wardrobe_v1';
 
   const SEASONS = ['spring', 'summer', 'fall', 'winter'];
@@ -2986,6 +2989,7 @@
   /* round29(제미나이2 의견 축소): 카드별 '이것만 교체'. 나머지 3개는 그대로 두고 그 종류만 후보 다음 순번으로 바꾼다. 입력·상황·예산·다른코디 변경 시 초기화. */
   let itemSwap = {};
   let itemPick = {}; // round35: 후보 목록에서 직접 골라 넣은 상품(kind->url)
+  let itemLock = {}; // round36: 고정해 둔 상품(kind->url) — 다른 코디를 봐도 유지
   let tempBand = ''; // round32: 오늘 기온 칩(선택 안 함이 기본, 위치·외부 API 없음)
   const HERO_OCC = [['daily','데일리 무드'],['work','오피스'],['date','데이트'],['formal','포멀']];
 
@@ -3772,7 +3776,7 @@ function decadeBonus(x, p) {
     evTop = ev.topLabel; evBottom = ev.bottomLabel;
     const tierKey = currentProfile.budgetTier || 'auto';
     const _vKey = [p.gender, p.age, p.height, p.weight, look.occ, tierKey, tempBand].join('|');
-    if (_vKey !== outfitVariantKey) { outfitVariantKey = _vKey; outfitVariant = 0; itemSwap = {}; itemPick = {}; }
+    if (_vKey !== outfitVariantKey) { outfitVariantKey = _vKey; outfitVariant = 0; itemSwap = {}; itemPick = {}; itemLock = {}; }
     const alloc = allocateBudget(tierKey, look.hasOuter, getWardrobe());
     const owned = getWardrobe();
     const defs = [['outer','아우터'],['top','상의'],['bottom','하의'],['shoes','신발']]
@@ -3807,6 +3811,15 @@ function decadeBonus(x, p) {
       if (!url || !heroPicks[x[0]]) return;
       const prod = REAL_PRODUCTS.filter(function(pr){ return pr.url === url && pr.kind === x[0] && pr.gender === p.gender; })[0];
       if (!prod) { delete itemPick[x[0]]; return; }
+      total += prod.price - heroPicks[x[0]].product.price;
+      heroPicks[x[0]] = { product: prod, sizeLabel: sizeFor(x[0], ev, prod.site), label: x[1] };
+    });
+    // round36: 고정 상품은 다른 코디/교체에도 그대로 두고 합계만 다시 계산한다.
+    defs.forEach(function(x){
+      const url = itemLock[x[0]];
+      if (!url || !heroPicks[x[0]]) return;
+      const prod = REAL_PRODUCTS.filter(function(pr){ return pr.url === url && pr.kind === x[0] && pr.gender === p.gender; })[0];
+      if (!prod) { delete itemLock[x[0]]; return; }
       total += prod.price - heroPicks[x[0]].product.price;
       heroPicks[x[0]] = { product: prod, sizeLabel: sizeFor(x[0], ev, prod.site), label: x[1] };
     });
@@ -3848,7 +3861,8 @@ function decadeBonus(x, p) {
           '<span class="prod-status-row"><span class="prod-verified">실상품 DB 등록</span><span class="prod-checked">'+fmtDateSafe(REAL_CHECKED)+' 기준</span></span>' +
          '<span class="prod-meta" style="display:block">'+segmentFitLabel(prod,p)+' · 참고 사이즈 '+escHtml(pick.sizeLabel)+' (신체 치수만으로 확정되지 않으니 상세 실측 확인) · 배송비 '+(prod.shippingFee!==undefined&&prod.shippingFee!==null?won(prod.shippingFee):'미확인(합계 제외)')+' · 큐레이션 추천'+ownedNote+'</span>' +
         '<span class="prod-buy">'+escHtml(prod.site)+'에서 만나보기</span>' +
-        '<span class="swap-btn" data-swap-kind="'+x[0]+'" role="button" aria-label="'+x[1]+'만 교체">'+x[1]+'만 교체'+((itemSwap[x[0]]||0)>0?' · '+(itemSwap[x[0]]+1)+'번째':'')+'</span></span></button>';
+        '<span class="swap-btn" data-swap-kind="'+x[0]+'" role="button" aria-label="'+x[1]+'만 교체">'+x[1]+'만 교체'+((itemSwap[x[0]]||0)>0?' · '+(itemSwap[x[0]]+1)+'번째':'')+'</span>' +
+        '<span class="lock-btn'+(itemLock[x[0]]===prod.url?' on':'')+'" data-lock-kind="'+x[0]+'" data-lock-url="'+escHtml(prod.url)+'" role="button" aria-pressed="'+(itemLock[x[0]]===prod.url?'true':'false')+'" aria-label="'+x[1]+' 고정 토글">'+(itemLock[x[0]]===prod.url?'고정됨 · 다른 코디에도 유지':'이 상품 고정')+'</span></span></button>';
     }).join('');
     const candByKind = {};
     const candHtml = '<div class="cand-box"><p class="cand-title">예산 안에서 찾은 상품군</p>' +
@@ -3908,6 +3922,7 @@ function decadeBonus(x, p) {
       btn.addEventListener('click', function(e) {
         e.stopPropagation(); e.preventDefault();
         const k = btn.dataset.swapKind;
+        if (itemLock[k]) { toast('고정을 풀면 교체할 수 있어요'); return; }
         itemSwap[k] = ((itemSwap[k] || 0) + 1) % 7;
         delete itemPick[k];
         renderResult();
@@ -3918,7 +3933,15 @@ function decadeBonus(x, p) {
         e.stopPropagation(); e.preventDefault();
         const kind = btn.dataset.candApplyKind;
         const prod = (candByKind[kind] || [])[parseInt(btn.dataset.candApplyIdx, 10)];
-        if (prod) { itemPick[kind] = prod.url; renderResult(); }
+        if (prod) { itemPick[kind] = prod.url; delete itemLock[kind]; renderResult(); }
+      });
+    });
+    box.querySelectorAll('[data-lock-kind]').forEach(function(btn) {
+      btn.addEventListener('click', function(e) {
+        e.stopPropagation(); e.preventDefault();
+        const k = btn.dataset.lockKind;
+        if (itemLock[k] === btn.dataset.lockUrl) delete itemLock[k]; else itemLock[k] = btn.dataset.lockUrl;
+        renderResult();
       });
     });
     box.querySelectorAll('[data-hero-occ]').forEach(function(btn) {
