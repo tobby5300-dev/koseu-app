@@ -1,0 +1,5 @@
+{
+  "schema_version": 1,
+  "description": "Immutable product price and availability observations. Empty until source-backed observations are collected.",
+  "snapshots": []
+}
