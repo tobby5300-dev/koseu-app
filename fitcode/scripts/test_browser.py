@@ -133,6 +133,9 @@ def main() -> int:
                     page.evaluate("localStorage.removeItem('majorfit_ops_image_review_v1')")
                     assert page.evaluate("window.__mfProductGenderAllowed('test-unverified-image', 'unverified')") is True, f"{label}: unverified image was incorrectly excluded"
                     assert page.evaluate("window.__mfProductGenderAllowed('musinsa-7059357')") is True, f"{label}: valid product was incorrectly excluded"
+                    assert page.evaluate("window.__mfProductGenderAllowed('test-m-tag-female-title', 'unverified', 'M', '여성용 블라우스')") is False, f"{label}: female-only title leaked into male recommendations"
+                    assert page.evaluate("window.__mfProductGenderAllowed('test-f-tag-male-title', 'unverified', 'F', '남성용 셔츠')") is False, f"{label}: male-only title leaked into female recommendations"
+                    assert page.evaluate("window.__mfProductGenderAllowed('test-unisex-title', 'unverified', 'M', '남성 여성 공용 오버핏 후드')") is True, f"{label}: explicitly unisex product was incorrectly excluded"
                     evidence_scores = page.evaluate("""() => ({
                       matched: window.__mfProductEvidenceScore({image_match_status:'matched'}),
                       unverified: window.__mfProductEvidenceScore({image_match_status:'unverified'}),
