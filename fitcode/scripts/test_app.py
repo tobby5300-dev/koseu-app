@@ -147,10 +147,10 @@ def main() -> int:
         fixture.write_text(json.dumps([legacy], ensure_ascii=False), encoding="utf-8")
         _, errors, warnings = validate(fixture, {}, {})
         assert not errors and any("legacy season alias" in warning for warning in warnings), (errors, warnings)
-    assert metadata_count_valid(Path("products.json"), {"count":12558}, 8306, 12558, True)
-    assert metadata_count_valid(Path("products.json"), {"count":8306}, 8306, 12558, True)
-    assert not metadata_count_valid(Path("products.json"), {"count":9999}, 8306, 12558, True)
-    assert not metadata_count_valid(Path("products-ably.json"), {"count":12558}, 2012, 12558, True)
+    assert metadata_count_valid(Path("products.json"), {"count":12640}, 8388, 12640, True)
+    assert metadata_count_valid(Path("products.json"), {"count":8388}, 8388, 12640, True)
+    assert not metadata_count_valid(Path("products.json"), {"count":9999}, 8388, 12640, True)
+    assert not metadata_count_valid(Path("products-ably.json"), {"count":12640}, 2012, 12640, True)
     assert select_batch(list(range(10)), 3, 8) == [8, 9]
     assert select_batch(list(range(5)), 0, 2) == [2, 3, 4, 0, 1]
     # URL audit classifications must not mislabel anti-bot responses as dead links.
@@ -161,7 +161,7 @@ def main() -> int:
     assert classify(429) == "blocked_or_rate_limited"
     assert classify(404) == "not_found"
     assert classify(410) == "not_found"
-    assert classify(500) == "server_error"
+    assert classify(500) == "server_error"\n    assert classify(501, "RANGE_GET") == "inconclusive"\n    assert classify(501, "HEAD") == "server_error"
     assert classify(None) == "network_error"
     assert classify(400) == "http_error"
     class FakeImageResponse:
