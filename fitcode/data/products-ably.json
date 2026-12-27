@@ -1,6 +1,6 @@
 {
- "count": 2015,
- "checked_at": "2026-12-27",
+ "count": 2030,
+ "checked_at": "2026-12-28",
  "products": [
   {
    "id": "ably-76166958",
@@ -41767,6 +41767,332 @@
    ],
    "img": "https://imgb.a-bly.com/data/goods/fe7ec582ae4b568daf71a2226ffac2aa.jpeg",
    "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "ably-77330599",
+   "kind": "top",
+   "gender": "M",
+   "brand": "볼른",
+   "name": "남자 슬림핏 솔리드 터틀넥 니트",
+   "price": 45900,
+   "site": "에이블리",
+   "url": "https://m.a-bly.com/goods/77330599",
+   "color": "기타",
+   "occ": [
+    "daily",
+    "work",
+    "date"
+   ],
+   "img": "https://shop-phinf.pstatic.net/20261026_234/1793013698743dOFKU_JPEG/14288409859800786_478205008.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "ably-77330682",
+   "kind": "top",
+   "gender": "M",
+   "brand": "볼른",
+   "name": "남자 라운드넥 드롭숄더 무지 데일리 니트",
+   "price": 36900,
+   "site": "에이블리",
+   "url": "https://m.a-bly.com/goods/77330682",
+   "color": "기타",
+   "occ": [
+    "daily",
+    "work",
+    "date"
+   ],
+   "img": "https://shop-phinf.pstatic.net/20261026_65/1793007008285lJuuB_JPEG/74049490688741843_627283813.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "ably-77330596",
+   "kind": "top",
+   "gender": "M",
+   "brand": "볼른",
+   "name": "남자 레귤러핏 반폴라 무지 니트",
+   "price": 43900,
+   "site": "에이블리",
+   "url": "https://m.a-bly.com/goods/77330596",
+   "color": "기타",
+   "occ": [
+    "daily",
+    "work",
+    "date"
+   ],
+   "img": "https://shop-phinf.pstatic.net/20261026_84/1793009206674TLz8C_JPEG/59195034116194677_1006224764.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "ably-77330587",
+   "kind": "top",
+   "gender": "M",
+   "brand": "볼른",
+   "name": "남자 베이직 라운드넥 무지 데일리 니트",
+   "price": 43900,
+   "site": "에이블리",
+   "url": "https://m.a-bly.com/goods/77330587",
+   "color": "기타",
+   "occ": [
+    "daily",
+    "work",
+    "date"
+   ],
+   "img": "https://shop-phinf.pstatic.net/20261026_46/1793016436954qwj9i_JPEG/47625253908459065_782113066.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "ably-77223226",
+   "kind": "top",
+   "gender": "M",
+   "brand": "볼른",
+   "name": "남자 소프트 브이넥 데일리 가디건",
+   "price": 59900,
+   "site": "에이블리",
+   "url": "https://m.a-bly.com/goods/77223226",
+   "color": "기타",
+   "occ": [
+    "daily",
+    "work",
+    "date"
+   ],
+   "img": "https://shop-phinf.pstatic.net/20261021_172/1792564239410jTErl_JPEG/10866530587962062_139964112.jpg",
+   "season": [
+    "spring",
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "ably-77223212",
+   "kind": "top",
+   "gender": "M",
+   "brand": "볼른",
+   "name": "남자 꽈배기 투웨이 집업 카라 니트",
+   "price": 71900,
+   "site": "에이블리",
+   "url": "https://m.a-bly.com/goods/77223212",
+   "color": "기타",
+   "occ": [
+    "daily",
+    "work",
+    "date"
+   ],
+   "img": "https://shop-phinf.pstatic.net/20261021_237/17925531042722F4jA_JPEG/42525457368657487_1965358567.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "ably-77223215",
+   "kind": "top",
+   "gender": "M",
+   "brand": "볼른",
+   "name": "남자 모달혼방 버튼 카라 니트",
+   "price": 57900,
+   "site": "에이블리",
+   "url": "https://m.a-bly.com/goods/77223215",
+   "color": "기타",
+   "occ": [
+    "daily",
+    "work",
+    "date"
+   ],
+   "img": "https://shop-phinf.pstatic.net/20261021_47/1792564258389lBGsN_JPEG/47173075356676673_1039969160.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "ably-77330731",
+   "kind": "outer",
+   "gender": "M",
+   "brand": "볼른",
+   "name": "남자 울블렌드 노치드 싱글 3버튼 롱코트",
+   "price": 205900,
+   "site": "에이블리",
+   "url": "https://m.a-bly.com/goods/77330731",
+   "color": "기타",
+   "occ": [
+    "daily",
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://shop-phinf.pstatic.net/20261027_164/1793052448756X4Qd9_JPEG/74094931176906848_678744431.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "ably-77330726",
+   "kind": "outer",
+   "gender": "M",
+   "brand": "볼른",
+   "name": "남자 클래식 싱글 맥 롱코트 라글란 세미오버",
+   "price": 236900,
+   "site": "에이블리",
+   "url": "https://m.a-bly.com/goods/77330726",
+   "color": "기타",
+   "occ": [
+    "daily",
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://shop-phinf.pstatic.net/20261027_45/1793064955309yTD2H_JPEG/59250782751092007_38600347.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "ably-77330730",
+   "kind": "outer",
+   "gender": "M",
+   "brand": "볼른",
+   "name": "남자 넥비조 발마칸 래글런 세미오버 롱코트",
+   "price": 266900,
+   "site": "에이블리",
+   "url": "https://m.a-bly.com/goods/77330730",
+   "color": "기타",
+   "occ": [
+    "daily",
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://shop-phinf.pstatic.net/20261027_193/1793046331921g4ikR_JPEG/59232159350714686_1028113466.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "ably-77330771",
+   "kind": "outer",
+   "gender": "M",
+   "brand": "볼른",
+   "name": "남자 경량 후드 패딩 세미오버 투웨이 스트링 점퍼",
+   "price": 71900,
+   "site": "에이블리",
+   "url": "https://m.a-bly.com/goods/77330771",
+   "color": "기타",
+   "occ": [
+    "daily",
+    "date"
+   ],
+   "img": "https://shop-phinf.pstatic.net/20261021_95/1792579722891GosX9_JPEG/109672545857465597_153659074.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "ably-77330913",
+   "kind": "bottom",
+   "gender": "M",
+   "brand": "볼른",
+   "name": "남자 링클프리 스판 기모 와이드 슬랙스 빅사이즈",
+   "price": 43900,
+   "site": "에이블리",
+   "url": "https://m.a-bly.com/goods/77330913",
+   "color": "기타",
+   "occ": [
+    "daily",
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://shop-phinf.pstatic.net/20261021_220/1792574830776BUgfG_JPEG/73617313194206903_1093562785.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "ably-77223602",
+   "kind": "bottom",
+   "gender": "M",
+   "brand": "볼른",
+   "name": "남자 링클프리 스판 핀턱 와이드 슬랙스",
+   "price": 41900,
+   "site": "에이블리",
+   "url": "https://m.a-bly.com/goods/77223602",
+   "color": "기타",
+   "occ": [
+    "daily",
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://shop-phinf.pstatic.net/20261021_224/1792562552378H2UO1_JPEG/20788981340820713_1250075251.jpg",
+   "season": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "ably-77330867",
+   "kind": "bottom",
+   "gender": "M",
+   "brand": "볼른",
+   "name": "남자 뒷밴딩 롱 와이드 면바지",
+   "price": 76900,
+   "site": "에이블리",
+   "url": "https://m.a-bly.com/goods/77330867",
+   "color": "기타",
+   "occ": [
+    "daily",
+    "date"
+   ],
+   "img": "https://shop-phinf.pstatic.net/20261026_253/1793014267183bmFjX_JPEG/74056749593511992_1327498306.jpg",
+   "season": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "ably-77330892",
+   "kind": "bottom",
+   "gender": "M",
+   "brand": "볼른",
+   "name": "남자 논페이드 투턱 와이드 슬랙스핏 데님 팬츠 블랙 네이비",
+   "price": 71900,
+   "site": "에이블리",
+   "url": "https://m.a-bly.com/goods/77330892",
+   "color": "데님",
+   "occ": [
+    "daily",
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://shop-phinf.pstatic.net/20261026_31/1793023087455yx4SE_JPEG/127156070355519149_1651439385.jpg",
+   "season": [
+    "spring",
+    "summer",
     "fall",
     "winter"
    ]
