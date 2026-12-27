@@ -102,6 +102,8 @@ def main() -> int:
                       item.comparisonKey = 'brand-model-black-medium';
                       item.bundleSelected = true;
                       item.purchasePlanned = true;
+                      item.purchaseMonth = new Date().getFullYear() + '-' + String(new Date().getMonth()+1).padStart(2,'0');
+                      localStorage.setItem('fitcode_monthly_purchase_limit_v1','100000');
                       all['comparison-test'] = {
                         id:'comparison-test', name:item.name, url:'https://example.com/item',
                         site:'테스트 판매처', price:61000, history:[{date:'2026-12-27',price:61000}], comparisonKey:'brand-model-black-medium', checkoutHistory:[{date:'2026-12-27',totalPrice:61500}]
@@ -124,6 +126,8 @@ def main() -> int:
                     assert "구매 검토 우선" in price_text, f"{label}: target-price and low-price signals did not raise purchase priority"
                     assert "내 구매 실행 계획" in price_text and "예상 합계" in price_text, f"{label}: spending plan total was not rendered"
                     assert "구매 계획" in price_text, f"{label}: per-item purchase plan selection missing"
+                    assert "월별 지출 배분" in price_text and "월 구매 한도" in price_text, f"{label}: monthly spending allocation was not rendered"
+                    assert "월 한도 초과" not in price_text, f"{label}: monthly limit warning appeared below the configured limit"
                     assert "무료배송 적용" in price_text and "61,000원" in price_text, f"{label}: free-shipping threshold was not applied to seller bundle total"
                     assert "최저 예상액" in price_text, f"{label}: lowest complete seller basket was not identified"
                     assert "최근 최종 결제액" in price_text and "59,000원" in price_text, f"{label}: saved checkout total was not rendered"
