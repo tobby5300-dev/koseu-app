@@ -50,8 +50,8 @@ def select_batch(items,limit,offset):
     if not limit or limit>=len(items): return items[start:]+items[:start]
     return items[start:min(start+limit,len(items))]
 
-def classify(code):
-    if code is None: return "network_error"
+def classify(code,method="HEAD"):
+    # Some image CDNs reject even a one-byte Range GET with 501; that says\n    # the probe method is unsupported, not that the image itself is dead.\n    if code == 501 and method == "RANGE_GET": return "inconclusive"\n    if code is None: return "network_error"
     if 200<=code<400: return "reachable"
     if code in (401,403,407,429): return "blocked_or_rate_limited"
     if code in (404,410): return "not_found"
@@ -87,7 +87,7 @@ def main():
             if wait>0: time.sleep(wait)
             code,method,final,elapsed=probe(url,a.timeout,retry_not_found=(field=="img"))
             HOST_LAST_REQUEST[host]=time.monotonic()
-        return {"field":field,"url":url,"status":code,"classification":classify(code),"method":method,"final_url":final,"elapsed_seconds":round(elapsed,3),"reference_count":len(refs),"references":refs}
+        return {"field":field,"url":url,"status":code,"classification":classify(code,method),"method":method,"final_url":final,"elapsed_seconds":round(elapsed,3),"reference_count":len(refs),"references":refs}
     with concurrent.futures.ThreadPoolExecutor(max_workers=a.workers) as pool: rows=list(pool.map(one,items))
     a.output.mkdir(parents=True,exist_ok=True)
     counts=Counter(x["classification"] for x in rows)
