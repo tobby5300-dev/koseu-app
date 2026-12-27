@@ -1688,7 +1688,7 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
     const hOk = /^\d+$/.test(hv) && Number(hv) >= 100 && Number(hv) <= 199;
     const wOk = /^\d+$/.test(wv) && Number(wv) >= 1 && Number(wv) <= 180;
     const a = document.getElementById('inAge');
-    const ageOk = a && /^\\d+$/.test(a.value.trim()) && Number(a.value) >= 0 && Number(a.value) <= 99;
+    const ageOk = a && /^\d+$/.test(a.value.trim()) && Number(a.value) >= 0 && Number(a.value) <= 99;
     if (hOk && wOk && ageOk) el.textContent = '기본 정보 입력 완료';
     else el.textContent = '나이·키·몸무게를 입력해 주세요';
   }
