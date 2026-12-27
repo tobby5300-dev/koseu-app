@@ -4228,7 +4228,7 @@ function decadeBonus(x, p) {
   function priceWatchSellerComparisons(items){
     const groups={};
     items.forEach(function(item){
-      const key=String(item.name||'').toLocaleLowerCase('ko-KR').replace(/\\s+/g,' ').trim();
+      const key=String(item.name||'').toLocaleLowerCase('ko-KR').replace(/\s+/g,' ').trim();
       const rows=Array.isArray(item.checkoutHistory)?item.checkoutHistory:[];
       const latest=rows.length?rows[rows.length-1]:null;
       const total=latest&&Number(latest.totalPrice)>0?Number(latest.totalPrice):0;
