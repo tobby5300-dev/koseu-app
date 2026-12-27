@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-12-27",
+  "description": "메이저핏 MAJORFIT 상품 후보 큐 — 매일 새벽 3시 트렌드·구간 조사에서 나온 후보를 쌓고, 사람이 실제 상품 페이지로 검증한 뒤에만 data/products.json에 반영한다. 검증 없이 상품을 추가하지 않는다.",
+  "source_of_truth": "data/products.json (검증 완료 상품만 들어 있음)",
+  "coverage_report": "data/coverage.json · docs/coverage-report.md (어느 칸이 비었는지 계산한 리포트)",
+  "statuses": {
+    "pending": "조사에서 찾은 후보. 아직 products.json에 넣지 않는다.",
+    "verified": "thumbnail_matched·price_verified·url_live 세 항목이 모두 true로 확인되어 products.json에 반영된 후보.",
+    "rejected": "썸네일 불일치·품절·가격 확인 불가·약관상 사용 불가 등으로 제외한 후보. reject_reason 필수."
+  },
+  "verification_checklist": {
+    "thumbnail_matched": "상품 페이지 썸네일 사진이 상품명·색상과 실제로 같은지 눈으로 확인(true/false)",
+    "price_verified": "상품 페이지에 표시된 원화 판매가를 직접 확인(products.json의 price와 같은 값)",
+    "url_live": "상품 URL이 실제로 열리고 그 상품의 상세 페이지가 맞는지 확인(true/false)"
+  },
+  "target_cell_keys": {
+    "gender": ["M", "F"],
+    "season": ["spring", "summer", "fall", "winter"],
+    "occ": ["daily", "work", "date", "formal"],
+    "age_group": ["10s", "20s-early", "20s-late", "30s-early", "30s-late", "40s", "50s", "60s", "70s+"],
+    "kind": ["outer", "top", "bottom", "shoes"],
+    "budget_tier": ["low", "basic", "solid", "premium"]
+  },
+  "sources": ["테무", "알리익스프레스", "쿠팡", "네이버쇼핑", "무신사", "에이블리", "29CM", "지그재그"],
+  "rules": [
+    "후보 1건은 반드시 target_cell(어느 빈칸·취약칸을 채우려는지)과 출처 URL, 확인 근거를 함께 남긴다. coverage_report.py의 priority_cells_top20 · weak_groups_top20에서 target_cell을 고른다.",
+    "pending 후보를 products.json에 옮기기 전에 thumbnail_matched · price_verified · url_live를 모두 true로 확인한다. 하나라도 확인하지 못하면 pending 그대로 두거나 rejected로 바꾼다.",
+    "가짜 상품·가짜 가격·가짜 URL·검증 안 된 썸네일은 절대 넣지 않는다. 판매량·랭킹 근거가 없으면 '적합 상품'으로만 다루고 베스트셀러라고 표기하지 않는다.",
+    "products.json에 반영한 뒤 fitcode/scripts/validate_products.py가 오류 0으로 통과해야 커밋·배포한다. 배포 후 fitcode/scripts/coverage_report.py로 커버리지를 다시 잰다.",
+    "verified·rejected 기록은 지우지 않고 남겨 같은 상품을 다시 조사하지 않게 한다."
+  ],
+  "item_schema": {
+    "id": "queue-YYYY-MM-DD-0001 (생성일 + 순번)",
+    "created_at": "YYYY-MM-DD",
+    "source_date": "조사 날짜 YYYY-MM-DD (data/history/YYYY-MM-DD.json과 같은 날짜)",
+    "status": "pending | verified | rejected",
+    "target_cell": {
+      "gender": "M | F",
+      "season": "spring | summer | fall | winter",
+      "occ": "daily | work | date | formal",
+      "age_group": "10s | 20s-early | 20s-late | 30s-early | 30s-late | 40s | 50s | 60s | 70s+",
+      "kind": "outer | top | bottom | shoes",
+      "budget_tier": "low | basic | solid | premium"
+    },
+    "product": {
+      "brand": "",
+      "name": "",
+      "price": null,
+      "site": "",
+      "url": "",
+      "color": "",
+      "img": "",
+      "occ": [],
+      "season": []
+    },
+    "evidence": {
+      "source_url": "확인한 공개 페이지 URL",
+      "rank_note": "공개 순위·리뷰 수·판매 표시 등 확인한 근거. 없으면 빈 문자열",
+      "checked_by": "확인한 실행(예: daily-trend-2026-12-28)",
+      "checked_at": "YYYY-MM-DD"
+    },
+    "verification": {
+      "thumbnail_matched": false,
+      "price_verified": false,
+      "url_live": false
+    },
+    "product_id": "products.json 반영 시 id (verified일 때만)",
+    "reject_reason": ""
+  },
+  "items": []
+}

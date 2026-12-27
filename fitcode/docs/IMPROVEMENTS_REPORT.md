@@ -250,3 +250,14 @@
 - 찜: 찜 목록 머리에 합계 금액 표시(★ 찜 N · 합계 ₩…). 안내 문구 추가 없음.
 - 유지: 다른 세션 round25(내 사진 입혀보기) 위에 진행해 보존. 사진 먼저, 예산 칸, 미연동, 가짜 상품/순위 금지, 준비 범위(나이 15–74, 남 키 160–189, 여 키 150–179), 입력 변경 시 결과 변경, 나이 지울 때 다운 수정 보존.
 - 검증: 아래 실행 기록 참조. 휴대폰 실기기 확인은 민호님 몫. 상품 354개로도 무신사·에이블리를 넘었다고 말할 단계 아님.
+
+## 2026-12-27 round27 — 상품 DB 분리(products.json, 354개) + 자동 검증·커버리지 리포트 + 후보 큐
+- 지시: 인수인계 문서(피클-인수인계-2026-12-27) 8번 "왜 빨리 1,440개 이상 못 하는가"의 구조적 병목 해결 — ① 상품 데이터를 index.html에서 분리, ② 자동 검증·칸 커버리지 스크립트, ③ 트렌드 조사↔상품 확충 연결(후보 큐). 다른 세션 round26(포멀 48개 추가, 306→354) 위에 진행해 보존.
+- 분리: `index.html` 내장 `const REAL_PRODUCTS = [...]`(354개, 1,332,232자) → `data/products.json`(봉투: schema_version·updated_at·checked_at·count=354·derived_fields + products 354개). 원본 필드 값 354개 전수 대조 불일치 0·순서 보존. 파생 필드만 추가: `id`(URL에서 만든 플랫폼-상품번호, 중복 0), `season`·`seasonBasis`(상품명 키워드 기반 계절 추정: winter-keyword 142 · summer-keyword 4 · default-all-season 208). index.html은 2,537,416자 → 1,209,928자로 줄고(남은 큰 블록은 round24-fix의 내장 5세 구간 착장 사진 40장), 페이지 시작 시 `fetch('data/products.json?v=DATA_VERSION', {cache:'no-store'})`로 받아 로드 직후 내장 때와 같은 순서로 `segmentTagsForProduct`·`tagProductBands`를 적용한다.
+- 로딩·실패 처리: 로드 전에는 결과 화면 상단에 '추천 상품 데이터를 불러오는 중' 안내, 로드 실패 시 '상품 정보를 불러오지 못했어요 + 인터넷 연결 확인 + 상품 다시 불러오기' 배너를 띄우고 체형·사이즈 안내와 검색 링크 결과는 그대로 유지(상품 카드는 0개, 가짜 폴백 상품 없음). '다시 불러오기'로 재요청 성공 시 카드 4개 복구.
+- sw.js: 캐시 `majorfit-2026-12-26-v8` → `majorfit-2026-12-27-v9`, `./data/products.json`을 ASSETS·NETWORK_FIRST에 추가. DATA_VERSION/APP_VERSION `2026-12-27-round27`(다른 세션 round26과 충돌 없게 round27).
+- 검증 스크립트 `scripts/validate_products.py`: 필수 필드·중복 ID/URL·가격(정수, 1,000~2,000,000원)·허용값(kind/gender/occ/season)·https URL·썸네일(https 또는 data:image) 존재 검사, 오류 시 종료 코드 1. 실행 결과 354개 오류 0·경고 1(무신사 스탠다드 우먼 와이드 히든 밴딩 슬랙스 [블랙] 2건이 브랜드+상품명 같음 — URL이 달라 다른 옵션 상품, 기존 데이터).
+- 커버리지 스크립트 `scripts/coverage_report.py` → `data/coverage.json`·`docs/coverage-report.md`: 성별 2 × 계절 4 × 상황 4 × 나이대 9 × 카테고리 4 × 예산 구간 4 = 4,608칸 집계. 354개 기준 빈칸 191(4.1%)·취약칸 222(4.8%)·보통 279·충분 3,916, 커버율 95.9%. 빈칸은 10대 135·20대 초반 38·20대 후반 18, 포멀 134, 신발 104에 몰림. 우선순위 Top 20은 '남성 20대 초반·후반 겨울/가을 포멀 신발·아우터(에센셜)'가 먼저. 1,440개 목표(남은 1,086개): 45개/라운드면 25라운드, 하루 1라운드 2027-01-21 · 하루 2라운드 2027-01-09 완료 예정(40개 28라운드, 50개 22라운드).
+- 후보 큐 `data/product_queue.json`(초기 빈 큐): status pending/verified/rejected, verification_checklist `thumbnail_matched`·`price_verified`·`url_live`, target_cell 6차원, item_schema 규칙 명시. 매일 새벽 3시 트렌드 업데이트 action.md에 후보 큐에 pending 추가하는 단계(4-2) 연결.
+- 데이터 정합성: `data/history/index.json`에 2026-12-26·2026-12-27 이미 포함됨(수정 불필요), `data/trends.json` v2 age_buckets/height_buckets 각 남/여 20구간 확인.
+- 검증(Playwright): 로컬 33/33 PASS — 첫 화면 빈칸 기본값(portal 표시·결과 숨김·입력값 ""), 여 22세 162/52 · 여 30세 162/58 · 여 52세 158/60 · 남 35세 190/85 4종 모두 products.json 200·354개 로드·상품 카드 4개(이름·가격·썸네일 4/4 실제 로드)·콘솔 error 0·pageerror 0, 여 30세 vs 52세 겹침 1개(헤어리 울 오버핏 터틀넥 니트), 로딩 차단→오류 배너·다시 불러오기→카드 복구.
