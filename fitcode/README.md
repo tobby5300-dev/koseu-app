@@ -4,7 +4,7 @@
 
 - 공개 주소: **https://tobby5300-dev.github.io/koseu-app/fitcode/** (경로 유지)
 - GitHub: `tobby5300-dev/koseu-app` → `fitcode/` 폴더
-- 브랜드: **메이저핏 (MAJORFIT)** — 헤더·첫 화면 로고 `assets/logo-majorfit.png`, 첫 화면 히어로 일러스트 `assets/ai-stylist-hero.svg`, PWA 아이콘·파비콘·OG 이미지는 MF 모노그램 크롭본
+- 브랜드: **메이저핏 (MAJORFIT)** — 헤더·첫 화면 로고 `assets/logo-majorfit.png`, 첫 화면 히어로 에디토리얼 사진 `assets/hero-fashion-editorial.webp`, PWA 아이콘·파비콘·OG 이미지는 MF 모노그램 크롭본
 
 > ⚠️ **수익화 상태**: `config.js`의 제휴 ID·링크가 모두 비어 있어 **아직 제휴 수익화·GA4 통계는 연결되지 않았습니다.** 모든 구매 버튼은 수수료가 없는 **‘일반 검색 링크’**이며, 화면에도 그렇게 표시됩니다.
 
@@ -17,15 +17,15 @@
 | `config.js` | **설정 파일** — 기본값, 플랫폼별 제휴 ID·링크 슬롯, 검색 URL 템플릿, 제휴 안내 문구 |
 | `data/trends.json` | 시즌 트렌드 + **성별 × 나이 5세 구간 40개(0~4 … 95~99) × 키 5cm 구간 40개(100~104 … 195~199)** v2 데이터. 구간별 `mood·silhouette·outer·top·bottom·shoes·colors·keywords·avoid·basis·tip`, `platform_status`(실측 확인/차단·미제공), `sources`. 2026-12-26 무신사 연령별 실시간 랭킹·에이블리·29CM·지그재그 발표로 15~44세 구간 실측 반영, 나머지는 `큐레이션 보정` 표기. `sw.js` 캐시 v11 |
 | `data/celebrities.json` | ‘나와 비슷한 체형의 스타일 참고’ 공개 프로필 데이터 47명(남 23·여 24, 사진 0장, v1.0.0) — 매칭 규칙·면책 문구 포함 |
-| `data/products.json` | **실상품 458개 DB** (354개 분리본을 기반으로 추가 확충된 현재 검증 카탈로그; 실제 수는 JSON 메타의 `count` 기준). 필드: `id·kind·gender·brand·name·price·site·url·color·occ·img`(+선택 `priceNote·ageBest·rankNote`) · 파생 `season·seasonBasis`(상품명 키워드 기반 계절 추정). 앱은 `fetch('data/products.json?v='+DATA_VERSION)`로 불러오고, 실패 시 오류 안내 + ‘상품 다시 불러오기’ 버튼을 보여 준다 |
+| `data/products.json` | **통합 상품 카탈로그 12,435개** (products.json 8,184개 + products-ably.json 2,011개 + products-temuali.json 2,240개. 항목 수이며 모든 상품의 개별 가격·재고·URL·썸네일이 현재 검증되었다는 뜻은 아님). 필드: `id·kind·gender·brand·name·price·site·url·color·occ·img`(+선택 `priceNote·ageBest·rankNote`) · 파생 `season·seasonBasis`(상품명 키워드 기반 계절 추정). 앱은 `fetch('data/products.json?v='+DATA_VERSION)`로 불러오고, 실패 시 오류 안내 + ‘상품 다시 불러오기’ 버튼을 보여 준다 |
 | `data/coverage.json` · `docs/coverage-report.md` | **칸 커버리지 리포트** — 성별×계절×상황×나이대×카테고리×예산 구간 4,608칸의 상품 수, 빈칸(0개)·취약칸(1~2개), 우선순위 TOP 20, 1,440개 목표 도달 일정. `scripts/coverage_report.py`로 재생성 |
 | `data/product_queue.json` | **상품 후보 큐 스키마**(초기 빈 큐) — 운영자가 실제 상품 후보를 등록하고 `thumbnail_matched·price_verified·url_live` 세 항목과 색상·계절·상황 태그를 확인한 뒤에만 `verified`로 `products.json`에 반영 |
-| `scripts/validate_products.py` | `products.json` 자동 검증(필수 필드·중복 ID/URL·가격 형식/범위·허용값·https URL·썸네일 존재). 오류가 있으면 종료 코드 1 |
+| `scripts/validate_products.py` | 3개 상품 카탈로그 전체 및 파일 간 중복 ID/URL 검증. 색상 누락·고가 상품은 경고로 표시하고 임의 보정하지 않음. 오류가 있으면 종료 코드 1 |
 | `scripts/coverage_report.py` | 칸 커버리지 집계 → `data/coverage.json`·`docs/coverage-report.md` 생성 |
 | `scripts/promote_verified_products.py` | 상품 페이지·가격·썸네일·URL·계절·상황을 직접 확인한 후보만 실제 상품 DB에 반영 |
 | `docs/celebrity-style-design.md` | 스타일 참고 섹션 매칭 규칙·표현 원칙·법적 안전 체크리스트 설계 문서 |
 | `manifest.json` | PWA 매니페스트 (홈 화면 설치용) |
-| `sw.js` | Service Worker (오프라인 캐시, 캐시 버전 `majorfit-2026-12-27-v11`) — `data/celebrities.json`·`assets/looks-age/` 포함. `index.html`·`data/trends.json`·`data/celebrities.json`·`data/products.json`·`config.js`는 항상 network-first(no-store)로 받아 옛 캐시가 남지 않습니다 |
+| `sw.js` | Service Worker (오프라인 캐시, 캐시 버전 `majorfit-2026-12-27-v24-round53`) — `data/celebrities.json`·`assets/looks-age/` 포함. `index.html`·`data/trends.json`·`data/celebrities.json`·`data/products.json`·`config.js`는 항상 network-first(no-store)로 받아 옛 캐시가 남지 않습니다 |
 | `icon-192.png` `icon-512.png` `icon-maskable-512.png` | PWA 앱 아이콘 |
 | `apple-touch-icon.png` `favicon.svg` `favicon.png` `favicon-32.png` | iOS 홈 화면 아이콘·파비콘 |
 | `og-image.png` | SNS 공유 이미지 (1200×630) |
@@ -37,9 +37,15 @@
 | `schema/` · `docs/` | 실제 스펙 착장 매칭 설계 스키마·문서, 4단계 예산 설계 문서 |
 | `robots.txt` `sitemap.xml` | 검색엔진용 |
 
-## 상품 데이터와 확충 흐름 (2026-12-27 round27)
+## 온보딩 UX (2026-12-27 round54)
+- 첫 화면은 성별·나이·키·몸무게·한 벌 예산만 받는 미니멀 포털.
+- 두 번째 화면은 상황·스타일 선택만 노출하고 기본값으로 건너뛰기 가능.
+- 사진 업로드는 접힌 선택 항목이며 첫 화면에서는 에디토리얼 이미지를 미리 로드하지 않아 초기 표시 속도를 우선.
+- 계절·피부톤·얼굴형·헤어·핏 고민·옷장·실측 등은 결과 화면에서 필요할 때만 선택.
 
-- 상품은 `data/products.json` 한 곳에만 있다. `index.html`은 페이지 시작 시 이 파일을 `fetch`하고, 받기 전에는 결과 화면 상단에 ‘추천 상품 데이터를 불러오는 중’ 안내만 보여 준다. 실패하면 체형·사이즈 안내와 검색 링크 결과는 그대로 두고, 상단에 오류 안내 + ‘상품 다시 불러오기’ 버튼을 띄운다(가짜 상품·폴백 상품을 지어내지 않음).
+## 상품 데이터와 확충 흐름 (2026-12-27 round53)
+
+- 상품은 `data/products.json`, `data/products-ably.json`, `data/products-temuali.json` 세 카탈로그를 병합한다. `index.html`은 페이지 시작 시 이 파일들을 병렬 `fetch`하고, 받기 전에는 결과 화면 상단에 ‘추천 상품 데이터를 불러오는 중’ 안내만 보여 준다. 실패하면 체형·사이즈 안내와 검색 링크 결과는 그대로 두고, 상단에 오류 안내 + ‘상품 다시 불러오기’ 버튼을 띄운다(가짜 상품·폴백 상품을 지어내지 않음).
 - 상품을 추가할 때: ① `data/coverage.json`의 빈칸·취약칸(우선순위 Top 20)을 고른다 → ② 실제 상품 페이지에서 썸네일 일치·가격·URL 생존을 확인하고 `data/product_queue.json`에 `pending`으로 기록 → ③ 확인한 후보만 `products.json`에 넣고 `verified`로 바꾼다 → ④ `python3 fitcode/scripts/validate_products.py` 통과 → ⑤ `python3 fitcode/scripts/coverage_report.py`로 커버리지 재측정.
 - **상품 데이터 갱신 정책**: 네이버 개발자센터의 쇼핑 검색 API는 2026-07-31 종료됐으며 NAVER API HUB에도 대체 쇼핑 검색 API가 제공되지 않는다. 따라서 네이버 쇼핑 자동 수집 및 예약 실행은 사용하지 않는다. 새 데이터 소스는 무료 제공 범위·호출 한도·약관을 먼저 확인한 뒤 별도 검토한다.
 - **검증·반영 흐름**: 후보 상품 페이지에서 상품명·판매처·현재 가격·이미지·성별·카테고리를 확인한다. `product.color`, `product.occ`, `product.season`을 실제 정보로 수정하고 `thumbnail_matched`, `price_verified`, `url_live`를 모두 `true`로 표시한 뒤 `status: verified`로 바꾼다. Actions의 `MAJORFIT product candidate collection`을 수동 실행하고 `promote_verified`를 선택하면 검증기를 통과한 후보만 별도 PR로 제안된다. PR 검토·병합 후에만 공개 사이트에 반영된다.
@@ -123,3 +129,24 @@
 
 - `/workspace/fitcode-web/` → `/workspace/_work/koseu-app/fitcode/` 동기화 후 `main`에 commit·push → GitHub Pages 반영.
 - `sw.js`의 `CACHE` 버전을 올려 구버전 캐시·구버전 이미지가 남지 않게 합니다.
+
+
+## 핏 근거 표시 (round55)
+- 구매 확인 단계에서 현재 신체 구간의 브랜드·카테고리별 개인 착용 기록 표본 수와 작음/잘 맞음/큼 분포를 확인할 수 있습니다.
+- 2회 이상 기록되고 최빈 반응이 67% 이상일 때만 반복 경향으로 표시합니다. 표본이 적으면 판단을 보류합니다.
+- 키·몸무게 기반 체형 수치는 추정값이며 실제 신체·상품 실측이 아닙니다. 상품별 실측과 교환·반품 조건을 확인해야 합니다.
+- 개인 착용 기록은 기존과 같이 브라우저(기기) 안에만 저장됩니다.
+
+
+- **계절 태그 주의**: 상품 `season`이 빈 배열이면 계절별 근거가 없는 상태로 취급합니다. 이를 올시즌 상품으로 자동 추정하지 않고 검증 경고로 남깁니다.
+
+- 기존 상품의 `autumn`·`spring/autumn` 계절 표기는 앱 로더에서 `fall`·`spring+fall`로 정규화하며, 검증기는 호환 경고를 표시합니다. 그 외 미등록 계절 태그는 오류입니다.
+
+
+## 옷장 우선 추천 (round56)
+- 옷장에 등록했거나 보유 체크한 품목은 새 구매 후보에서 제외하고 코디 구성에 반영합니다.
+- 등록 아이템의 이름·색상·사진을 착장 구성에 표시하며, 옷장에 없는 품목만 구매 후보와 새 구매 합계에 포함합니다.
+- 옷장 조합 선택을 바꾸면 추천이 즉시 갱신됩니다.
+
+
+- **카탈로그 count 필드**: 현재 `products.json`의 top-level `count`는 12,558개 통합 수량을 가리킵니다. 검증기는 해당 파일의 배열 수(8,306) 또는 세 카탈로그 병합 수(12,558)만 허용하며, 나머지 파일은 각 파일의 배열 길이와 count가 일치해야 합니다.
