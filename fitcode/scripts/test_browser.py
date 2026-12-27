@@ -12,6 +12,28 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def gender_test_favourites() -> tuple[dict[str, str], dict[str, str]]:
+    """Pick stable, gender-tagged catalogue records for the favourite-bar regression."""
+    import re
+
+    products = []
+    for filename in ("products.json", "products-ably.json", "products-temuali.json"):
+        with (ROOT / "data" / filename).open(encoding="utf-8") as handle:
+            payload = json.load(handle)
+        products.extend(payload.get("products", []))
+
+    female_markers = re.compile(r"여성|여자|woman|women|womens|female", re.IGNORECASE)
+    male_markers = re.compile(r"남성|남자|man|men|mens|male", re.IGNORECASE)
+    male = next((p for p in products if p.get("id") == "musinsa-7059357" and p.get("gender") == "M"), None)
+    female = next((p for p in products if p.get("gender") == "F" and p.get("url", "").startswith("https://")
+                   and not female_markers.search(str(p.get("name", "")) + " " + str(p.get("brand", "")))
+                   and not male_markers.search(str(p.get("name", "")) + " " + str(p.get("brand", "")))
+                   and not p.get("image_match_status") == "mismatch"), None)
+    if not male or not female:
+        raise AssertionError("Could not find stable male/female catalogue products for favourite regression")
+    return male, female
+
+
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT), **kwargs)
@@ -37,8 +59,11 @@ def main() -> int:
         with sync_playwright() as p:
             browser = p.chromium.launch(headless=True)
             try:
-                for label, width, height in (("mobile", 390, 844), ("desktop", 1440, 1000)):
+                for label, width, height, profile_gender in (("mobile", 390, 844, "M"), ("desktop", 1440, 1000, "F")):
                     context = browser.new_context(viewport={"width": width, "height": height}, service_workers="block")
+                    male_fav, female_fav = gender_test_favourites()
+                    seeded_favourites = json.dumps([male_fav["url"], female_fav["url"]], ensure_ascii=False)
+                    context.add_init_script("localStorage.setItem('fitcode_profile_v2', JSON.stringify({gender:" + json.dumps(profile_gender) + "})); localStorage.setItem('fitcode_favs_v1', " + json.dumps(seeded_favourites) + ");")
                     page = context.new_page()
                     page.on("pageerror", lambda error: errors.append(str(error)))
                     page.route("**/*", block_external)
@@ -124,6 +149,11 @@ def main() -> int:
                         assert "가져오기 거부" in preview_text and "image_url" in preview_text, f"{label}: changed image URL was not rejected: {preview_text}"
                         assert page.evaluate("localStorage.getItem('majorfit_ops_image_review_v1')") == review_storage_before_invalid_import, f"{label}: rejected import partially changed local review state"
                     assert page.evaluate("window.__mfProductGenderAllowed('zigzag-173855135')") is False, f"{label}: female-model image mismatch was not excluded"
+                    for conflicted_product_id in (
+                        "ably-33244234", "ably-52568589", "ably-37275068",
+                        "ably-76616854", "29cm-4278754", "wconcept-304472210",
+                    ):
+                        assert page.evaluate("(id) => window.__mfProductGenderAllowed(id)", conflicted_product_id) is False, f"{label}: confirmed gender-mismatched product was not excluded: {conflicted_product_id}"
                     assert page.evaluate("window.__mfProductGenderAllowed('test-explicit-mismatch', 'mismatch')") is False, f"{label}: explicitly mismatched catalogue image was not excluded"
                     local_review_excluded = page.evaluate("""() => {
                       localStorage.setItem('majorfit_ops_image_review_v1', JSON.stringify({'test-local-review-mismatch':'mismatch'}));
@@ -135,10 +165,27 @@ def main() -> int:
                     assert page.evaluate("window.__mfProductGenderAllowed('musinsa-7059357')") is True, f"{label}: valid product was incorrectly excluded"
                     assert page.evaluate("window.__mfProductGenderAllowed('test-m-tag-female-title', 'unverified', 'M', '여성용 블라우스')") is False, f"{label}: female-only title leaked into male recommendations"
                     assert page.evaluate("window.__mfProductGenderAllowed('test-f-tag-male-title', 'unverified', 'F', '남성용 셔츠')") is False, f"{label}: male-only title leaked into female recommendations"
-                    assert page.evaluate("window.__mfProductGenderAllowed('test-unisex-title', 'unverified', 'M', '남성 여성 공용 오버핏 후드')") is True, f"{label}: explicitly unisex product was incorrectly excluded"
+                    assert page.evaluate("window.__mfProductCanOpenForGender('M', 'F', '여성용 블라우스')") is False, f"{label}: direct product-detail opening bypassed the male profile gender filter"
+                    assert page.evaluate("window.__mfProductCanOpenForGender('M', 'M', '남성용 셔츠')") is True, f"{label}: valid male product detail was blocked"
+                    assert page.evaluate("window.__mfProductGenderAllowed('test-f-title-dongnam', 'unverified', 'F', '동남아 여성 원피스')") is True, f"{label}: the substring '남아' in '동남아' incorrectly excluded a women's product"
+                    assert page.evaluate("window.__mfProductGenderAllowed('test-f-tag-boy-title', 'unverified', 'F', '남아용 주니어 후드')") is False, f"{label}: a boys-only title leaked into female recommendations"
+                    assert page.evaluate("window.__mfProductGenderAllowed('test-unisex-title', 'unverified', 'M', '남녀 공용 오버핏 후드')") is True, f"{label}: explicitly unisex product was incorrectly excluded"
+                    assert page.evaluate("window.__mfProductGenderAllowed('test-generic-shared-female-title', 'unverified', 'M', '여성용 공용 블라우스')") is False, f"{label}: generic shared-use wording overrode a female-only title"
+                    assert page.evaluate("window.__mfProductGenderAllowed('test-mixed-gender-title', 'unverified', 'M', '남성 여성 공용 오버핏 후드')") is False, f"{label}: mixed-gender wording without an explicit unisex marker was accepted for male recommendations"
+                    assert page.evaluate("window.__mfProductGenderAllowed('test-mixed-gender-title-f', 'unverified', 'F', '남성 여성 공용 오버핏 후드')") is False, f"{label}: mixed-gender wording without an explicit unisex marker was accepted for female recommendations"
                     assert page.evaluate("window.__mfProductGenderAllowed('test-en-f-title', 'unverified', 'M', 'Womens running jacket')") is False, f"{label}: English female-only title leaked into male recommendations"
                     assert page.evaluate("window.__mfProductGenderAllowed('test-en-m-title', 'unverified', 'F', 'Mens relaxed fit shirt')") is False, f"{label}: English male-only title leaked into female recommendations"
                     assert page.evaluate("window.__mfProductGenderAllowed('test-en-unisex-title', 'unverified', 'M', 'Unisex hoodie for men and women')") is True, f"{label}: English unisex product was incorrectly excluded"
+                    evidence_texts = page.evaluate("""() => ({
+                      unverified: window.__mfProductEvidenceText({image_match_status:'unverified'}),
+                      matched: window.__mfProductEvidenceText({image_match_status:'matched'}),
+                      mismatch: window.__mfProductEvidenceText({image_match_status:'mismatch'}),
+                      unclear: window.__mfProductEvidenceText({image_match_status:'unclear'})
+                    })""")
+                    assert "상품 사진 미검증" in evidence_texts["unverified"], f"{label}: unverified image status was not explicit"
+                    assert "상품 사진 일치 검증 완료" in evidence_texts["matched"], f"{label}: matched image evidence label missing"
+                    assert "상품 사진 불일치 · 추천 제외" in evidence_texts["mismatch"], f"{label}: mismatch image warning missing"
+                    assert "검토 필요" in evidence_texts["unclear"], f"{label}: unclear image review status missing"
                     evidence_scores = page.evaluate("""() => ({
                       matched: window.__mfProductEvidenceScore({image_match_status:'matched'}),
                       unverified: window.__mfProductEvidenceScore({image_match_status:'unverified'}),
@@ -148,6 +195,9 @@ def main() -> int:
                     assert evidence_scores["matched"] > evidence_scores["unverified"] > evidence_scores["unclear"] > evidence_scores["mismatch"], f"{label}: verified image evidence ranking is incorrect: {evidence_scores}"
                     state = page.evaluate("window.__mfProductsState()")
                     assert state.get("count", 0) >= 1000, f"{label}: catalogue failed to load: {state}"
+                    gender_audit = page.evaluate("window.__mfProductGenderAudit()")
+                    assert gender_audit.get("total", 0) == state.get("count", 0), f"{label}: gender audit did not cover the complete loaded catalogue: {gender_audit}"
+                    assert not gender_audit.get("leaked"), f"{label}: gender-tag conflicts leaked through the recommendation guard: {gender_audit}"
                     assert page.locator("#portalView").is_visible(), f"{label}: first onboarding step is not visible"
                     hidden_state = page.locator("#detailsView").evaluate("(el) => ({className: el.className, display: getComputedStyle(el).display})")
                     assert "hidden" in hidden_state["className"].split() and hidden_state["display"] == "none", f"{label}: second step should start hidden: {hidden_state}"
@@ -174,8 +224,23 @@ def main() -> int:
                     evidence_rows = page.locator("#heroTry .prod-card .prod-checked")
                     assert evidence_rows.count() >= 1, f"{label}: individual recommended product cards must show verification evidence"
                     evidence_texts = [evidence_rows.nth(i).inner_text() for i in range(evidence_rows.count())]
-                    assert any("이미지 일치 확인 전" in value for value in evidence_texts), f"{label}: unverified image status is not clearly disclosed on product cards: {evidence_texts}"
+                    assert any("상품 사진 미검증" in value for value in evidence_texts), f"{label}: unverified image status is not clearly disclosed on product cards: {evidence_texts}"
                     assert not page.locator("#portalView").is_visible(), f"{label}: portal remained visible after result"
+
+                    # A male profile may show male favourites only, even when local storage contains both genders.
+                    fav_bar = page.locator("#favBar")
+                    fav_buttons = fav_bar.locator("[data-fav-open]")
+                    expected_favourite = male_fav if profile_gender == "M" else female_fav
+                    excluded_favourite = female_fav if profile_gender == "M" else male_fav
+                    profile_label = "male" if profile_gender == "M" else "female"
+                    assert fav_buttons.count() == 1, f"{label}: opposite-gender favourite leaked into {profile_label} profile: {fav_bar.inner_text()}"
+                    assert fav_buttons.first.get_attribute("data-fav-open") == expected_favourite["url"], f"{label}: {profile_label} favourite was not retained or favourite URL changed"
+                    assert excluded_favourite["name"] not in fav_bar.inner_text(), f"{label}: opposite-gender favourite title leaked into {profile_label} profile"
+                    fav_buttons.first.click()
+                    assert page.locator("#buyOverlay").is_visible(), f"{label}: clicking the allowed {profile_label} favourite did not open its product detail"
+                    assert expected_favourite["name"] in page.locator("#buySheet").inner_text(), f"{label}: favourite detail opened a different product"
+                    page.locator("#buyCancel").click()
+                    assert not page.locator("#buyOverlay").is_visible(), f"{label}: favourite detail overlay did not close"
 
                     page.locator("#wardrobe summary").click()
                     owned_top = page.locator("#wardrobeBody input[data-wid='top']")

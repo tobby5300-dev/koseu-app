@@ -3388,22 +3388,30 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
      여기에는 로더 상태만 두고, 실제 상품은 loadProducts()가 fetch로 채운다.
      불러오기 실패 시 결과 화면 상단에 안전한 오류 안내 + 다시 시도 버튼을 보여 준다. */
   // Confirmed image/metadata gender mismatches and explicitly mismatched images are excluded from both pools.
-  const PRODUCT_GENDER_IMAGE_EXCLUSIONS = { 'zigzag-173855135': 'female-model image conflicts with gender=M metadata' };
+  const PRODUCT_GENDER_IMAGE_EXCLUSIONS = {
+    'zigzag-173855135': 'female-model image conflicts with gender=M metadata',
+    'ably-33244234': 'female-target keywords in title conflict with gender=M metadata',
+    'ably-52568589': 'girls/youth product title conflicts with gender=M metadata',
+    'ably-37275068': 'male product title conflicts with gender=F metadata',
+    'ably-76616854': 'female-target keywords in title conflict with gender=M metadata',
+    '29cm-4278754': 'WOMEN title marker conflicts with gender=M metadata',
+    'wconcept-304472210': 'female product title conflicts with gender=M metadata'
+  };
+  function productTitleGenderConflict(product) {
+    if (!product) return false;
+    const gender = String(product.gender || '').toUpperCase();
+    const productName = String(product.name || '') + ' ' + String(product.brand || '');
+    // Block gender-specific title markers that contradict the catalogue tag,
+    // unless the title explicitly identifies the item as unisex.
+    const femaleTitle = /여성|여자|우먼즈|\bwomen(?:'s|s)?\b|\bwoman(?:'s)?\b|\blad(?:y|ies)\b|\bgirls?\b|키작녀|키큰녀|(^|[^가-힣])여아(?:용)?($|[^가-힣])/i.test(productName);
+    const maleTitle = /남성|남자|맨즈|\bmen(?:'s|s)?\b|\bman(?:'s)?\b|\bboys?\b|(^|[^가-힣])남아(?:용)?($|[^가-힣])/i.test(productName);
+    const unisexTitle = /남녀\s*공용|남여\s*공용|유니섹스|\bunisex\b|men\s*(?:and|&)\s*women/i.test(productName);
+    return !unisexTitle && ((gender === 'M' && femaleTitle) || (gender === 'F' && maleTitle));
+  }
   function productGenderImageAllowed(product) {
     if (!product) return false;
     const id = String(product.id || '');
     const imageMatch = String(product.image_match_status || product.imageMatchStatus || '').toLowerCase();
-    const gender = String(product.gender || '').toUpperCase();
-    const productName = String(product.name || '') + ' ' + String(product.brand || '');
-    // Conservative metadata guard: block explicitly single-gender titles that
-    // contradict the catalogue tag, but retain listings explicitly marked for both.
-    const femaleTitle = /여성|여자|우먼즈|\bwomen(?:'s|s)?\b|\bwoman(?:'s)?\b|\blad(?:y|ies)\b|\bgirls?\b|키작녀|키큰녀|여아/i.test(productName);
-    const maleTitle = /남성|남자|맨즈|\bmen(?:'s|s)?\b|\bman(?:'s)?\b|\bboys?\b|남아/i.test(productName);
-    const unisexTitle = /남녀공용|남여공용|공용|유니섹스|\bunisex\b|men\s*(?:and|&)\s*women/i.test(productName);
-    const explicitTitleGenderConflict = !unisexTitle && (
-      (gender === 'M' && femaleTitle && !maleTitle) ||
-      (gender === 'F' && maleTitle && !femaleTitle)
-    );
     // A mismatch selected in the local review workbench must take effect immediately
     // on this device, before an approved catalogue patch is prepared and merged.
     let locallyReviewedMismatch = false;
@@ -3413,9 +3421,15 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
     } catch (error) {
       // Storage may be unavailable (private browsing/quota); retain catalogue-level checks.
     }
-    return !PRODUCT_GENDER_IMAGE_EXCLUSIONS[id] && imageMatch !== 'mismatch' && !locallyReviewedMismatch && !explicitTitleGenderConflict;
+    return !PRODUCT_GENDER_IMAGE_EXCLUSIONS[id] && imageMatch !== 'mismatch' && !locallyReviewedMismatch && !productTitleGenderConflict(product);
   }
   window.__mfProductGenderAllowed = function(id, imageMatchStatus, gender, name) { return productGenderImageAllowed({id:id, image_match_status:imageMatchStatus, gender:gender, name:name}); };
+  // Audit every loaded catalogue record, not a partial API response.
+  window.__mfProductGenderAudit = function() {
+    const conflicts = REAL_PRODUCTS.filter(productTitleGenderConflict);
+    const leaked = conflicts.filter(productGenderImageAllowed).map(function(product) { return product.id; });
+    return {total:REAL_PRODUCTS.length, conflicts:conflicts.length, leaked:leaked};
+  };
   let REAL_PRODUCTS = [];
   let productsState = 'loading'; // 'loading' | 'ready' | 'error'
   let productsLoadPromise = null;
@@ -3441,11 +3455,12 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
     return [
       '가격 ' + (price ? '개별 확인 ' + fmtDateSafe(price) : '개별 확인 기록 없음'),
       '재고 ' + (stock ? '개별 확인 ' + fmtDateSafe(stock) : '개별 확인 기록 없음'),
-      '링크 ' + (url ? '점검 ' + fmtDateSafe(url) : '점검 기록 없음'),
-      '이미지 ' + (match === 'matched' ? '상품 일치 확인' : match === 'mismatch' ? '불일치 확인' : match === 'unclear' ? '일치 여부 불명' : image ? '점검 ' + fmtDateSafe(image) + ' · 일치 미확인' : '일치 확인 전')
+      '링크 ' + (url ? '접속 점검 기록 ' + fmtDateSafe(url) : '접속 여부 미확인'),
+      '이미지 ' + (match === 'matched' ? '상품 사진 일치 검증 완료' : match === 'mismatch' ? '상품 사진 불일치 · 추천 제외' : match === 'unclear' ? '상품 사진 일치 여부 검토 필요' : image ? '이미지 점검 ' + fmtDateSafe(image) + ' · 상품 일치 미검증' : '상품 사진 미검증')
     ].join(' · ');
   }
 
+  window.__mfProductEvidenceText = function(product) { return productEvidenceText(product || {}); };
   // 상품 적합도와 별개로, 실제 기록된 검증 근거만 보수적으로 가점/감점한다.
   // 확인 기록이 없다는 이유만으로 상품을 배제하지 않으며, 이미지 불일치만 강하게 감점한다.
   function productEvidenceScore(prod) {
@@ -4224,10 +4239,20 @@ function decadeBonus(x, p) {
   }
   let evTop='', evBottom='';
 
+  function productCanOpenForGender(product, gender) {
+    return !!product && String(product.gender || '').toUpperCase() === String(gender || '').toUpperCase() && productGenderImageAllowed(product);
+  }
+  window.__mfProductCanOpenForGender = function(gender, productGender, name) {
+    return productCanOpenForGender({gender:productGender, name:name}, gender);
+  };
   function openBuy(kind, overrideProd, overrideSize) {
     const pick = heroPicks[kind];
     if (!pick && !overrideProd) return;
     const x = overrideProd || pick.product;
+    if (!productCanOpenForGender(x, currentProfile.gender)) {
+      toast('현재 성별 설정과 맞지 않는 상품은 열 수 없어요.');
+      return;
+    }
     trackLocalEvent('product_detail_open',{productId:x.id,kind:kind,site:x.site,price:x.price});
     const sizeLabel = overrideSize || pick.sizeLabel;
     const fitHint = sizeFitHint(x.brand,kind);
@@ -4794,14 +4819,14 @@ function decadeBonus(x, p) {
       const bar = document.getElementById('favBar'); if (!bar) return;
       const favs = getFavs();
       if (!favs.length) { bar.innerHTML = ''; return; }
-      const items = favs.map(function(u){ return REAL_PRODUCTS.filter(function(pr){ return pr.url === u && productGenderImageAllowed(pr); })[0]; }).filter(Boolean);
+      const items = favs.map(function(u){ return REAL_PRODUCTS.filter(function(pr){ return pr.url === u && pr.gender === p.gender && productGenderImageAllowed(pr); })[0]; }).filter(Boolean);
       const favTotal = items.reduce(function(sum, pr){ return sum + (pr.price || 0); }, 0);
       bar.innerHTML = '<span class="fav-label">★ 찜 '+items.length+' · 합계 '+won(favTotal)+'</span>' + items.map(function(pr){
         return '<button type="button" class="fav-chip" data-fav-open="'+escHtml(pr.url)+'">'+escHtml(pr.brand)+' '+escHtml(pr.name)+' · '+won(pr.price)+'</button>';
       }).join('');
       bar.querySelectorAll('[data-fav-open]').forEach(function(btn){
         btn.addEventListener('click', function(){
-          const pr = REAL_PRODUCTS.filter(function(x){ return x.url === btn.dataset.favOpen && productGenderImageAllowed(x); })[0];
+          const pr = REAL_PRODUCTS.filter(function(x){ return x.url === btn.dataset.favOpen && x.gender === p.gender && productGenderImageAllowed(x); })[0];
           if (pr) openBuy(pr.kind, pr, sizeFor(pr.kind, ev, pr.site));
         });
       });
