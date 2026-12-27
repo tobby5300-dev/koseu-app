@@ -1,5 +1,5 @@
 /* 메이저핏 MAJORFIT — 경량 Service Worker (오프라인/홈 화면 앱 지원) */
-const CACHE = 'majorfit-2026-12-27-v23-round52';
+const CACHE = 'majorfit-2026-12-27-v29-round58';
 const ASSETS = [
   './',
   './index.html',
@@ -177,7 +177,7 @@ self.addEventListener('activate', (e) => {
 });
 
 // 항상 네트워크에서 최신본을 먼저 받는 파일(캐시가 옛 버전을 붙잡지 못하게 함)
-const NETWORK_FIRST = [/\/fitcode\/?$/, /\/index\.html$/, /\/data\/trends\.json$/, /\/data\/celebrities\.json$/, /\/data\/products\.json$/, /\/config\.js$/];
+const NETWORK_FIRST = [/\/fitcode\/?$/, /\/index\.html$/, /\/data\/trends\.json$/, /\/data\/celebrities\.json$/, /\/data\/products\.json$/, /\/data\/products-ably\.json$/, /\/data\/products-temuali\.json$/, /\/config\.js$/];
 
 self.addEventListener('fetch', (e) => {
   const req = e.request;
