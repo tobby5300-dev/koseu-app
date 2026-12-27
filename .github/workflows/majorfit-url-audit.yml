@@ -1,0 +1,53 @@
+name: MAJORFIT opt-in URL audit
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Unique URLs to check (0 = all product and external image URLs)"
+        required: false
+        default: "0"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Conservative product and image URL reachability
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run low-rate URL audit
+        run: |
+          python fitcode/scripts/audit_product_urls.py --limit "${{ inputs.limit }}" --workers 10 --timeout 8 --output url-audit-report
+      - name: Add audit summary
+        if: always()
+        run: |
+          if [ -f url-audit-report/url-audit.json ]; then
+            python - <<'PY'
+          import json, os
+          with open("url-audit-report/url-audit.json", encoding="utf-8") as source:
+              data = json.load(source)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              summary.write("## MAJORFIT URL audit\n\n")
+              summary.write(f"- Unique URLs checked: **{data['unique_urls_checked']:,}**\n")
+              for name, count in sorted(data["summary"].items()):
+                  summary.write(f"- {name}: **{count:,}**\n")
+              summary.write("\nHTTP reachability only; this does not verify current price, inventory, terms, or visual image/product match.\n")
+          PY
+          fi
+      - name: Upload audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: majorfit-url-audit
+          path: url-audit-report/
+          if-no-files-found: ignore
+          retention-days: 30
