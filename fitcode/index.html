@@ -980,7 +980,7 @@
       <p class="input-error" id="inAgeError" role="alert"></p><p class="input-error" id="inHeightError" role="alert"></p><p class="input-error" id="inWeightError" role="alert"></p>
       <div class="mf-photo-box"><b>내 사진으로 입혀보기 <span class="opt">(선택 사항)</span></b><p>전신 사진을 올리면 추천 상품을 내 사진 위에 겹쳐 볼 수 있어요. 사진은 이 기기 안에서만 처리되며 서버로 전송되지 않습니다. 사진 없이도 추천을 받을 수 있어요.</p><label class="mf-photo-btn" for="mfPhotoInput">사진 올리기</label><input type="file" id="mfPhotoInput" accept="image/*" hidden><img class="mf-photo-thumb hidden" id="mfPhotoThumb" alt="올린 내 사진 미리보기"></div>
       <button class="cta-btn" id="calcBtn" type="button">내 맞춤 코디 4가지 보기 <span aria-hidden="true">→</span></button>
-      <p class="portal-privacy-line"><span>키·몸무게 필수 · 나이·사진·예산 선택</span><span>회원 가입 없이 이용 · 입력 정보는 기기에만 저장</span></p>
+      <p class="portal-privacy-line"><span>키·몸무게 필수 · 나이·사진·예산 선택</span><span>회원 가입 없이 이용 · 체형 정보는 서버로 전송하지 않아요</span></p>
       <a class="portal-line" href="privacy.html">개인정보 처리 안내 및 저장값 삭제 방법</a>
     </section>
   </div>
@@ -1395,7 +1395,9 @@
   function syncPortalBudget() {
     portalBudgetTier = BUDGET_TIERS[currentProfile.budgetTier] ? currentProfile.budgetTier : 'auto';
     document.querySelectorAll('#portalBudgetChips .pb-chip').forEach(function(b){
-      b.classList.toggle('active', b.dataset.tier === portalBudgetTier);
+      const active = b.dataset.tier === portalBudgetTier;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
     syncPortalBudgetDesc();
   }
@@ -4935,7 +4937,9 @@ function decadeBonus(x, p) {
   });
   function syncPortalBudgetChipsOnly() {
     document.querySelectorAll('#portalBudgetChips .pb-chip').forEach(function(b){
-      b.classList.toggle('active', b.dataset.tier === portalBudgetTier);
+      const active = b.dataset.tier === portalBudgetTier;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
     syncPortalBudgetDesc();
   }
