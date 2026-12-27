@@ -77,6 +77,19 @@ def main() -> int:
                     owned_top.check()
                     assert owned_top.is_checked(), f"{label}: wardrobe owned-item checkbox did not persist"
                     assert "보유" in page.locator("#wardrobeBody").inner_text(), f"{label}: wardrobe budget did not update"
+
+                    # Price observations must be explicitly entered by the user; target-price state stays local.
+                    price_button = page.locator("[data-price-watch-id]").first
+                    assert price_button.count() == 1, f"{label}: no product price-record action"
+                    page.once("dialog", lambda dialog: dialog.accept("59000"))
+                    price_button.click()
+                    page.locator("#priceWatchPanel summary").click()
+                    assert "59000원" in page.locator("#priceWatchBody").inner_text(), f"{label}: manual price snapshot was not rendered"
+                    target_button = page.locator("[data-price-watch-target]").first
+                    page.once("dialog", lambda dialog: dialog.accept("60000"))
+                    target_button.click()
+                    assert "목표가 도달" in page.locator("#priceWatchBody").inner_text(), f"{label}: target price threshold was not applied"
+                    assert "관측 최저가" in page.locator("#priceWatchBody").inner_text(), f"{label}: observed low price missing"
                     assert not errors, f"{label}: uncaught browser errors: {errors}"
                     print(f"PASS {label}: catalogue {state['count']:,}, validation, 2-step flow, wardrobe and outfit cards")
                     context.close()
