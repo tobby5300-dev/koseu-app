@@ -1,10 +1,17 @@
 name: MAJORFIT opt-in URL audit
 
 on:
+  schedule:
+    - cron: "17 18 * * *"
   workflow_dispatch:
     inputs:
       limit:
         description: "Unique URLs to check (0 = all product and external image URLs)"
+        required: false
+        default: "0"
+        type: string
+      offset:
+        description: "Starting URL offset (used for rotating daily batches)"
         required: false
         default: "0"
         type: string
@@ -25,8 +32,19 @@ jobs:
         with:
           python-version: "3.12"
       - name: Run low-rate URL audit
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_LIMIT: ${{ inputs.limit }}
+          INPUT_OFFSET: ${{ inputs.offset }}
         run: |
-          python fitcode/scripts/audit_product_urls.py --limit "${{ inputs.limit }}" --workers 10 --timeout 8 --output url-audit-report
+          if [ "$EVENT_NAME" = "schedule" ]; then
+            LIMIT=500
+            OFFSET=$(( ($(date -u +%s) / 86400) * 500 ))
+          else
+            LIMIT="${INPUT_LIMIT:-0}"
+            OFFSET="${INPUT_OFFSET:-0}"
+          fi
+          python fitcode/scripts/audit_product_urls.py --limit "$LIMIT" --offset "$OFFSET" --workers 10 --timeout 8 --host-delay 1 --output url-audit-report
       - name: Add audit summary
         if: always()
         run: |
