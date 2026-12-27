@@ -104,6 +104,12 @@ def main() -> int:
     assert "majorfit_ops_image_review_v1" in source
     assert "검토 결과 JSON 내보내기" in source
     assert "카탈로그 원본·다른 사용자의 추천에는 반영되지 않습니다" in source
+    assert "opsImageReviewSearch" in source
+    assert "opsImageReviewSeller" in source
+    assert "opsImageReviewGender" in source
+    assert "opsImageReviewStatus" in source
+    assert "검토 결과 "+"" in source
+    assert "최대 100개" in source
     assert "실제 확인된 상품만 추천합니다" not in source
     assets_match = re.search(r"const ASSETS = \[(.*?)\];", sw_source, re.S)
     assert assets_match, "service worker ASSETS list missing"
