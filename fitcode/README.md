@@ -19,10 +19,9 @@
 | `data/celebrities.json` | ‘나와 비슷한 체형의 스타일 참고’ 공개 프로필 데이터 47명(남 23·여 24, 사진 0장, v1.0.0) — 매칭 규칙·면책 문구 포함 |
 | `data/products.json` | **실상품 458개 DB** (354개 분리본을 기반으로 추가 확충된 현재 검증 카탈로그; 실제 수는 JSON 메타의 `count` 기준). 필드: `id·kind·gender·brand·name·price·site·url·color·occ·img`(+선택 `priceNote·ageBest·rankNote`) · 파생 `season·seasonBasis`(상품명 키워드 기반 계절 추정). 앱은 `fetch('data/products.json?v='+DATA_VERSION)`로 불러오고, 실패 시 오류 안내 + ‘상품 다시 불러오기’ 버튼을 보여 준다 |
 | `data/coverage.json` · `docs/coverage-report.md` | **칸 커버리지 리포트** — 성별×계절×상황×나이대×카테고리×예산 구간 4,608칸의 상품 수, 빈칸(0개)·취약칸(1~2개), 우선순위 TOP 20, 1,440개 목표 도달 일정. `scripts/coverage_report.py`로 재생성 |
-| `data/product_queue.json` | **상품 후보 큐 스키마**(초기 빈 큐) — 매일 새벽 3시 조사 후보를 `pending`으로 쌓고 `thumbnail_matched·price_verified·url_live` 세 항목을 확인한 뒤에만 `verified`로 `products.json`에 반영 |
+| `data/product_queue.json` | **상품 후보 큐 스키마**(초기 빈 큐) — 운영자가 실제 상품 후보를 등록하고 `thumbnail_matched·price_verified·url_live` 세 항목과 색상·계절·상황 태그를 확인한 뒤에만 `verified`로 `products.json`에 반영 |
 | `scripts/validate_products.py` | `products.json` 자동 검증(필수 필드·중복 ID/URL·가격 형식/범위·허용값·https URL·썸네일 존재). 오류가 있으면 종료 코드 1 |
 | `scripts/coverage_report.py` | 칸 커버리지 집계 → `data/coverage.json`·`docs/coverage-report.md` 생성 |
-| `scripts/collect_naver_products.py` | 네이버 쇼핑 검색 API에서 커버리지 우선순위별 실제 상품 후보를 수집해 검토 큐에만 추가 |
 | `scripts/promote_verified_products.py` | 상품 페이지·가격·썸네일·URL·계절·상황을 직접 확인한 후보만 실제 상품 DB에 반영 |
 | `docs/celebrity-style-design.md` | 스타일 참고 섹션 매칭 규칙·표현 원칙·법적 안전 체크리스트 설계 문서 |
 | `manifest.json` | PWA 매니페스트 (홈 화면 설치용) |
@@ -42,10 +41,9 @@
 
 - 상품은 `data/products.json` 한 곳에만 있다. `index.html`은 페이지 시작 시 이 파일을 `fetch`하고, 받기 전에는 결과 화면 상단에 ‘추천 상품 데이터를 불러오는 중’ 안내만 보여 준다. 실패하면 체형·사이즈 안내와 검색 링크 결과는 그대로 두고, 상단에 오류 안내 + ‘상품 다시 불러오기’ 버튼을 띄운다(가짜 상품·폴백 상품을 지어내지 않음).
 - 상품을 추가할 때: ① `data/coverage.json`의 빈칸·취약칸(우선순위 Top 20)을 고른다 → ② 실제 상품 페이지에서 썸네일 일치·가격·URL 생존을 확인하고 `data/product_queue.json`에 `pending`으로 기록 → ③ 확인한 후보만 `products.json`에 넣고 `verified`로 바꾼다 → ④ `python3 fitcode/scripts/validate_products.py` 통과 → ⑤ `python3 fitcode/scripts/coverage_report.py`로 커버리지 재측정.
-- **자동 후보 수집**: `.github/workflows/majorfit-product-collection.yml`이 네이버 쇼핑 검색 API로 커버리지 우선순위가 높은 칸을 조사한다. 수집 결과는 `pending` 후보로만 저장하며 실제 추천 DB에는 자동 등록하지 않는다. 매주 월요일 오전 3시(KST) 예약 실행과 수동 실행을 지원한다.
-- **API 키 설정**: GitHub 저장소 `Settings → Secrets and variables → Actions → New repository secret`에서 `NAVER_CLIENT_ID`, `NAVER_CLIENT_SECRET`을 등록한다. 키는 코드나 채팅에 입력하지 않는다. 네이버 개발자센터에서 쇼핑 검색 API 애플리케이션을 등록해 발급받는다.
+- **상품 데이터 갱신 정책**: 네이버 개발자센터의 쇼핑 검색 API는 2026-07-31 종료됐으며 NAVER API HUB에도 대체 쇼핑 검색 API가 제공되지 않는다. 따라서 네이버 쇼핑 자동 수집 및 예약 실행은 사용하지 않는다. 새 데이터 소스는 무료 제공 범위·호출 한도·약관을 먼저 확인한 뒤 별도 검토한다.
 - **검증·반영 흐름**: 후보 상품 페이지에서 상품명·판매처·현재 가격·이미지·성별·카테고리를 확인한다. `product.color`, `product.occ`, `product.season`을 실제 정보로 수정하고 `thumbnail_matched`, `price_verified`, `url_live`를 모두 `true`로 표시한 뒤 `status: verified`로 바꾼다. Actions의 `MAJORFIT product candidate collection`을 수동 실행하고 `promote_verified`를 선택하면 검증기를 통과한 후보만 별도 PR로 제안된다. PR 검토·병합 후에만 공개 사이트에 반영된다.
-- 네이버 검색 결과의 노출 순서는 판매량·인기 순위가 아니다. API가 제공하지 않는 연령 적합성·계절·상황·색상을 사실처럼 자동 생성하지 않으며, 검색 목표 칸은 검토용 제안값으로만 기록한다.
+- 기존 상품 DB는 유지하며, 신규 상품은 실제 판매처 페이지·가격·썸네일·분류를 직접 확인한 후보만 검증 후 반영한다. 네이버 쇼핑 검색 API 종료에 따라 종료된 엔드포인트를 호출하지 않는다.
 - 검증 기준(썸네일 일치·실가격 확인·URL 생존)은 낮추지 않는다. 판매량·랭킹 근거가 없으면 ‘적합 상품’으로만 다루고 베스트셀러라고 표기하지 않는다.
 
 ## 1. 첫 화면 (AI 스타일리스트 온보딩)
