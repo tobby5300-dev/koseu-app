@@ -101,6 +101,10 @@ def main() -> int:
     assert "const purchaseDefs = defs.filter" in source
     assert "옷장 보유 품목은 먼저 활용" in source
     assert "closet_mix_changed" in source
+    assert 'id="closetMaterial"' in source and 'id="closetOcc"' in source
+    assert "material:box.querySelector('#closetMaterial').value" in source
+    assert "occ:box.querySelector('#closetOcc').value" in source
+    assert "계절 미지정" in source
     assert (ROOT / "data" / "products.json").is_file()
     assert (ROOT / "data" / "products-ably.json").is_file()
     assert (ROOT / "data" / "products-temuali.json").is_file()
