@@ -44,10 +44,11 @@ def probe(url,timeout):
         return None,type(getattr(e,"reason",e)).__name__,url,time.monotonic()-start
 
 def select_batch(items,limit,offset):
+    """Select a bounded, non-wrapping batch; full audits may rotate their start."""
     if not items: return []
     start=offset % len(items)
     if not limit or limit>=len(items): return items[start:]+items[:start]
-    return [items[(start+i)%len(items)] for i in range(limit)]
+    return items[start:min(start+limit,len(items))]
 
 def classify(code):
     if code is None: return "network_error"
