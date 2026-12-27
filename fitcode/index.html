@@ -3449,11 +3449,12 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
     return [
       '가격 ' + (price ? '개별 확인 ' + fmtDateSafe(price) : '개별 확인 기록 없음'),
       '재고 ' + (stock ? '개별 확인 ' + fmtDateSafe(stock) : '개별 확인 기록 없음'),
-      '링크 ' + (url ? '점검 ' + fmtDateSafe(url) : '점검 기록 없음'),
-      '이미지 ' + (match === 'matched' ? '상품 일치 확인' : match === 'mismatch' ? '불일치 확인' : match === 'unclear' ? '일치 여부 불명' : image ? '점검 ' + fmtDateSafe(image) + ' · 일치 미확인' : '일치 확인 전')
+      '링크 ' + (url ? '접속 점검 기록 ' + fmtDateSafe(url) : '접속 여부 미확인'),
+      '이미지 ' + (match === 'matched' ? '상품 사진 일치 검증 완료' : match === 'mismatch' ? '상품 사진 불일치 · 추천 제외' : match === 'unclear' ? '상품 사진 일치 여부 검토 필요' : image ? '이미지 점검 ' + fmtDateSafe(image) + ' · 상품 일치 미검증' : '상품 사진 미검증')
     ].join(' · ');
   }
 
+  window.__mfProductEvidenceText = function(product) { return productEvidenceText(product || {}); };
   // 상품 적합도와 별개로, 실제 기록된 검증 근거만 보수적으로 가점/감점한다.
   // 확인 기록이 없다는 이유만으로 상품을 배제하지 않으며, 이미지 불일치만 강하게 감점한다.
   function productEvidenceScore(prod) {
