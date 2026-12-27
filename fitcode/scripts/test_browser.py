@@ -86,10 +86,30 @@ def main() -> int:
                     page.locator("#priceWatchPanel summary").click()
                     assert "59,000원" in page.locator("#priceWatchBody").inner_text(), f"{label}: manual price snapshot was not rendered"
                     target_button = page.locator("[data-price-watch-target]").first
+                    page.evaluate("""() => {
+                      const key = 'fitcode_price_watch_v1';
+                      const all = JSON.parse(localStorage.getItem(key) || '{}');
+                      const id = Object.keys(all)[0];
+                      const item = all[id];
+                      item.history = [
+                        {date:'2026-12-01', price:65000},
+                        {date:'2026-12-10', price:62000},
+                        {date:'2026-12-27', price:59000}
+                      ];
+                      item.price = 59000;
+                      all['comparison-test'] = {
+                        id:'comparison-test', name:item.name, url:'https://example.com/item',
+                        site:'테스트 판매처', price:61000, history:[{date:'2026-12-27',price:61000}]
+                      };
+                      localStorage.setItem(key, JSON.stringify(all));
+                    }""")
                     page.once("dialog", lambda dialog: dialog.accept("60000"))
                     target_button.click()
-                    assert "목표가 도달" in page.locator("#priceWatchBody").inner_text(), f"{label}: target price threshold was not applied"
-                    assert "관측 최저가" in page.locator("#priceWatchBody").inner_text(), f"{label}: observed low price missing"
+                    price_text = page.locator("#priceWatchBody").inner_text()
+                    assert "목표가 도달" in price_text, f"{label}: target price threshold was not applied"
+                    assert "관측 최저가" in price_text, f"{label}: observed low price missing"
+                    assert "기록상 최저가권" in price_text, f"{label}: purchase timing signal was not rendered"
+                    assert "동일 상품명 판매처 비교" in price_text and "테스트 판매처" in price_text, f"{label}: seller comparison was not rendered"
                     assert not errors, f"{label}: uncaught browser errors: {errors}"
                     print(f"PASS {label}: catalogue {state['count']:,}, validation, 2-step flow, wardrobe and outfit cards")
                     context.close()
