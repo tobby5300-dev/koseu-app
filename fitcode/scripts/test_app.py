@@ -97,6 +97,7 @@ def main() -> int:
     assert ".prod-image-fallback" in source and "상품 이미지 확인 필요" in source
     assert "image_match_status" in source and "개별 검증 현황" in source
     assert "function productEvidenceScore" in source
+    assert "const g = p && p.gender === 'F' ? 'f' : 'm';" in source, "lookbook image gender must follow the active profile, not a template ID"
     assert "productEvidenceScore(x)" in source
     assert "if (match === 'mismatch') score -= 100" in source
     assert "else if (match === 'matched') score += 12" in source
