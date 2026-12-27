@@ -4239,10 +4239,20 @@ function decadeBonus(x, p) {
   }
   let evTop='', evBottom='';
 
+  function productCanOpenForGender(product, gender) {
+    return !!product && String(product.gender || '').toUpperCase() === String(gender || '').toUpperCase() && productGenderImageAllowed(product);
+  }
+  window.__mfProductCanOpenForGender = function(gender, productGender, name) {
+    return productCanOpenForGender({gender:productGender, name:name}, gender);
+  };
   function openBuy(kind, overrideProd, overrideSize) {
     const pick = heroPicks[kind];
     if (!pick && !overrideProd) return;
     const x = overrideProd || pick.product;
+    if (!productCanOpenForGender(x, currentProfile.gender)) {
+      toast('현재 성별 설정과 맞지 않는 상품은 열 수 없어요.');
+      return;
+    }
     trackLocalEvent('product_detail_open',{productId:x.id,kind:kind,site:x.site,price:x.price});
     const sizeLabel = overrideSize || pick.sizeLabel;
     const fitHint = sizeFitHint(x.brand,kind);
