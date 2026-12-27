@@ -3918,7 +3918,19 @@ function decadeBonus(x, p) {
   }
   function getProductFeedback(){ try { const v=JSON.parse(localStorage.getItem(STORE_FEEDBACK)||'{}'); return v&&typeof v==='object'&&!Array.isArray(v)?v:{}; } catch(e){ return {}; } }
   function setProductFeedback(v){ try { localStorage.setItem(STORE_FEEDBACK,JSON.stringify(v)); } catch(e){} }
-  function productFeedbackScore(x){ const v=getProductFeedback()[x.id]; return v==='like'?180:(v==='dislike'?-360:0); }
+  function feedbackValue(v){return typeof v==='string'?v:(v&&v.value)||'';}
+  function productFeedbackScore(x){
+    const feedback=getProductFeedback();let score=0,brandHits=0,colorHits=0,kindHits=0;
+    const own=feedbackValue(feedback[x.id]);if(own==='like')score+=180;else if(own==='dislike')score-=360;
+    Object.keys(feedback).slice(-100).forEach(function(id){
+      if(id===x.id)return;const v=feedback[id],choice=feedbackValue(v);if(!choice||!v||typeof v!=='object')return;
+      const sign=choice==='like'?1:-1;
+      if(v.brand&&x.brand&&v.brand===x.brand&&brandHits<4){score+=sign*(choice==='like'?48:72);brandHits++;}
+      if(v.kind&&x.kind&&v.kind===x.kind&&kindHits<3){score+=sign*(choice==='like'?12:20);kindHits++;}
+      if(v.color&&x.color&&v.color===x.color&&colorHits<3){score+=sign*(choice==='like'?16:24);colorHits++;}
+    });
+    return Math.max(-420,Math.min(300,score));
+  }
   function getFavs(){ try { const v = JSON.parse(localStorage.getItem(STORE_FAVS) || '[]'); return Array.isArray(v) ? v.filter(function(u){ return typeof u === 'string'; }) : []; } catch(e){ return []; } }
   function setFavs(v){ try { localStorage.setItem(STORE_FAVS, JSON.stringify(v.slice(0, 60))); } catch(e){} }
   function renderHero(p, d, ev, allLooks) {
@@ -4015,7 +4027,7 @@ function decadeBonus(x, p) {
           '<span class="prod-status-row"><span class="prod-verified">실상품 DB 등록</span><span class="prod-checked">'+fmtDateSafe(REAL_CHECKED)+' 기준</span></span>' +
          '<span class="prod-meta" style="display:block">'+segmentFitLabel(prod,p)+' · 참고 사이즈 '+escHtml(pick.sizeLabel)+' (신체 치수만으로 확정되지 않으니 상세 실측 확인) · 배송비 '+(prod.shippingFee!==undefined&&prod.shippingFee!==null?won(prod.shippingFee):'미확인(합계 제외)')+' · 큐레이션 추천'+ownedNote+'</span>' +
         '<span class="price-watch-action"><span role="button" tabindex="0" data-price-watch-id="'+escHtml(prod.id)+'" data-price-watch-name="'+escHtml(prod.brand+' '+prod.name)+'" data-price-watch-url="'+escHtml(prod.url)+'" data-price-watch-site="'+escHtml(prod.site)+'" data-price-watch-price="'+Number(prod.price||0)+'">가격 기록</span></span>' +
-         '<span class="product-feedback" role="group" aria-label="추천 상품 피드백"><span>이 추천은 어때요?</span><span role="button" tabindex="0" data-product-feedback="like" data-product-id="'+escHtml(prod.id)+'" aria-pressed="'+(getProductFeedback()[prod.id]==='like'?'true':'false')+'">👍 좋아요</span><span role="button" tabindex="0" data-product-feedback="dislike" data-product-id="'+escHtml(prod.id)+'" aria-pressed="'+(getProductFeedback()[prod.id]==='dislike'?'true':'false')+'">👎 별로예요</span></span>' +
+         '<span class="product-feedback" role="group" aria-label="추천 상품 피드백"><span>이 추천은 어때요?</span><span role="button" tabindex="0" data-product-feedback="like" data-product-id="'+escHtml(prod.id)+'" data-product-brand="'+escHtml(prod.brand)+'" data-product-kind="'+x[0]+'" data-product-color="'+escHtml(prod.color)+'" aria-pressed="'+(feedbackValue(getProductFeedback()[prod.id])==='like'?'true':'false')+'">👍 좋아요</span><span role="button" tabindex="0" data-product-feedback="dislike" data-product-id="'+escHtml(prod.id)+'" data-product-brand="'+escHtml(prod.brand)+'" data-product-kind="'+x[0]+'" data-product-color="'+escHtml(prod.color)+'" aria-pressed="'+(feedbackValue(getProductFeedback()[prod.id])==='dislike'?'true':'false')+'">👎 별로예요</span></span>' +
         '<span class="prod-buy">'+escHtml(prod.site)+'에서 만나보기</span>' +
         '<span class="swap-btn" data-swap-kind="'+x[0]+'" role="button" aria-label="'+x[1]+'만 교체">'+x[1]+'만 교체'+((itemSwap[x[0]]||0)>0?' · '+(itemSwap[x[0]]+1)+'번째':'')+'</span>' +
         '<span class="lock-btn'+(itemLock[x[0]]===prod.url?' on':'')+'" data-lock-kind="'+x[0]+'" data-lock-url="'+escHtml(prod.url)+'" role="button" aria-pressed="'+(itemLock[x[0]]===prod.url?'true':'false')+'" aria-label="'+x[1]+' 고정 토글">'+(itemLock[x[0]]===prod.url?'고정됨 · 다른 코디에도 유지':'이 상품 고정')+'</span></span></button>';
@@ -4158,7 +4170,8 @@ function decadeBonus(x, p) {
         const id=btn.dataset.productId, value=btn.dataset.productFeedback;
         if(!id) return;
         const feedback=getProductFeedback();
-        if(feedback[id]===value) delete feedback[id]; else feedback[id]=value;
+        if(feedbackValue(feedback[id])===value) delete feedback[id];
+        else feedback[id]={value:value,brand:btn.dataset.productBrand||'',kind:btn.dataset.productKind||'',color:btn.dataset.productColor||'',site:btn.dataset.productSite||''};
         const keys=Object.keys(feedback); if(keys.length>200) keys.slice(0,keys.length-200).forEach(function(k){delete feedback[k];});
         setProductFeedback(feedback);
         renderResult();
