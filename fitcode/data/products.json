@@ -2,8 +2,8 @@
  "schema_version": "1.0",
  "updated_at": "2026-12-27",
  "checked_at": "2026-12-27",
- "count": 12689,
- "source_note": "2026-12-27 실제 상품 큐레이션 DB. 총 12689개 (무신사 3196개, 에이블리 3001개, 지그재그 2086개, 테무 1162개, 알리익스프레스 1156개, 29CM 1039개, W컨셉 1021개, SSF샵 17개, 쿠팡 6개, 네이버쇼핑 5개). 가격·재고는 변동될 수 있고, 공식 연동이 아닌 수동 확인 값이다(미연동).",
+ "count": 12718,
+ "source_note": "2026-12-27 실제 상품 큐레이션 DB. 총 12718개 (무신사 3196개, 에이블리 3004개, 지그재그 2100개, 테무 1162개, 알리익스프레스 1156개, 29CM 1039개, W컨셉 1033개, SSF샵 17개, 쿠팡 6개, 네이버쇼핑 5개). 가격·재고는 변동될 수 있고, 공식 연동이 아닌 수동 확인 값이다(미연동).",
  "derived_fields": {
   "id": "상품 URL에서 만든 안정 식별자(플랫폼-상품번호). URL이 같으면 항상 같은 값.",
   "season": "상품명 키워드 기반 계절 적합 추정 태그(봄 spring · 여름 summer · 가을 fall · 겨울 winter). 실제 상품 페이지의 시즌 표기를 확인하면 보정한다.",
@@ -174591,6 +174591,564 @@
    "img": "https://image.msscdn.net/thumbnails/images/goods_img/20261209/7992422/7992422_17974079344833_big.jpg?w=192",
    "season": [
     "spring",
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-166316524",
+   "kind": "top",
+   "gender": "M",
+   "brand": "비바블",
+   "name": "2사이즈 도톰 겨울 커플룩 커플 니트 가디건 노르딕 눈꽃 크리스마스 크롭 남자 시밀러룩",
+   "price": 25800,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/166316524",
+   "color": "기타",
+   "occ": [
+    "daily",
+    "work",
+    "date"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2025/10/23/23704_202510231556490864_64069.jpeg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-167338261",
+   "kind": "top",
+   "gender": "M",
+   "brand": "엄라이브",
+   "name": "겨울버전 도톰 고퀄 눈꽃 브러쉬 여자 크롭 가디건 남자 오버핏 니트 커플룩 노르딕 겨울 커플니트",
+   "price": 19800,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/167338261",
+   "color": "기타",
+   "occ": [
+    "daily",
+    "work",
+    "date"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/c/16/733/826/167338261-6162594534742599147.png",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-172696560",
+   "kind": "top",
+   "gender": "M",
+   "brand": "마시모두띠",
+   "name": "울 니트 후드 집업 가디건 0902/226 MINK",
+   "price": 177560,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/172696560",
+   "color": "기타",
+   "occ": [
+    "daily",
+    "work",
+    "date"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2026/10/21/36111_202610211402018110_63242.jpeg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-173185017",
+   "kind": "top",
+   "gender": "M",
+   "brand": "다온빛",
+   "name": "남자 루즈핏 앞포켓 버튼 니트 아우터 레이어드 가디건",
+   "price": 20400,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/173185017",
+   "color": "기타",
+   "occ": [
+    "daily",
+    "work",
+    "date"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2026/11/9/57299_202611091858385325_36731.jpeg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-166020751",
+   "kind": "top",
+   "gender": "M",
+   "brand": "레니",
+   "name": "[MADE] 가을 간절기 겨울 남성 남녀공용 눈꽃 집업 크리스 니트 가디건 (3color)",
+   "price": 29000,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/166020751",
+   "color": "기타",
+   "occ": [
+    "daily",
+    "work",
+    "date"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2026/9/14/37147_202609141738142245_55731.jpeg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-166284856",
+   "kind": "outer",
+   "gender": "M",
+   "brand": "아디다스",
+   "name": "아디다스 남녀공용 에센셜 3S 푸퍼 다운 후디 재킷 오리털 패딩 점퍼",
+   "price": 132000,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/166284856",
+   "color": "기타",
+   "occ": [
+    "daily",
+    "date"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2025/11/12/46481_202511121709440727_40000.jpeg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-173427921",
+   "kind": "outer",
+   "gender": "M",
+   "brand": "나이키",
+   "name": "나이키 ACG 라바 플로우 써마핏 ADV 프리마로프트 남자 경량 패딩 자켓 (IR2245-010)",
+   "price": 249900,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/173427921",
+   "color": "기타",
+   "occ": [
+    "daily",
+    "date"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2026/11/20/50639_202611201053320082_13793.jpeg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-173427913",
+   "kind": "outer",
+   "gender": "M",
+   "brand": "나이키",
+   "name": "나이키 ACG 라바 플로우 써마핏 ADV 프리마로프트 남자 경량 패딩 자켓 (IR2339-010)",
+   "price": 216200,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/173427913",
+   "color": "기타",
+   "occ": [
+    "daily",
+    "date"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2026/11/20/50639_202611201053257142_30762.jpeg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-174274116",
+   "kind": "outer",
+   "gender": "M",
+   "brand": "클로원",
+   "name": "코튼 버튼 워크자켓 하프코트 남녀공용 기모자켓 숏코트 겨울아우터 겨울코트",
+   "price": 103000,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/174274116",
+   "color": "기타",
+   "occ": [
+    "daily",
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2026/12/24/20883_202612241436037725_69238.jpeg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-153575457",
+   "kind": "bottom",
+   "gender": "M",
+   "brand": "프랭키뉴욕",
+   "name": "남성 기모 청바지 세미와이드 겨울 융털 빅사이즈 데님팬츠",
+   "price": 35900,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/153575457",
+   "color": "데님",
+   "occ": [
+    "daily",
+    "date"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2025/10/22/49246_202510221756420000_10785.jpeg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-170796188",
+   "kind": "bottom",
+   "gender": "M",
+   "brand": "다옴",
+   "name": "남성 블랙워싱 스트레이트 데님팬츠 스모크무드 청바지 일자바지",
+   "price": 83770,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/170796188",
+   "color": "블랙",
+   "occ": [
+    "daily",
+    "date"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2026/8/28/57736_202608281644050000_10785.jpeg",
+   "season": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-147336241",
+   "kind": "bottom",
+   "gender": "M",
+   "brand": "노아엘",
+   "name": "데일리 남성 중청 데님 팬츠",
+   "price": 23940,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/147336241",
+   "color": "데님",
+   "occ": [
+    "daily",
+    "date"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2025/2/13/57185_202502131644050000_10785.jpeg",
+   "season": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-158702615",
+   "kind": "shoes",
+   "gender": "M",
+   "brand": "플러스몰",
+   "name": "에어포스 1 '07 화이트 블랙 된장 남녀공용 CW2288-111",
+   "price": 79000,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/158702615",
+   "color": "화이트",
+   "occ": [
+    "daily",
+    "date"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2025/6/10/16272_202506101644050000_10785.jpeg",
+   "season": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-173818082",
+   "kind": "shoes",
+   "gender": "M",
+   "brand": "핏플랍",
+   "name": "[삼성물산공식] [핏플랍 X 키스해링 스페셜 에디션] 남성 레트로Q FF 맨즈 트레이너 블랙 (FT69K1N715)",
+   "price": 191200,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/173818082",
+   "color": "블랙",
+   "occ": [
+    "daily",
+    "date"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2026/12/11/36111_202612111644050001_10785.jpeg",
+   "season": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-306184401",
+   "kind": "top",
+   "gender": "F",
+   "brand": "브아빗포우먼",
+   "name": "[클리어런스] 레이어드 뷔스티에 니트 세트 4컬러 VW317",
+   "price": 39900,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/306184401",
+   "color": "기타",
+   "occ": [
+    "daily",
+    "work",
+    "date"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img9/01/306184401_AB43808.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-308887828",
+   "kind": "bottom",
+   "gender": "F",
+   "brand": "시티브리즈",
+   "name": "원턱 와이드 슬랙스_3COLORS",
+   "price": 62930,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/308887828",
+   "color": "기타",
+   "occ": [
+    "daily",
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img9/28/308887828_XB37166.jpg",
+   "season": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-308903647",
+   "kind": "bottom",
+   "gender": "F",
+   "brand": "시티브리즈",
+   "name": "[숏/롱 선택] 폰티 와이드 슬랙스 팬츠_3COLORS",
+   "price": 62930,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/308903647",
+   "color": "기타",
+   "occ": [
+    "daily",
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img9/47/308903647_JG13168.jpg",
+   "season": [
+    "spring",
+    "summer"
+   ]
+  },
+  {
+   "id": "wconcept-306103087",
+   "kind": "top",
+   "gender": "M",
+   "brand": "밀로 아카이브",
+   "name": "크롭 실루엣 니트 [멜란지 그레이]",
+   "price": 97200,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/306103087",
+   "color": "멜란지",
+   "occ": [
+    "daily",
+    "work",
+    "date"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img9/87/306103087_HV12036.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-309017522",
+   "kind": "top",
+   "gender": "M",
+   "brand": "페플",
+   "name": "웨이브 레귤러 헨리넥 니트 카키 KHKN1587",
+   "price": 42900,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/309017522",
+   "color": "카키",
+   "occ": [
+    "daily",
+    "work",
+    "date"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img9/22/309017522_OJ69820.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-306543061",
+   "kind": "outer",
+   "gender": "M",
+   "brand": "나우",
+   "name": "컴포트 시어서커 다운 자켓 Black",
+   "price": 150550,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/306543061",
+   "color": "블랙",
+   "occ": [
+    "daily",
+    "date"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img9/61/306543061_GG15282.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-309079567",
+   "kind": "bottom",
+   "gender": "M",
+   "brand": "24/7 시리즈",
+   "name": "MOLESKINE 세미 와이드 팬츠 CHARCOAL",
+   "price": 63990,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/309079567",
+   "color": "차콜",
+   "occ": [
+    "daily",
+    "date"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img9/67/309079567_LL10656.jpg",
+   "season": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-305729457",
+   "kind": "bottom",
+   "gender": "M",
+   "brand": "앨빈클로",
+   "name": "[DE LUXE] 앨빈클로 유니섹스 스트레이트핏 이지 밴딩 슬랙스 DLX1301 (3 COLOR)",
+   "price": 22792,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/305729457",
+   "color": "기타",
+   "occ": [
+    "daily",
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img9/57/305729457_WT79791.jpg",
+   "season": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-309225341",
+   "kind": "bottom",
+   "gender": "M",
+   "brand": "러기드하우스",
+   "name": "헤링본 스판기모 와이드 밴딩 슬랙스 차콜",
+   "price": 59500,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/309225341",
+   "color": "차콜",
+   "occ": [
+    "daily",
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img9/41/309225341_IA17143.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-301156505",
+   "kind": "shoes",
+   "gender": "M",
+   "brand": "다온아토",
+   "name": "German Army Trainer",
+   "price": 60720,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/301156505",
+   "color": "기타",
+   "occ": [
+    "daily",
+    "date"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img9/05/301156505_TN84405.jpg",
+   "season": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-307265016",
+   "kind": "shoes",
+   "gender": "M",
+   "brand": "액트플러스",
+   "name": "시티 트레이너 트루블랙",
+   "price": 139000,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/307265016",
+   "color": "블랙",
+   "occ": [
+    "daily",
+    "date"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img9/16/307265016_AA41510.jpg",
+   "season": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-309005009",
+   "kind": "shoes",
+   "gender": "M",
+   "brand": "캠퍼",
+   "name": "[공식]캠퍼 26FW 남성 스니커즈 Peu Serra K101075-010",
+   "price": 298400,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/309005009",
+   "color": "기타",
+   "occ": [
+    "daily",
+    "date"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img9/09/309005009_KG39924.jpg",
+   "season": [
+    "spring",
+    "summer",
     "fall",
     "winter"
    ]
