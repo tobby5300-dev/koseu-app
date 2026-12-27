@@ -517,6 +517,10 @@
   .prod-brand{font-size:13px;color:var(--ink-3);margin:0 0 6px}
   .prod-price{font-size:17px;font-weight:800;margin:0 0 4px}
   .prod-meta{font-size:13.5px;color:var(--ink-2);margin:0;line-height:1.55}
+  .product-feedback{display:flex;align-items:center;gap:7px;margin-top:9px;padding-top:8px;border-top:1px solid var(--line-soft);font-size:12px;color:var(--ink-3)}
+  .product-feedback button{min-height:32px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink-2);font:inherit;font-weight:750;cursor:pointer}
+  .product-feedback button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+  .product-feedback button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .prod-buy{margin-top:10px;display:block;text-align:center;background:var(--ink);color:var(--bg);font-weight:800;font-size:14.5px;padding:11px;border-radius:10px}
   .hero-total{margin-top:12px;background:var(--surface-2);border-radius:12px;padding:12px 14px;font-size:14.5px;color:var(--ink-2);line-height:1.6}
   .hero-total strong{color:var(--ink)}
@@ -1363,7 +1367,7 @@
   const STORE_PROFILE = 'fitcode_profile_v2';
   /* GEMINI_REVIEW_V29: 데이터 파일 캐시 무력화용 버전 쿼리. 데이터 갱신 배포 때 이 값만 올린다. */
   const DATA_VERSION = '2026-12-27-round38';
-  const APP_VERSION = '2026-12-27 · round38';
+  const APP_VERSION = '2026-12-27 · round39';
   const STORE_WARDROBE = 'fitcode_wardrobe_v1';
 
   const SEASONS = ['spring', 'summer', 'fall', 'winter'];
@@ -3725,7 +3729,7 @@ function decadeBonus(x, p) {
   function productScore(x, p, look, target, tierKey) {
     return tempScore(x) + ageScore(x,p) + bodyScore(x,p) * 3 + occScore(x, look.occ) + decadeBonus(x, p)
       + fitScore(x, p, look.occ) * 2 + heightScore(x, p) * 2 + trendKeywordScore(x) + segmentScore(x, p) + ageBestScore(x, p) + ageBand5Score(x, p) + budgetScore(x, tierKey, target)
-      + lookScore(x, look);
+      + lookScore(x, look) + productFeedbackScore(x);
   }
   function candidatesFor(kind, p, look, target, tierKey) {
     const pool = REAL_PRODUCTS.filter(function(x){ return x.kind===kind && x.gender===p.gender; });
@@ -3876,6 +3880,10 @@ function decadeBonus(x, p) {
   }
   /* ROUND24(Groq 의견): 찜 ★ — 기기 안에만 저장, 안내문 없이 별 하나로. ROUND25(제미나이2 의견 축소): 찜 합계 금액만 표시. */
   const STORE_FAVS = 'fitcode_favs_v1';
+  const STORE_FEEDBACK = 'fitcode_product_feedback_v1';
+  function getProductFeedback(){ try { const v=JSON.parse(localStorage.getItem(STORE_FEEDBACK)||'{}'); return v&&typeof v==='object'&&!Array.isArray(v)?v:{}; } catch(e){ return {}; } }
+  function setProductFeedback(v){ try { localStorage.setItem(STORE_FEEDBACK,JSON.stringify(v)); } catch(e){} }
+  function productFeedbackScore(x){ const v=getProductFeedback()[x.id]; return v==='like'?180:(v==='dislike'?-360:0); }
   function getFavs(){ try { const v = JSON.parse(localStorage.getItem(STORE_FAVS) || '[]'); return Array.isArray(v) ? v.filter(function(u){ return typeof u === 'string'; }) : []; } catch(e){ return []; } }
   function setFavs(v){ try { localStorage.setItem(STORE_FAVS, JSON.stringify(v.slice(0, 60))); } catch(e){} }
   function renderHero(p, d, ev, allLooks) {
@@ -3971,6 +3979,7 @@ function decadeBonus(x, p) {
          '<span class="prod-price" style="display:block"><span class="price-caption">확인일 기준</span> '+won(prod.price)+(prod.priceNote?' <small>('+escHtml(prod.priceNote)+')</small>':'')+'</span>' +
           '<span class="prod-status-row"><span class="prod-verified">실상품 DB 등록</span><span class="prod-checked">'+fmtDateSafe(REAL_CHECKED)+' 기준</span></span>' +
          '<span class="prod-meta" style="display:block">'+segmentFitLabel(prod,p)+' · 참고 사이즈 '+escHtml(pick.sizeLabel)+' (신체 치수만으로 확정되지 않으니 상세 실측 확인) · 배송비 '+(prod.shippingFee!==undefined&&prod.shippingFee!==null?won(prod.shippingFee):'미확인(합계 제외)')+' · 큐레이션 추천'+ownedNote+'</span>' +
+        '<span class="product-feedback" role="group" aria-label="추천 상품 피드백"><span>이 추천은 어때요?</span><button type="button" data-product-feedback="like" data-product-id="'+escHtml(prod.id)+'" aria-pressed="'+(getProductFeedback()[prod.id]==='like'?'true':'false')+'">👍 좋아요</button><button type="button" data-product-feedback="dislike" data-product-id="'+escHtml(prod.id)+'" aria-pressed="'+(getProductFeedback()[prod.id]==='dislike'?'true':'false')+'">👎 별로예요</button></span>' +
         '<span class="prod-buy">'+escHtml(prod.site)+'에서 만나보기</span>' +
         '<span class="swap-btn" data-swap-kind="'+x[0]+'" role="button" aria-label="'+x[1]+'만 교체">'+x[1]+'만 교체'+((itemSwap[x[0]]||0)>0?' · '+(itemSwap[x[0]]+1)+'번째':'')+'</span>' +
         '<span class="lock-btn'+(itemLock[x[0]]===prod.url?' on':'')+'" data-lock-kind="'+x[0]+'" data-lock-url="'+escHtml(prod.url)+'" role="button" aria-pressed="'+(itemLock[x[0]]===prod.url?'true':'false')+'" aria-label="'+x[1]+' 고정 토글">'+(itemLock[x[0]]===prod.url?'고정됨 · 다른 코디에도 유지':'이 상품 고정')+'</span></span></button>';
@@ -4088,6 +4097,19 @@ function decadeBonus(x, p) {
       });
     }
     renderFavBar();
+    box.querySelectorAll('[data-product-feedback]').forEach(function(btn){
+      btn.addEventListener('click',function(e){
+        e.stopPropagation(); e.preventDefault();
+        const id=btn.dataset.productId, value=btn.dataset.productFeedback;
+        if(!id) return;
+        const feedback=getProductFeedback();
+        if(feedback[id]===value) delete feedback[id]; else feedback[id]=value;
+        const keys=Object.keys(feedback); if(keys.length>200) keys.slice(0,keys.length-200).forEach(function(k){delete feedback[k];});
+        setProductFeedback(feedback);
+        renderResult();
+        toast(value==='like'?'좋아하는 상품 취향을 다음 추천에 반영했어요':'선호하지 않는 상품을 다음 추천에서 낮췄어요');
+      });
+    });
     box.querySelectorAll('[data-fav-url]').forEach(function(star) {
       star.addEventListener('click', function(e) {
         e.stopPropagation(); e.preventDefault();
