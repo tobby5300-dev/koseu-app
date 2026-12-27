@@ -104,7 +104,7 @@ MAJORFIT은 한 쇼핑몰 안에서 상품을 고르는 앱이 아니라, 내 �
 
 
 ## main 카탈로그 동기화 (2026-12-27)
-- main에 추가된 무신사·지그재그·에이블리 상품 보충을 유지한다. 현재 카탈로그는 products.json 8,306개, products-ably.json 2,012개, products-temuali.json 2,240개로 통합 12,558개다.
+- main에 추가된 무신사·지그재그·에이블리 상품 보충을 유지한다. 현재 카탈로그는 products.json 8,388개, products-ably.json 2,012개, products-temuali.json 2,240개로 통합 12,640개다.
 - `products.json`의 top-level `count`는 통합 수량으로 기록된 이력이 있어 검증기는 파일 수량 또는 전체 병합 수량만 허용한다. 잘못된 임의 수량은 통과시키지 않는다.
 
 
