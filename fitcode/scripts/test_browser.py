@@ -101,6 +101,7 @@ def main() -> int:
                       item.checkoutHistory = [{date:'2026-12-27',totalPrice:59000}];
                       item.comparisonKey = 'brand-model-black-medium';
                       item.bundleSelected = true;
+                      item.purchasePlanned = true;
                       all['comparison-test'] = {
                         id:'comparison-test', name:item.name, url:'https://example.com/item',
                         site:'테스트 판매처', price:61000, history:[{date:'2026-12-27',price:61000}], comparisonKey:'brand-model-black-medium', checkoutHistory:[{date:'2026-12-27',totalPrice:61500}]
@@ -121,6 +122,8 @@ def main() -> int:
                     assert "판매처 묶음 구매 계산기" in price_text, f"{label}: seller bundle calculator was not rendered"
                     assert "구매 의사결정 우선순위" in price_text, f"{label}: purchase decision engine was not rendered"
                     assert "구매 검토 우선" in price_text, f"{label}: target-price and low-price signals did not raise purchase priority"
+                    assert "내 구매 실행 계획" in price_text and "예상 합계" in price_text, f"{label}: spending plan total was not rendered"
+                    assert "구매 계획" in price_text, f"{label}: per-item purchase plan selection missing"
                     assert "무료배송 적용" in price_text and "61,000원" in price_text, f"{label}: free-shipping threshold was not applied to seller bundle total"
                     assert "최저 예상액" in price_text, f"{label}: lowest complete seller basket was not identified"
                     assert "최근 최종 결제액" in price_text and "59,000원" in price_text, f"{label}: saved checkout total was not rendered"
