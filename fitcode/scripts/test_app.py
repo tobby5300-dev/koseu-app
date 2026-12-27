@@ -104,6 +104,10 @@ def main() -> int:
         fixture.write_text(json.dumps([invalid], ensure_ascii=False), encoding="utf-8")
         _, errors, _ = validate(fixture, {}, {})
         assert any("invalid season" in error for error in errors), errors
+        legacy = dict(valid_product, season=["autumn", "winter"])
+        fixture.write_text(json.dumps([legacy], ensure_ascii=False), encoding="utf-8")
+        _, errors, warnings = validate(fixture, {}, {})
+        assert not errors and any("legacy season alias" in warning for warning in warnings), (errors, warnings)
 
     node = subprocess.run(["node", "--version"], capture_output=True, text=True)
     if node.returncode == 0:
