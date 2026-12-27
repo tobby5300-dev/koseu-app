@@ -105,6 +105,33 @@ def main() -> int:
     assert "else score -= 4" in source
     assert "window.__mfProductEvidenceScore" in source
     assert "locallyReviewedMismatch" in source and "localReviews[id] === 'mismatch'" in source
+
+    # Execute the real gender-title conflict helper against both profile directions.
+    gender_helper = re.search(
+        r"function productTitleGenderConflict\\(product\\) \\{.*?\\n  \\}",
+        source, re.S
+    )
+    assert gender_helper, "gender title conflict helper missing"
+    gender_cases = r"""
+const cases = [
+  [{gender:"M", name:"여성 오버핏 코트"}, true],
+  [{gender:"M", name:"남성 울 코트"}, false],
+  [{gender:"F", name:"남성 울 코트"}, true],
+  [{gender:"F", name:"여성 울 코트"}, false],
+  [{gender:"M", name:"남녀공용 여성 오버핏 코트"}, false],
+  [{gender:"F", name:"Unisex women and men jacket"}, false]
+];
+for (const [product, expected] of cases) {
+  if (productTitleGenderConflict(product) !== expected) {
+    throw new Error("gender conflict regression: " + JSON.stringify(product));
+  }
+}
+"""
+    gender_test = subprocess.run(
+        ["node", "-e", gender_helper.group(0) + "\\n" + gender_cases],
+        capture_output=True, text=True
+    )
+    assert gender_test.returncode == 0, gender_test.stderr
     assert source.count("productGenderImageAllowed(pr)") >= 3 and source.count("productGenderImageAllowed(x)") >= 2, "manual picks, locked items and favourites must reject locally reviewed mismatches"
     assert '<option value="M" selected>남성 태그</option>' in source, "image review workbench should open on male-tagged products"
     assert "maleImageReviewPending" in source and "남성 이미지 검토 대기" in source, "ops dashboard must report unverified male image review backlog"
