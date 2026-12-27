@@ -468,6 +468,16 @@ def main() -> int:
     gender_guard_start = source.index("const PRODUCT_GENDER_IMAGE_EXCLUSIONS")
     gender_guard_end = source.index("\n  window.__mfProductGenderAllowed", gender_guard_start)
     gender_guard = source[gender_guard_start:gender_guard_end]
+    # Ensure the same guard is applied to recommendation, manual-pick, lock, and favourite paths.
+    required_gender_paths = {
+        "recommendation candidates": "x.kind===kind && x.gender===p.gender && productGenderImageAllowed(x)",
+        "manual item picks": "pr.url === url && pr.kind === x[0] && pr.gender === p.gender && productGenderImageAllowed(pr)",
+        "locked item picks": "pr.url === url && pr.kind === x[0] && pr.gender === p.gender && productGenderImageAllowed(pr)",
+        "favourite rendering": "pr.url === u && productGenderImageAllowed(pr)",
+        "favourite opening": "x.url === btn.dataset.favOpen && productGenderImageAllowed(x)",
+    }
+    for path_name, expression in required_gender_paths.items():
+        assert expression in source, f"gender guard missing from {path_name}"
     gender_cases = [
         {"product": {"id": "m-female-title", "gender": "M", "name": "여성용 니트"}, "expected": False},
         {"product": {"id": "f-male-title", "gender": "F", "name": "남성용 셔츠"}, "expected": False},
