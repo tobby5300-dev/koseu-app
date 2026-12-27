@@ -2,7 +2,7 @@
 
 ## Preserve MAJORFIT editorial design
 - Before editing the fashion app, read `MUSE_HANDOFF.md` and `fitcode/docs/majorfit-platform-strategy-2027.md`.
-- Do not restore `assets/ai-stylist-hero.svg` as the landing hero. The approved hero is `fitcode/assets/majorfit-hero-editorial.webp`.
+- Do not restore `assets/ai-stylist-hero.svg` as the landing hero. The approved hero is `fitcode/assets/hero-fashion-editorial.webp`.
 - Keep the `fitcode/assets/majorfit-editorial.css` stylesheet link in `fitcode/index.html` and keep that stylesheet in place. Do not delete, inline-overwrite, or replace its design system during product-data refreshes.
 - Do not replace the whole `fitcode/index.html` merely to update the product count or product array. Apply a narrow patch and preserve the page layout, CSS link, image reference, app logic, and accessibility.
 - Data-ingestion tasks may update the product catalogue and queue only within their agreed scope. They must not revert visual or UX work.
