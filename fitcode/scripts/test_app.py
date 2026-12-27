@@ -120,9 +120,10 @@ def main() -> int:
     assert "opsImageReviewLimit" in source and "화면 표시" in source, "image review queue should report progressive result count"
     assert "opsImageReviewImportFile" in source
     assert "opsImageReviewImportPreview" in source
-    assert "majorfit-image-review-v1" in source
+    assert "majorfit-image-review-v2" in source
     assert "현재 카탈로그에 없는 상품 ID" in source
     assert "상품 정보가 현재 카탈로그와 다릅니다" in source
+    assert "image_url:p&&p.img||''" in source and "current_image_url:String(product.img||'')" in source
     assert "중복 상품 ID" in source
     assert "검증된 검토 기록 반영" in source
     assert "카탈로그 원본은 변경하지 않았습니다" in source
