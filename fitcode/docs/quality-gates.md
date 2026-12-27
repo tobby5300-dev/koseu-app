@@ -73,3 +73,10 @@ GitHub Actions workflow: `.github/workflows/majorfit-quality.yml`
 - 이미지 HEAD가 404/410을 반환해 Range GET으로 재확인했지만 CDN이 Range GET 자체를 501로 거부하면 `inconclusive`로 분류한다. 이는 이미지 삭제 증거가 아니므로 `server_error` 또는 `not_found`로 단정하지 않는다.
 - 2026-12-27 첫 500개 표본에서 상품 페이지 URL 296개 중 40개는 연결, 256개는 403/429 차단이었다. 이미지 URL 204개 중 72개는 연결, 132개는 Range GET 501로 판정 보류였다. not-found 확정은 0개다.
 - 이 표본은 카탈로그 고유 URL 20,941개 중 offset 0의 500개이며 전수 결과가 아니다. 가격·재고·이미지 시각 일치 여부도 검증하지 않는다.
+
+
+## round61 — 상품별 URL 점검 후속 조치 목록
+- URL 감사 결과를 상품 참조 단위로 펼친 product-url-triage.csv를 함께 생성한다. 카탈로그 파일명, 상품 ID, 판매처, 상품명, URL 종류, 점검 URL, HTTP 상태, 분류, 점검 방식, 최종 URL을 포함한다.
+- 판매처별·분류별 집계는 product-url-triage-summary.json에 기록한다.
+- 이 목록은 점검 표본에서 재확인이 필요한 상품을 추적하기 위한 자료다. 403/429는 접근 차단 또는 속도 제한으로 취급하며 링크 오류로 단정하지 않는다.
+- 어떠한 감사 결과도 카탈로그에 자동 반영하지 않는다. 가격·재고·상품 정체성·이미지 시각 일치는 별도 검증이 필요하다.
