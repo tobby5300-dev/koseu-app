@@ -117,7 +117,7 @@ def main() -> int:
     assert "opsImageReviewStatus" in source
     assert "opsImageReviewLoadMore" in source and "opsImageReviewLimit+=100" in source, "image review queue must let reviewers reach candidates beyond the first 100"
     assert "검토 결과 "+"" in source
-    assert "최대 100개" in source
+    assert "opsImageReviewLimit" in source and "화면 표시" in source, "image review queue should report progressive result count"
     assert "opsImageReviewImportFile" in source
     assert "opsImageReviewImportPreview" in source
     assert "majorfit-image-review-v1" in source
