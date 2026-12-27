@@ -1067,6 +1067,7 @@
   /* Keep the dark MAJORFIT wordmark legible in dark mode. */
   .portal-brandline .portal-logo{box-sizing:content-box;background:#fffdf7;padding:9px 13px;border-radius:12px;box-shadow:0 3px 14px rgba(22,18,14,.08)}
 .price-watch-action{display:flex;justify-content:flex-end;margin-top:6px}.price-watch-action [role="button"]{font-size:11px;color:var(--ink-3);text-decoration:underline;cursor:pointer}.price-watch-list{display:grid;gap:8px}.price-watch-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--mf-line)}.price-watch-item:last-child{border-bottom:0}.price-watch-item strong{display:block;font-size:13px}.price-watch-item small{display:block;color:var(--mf-muted);font-size:11px}.price-watch-delta{font-size:12px;font-weight:800;white-space:nowrap}.price-watch-delta.down{color:#28744f}.price-watch-delta.up{color:#a54b38}
+.fit-compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.fit-compare-grid fieldset{min-width:0;margin:0;padding:12px;border:1px solid var(--mf-line);border-radius:10px}.fit-compare-grid legend{padding:0 5px;font-size:12px;font-weight:800}.fit-compare-grid label{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;font-size:12px}.fit-compare-grid input{width:90px;max-width:48%;padding:8px;border:1px solid var(--mf-line);border-radius:8px;font:inherit}.fit-compare-result{margin-top:12px;padding:12px;border-radius:10px;background:#f7f6f2}.fit-compare-result p{margin:5px 0;font-size:13px}.fit-compare-result strong{font-weight:800}@media(max-width:600px){.fit-compare-grid{grid-template-columns:1fr}}
 /* round40 · calm editorial UI */
 :root{--mf-paper:#f7f6f2;--mf-ink:#20201e;--mf-muted:#77746e;--mf-line:#e8e5de}
 body{background:var(--mf-paper);color:var(--mf-ink)}
@@ -1339,6 +1340,27 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
     <details class="panel" id="guideBox">
       <summary><span>고객님 사이즈와 기장 안내</span><span class="chev">펼치기 ▾</span></summary>
       <div class="panel-body guide-block" id="guideContent"></div>
+    </details>
+    <details class="panel" id="fitComparePanel">
+      <summary><span>내 실측으로 상품 핏 비교</span><span class="chev">펼치기 ▾</span></summary>
+      <div class="panel-body">
+        <p class="muted" style="font-size:12px;line-height:1.6">내 신체 둘레와 상품 상세 페이지의 옷 단면 실측을 비교합니다. 입력한 내 실측은 이 기기에만 저장됩니다.</p>
+        <div class="fit-compare-grid">
+          <fieldset><legend>내 신체 둘레 (cm)</legend>
+            <label>가슴둘레 <input type="number" id="bodyChest" min="50" max="180" placeholder="예: 98"></label>
+            <label>허리둘레 <input type="number" id="bodyWaist" min="40" max="160" placeholder="예: 82"></label>
+            <label>엉덩이둘레 <input type="number" id="bodyHip" min="60" max="180" placeholder="예: 100"></label>
+          </fieldset>
+          <fieldset><legend>상품 옷 단면 (cm)</legend>
+            <label>가슴단면 <input type="number" id="garmentChest" min="20" max="100" step="0.5" placeholder="예: 56"></label>
+            <label>허리단면 <input type="number" id="garmentWaist" min="20" max="100" step="0.5" placeholder="예: 42"></label>
+            <label>엉덩이단면 <input type="number" id="garmentHip" min="20" max="100" step="0.5" placeholder="예: 52"></label>
+          </fieldset>
+        </div>
+        <button type="button" id="fitCompareBtn" class="share-btn primary" style="margin-top:12px">여유분 계산하기</button>
+        <div id="fitCompareResult" role="status" aria-live="polite"></div>
+        <p class="muted" style="font-size:11px;line-height:1.55">계산은 옷 단면×2와 신체 둘레의 차이를 보여주는 참고값입니다. 신축성·안감·패턴·측정 오차에 따라 실제 착용감은 달라지며, 브랜드 공식 사이즈표를 대신하지 않습니다.</p>
+      </div>
     </details>
 
     <details class="panel" id="tipsBox">
@@ -5202,6 +5224,29 @@ function decadeBonus(x, p) {
     });
   }
 
+  const STORE_BODY_MEASUREMENTS='fitcode_body_measurements_v1';
+  function initFitComparator(){
+    const bodyKeys=['bodyChest','bodyWaist','bodyHip'];
+    try{const saved=JSON.parse(localStorage.getItem(STORE_BODY_MEASUREMENTS)||'{}');bodyKeys.forEach(function(id){const el=document.getElementById(id);if(el&&saved[id])el.value=saved[id];});}catch(e){}
+    const btn=document.getElementById('fitCompareBtn');if(!btn)return;
+    btn.addEventListener('click',function(){
+      const ids=bodyKeys.concat(['garmentChest','garmentWaist','garmentHip']);
+      const v={};let bad=false;
+      ids.forEach(function(id){const el=document.getElementById(id);const n=el&&el.value!==''?Number(el.value):null;v[id]=n;if(n!==null&&!Number.isFinite(n))bad=true;});
+      if(bad||bodyKeys.some(function(id){return !(v[id]>0);})||['garmentChest','garmentWaist','garmentHip'].every(function(id){return !(v[id]>0); })){
+        toast('내 신체 둘레와 비교할 상품 단면 실측을 하나 이상 입력해 주세요');return;
+      }
+      try{localStorage.setItem(STORE_BODY_MEASUREMENTS,JSON.stringify({bodyChest:v.bodyChest,bodyWaist:v.bodyWaist,bodyHip:v.bodyHip}));}catch(e){}
+      const specs=[['가슴','bodyChest','garmentChest',6,12],['허리','bodyWaist','garmentWaist',2,8],['엉덩이','bodyHip','garmentHip',4,10]];
+      const rows=specs.filter(function(x){return v[x[1]]>0&&v[x[2]]>0;}).map(function(x){
+        const ease=Math.round((v[x[2]]*2-v[x[1]])*10)/10;
+        const label=ease<0?'신체 둘레보다 작음':ease<x[3]?'밀착되는 핏':ease<=x[4]?'기본 여유':ease<=x[4]+8?'여유 있는 핏':'넉넉한 오버핏';
+        return '<p><strong>'+x[0]+' 여유분</strong> '+(ease>0?'+':'')+ease+'cm · '+label+'</p>';
+      });
+      const out=document.getElementById('fitCompareResult');
+      out.className='fit-compare-result';out.innerHTML=rows.join('')+'<p style="color:#77746e;font-size:11px">옷 단면을 두 배로 계산한 단순 비교입니다. 일부 입력 항목만으로 결과를 냈으며, 핏 확정이나 사이즈 보장은 아닙니다.</p>';
+    });
+  }
   /* ───────────────────────── 초기화 ───────────────────────── */
   document.querySelectorAll('[data-qg]').forEach(function(b){
     b.addEventListener('click', function(){ lastSpecDim='gender'; currentProfile.gender=b.dataset.qg; selectedCelebId=null; saveProfile(currentProfile); syncGenderButtons(); buildLovedBottomOptions(); if (hasResult) renderResult(); });
@@ -5235,6 +5280,7 @@ function decadeBonus(x, p) {
     });
     syncPortalBudgetDesc();
   }
+  initFitComparator();
   syncPortalBudget();
   syncPortalOcc(); syncPortalTaste(); updatePortalInputState();
   buildLovedBottomOptions();
