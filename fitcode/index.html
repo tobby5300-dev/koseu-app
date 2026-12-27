@@ -4252,6 +4252,26 @@ function decadeBonus(x, p) {
   function getBundleRules(){try{const v=JSON.parse(localStorage.getItem(STORE_BUNDLE_RULES)||'{}');return v&&typeof v==='object'?v:{};}catch(e){return {};}}
   function saveBundleRules(v){try{localStorage.setItem(STORE_BUNDLE_RULES,JSON.stringify(v));}catch(e){}}
   function latestManualPrice(item){const rows=Array.isArray(item.history)?item.history:[],last=rows.length?rows[rows.length-1]:null;const value=Number(last&&last.price||item.price)||0;return Number.isInteger(value)&&value>=1000?value:0;}
+  function renderPurchaseDecision(items){
+    const owned=getWardrobe(),ranked=items.map(function(item){
+      const prices=(Array.isArray(item.history)?item.history:[]).map(function(row){return Number(row.price)||0;}).filter(function(price){return price>=1000;});
+      const latest=prices.length?prices[prices.length-1]:Number(item.price)||0,target=Number(item.targetPrice)||0;
+      const checkoutRows=Array.isArray(item.checkoutHistory)?item.checkoutHistory:[],checkout=checkoutRows.length?checkoutRows[checkoutRows.length-1]:null;
+      const kind=String(item.kind||''),isOwned=kind&&owned.indexOf(kind)!==-1,signal=priceWatchSignal(item);
+      let score=0,reasons=[];
+      if(target&&latest<=target){score+=4;reasons.push('목표가 도달');}
+      if(signal.label==='기록상 최저가권'){score+=3;reasons.push('기록상 최저가권');}
+      else if(signal.label==='최근 하락'){score+=2;reasons.push('최근 가격 하락');}
+      if(checkout&&Number(checkout.totalPrice)>0){score+=1;reasons.push('최종 결제액 기록 있음');}
+      if(isOwned){score=-100;reasons=['옷장에 보유한 종류'];}
+      const status=isOwned?'보유 · 구매 제외':score>=6?'구매 검토 우선':score>=3?'구매 후보':'가격 더 관찰';
+      return {item:item,score:score,status:status,reasons:reasons,latest:latest,kind:kind};
+    }).sort(function(a,b){return b.score-a.score||a.latest-b.latest;});
+    return '<section class="price-watch-comparison" style="margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px"><strong>구매 의사결정 우선순위</strong><p class="muted" style="font-size:11px;margin:4px 0 8px">목표가 도달(+4), 기록상 최저가권(+3) 또는 최근 하락(+2), 최종 결제액 기록(+1)을 합산합니다. 옷장에 해당 종류를 보유하면 구매 대상에서 제외합니다. 점수는 참고용 규칙이며 필요도·재고·실시간 가격을 판정하지 않습니다.</p>'+ranked.map(function(row,index){
+      const detail=row.reasons.length?row.reasons.join(' · '):'가격·결제 기록 근거 부족';
+      return '<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line-soft)"><div><strong>'+(index+1)+'. '+escHtml(row.item.name||'상품')+'</strong><small style="display:block">'+escHtml(row.status)+' · '+escHtml(detail)+'</small><small class="muted">'+(row.kind?escHtml(ITEM_KO[row.kind]||row.kind):'종류 미분류')+' · 최근 기록 '+won(row.latest)+'</small></div><strong>'+row.score+'점</strong></div>';
+    }).join('')+'</section>';
+  }
   function renderBundlePlanner(items){
     const selected=items.filter(function(x){return x.bundleSelected&&String(x.comparisonKey||'').trim();});
     const keys=Array.from(new Set(selected.map(function(x){return String(x.comparisonKey).trim().toLocaleLowerCase('ko-KR');})));
@@ -4281,7 +4301,8 @@ function decadeBonus(x, p) {
     if(!items.length){box.innerHTML='<p class="muted">아직 가격을 기록한 상품이 없어요. 추천 상품에서 ‘가격 기록’을 눌러 판매처에서 직접 확인한 가격을 입력해 주세요.</p>';return;}
     const comparisons=priceWatchSellerComparisons(items);
     const bundlePlanner=renderBundlePlanner(items);
-    box.innerHTML=bundlePlanner+(comparisons?'<div class="price-watch-comparisons">'+comparisons+'</div>':'')+'<div class="price-watch-list">'+items.map(function(x){
+    const purchaseDecision=renderPurchaseDecision(items);
+    box.innerHTML=purchaseDecision+bundlePlanner+(comparisons?'<div class="price-watch-comparisons">'+comparisons+'</div>':'')+'<div class="price-watch-list">'+items.map(function(x){
       const h=Array.isArray(x.history)?x.history:[],prices=h.map(function(v){return Number(v.price)||0;}).filter(function(v){return v>0;});
       const first=prices.length?prices[0]:Number(x.price)||0,last=prices.length?prices[prices.length-1]:Number(x.price)||0;
       const low=prices.length?Math.min.apply(null,prices):last,diff=last-first,target=Number(x.targetPrice)||0;
@@ -4563,7 +4584,7 @@ function decadeBonus(x, p) {
          '<span class="prod-price" style="display:block"><span class="price-caption">카탈로그 기준</span> '+won(prod.price)+(prod.priceNote?' <small>('+escHtml(prod.priceNote)+')</small>':'')+'</span>' +
           '<span class="prod-status-row"><span class="prod-unlinked" title="공식 연동 자격 미확인 · 수동 확인 큐레이션">미연동</span><span class="prod-verified" title="상품별 검증 기록을 별도로 확인합니다">개별 검증 현황</span><span class="prod-checked">카탈로그 기준일 '+fmtDateSafe(catalogueCheckedDate())+' · '+escHtml(productEvidenceText(prod))+'</span></span>' +
          '<span class="prod-meta" style="display:block">'+segmentFitLabel(prod,p)+' · 참고 사이즈 '+escHtml(pick.sizeLabel)+' (신체 치수만으로 확정되지 않으니 상세 실측 확인) · 배송비 '+(prod.shippingFee!==undefined&&prod.shippingFee!==null?won(prod.shippingFee):'미확인(합계 제외)')+' · 큐레이션 추천'+ownedNote+'</span>' +
-        '<span class="price-watch-action"><span role="button" tabindex="0" data-price-watch-id="'+escHtml(prod.id)+'" data-price-watch-name="'+escHtml(prod.brand+' '+prod.name)+'" data-price-watch-url="'+escHtml(prod.url)+'" data-price-watch-site="'+escHtml(prod.site)+'" data-price-watch-price="'+Number(prod.price||0)+'">가격 기록</span></span>' +
+        '<span class="price-watch-action"><span role="button" tabindex="0" data-price-watch-id="'+escHtml(prod.id)+'" data-price-watch-name="'+escHtml(prod.brand+' '+prod.name)+'" data-price-watch-url="'+escHtml(prod.url)+'" data-price-watch-site="'+escHtml(prod.site)+'" data-price-watch-kind="'+escHtml(x[0])+'" data-price-watch-price="'+Number(prod.price||0)+'">가격 기록</span></span>' +
          '<span class="fit-signal"><span>실제 착용 후 핏:</span><span role="button" tabindex="0" data-size-fit="small" data-size-fit-id="'+escHtml(prod.id)+'" data-size-fit-brand="'+escHtml(prod.brand)+'" data-size-fit-kind="'+x[0]+'" aria-label="작아요">작아요</span><span role="button" tabindex="0" data-size-fit="good" data-size-fit-id="'+escHtml(prod.id)+'" data-size-fit-brand="'+escHtml(prod.brand)+'" data-size-fit-kind="'+x[0]+'" aria-label="잘 맞아요">잘 맞아요</span><span role="button" tabindex="0" data-size-fit="large" data-size-fit-id="'+escHtml(prod.id)+'" data-size-fit-brand="'+escHtml(prod.brand)+'" data-size-fit-kind="'+x[0]+'" aria-label="커요">커요</span>'+(sizeHint?'<span class="fit-signal-note">'+escHtml(sizeHint)+'</span>':'')+'</span>' +
          '<span class="price-watch-action"><span role="button" tabindex="0" data-product-check-id="'+escHtml(prod.id)+'" data-product-check-name="'+escHtml(prod.brand+' '+prod.name)+'" data-product-check-url="'+escHtml(prod.url)+'" data-product-check-site="'+escHtml(prod.site)+'" data-product-check-kind="'+x[0]+'">판매상태 확인 목록에 추가</span></span>' +
          '<span class="product-feedback" role="group" aria-label="추천 상품 피드백"><span>이 추천은 어때요?</span><span role="button" tabindex="0" data-product-feedback="like" data-product-id="'+escHtml(prod.id)+'" data-product-brand="'+escHtml(prod.brand)+'" data-product-kind="'+x[0]+'" data-product-color="'+escHtml(prod.color)+'" aria-pressed="'+(feedbackValue(getProductFeedback()[prod.id])==='like'?'true':'false')+'">👍 좋아요</span><span role="button" tabindex="0" data-product-feedback="dislike" data-product-id="'+escHtml(prod.id)+'" data-product-brand="'+escHtml(prod.brand)+'" data-product-kind="'+x[0]+'" data-product-color="'+escHtml(prod.color)+'" aria-pressed="'+(feedbackValue(getProductFeedback()[prod.id])==='dislike'?'true':'false')+'">👎 별로예요</span></span>' +
@@ -4704,8 +4725,8 @@ function decadeBonus(x, p) {
         const value=Number(String(raw).replace(/[^0-9]/g,''));
         if(!Number.isInteger(value)||value<1000||value>2000000){toast('1,000원~2,000,000원 사이 가격을 입력해 주세요');return;}
         const date=new Date().toISOString().slice(0,10);
-        if(!existing)watch[id]={id:id,name:btn.dataset.priceWatchName,url:btn.dataset.priceWatchUrl,site:btn.dataset.priceWatchSite||'판매처',price:value,history:[{date:date,price:value}]};
-        else{existing.history=existing.history||[];existing.history.push({date:date,price:value});existing.price=value;existing.history=existing.history.slice(-120);}
+        if(!existing)watch[id]={id:id,name:btn.dataset.priceWatchName,url:btn.dataset.priceWatchUrl,site:btn.dataset.priceWatchSite||'판매처',kind:btn.dataset.priceWatchKind||'',price:value,history:[{date:date,price:value}]};
+        else{existing.history=existing.history||[];existing.history.push({date:date,price:value});existing.price=value;if(btn.dataset.priceWatchKind)existing.kind=btn.dataset.priceWatchKind;existing.history=existing.history.slice(-120);}
         savePriceWatch(watch);trackLocalEvent('manual_price_record',{productId:id,site:btn.dataset.priceWatchSite,price:value});renderPriceWatch();toast(existing?'새 가격 기록을 저장했어요':'가격 기록을 시작했어요');
       }
       btn.addEventListener('click',recordPrice);btn.addEventListener('keydown',recordPrice);
