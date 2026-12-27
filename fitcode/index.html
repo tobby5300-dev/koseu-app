@@ -3396,8 +3396,8 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
     const productName = String(product.name || '') + ' ' + String(product.brand || '');
     // Conservative metadata guard: block explicitly single-gender titles that
     // contradict the catalogue tag, but retain listings explicitly marked for both.
-    const femaleTitle = /여성|여자|우먼즈|\bwomen(?:'s)?\b|\bwoman(?:'s)?\b|\bladies\b|\bgirls?\b|키작녀|키큰녀|여아/i.test(productName);
-    const maleTitle = /남성|남자|맨즈|\bmen(?:'s)?\b|\bman(?:'s)?\b|\bboys?\b|남아/i.test(productName);
+    const femaleTitle = /여성|여자|우먼즈|\bwomen(?:'s|s)?\b|\bwoman(?:'s)?\b|\blad(?:y|ies)\b|\bgirls?\b|키작녀|키큰녀|여아/i.test(productName);
+    const maleTitle = /남성|남자|맨즈|\bmen(?:'s|s)?\b|\bman(?:'s)?\b|\bboys?\b|남아/i.test(productName);
     const unisexTitle = /남녀공용|남여공용|공용|유니섹스|\bunisex\b|men\s*(?:and|&)\s*women/i.test(productName);
     const explicitTitleGenderConflict = !unisexTitle && (
       (gender === 'M' && femaleTitle && !maleTitle) ||
