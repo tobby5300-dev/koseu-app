@@ -180,3 +180,8 @@
 - 매일 한국시간 03:17에 상품 상세 URL 및 외부 이미지 URL 중 500개를 저속 순환 점검하고 GitHub Actions 아티팩트로 결과를 남깁니다.
 - 수동 전체 점검은 GitHub Actions의 **MAJORFIT opt-in URL audit**에서 실행할 수 있습니다. 기본 예약 작업은 500개/일 표본이며, 전체 URL을 모두 검사했다는 의미가 아닙니다.
 - 403/429는 차단·속도 제한으로 분류합니다. 이 점검은 URL 응답 여부만 확인하며 상품별 현재 가격·재고·썸네일 일치까지 보증하지 않습니다.
+
+
+## round60 공개 사이트 검증
+- GitHub Pages 공개 URL을 대상으로 하는 별도 Playwright 테스트를 추가했습니다. 배포 후 모바일·데스크톱 브라우저에서 첫 화면의 성별·나이·키·몸무게·예산 선택, 필수값 검증, 두 번째 단계, 이전/건너뛰기, 추천 카드와 카탈로그 로드를 확인합니다.
+- 현재 공개 사이트 검증 통과: [MAJORFIT live Pages smoke test](https://github.com/tobby5300-dev/koseu-app/actions/runs/52087799988).
