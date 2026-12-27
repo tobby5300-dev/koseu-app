@@ -69,6 +69,33 @@ jobs:
               return;
             }
 
+            function findMissingChecklistItems(body, required) {
+              const lines = (body || "").split(/\\r?\\n/).map(line => line.trim());
+              return required.filter(item =>
+                !lines.includes("- [x] " + item) && !lines.includes("- [X] " + item)
+              );
+            }
+
+            function hasQualifyingPermission(permission) {
+              return ["write", "maintain", "admin"].includes(permission);
+            }
+
+            const checklistFixture = ["항목 A", "항목 B"];
+            if (findMissingChecklistItems("- [x] 항목 A\\n- [X] 항목 B", checklistFixture).length !== 0 ||
+                findMissingChecklistItems("- [x] 항목 A", checklistFixture).join(",") !== "항목 B") {
+              core.setFailed("Checklist-validation regression tests failed.");
+              return;
+            }
+            if (!hasQualifyingPermission("write") ||
+                !hasQualifyingPermission("maintain") ||
+                !hasQualifyingPermission("admin") ||
+                hasQualifyingPermission("read") ||
+                hasQualifyingPermission("none")) {
+              core.setFailed("Reviewer-permission regression tests failed.");
+              return;
+            }
+            core.info("Checklist and reviewer-permission regression tests passed.");
+
             const body = pr.body || "";
             const required = [
               "승인 패키지 파일과 SHA-256을 첨부했다.",
@@ -89,10 +116,7 @@ jobs:
               "승인 로그는 신원 인증 또는 변조 방지 서명으로 오인되지 않도록 설명했다.",
               "승인되지 않은 상품 변경은 포함하지 않았다."
             ];
-            const lines = body.split(/\r?\n/).map(line => line.trim());
-            const missing = required.filter(item =>
-              !lines.includes("- [x] " + item) && !lines.includes("- [X] " + item)
-            );
+            const missing = findMissingChecklistItems(body, required);
             if (missing.length) {
               core.setFailed("Catalogue PR checklist is incomplete: " + missing.join(" / "));
               return;
@@ -110,7 +134,7 @@ jobs:
                   owner, repo, username: review.user.login
                 });
                 const permission = result.data.permission;
-                if (["write", "maintain", "admin"].includes(permission)) {
+                if (hasQualifyingPermission(permission)) {
                   qualified.push({ login: review.user.login, permission });
                 }
               } catch (error) {
