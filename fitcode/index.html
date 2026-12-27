@@ -1457,7 +1457,7 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
   const STORE_PROFILE = 'fitcode_profile_v2';
   /* GEMINI_REVIEW_V29: 데이터 파일 캐시 무력화용 버전 쿼리. 데이터 갱신 배포 때 이 값만 올린다. */
   const DATA_VERSION = '2026-12-27-round48-products12435';
-  const APP_VERSION = '2026-12-27 · round48';
+  const APP_VERSION = '2026-12-27 · round49';
   const STORE_WARDROBE = 'fitcode_wardrobe_v1';
 
   const SEASONS = ['spring', 'summer', 'fall', 'winter'];
@@ -3404,9 +3404,11 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
     if (productsLoadPromise) return productsLoadPromise;
     productsState = 'loading'; productsLoadError = '';
     const fetchJson = function(path){ return fetch(path + '?v=' + DATA_VERSION, { cache: 'no-store' }).then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); };
+    /* round49: 상품 파일 하나가 실패해도 나머지로 추천이 뜨게 파일별 격리 (전부 실패하면 기존 오류 처리) */
+    const fetchJsonSafe = function(path){ return fetchJson(path).catch(function(){ return null; }); };
     const req = (typeof fetch === 'function')
-      ? Promise.all([fetchJson('data/products.json'), fetchJson('data/products-ably.json'), fetchJson('data/products-temuali.json')])
-          .then(function(parts){ const all = []; parts.forEach(function(p){ const l = normalizeProductsPayload(p); if (l) all.push.apply(all, l); }); return { schema_version: parts[0].schema_version, updated_at: parts[0].updated_at, checked_at: parts[0].checked_at, count: all.length, products: all }; })
+      ? Promise.all([fetchJsonSafe('data/products.json'), fetchJsonSafe('data/products-ably.json'), fetchJsonSafe('data/products-temuali.json')])
+          .then(function(parts){ const all = []; let meta = null; parts.forEach(function(p){ const l = normalizeProductsPayload(p); if (l) { all.push.apply(all, l); if (!meta && p && !Array.isArray(p)) meta = p; } }); return { schema_version: meta && meta.schema_version, updated_at: meta && meta.updated_at, checked_at: meta && meta.checked_at, count: all.length, products: all }; })
       : Promise.reject(new Error('fetch를 지원하지 않는 브라우저예요'));
     productsLoadPromise = req
       .then(function(d){
@@ -4311,7 +4313,6 @@ function decadeBonus(x, p) {
       '<div class="hero-occ hero-occ-top" role="group" aria-label="상황 선택">' + chips + '</div>' +
       '<p class="hero-occ-desc weather-line">' + escHtml(weatherLineText()) + '</p>' +
       '<p class="hero-occ-desc">' + escHtml(OCC_KO[look.occ] || '') + ' — ' + escHtml(OCC_DESC[look.occ] || '') + '</p>' +
-      rationale +
       '<div class="hero-grid hero-photos-first">' +
         '<div class="hero-figure">' + zones +
           '<div class="hero-fig-cap">' + escHtml(ageLookLabel(p, look.occ)) + ' 착장의 AI 참고 이미지예요. 나이·키·몸무게·예산을 바꾸면 사진과 비율이 함께 달라집니다. 실제 상품은 옆 카드에서 확인하세요.</div>' +
@@ -4319,7 +4320,7 @@ function decadeBonus(x, p) {
         '<div><div class="hero-products">' + cardsFinal + '</div></div>' +
       '</div>' +
       '<div class="fav-bar" id="favBar"></div>' +
-      '<div class="hero-explain">' +
+      '<div class="hero-explain">' + rationale +
       '<div class="hero-head"><p class="hero-kicker">오늘의 코디 · ' + seasonKo + '</p>' +
       '<h2 class="hero-title">' + look.title + '</h2>' +
       '<p class="hero-sub">' + p.height + 'cm · ' + p.weight + 'kg · ' + d.bodyType + ' (BMI ' + d.bmi + ') 기준으로 준비했습니다. 실제 선택 상품 색상은 ' + pickedColors + ' 조합입니다. 위 아이템을 누르시면 상품을 만나보실 수 있는 곳으로 안내해 드리겠습니다.</p></div>' +
