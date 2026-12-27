@@ -14,7 +14,7 @@ from audit_product_urls import probe, select_batch, expand_product_triage
 from validate_price_history import validate_history
 from prepare_image_review_patch import prepare as prepare_image_review_patch, PackageError
 from rollback_image_review_patch import rollback as rollback_image_review_patch, RollbackError
-from record_image_review_approval import record_decision as record_image_review_decision, ApprovalError
+from record_image_review_approval import record_decision as record_image_review_decision, verify_audit as verify_image_review_audit, ApprovalError
 from unittest.mock import patch
 from urllib.error import HTTPError
 
@@ -368,6 +368,18 @@ def main() -> int:
         assert recorded["approver"] == "QA reviewer"
         assert recorded["reason"] == "Visual evidence checked against seller page."
         assert recorded["reference"] == "review-ticket-001"
+        verified_audit = verify_image_review_audit(package_path, approval_audit, manifest_path=manifest_path)
+        assert verified_audit["status"] == "audit_record_verified"
+        assert verified_audit["authenticated_identity"] is False
+        assert verified_audit["tamper_proof"] is False
+        assert verified_audit["applied"] is False
+        altered_manifest = base / "altered-manifest.json"
+        altered_manifest.write_text('{"format":"majorfit-image-review-patch-preview-v1"}', encoding="utf-8")
+        try:
+            verify_image_review_audit(package_path, approval_audit, manifest_path=altered_manifest)
+            raise AssertionError("modified manifest must fail audit verification")
+        except ApprovalError as error:
+            assert "manifest SHA-256" in str(error)
         try:
             record_image_review_decision(
                 package_path, base / "stale-package-audit.jsonl", approver="QA reviewer",
