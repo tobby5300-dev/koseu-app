@@ -5,7 +5,7 @@
 The MAJORFIT homepage now has an intentional premium editorial art direction. Do not revert it during product collection, catalogue expansion, data regeneration, or app maintenance.
 
 ## Must keep
-1. Landing hero image: `fitcode/assets/majorfit-hero-editorial.webp` (photographic fashion campaign image; no cartoon, robot, mascot, sticker, or clip-art).
+1. Landing hero image: `fitcode/assets/hero-fashion-editorial.webp` (photographic fashion campaign image; no cartoon, robot, mascot, sticker, or clip-art).
 2. Editorial design system: `fitcode/assets/majorfit-editorial.css`.
 3. The stylesheet link and hero image reference in `fitcode/index.html`.
 4. The current profile intake flow, outfit recommendation logic, local privacy protections, wardrobe and fit features, and all current result-page interactions.
@@ -24,7 +24,7 @@ The MAJORFIT homepage now has an intentional premium editorial art direction. Do
 - After any catalogue update, compare the homepage with the live editorial design and run a desktop/mobile smoke test before merging.
 
 ## Required pre-merge checklist
-- [ ] The hero uses `assets/majorfit-hero-editorial.webp`.
+- [ ] The hero uses `assets/hero-fashion-editorial.webp`.
 - [ ] `assets/majorfit-editorial.css` remains linked.
 - [ ] No cartoon/robot/mascot illustration has returned.
 - [ ] The product database and Muse collection queue were not unintentionally reverted.
