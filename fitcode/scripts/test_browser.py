@@ -73,9 +73,9 @@ def main() -> int:
                           return {
                             id: selector?.getAttribute('data-ops-image-review'),
                             name: title?.textContent || '',
-                            site: parts[0] || '',
+                            site: parts[0] === '판매처 미상' ? '' : (parts[0] || ''),
                             gender: parts[1] === '남성' ? 'M' : parts[1] === '여성' ? 'F' : '',
-                            url: link?.getAttribute('href') || '',
+                            url: (link?.getAttribute('href') || '') === '#' ? '' : (link?.getAttribute('href') || ''),
                             image_url: image?.getAttribute('src') || ''
                           };
                         }""")
