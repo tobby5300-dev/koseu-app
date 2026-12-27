@@ -3,27 +3,27 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>메이저핏 MAJORFIT | 나이·키·몸무게 3초 코디 추천 · 핏·사이즈 가이드</title>
-<meta name="description" content="나이·키·몸무게만 입력하면 체형·BMI를 분석해 계절·상황별 코디와 상의·하의·기장 사이즈를 추천해 드립니다. 무신사·쿠팡·네이버에서 바로 찾아보세요.">
+<title>MAJORFIT 메이저핏 | 퍼스널 스타일 큐레이션 · 핏 & 사이즈 가이드</title>
+<meta name="description" content="체형과 취향, 예산을 함께 고려해 나에게 어울리는 스타일과 여러 판매처의 상품 정보를 제안하는 퍼스널 패션 스타일 플랫폼.">
 <meta name="keywords" content="코디 추천, 남자 코디, 여자 코디, 키 190 코디, 장신 코디, 사이즈 추천, 핏 가이드, 무신사 코디, 쿠팡 코디, 계절 코디, PWA">
 <meta name="author" content="MAJORFIT">
 <meta name="robots" content="index, follow">
-<meta name="theme-color" content="#f7f5f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#f5f2ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121214" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://tobby5300-dev.github.io/koseu-app/fitcode/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="메이저핏 MAJORFIT">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:title" content="메이저핏 MAJORFIT | 나이·키·몸무게 3초 코디 추천">
-<meta property="og:description" content="나이·키·몸무게만 입력하면 체형·BMI를 분석해 계절·상황별 코디와 사이즈를 추천해 드립니다.">
+<meta property="og:title" content="MAJORFIT 메이저핏 | 퍼스널 스타일 큐레이션">
+<meta property="og:description" content="나의 체형과 취향, 옷장과 예산을 이해하는 퍼스널 스타일 큐레이션.">
 <meta property="og:url" content="https://tobby5300-dev.github.io/koseu-app/fitcode/">
 <meta property="og:image" content="https://tobby5300-dev.github.io/koseu-app/fitcode/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="메이저핏 MAJORFIT — 나이·키·몸무게 3초 코디 추천">
+<meta property="og:image:alt" content="MAJORFIT — 퍼스널 스타일 큐레이션">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="메이저핏 MAJORFIT | 나이·키·몸무게 3초 코디 추천">
-<meta name="twitter:description" content="나이·키·몸무게만 입력하면 체형·BMI를 분석해 계절·상황별 코디와 사이즈를 추천해 드립니다.">
+<meta name="twitter:title" content="MAJORFIT 메이저핏 | 퍼스널 스타일 큐레이션">
+<meta name="twitter:description" content="나의 체형과 취향, 옷장과 예산을 이해하는 퍼스널 스타일 큐레이션.">
 <meta name="twitter:image" content="https://tobby5300-dev.github.io/koseu-app/fitcode/og-image.png">
 <!-- PWA -->
 <link rel="manifest" href="manifest.json">
@@ -1125,25 +1125,28 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
 @media(max-width:760px){.closet-items{grid-template-columns:repeat(2,minmax(0,1fr))}.closet-card img,.closet-card .closet-placeholder{height:130px}.closet-mix-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.product-check-row{grid-template-columns:1fr}.product-check-row select{max-width:none}.closet-form{grid-template-columns:1fr}.closet-form .wide{grid-column:auto}}
 
 </style>
+<!-- MAJORFIT ROUND50 DESIGN LOCK: preserve the external editorial theme during product-data syncs. See /MUSE_HANDOFF.md. -->
+<link rel="stylesheet" href="assets/majorfit-editorial.css?v=round50">
+<link rel="preload" as="image" href="assets/majorfit-hero-editorial.webp" fetchpriority="high">
 </head>
 <body>
 
-<!-- ───────── 첫 화면: AI 스타일리스트 히어로 + 맞춤 추천 입력 ───────── -->
+<!-- ───────── MAJORFIT ROUND50 · editorial styling. See MUSE_HANDOFF.md before changing this page. ───────── -->
 <main class="portal" id="portalView">
   <div class="portal-box">
     <div class="portal-brandline"><img class="portal-logo" src="assets/logo-majorfit.png" alt="메이저핏 MAJORFIT" width="512" height="96"><p class="portal-update" id="portalUpdateLine" aria-live="polite">상품 데이터 확인 중 · 실제 확인된 상품만 추천합니다</p></div>
     <section class="portal-hero" aria-labelledby="portalHeadline">
       <div class="portal-hero-copy">
-        <p class="portal-eyebrow">MAJORFIT · YOUR PERSONAL STYLE</p>
-        <h1 class="portal-greet" id="portalHeadline">네가 나를 가장 잘 아는<br><span>AI 스타일리스트</span></h1>
+        <p class="portal-eyebrow">MAJORFIT · PERSONAL STYLE ATELIER</p>
+        <h1 class="portal-greet" id="portalHeadline">나에게 어울리는 옷을<br><span>더 정확하게</span></h1>
         <div class="portal-greet-rule" aria-hidden="true"></div>
-        <p class="portal-greet-sub">체형과 취향, 예산을 바탕으로 지금 나에게 어울리는 코디와 실제 구매할 수 있는 상품을 함께 찾아드려요.</p>
-        <div class="portal-benefits" aria-label="메이저핏의 추천 기준"><span><b>01</b> 내 체형에 맞춘 핏</span><span><b>02</b> 취향과 상황별 코디</span><span><b>03</b> 예산 안의 실제 상품</span></div>
+        <p class="portal-greet-sub">체형과 취향, 예산을 함께 고려해 지금의 나에게 어울리는 스타일과 확인된 상품 정보를 제안합니다.</p>
+        <div class="portal-benefits" aria-label="메이저핏의 추천 기준"><span><b>01</b> 체형을 고려한 실루엣</span><span><b>02</b> 취향과 순간에 맞춘 스타일</span><span><b>03</b> 예산에 맞춘 셀렉션</span></div>
       </div>
-      <figure class="portal-visual"><img src="assets/ai-stylist-hero.svg" alt="메이저핏 AI 스타일리스트가 다양한 옷과 색상, 코디를 큐레이션하는 패션 스튜디오" width="1200" height="800" fetchpriority="high" decoding="async"><figcaption><span>YOUR STYLE, THOUGHTFULLY CURATED</span><b>나에게 어울리는 스타일을 발견하는 시간</b></figcaption></figure>
+      <figure class="portal-visual"><img src="assets/majorfit-hero-editorial.webp" alt="차콜 테일러드 코트와 뉴트럴 톤을 매치한 남녀 모델의 패션 에디토리얼 캠페인" width="1200" height="800" fetchpriority="high" decoding="async"><figcaption><span>MAJORFIT · EDITORIAL 01</span><b>나만의 기준으로 완성하는 스타일.</b></figcaption></figure>
     </section>
     <section class="portal-intake" aria-labelledby="portalIntakeTitle">
-      <div class="portal-intake-head"><div><p class="portal-step">YOUR STYLE PROFILE · 01</p><h2 id="portalIntakeTitle">나에게 맞는 코디 찾기</h2></div><p class="portal-progress" id="portalInputState" role="status" aria-live="polite">키와 몸무게를 입력해 주세요 · 나이는 선택</p></div>
+      <div class="portal-intake-head"><div><p class="portal-step">YOUR STYLE PROFILE · 01</p><h2 id="portalIntakeTitle">스타일 프로필 설정</h2></div><p class="portal-progress" id="portalInputState" role="status" aria-live="polite">키와 몸무게를 입력해 주세요 · 나이는 선택</p></div>
       <div class="portal-profile-row">
         <div class="portal-gender" id="genderToggle" role="group" aria-label="성별 선택"><button class="gender-btn active" data-g="M" type="button" aria-label="남성" aria-pressed="true">남성</button><button class="gender-btn" data-g="F" type="button" aria-label="여성" aria-pressed="false">여성</button></div>
         <div class="portal-inputs">
@@ -1162,7 +1165,7 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
       </div>
       <p class="input-error" id="inAgeError" role="alert"></p><p class="input-error" id="inHeightError" role="alert"></p><p class="input-error" id="inWeightError" role="alert"></p>
       <div class="mf-photo-box"><b>내 사진으로 입혀보기 <span class="opt">(선택 사항)</span></b><p>전신 사진을 올리면 추천 상품을 내 사진 위에 겹쳐 볼 수 있어요. 사진은 이 기기 안에서만 처리되며 서버로 전송되지 않습니다. 사진 없이도 추천을 받을 수 있어요.</p><label class="mf-photo-btn" for="mfPhotoInput">사진 올리기</label><input type="file" id="mfPhotoInput" accept="image/*" hidden><img class="mf-photo-thumb hidden" id="mfPhotoThumb" alt="올린 내 사진 미리보기"></div>
-      <button class="cta-btn" id="calcBtn" type="button">내 맞춤 코디 4가지 보기 <span aria-hidden="true">→</span></button>
+      <button class="cta-btn" id="calcBtn" type="button">나를 위한 스타일 4가지 보기 <span aria-hidden="true">→</span></button>
       <p class="portal-privacy-line"><span>키·몸무게 필수 · 나이·사진·예산 선택</span><span>회원 가입 없이 이용 · 체형 정보는 서버로 전송하지 않아요</span></p>
       <a class="portal-line" href="privacy.html">개인정보 처리 안내 및 저장값 삭제 방법</a>
       <details class="local-analytics-panel"><summary>서비스 개선 참여 (선택)</summary>
