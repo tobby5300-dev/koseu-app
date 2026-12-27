@@ -526,6 +526,7 @@
   .hero-total strong{color:var(--ink)}
   .variant-btn{display:block;width:100%;margin-top:10px;padding:13px;border:1.5px solid var(--ink);border-radius:12px;background:transparent;color:var(--ink);font-size:15px;font-weight:800;cursor:pointer}
   .variant-btn:active{opacity:.6}
+  .variant-row{display:flex;gap:8px}.variant-row .variant-btn{flex:1}.variant-row .prev-btn{flex:0 0 118px}.variant-row .prev-btn:disabled{opacity:.35;cursor:default}
   .swap-btn{display:block;margin-top:8px;text-align:center;border:1.5px solid var(--line);border-radius:10px;padding:9px;font-size:13.5px;font-weight:800;color:var(--ink)}
   .swap-btn:active{opacity:.6}
   .lock-btn{display:block;margin-top:6px;text-align:center;border:1.5px dashed var(--line);border-radius:10px;padding:8px;font-size:13px;font-weight:800;color:var(--muted,#777)}
@@ -1366,8 +1367,8 @@
   const DEFAULTS = Object.assign({ gender: 'M', age: '', height: '', weight: '', season: 'auto', taste: 'minimal', budgetTier: 'auto' }, CFG.defaults || {});
   const STORE_PROFILE = 'fitcode_profile_v2';
   /* GEMINI_REVIEW_V29: 데이터 파일 캐시 무력화용 버전 쿼리. 데이터 갱신 배포 때 이 값만 올린다. */
-  const DATA_VERSION = '2026-12-27-round39';
-  const APP_VERSION = '2026-12-27 · round39';
+  const DATA_VERSION = '2026-12-27-round40';
+  const APP_VERSION = '2026-12-27 · round40';
   const STORE_WARDROBE = 'fitcode_wardrobe_v1';
 
   const SEASONS = ['spring', 'summer', 'fall', 'winter'];
@@ -3106,6 +3107,10 @@
   let itemPick = {}; // round35: 후보 목록에서 직접 골라 넣은 상품(kind->url)
   let itemLock = {}; // round36: 고정해 둔 상품(kind->url) — 다른 코디를 봐도 유지
   let tempBand = ''; // round32: 오늘 기온 칩(선택 안 함이 기본, 위치·외부 API 없음)
+  /* round40(제미나이1 의견 축소): 이전 코디 되돌리기. 다른 코디/교체/후보 넣기 직전 상태를 최대 12개까지 쌓아
+     마음에 든 조합을 잃어도 한 번에 돌아온다. 입력·상황·예산·기온이 바뀌면 초기화. */
+  let outfitHistory = [];
+  function pushOutfitHistory(){ outfitHistory.push({v:outfitVariant,s:Object.assign({},itemSwap),p:Object.assign({},itemPick),l:Object.assign({},itemLock)}); if(outfitHistory.length>12) outfitHistory.shift(); }
   const HERO_OCC = [['daily','데일리 무드'],['work','오피스'],['date','데이트'],['formal','포멀']];
 
 
@@ -3895,7 +3900,7 @@ function decadeBonus(x, p) {
     evTop = ev.topLabel; evBottom = ev.bottomLabel;
     const tierKey = currentProfile.budgetTier || 'auto';
     const _vKey = [p.gender, p.age, p.height, p.weight, look.occ, tierKey, tempBand].join('|');
-    if (_vKey !== outfitVariantKey) { outfitVariantKey = _vKey; outfitVariant = 0; itemSwap = {}; itemPick = {}; itemLock = {}; }
+    if (_vKey !== outfitVariantKey) { outfitVariantKey = _vKey; outfitVariant = 0; itemSwap = {}; itemPick = {}; itemLock = {}; outfitHistory = []; }
     const alloc = allocateBudget(tierKey, look.hasOuter, getWardrobe());
     const owned = getWardrobe();
     const defs = [['outer','아우터'],['top','상의'],['bottom','하의'],['shoes','신발']]
@@ -4031,19 +4036,22 @@ function decadeBonus(x, p) {
       '<p class="hero-sub">' + p.height + 'cm · ' + p.weight + 'kg · ' + d.bodyType + ' (BMI ' + d.bmi + ') 기준으로 준비했습니다. 실제 선택 상품 색상은 ' + pickedColors + ' 조합입니다. 위 아이템을 누르시면 상품을 만나보실 수 있는 곳으로 안내해 드리겠습니다.</p></div>' +
       '<div class="hero-advice"><h3>스타일링 포인트</h3>' + advice + '</div>' +
       '<div class="hero-total">한 벌 합계 <strong>'+won(total)+'</strong> · 예산 '+alloc.tier.label+' '+alloc.tier.range+budgetGapText(total, alloc.tier)+(budgetInRange?'':' 범위에서 가장 가까운 구성이에요.')+'</div>' +
-      '<button type="button" class="variant-btn" data-variant-next>다른 코디 보기'+(outfitVariant>0?' · '+(outfitVariant+1)+'번째 코디':'')+'</button>' + candHtmlFinal +
+      '<div class="variant-row"><button type="button" class="variant-btn prev-btn" data-variant-prev'+(outfitHistory.length?'':' disabled')+'>이전 코디'+(outfitHistory.length?' · '+outfitHistory.length:'')+'</button><button type="button" class="variant-btn" data-variant-next>다른 코디 보기'+(outfitVariant>0?' · '+(outfitVariant+1)+'번째 코디':'')+'</button></div>' + candHtmlFinal +
       '<p class="hero-note">실시간 쇼핑몰 연동이 아닙니다. 테무·알리익스프레스·네이버쇼핑·쿠팡·무신사·에이블리는 공식 데이터 연동 자격이 확인되지 않아 <strong>미연동</strong> 상태이며, 표시 상품은 확인 시점에 수동으로 확인한 큐레이션 정보입니다. 판매량·판매순을 확인할 수 없어 가장 잘 팔리는 상품이라고 표시하지 않습니다. 정렬 기준은 예산·스펙 적합도와 확인된 상품 정보입니다. 마지막 데이터 확인: '+fmtDateSafe(REAL_CHECKED)+' · 상품은 실시간 연동이 아닌 확인일 기준 수동 큐레이션입니다. 표시 가격은 확인일 기준이며 실시간 가격·재고를 보증하지 않으니, 구매 전 판매처에서 가격과 재고를 확인해 주세요.</p>' +
       '</div>';
     // Optional photo try-on now follows the primary outfit recommendations.
     box.querySelectorAll('[data-variant-next]').forEach(function(btn) {
-      btn.addEventListener('click', function() { outfitVariant = (outfitVariant + 1) % 9; itemSwap = {}; itemPick = {}; renderResult(); });
+      btn.addEventListener('click', function() { pushOutfitHistory(); outfitVariant = (outfitVariant + 1) % 9; itemSwap = {}; itemPick = {}; renderResult(); });
+    });
+    box.querySelectorAll('[data-variant-prev]').forEach(function(btn) {
+      btn.addEventListener('click', function() { const prev = outfitHistory.pop(); if (!prev) return; outfitVariant = prev.v; itemSwap = prev.s; itemPick = prev.p; itemLock = prev.l; renderResult(); });
     });
     box.querySelectorAll('[data-swap-kind]').forEach(function(btn) {
       btn.addEventListener('click', function(e) {
         e.stopPropagation(); e.preventDefault();
         const k = btn.dataset.swapKind;
         if (itemLock[k]) { toast('고정을 풀면 교체할 수 있어요'); return; }
-        itemSwap[k] = ((itemSwap[k] || 0) + 1) % 7;
+        pushOutfitHistory(); itemSwap[k] = ((itemSwap[k] || 0) + 1) % 7;
         delete itemPick[k];
         renderResult();
       });
@@ -4053,7 +4061,7 @@ function decadeBonus(x, p) {
         e.stopPropagation(); e.preventDefault();
         const kind = btn.dataset.candApplyKind;
         const prod = (candByKind[kind] || [])[parseInt(btn.dataset.candApplyIdx, 10)];
-        if (prod) { itemPick[kind] = prod.url; delete itemLock[kind]; renderResult(); }
+        if (prod) { pushOutfitHistory(); itemPick[kind] = prod.url; delete itemLock[kind]; renderResult(); }
       });
     });
     box.querySelectorAll('[data-lock-kind]').forEach(function(btn) {
