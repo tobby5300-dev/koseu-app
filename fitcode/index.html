@@ -3397,21 +3397,21 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
     '29cm-4278754': 'WOMEN title marker conflicts with gender=M metadata',
     'wconcept-304472210': 'female product title conflicts with gender=M metadata'
   };
+  function productTitleGenderConflict(product) {
+    if (!product) return false;
+    const gender = String(product.gender || '').toUpperCase();
+    const productName = String(product.name || '') + ' ' + String(product.brand || '');
+    // Block gender-specific title markers that contradict the catalogue tag,
+    // unless the title explicitly identifies the item as unisex.
+    const femaleTitle = /여성|여자|우먼즈|\\bwomen(?:'s|s)?\\b|\\bwoman(?:'s)?\\b|\\blad(?:y|ies)\\b|\\bgirls?\\b|키작녀|키큰녀|여아/i.test(productName);
+    const maleTitle = /남성|남자|맨즈|\\bmen(?:'s|s)?\\b|\\bman(?:'s)?\\b|\\bboys?\\b|남아/i.test(productName);
+    const unisexTitle = /남녀\\s*공용|남여\\s*공용|유니섹스|\\bunisex\\b|men\\s*(?:and|&)\\s*women/i.test(productName);
+    return !unisexTitle && ((gender === 'M' && femaleTitle) || (gender === 'F' && maleTitle));
+  }
   function productGenderImageAllowed(product) {
     if (!product) return false;
     const id = String(product.id || '');
     const imageMatch = String(product.image_match_status || product.imageMatchStatus || '').toLowerCase();
-    const gender = String(product.gender || '').toUpperCase();
-    const productName = String(product.name || '') + ' ' + String(product.brand || '');
-    // Conservative metadata guard: block explicitly single-gender titles that
-    // contradict the catalogue tag, but retain listings explicitly marked for both.
-    const femaleTitle = /여성|여자|우먼즈|\bwomen(?:'s|s)?\b|\bwoman(?:'s)?\b|\blad(?:y|ies)\b|\bgirls?\b|키작녀|키큰녀|여아/i.test(productName);
-    const maleTitle = /남성|남자|맨즈|\bmen(?:'s|s)?\b|\bman(?:'s)?\b|\bboys?\b|남아/i.test(productName);
-    const unisexTitle = /남녀\s*공용|남여\s*공용|유니섹스|\bunisex\b|men\s*(?:and|&)\s*women/i.test(productName);
-    const explicitTitleGenderConflict = !unisexTitle && (
-      (gender === 'M' && femaleTitle) ||
-      (gender === 'F' && maleTitle)
-    );
     // A mismatch selected in the local review workbench must take effect immediately
     // on this device, before an approved catalogue patch is prepared and merged.
     let locallyReviewedMismatch = false;
@@ -3421,9 +3421,15 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
     } catch (error) {
       // Storage may be unavailable (private browsing/quota); retain catalogue-level checks.
     }
-    return !PRODUCT_GENDER_IMAGE_EXCLUSIONS[id] && imageMatch !== 'mismatch' && !locallyReviewedMismatch && !explicitTitleGenderConflict;
+    return !PRODUCT_GENDER_IMAGE_EXCLUSIONS[id] && imageMatch !== 'mismatch' && !locallyReviewedMismatch && !productTitleGenderConflict(product);
   }
   window.__mfProductGenderAllowed = function(id, imageMatchStatus, gender, name) { return productGenderImageAllowed({id:id, image_match_status:imageMatchStatus, gender:gender, name:name}); };
+  // Audit every loaded catalogue record, not a partial API response.
+  window.__mfProductGenderAudit = function() {
+    const conflicts = REAL_PRODUCTS.filter(productTitleGenderConflict);
+    const leaked = conflicts.filter(productGenderImageAllowed).map(function(product) { return product.id; });
+    return {total:REAL_PRODUCTS.length, conflicts:conflicts.length, leaked:leaked};
+  };
   let REAL_PRODUCTS = [];
   let productsState = 'loading'; // 'loading' | 'ready' | 'error'
   let productsLoadPromise = null;
