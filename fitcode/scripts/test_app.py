@@ -357,15 +357,35 @@ def main() -> int:
         decision = record_image_review_decision(
             package_path, approval_audit, approver="QA reviewer",
             decision="approved", reason="Visual evidence checked against seller page.",
-            reference="review-ticket-001"
+            reference="review-ticket-001", manifest_path=manifest_path
         )
         assert decision["decision"] == "approved"
         assert decision["applied"] is False
         recorded = json.loads(approval_audit.read_text(encoding="utf-8").splitlines()[0])
         assert recorded["package_sha256"] == decision["package_sha256"]
+        assert recorded["manifest_sha256"] == decision["manifest_sha256"]
+        assert recorded["manifest_sha256"] == __import__("hashlib").sha256(manifest_path.read_bytes()).hexdigest()
         assert recorded["approver"] == "QA reviewer"
         assert recorded["reason"] == "Visual evidence checked against seller page."
         assert recorded["reference"] == "review-ticket-001"
+        try:
+            record_image_review_decision(
+                package_path, base / "stale-package-audit.jsonl", approver="QA reviewer",
+                decision="approved", reason="Stale package snapshot",
+                expected_package_sha256="0" * 64
+            )
+            raise AssertionError("stale package hash must be rejected")
+        except ApprovalError as error:
+            assert "package SHA-256" in str(error)
+        try:
+            record_image_review_decision(
+                package_path, base / "stale-manifest-audit.jsonl", approver="QA reviewer",
+                decision="approved", reason="Stale manifest snapshot",
+                manifest_path=manifest_path, expected_manifest_sha256="0" * 64
+            )
+            raise AssertionError("stale manifest hash must be rejected")
+        except ApprovalError as error:
+            assert "manifest SHA-256" in str(error)
         try:
             record_image_review_decision(
                 package_path, approval_audit, approver="Another reviewer",
