@@ -82,7 +82,21 @@ def main() -> int:
     assert "반복 경향을 판단하기에는 기록이 아직 부족합니다" in source
     assert "buy-fit-evidence" in CSS.read_text(encoding="utf-8")
     assert ".portal.hidden{display:none!important}" in CSS.read_text(encoding="utf-8")
-    assert "round58" in source and "round58" in SW.read_text(encoding="utf-8")
+    sw_source = SW.read_text(encoding="utf-8")
+    assert "round58" in source and "round58" in sw_source
+    assert "products-ably" in sw_source and "products-temuali" in sw_source
+    assert "상품별 가격·재고 실시간 검증 아님" in source
+    assert "실제 확인된 상품만 추천합니다" not in source
+    assets_match = re.search(r"const ASSETS = \[(.*?)\];", sw_source, re.S)
+    assert assets_match, "service worker ASSETS list missing"
+    precached = re.findall(r"""['"]([^'"]+)['"]""", assets_match.group(1))
+    missing_assets = [
+        asset for asset in precached
+        if asset not in ("./", "./index.html") and not (ROOT / asset.removeprefix("./")).is_file()
+    ]
+    assert not missing_assets, f"service worker references missing assets: {missing_assets[:20]}"
+    audit_script = ROOT / "scripts" / "audit_product_urls.py"
+    compile(audit_script.read_text(encoding="utf-8"), str(audit_script), "exec")
     assert "const purchaseDefs = defs.filter" in source
     assert "옷장 보유 품목은 먼저 활용" in source
     assert "closet_mix_changed" in source
