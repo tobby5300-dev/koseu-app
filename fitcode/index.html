@@ -875,7 +875,8 @@
 .mf-swatch{width:30px;height:30px;border-radius:50%;border:2px solid #fff3}
 .mf-advice{max-width:560px;margin:10px auto 0;font-size:13.5px;line-height:1.65;color:#eee;text-align:left}
 .mf-try .mf-photo-btn{background:#fff;color:#111}
-/* MAJORFIT EXPERIENCE UPGRADE · first screen + clearer shopping journey */
+
+  /* MAJORFIT EXPERIENCE UPGRADE · first screen + clearer shopping journey */
   .portal{min-height:100vh;min-height:100dvh;display:flex;align-items:stretch;justify-content:flex-start;padding:28px 24px calc(34px + env(safe-area-inset-bottom))}
   .portal-box{width:100%;max-width:1120px;margin:0 auto;text-align:left}
   .portal-brandline{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0 0 22px}
@@ -943,8 +944,6 @@
   @media(max-width:380px){.portal-inputs{gap:5px}.portal-field{padding:10px 8px}.portal-input-wrap input{font-size:25px}.portal-unit{font-size:11px}.pb-chip{font-size:9.5px}}
   @media(prefers-reduced-motion:reduce){.portal-choice{transition:none}}
 
-
-  .portal-brandline .portal-logo{box-sizing:content-box;background:#fffdf7;padding:9px 13px;border-radius:12px;box-shadow:0 3px 14px rgba(22,18,14,.08)}
 </style>
 </head>
 <body>
@@ -1009,6 +1008,26 @@
     </div>
     <div class="input-key-bar" id="inputKeyBar" role="status" aria-live="polite"><span class="ik-label">현재 입력</span><span id="inputKeyText">입력하면 여기에 표시돼요</span><span class="ik-updated hidden" id="inputUpdated">업데이트됨</span><span class="ik-key" id="inputKeyCode"></span><span class="ik-ver" id="appVersion"></span><button type="button" class="ik-reload" id="forceReloadBtn">최신으로 새로고침</button></div>
     <div class="products-status hidden" id="productsStatus" role="status" aria-live="polite"></div>
+    <nav class="result-jump" aria-label="추천 결과 빠른 이동"><a href="#heroTry">내 맞춤 상품</a><a href="#outfitSection">코디 4가지</a><a href="#mfTry">내 사진에 입혀보기</a></nav>
+    <section class="hero-try" id="heroTry" aria-label="내 체형 착장 코디와 추천 상품"></section>
+
+    <section id="outfitSection" aria-label="자리별로 준비한 코디입니다">
+      <div class="sec-head">
+        <h2>자리별로 준비한 코디입니다</h2>
+        <span id="occCountLabel">4개 추천</span>
+      </div>
+      <div class="occ-strip" id="occStrip" role="group" aria-label="상황 필터">
+        <button class="occ-chip active" data-occ="all" type="button">전체</button>
+        <button class="occ-chip" data-occ="daily" type="button" title="편안하지만 흐트러지지 않게">데일리 무드</button>
+        <button class="occ-chip" data-occ="work" type="button" title="단정하고 신뢰감 있게">오피스</button>
+        <button class="occ-chip" data-occ="date" type="button" title="부드럽고 호감 있게">데이트</button>
+        <button class="occ-chip" data-occ="formal" type="button" title="격식 있고 우아하게">포멀</button>
+      </div>
+      <p class="ai-note" id="aiNote">코디 사진은 <strong>AI 생성 참고 이미지</strong>이며 실제 사용자·모델의 착용 사진이 아닙니다. 실제 같은 스펙의 착장은 아래 ‘실제 스펙 착장 보기’에서 확인하세요.</p>
+      <p class="aff-legend" id="affLegend"></p>
+      <div class="mood-bar hidden" id="moodBar"></div>
+      <div class="outfit-grid" id="outfitGrid"></div>
+    </section>
     <section class="mf-try" id="mfTry" aria-label="내 사진 입혀보기 시뮬레이션">
       <h2>내 사진에 입혀보기</h2>
       <p class="mf-sub">추천된 실제 상품 사진을 내 사진 위에 겹쳐 보는 합성 미리보기예요. 상품을 눌러 선택하고, 끌어서 위치를, 슬라이더로 크기를 맞춰보세요. 사진은 기기 밖으로 나가지 않아요.</p>
@@ -1026,25 +1045,7 @@
       </div>
       <div class="mf-advice" id="mfAdvice"></div>
     </section>
-    <section class="hero-try" id="heroTry" aria-label="내 체형 착장 코디와 추천 상품"></section>
 
-    <section aria-label="자리별로 준비한 코디입니다">
-      <div class="sec-head">
-        <h2>자리별로 준비한 코디입니다</h2>
-        <span id="occCountLabel">4개 추천</span>
-      </div>
-      <div class="occ-strip" id="occStrip" role="group" aria-label="상황 필터">
-        <button class="occ-chip active" data-occ="all" type="button">전체</button>
-        <button class="occ-chip" data-occ="daily" type="button" title="편안하지만 흐트러지지 않게">데일리 무드</button>
-        <button class="occ-chip" data-occ="work" type="button" title="단정하고 신뢰감 있게">오피스</button>
-        <button class="occ-chip" data-occ="date" type="button" title="부드럽고 호감 있게">데이트</button>
-        <button class="occ-chip" data-occ="formal" type="button" title="격식 있고 우아하게">포멀</button>
-      </div>
-      <p class="ai-note" id="aiNote">코디 사진은 <strong>AI 생성 참고 이미지</strong>이며 실제 사용자·모델의 착용 사진이 아닙니다. 실제 같은 스펙의 착장은 아래 ‘실제 스펙 착장 보기’에서 확인하세요.</p>
-      <p class="aff-legend" id="affLegend"></p>
-      <div class="mood-bar hidden" id="moodBar"></div>
-      <div class="outfit-grid" id="outfitGrid"></div>
-    </section>
 
     <details class="panel"><summary><span>내 체형·사이즈 요약</span><span class="chev">펼치기 ▾</span></summary><div class="panel-body">
     <section class="summary" aria-label="체형 요약">
@@ -1589,7 +1590,9 @@
   }
   function syncGenderButtons() {
     document.querySelectorAll('.gender-btn').forEach(function(b) {
-      b.classList.toggle('active', b.dataset.g === currentProfile.gender);
+      const active = b.dataset.g === currentProfile.gender;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
     applyPlaceholders(currentProfile.gender);
   }
@@ -2365,9 +2368,9 @@
       const label = platformLabel(p, tier);
       const rel = t.affiliate ? 'sponsored noopener noreferrer' : 'noopener noreferrer';
       const title = t.affiliate ? ('제휴 링크 · ' + affText) : normalText;
-      return '<a class="shop-link p-' + p + (t.affiliate ? ' aff' : '') + '" href="' + t.url + '" target="_blank" rel="' + rel + '"' +
-        ' data-platform="' + p + '" data-kind="' + kind + '" data-affiliate="' + (t.affiliate ? '1' : '0') + '"' +
-        ' title="' + title + '" aria-label="' + label + ' ' + kind + ' 검색">' + label + '</a>';
+      return '<a class="shop-link p-' + escHtml(p) + (t.affiliate ? ' aff' : '') + '" href="' + escHtml(t.url) + '" target="_blank" rel="' + rel + '"' +
+        ' data-platform="' + escHtml(p) + '" data-kind="' + escHtml(kind) + '" data-affiliate="' + (t.affiliate ? '1' : '0') + '"' +
+        ' title="' + escHtml(title) + '" aria-label="' + escHtml(label + ' ' + kind + ' 검색') + '">' + escHtml(label) + '</a>';
     }).join('');
   }
 
@@ -2424,13 +2427,13 @@
       '<div class="pr-links">' + shopLinksHtml(accessoryPlats, look, tierKey, 'accessory', accessoryQuery) + '</div>' +
       '<p class="temu-note">테무·알리는 배송 기간과 상세 사이즈표를 꼭 확인하세요.</p></div>';
 
-    const notesHtml = (look.notes && look.notes.length) ? '<p class="notes">' + look.notes.join(' ') + '</p>' : '';
+    const notesHtml = (look.notes && look.notes.length) ? '<p class="notes">' + escHtml(look.notes.join(' ')) + '</p>' : '';
     const keywordsText = productKeyword(look.baseQuery || look.query) + ((look.keywords && look.keywords.length) ? ' + ' + look.keywords.join(' · ') : '');
 
     return '' +
-      '<article class="look-card" data-look="' + look.id + '" data-title="' + look.title + '" data-tier="' + tierKey + '" data-total="' + price.total + '">' +
+      '<article class="look-card" data-look="' + escHtml(look.id) + '" data-title="' + escHtml(look.title) + '" data-tier="' + escHtml(tierKey) + '" data-total="' + price.total + '">' +
         '<div class="card-media">' +
-          '<img class="card-img" data-src="' + imgSrc.src + '" data-fallback="' + imgSrc.fallback + '" data-look-img="' + (imgSrc.base || '') + '" alt="' + look.title + ' 코디 룩북 사진" loading="lazy" decoding="async">' +
+          '<img class="card-img" data-src="' + escHtml(imgSrc.src) + '" data-fallback="' + escHtml(imgSrc.fallback) + '" data-look-img="' + escHtml(imgSrc.base || '') + '" alt="' + escHtml(look.title) + ' 코디 룩북 사진" loading="lazy" decoding="async">' +
           '<div class="swatch-fallback hidden" aria-hidden="true">' +
             '<div class="sw-row">' + look.colors.map(function(c) { return '<span class="sw-block" style="background:' + c + ';"></span>'; }).join('') + '</div>' +
             '<div class="sw-name">' + look.colorLabel + '</div>' +
@@ -2979,7 +2982,7 @@
   let outfitVariantKey = '';
   /* round29(제미나이2 의견 축소): 카드별 '이것만 교체'. 나머지 3개는 그대로 두고 그 종류만 후보 다음 순번으로 바꾼다. 입력·상황·예산·다른코디 변경 시 초기화. */
   let itemSwap = {};
-  let itemPick = {}; // round35: 후보 목록에서 직접 입혀본 상품(kind->url)
+  let itemPick = {}; // round35: 후보 목록에서 직접 골라 넣은 상품(kind->url)
   let tempBand = ''; // round32: 오늘 기온 칩(선택 안 함이 기본, 위치·외부 API 없음)
   const HERO_OCC = [['daily','데일리 무드'],['work','오피스'],['date','데이트'],['formal','포멀']];
 
@@ -3123,11 +3126,18 @@
         productsMeta = Array.isArray(d) ? null : { schema_version: d.schema_version, updated_at: d.updated_at, checked_at: d.checked_at, count: d.count };
         REAL_PRODUCTS = prepareProducts(list);
         productsState = 'ready';
+        const portalLine = document.getElementById('portalUpdateLine');
+        if (portalLine) {
+          const checked = (productsMeta && productsMeta.checked_at) || REAL_CHECKED;
+          portalLine.textContent = '상품 확인일 ' + checked + ' · 검증 상품 ' + REAL_PRODUCTS.length + '개 · 실제 확인된 상품만 추천합니다';
+        }
         return REAL_PRODUCTS;
       })
       .catch(function(err){
         productsState = 'error';
         productsLoadError = (err && err.message) ? err.message : String(err);
+        const portalLine = document.getElementById('portalUpdateLine');
+        if (portalLine) portalLine.textContent = '상품 데이터를 불러오지 못했습니다 · 결과 화면에서 다시 시도할 수 있습니다';
         productsLoadPromise = null; // 다음 시도(다시 불러오기)에서 다시 요청
         throw err;
       });
@@ -3582,7 +3592,7 @@ function decadeBonus(x, p) {
     if (/패딩/.test(n)) sc += 20;
     return sc;
   }
-  // round32(제미나이1·2·Groq 공통 의견: 날씨): 기온 칩을 고르면 상품명·계절 태그 기준으로 맞는 상품을 우선한다.
+  // round32: 기온 칩을 고르면 상품명·계절 태그 기준으로 맞는 상품을 우선한다.
   function tempScore(x) {
     if (!tempBand) return 0;
     const seas = Array.isArray(x.season) ? x.season : [];
@@ -3788,7 +3798,7 @@ function decadeBonus(x, p) {
       total += next.price - cur.price;
       heroPicks[x[0]] = { product: next, sizeLabel: sizeFor(x[0], ev, next.site), label: x[1] };
     });
-    // round35(제미나이2 의견 축소): 후보에서 '입혀보기'한 상품을 코디 카드·합계에 실제로 반영한다.
+    // round35(제미나이2 의견 축소): 후보에서 '코디에 넣기'한 상품을 코디 카드·합계에 실제로 반영한다.
     defs.forEach(function(x){
       const url = itemPick[x[0]];
       if (!url || !heroPicks[x[0]]) return;
@@ -3831,8 +3841,9 @@ function decadeBonus(x, p) {
         '<span class="prod-top"><span class="prod-kind">'+x[1]+'</span><span class="'+srcClass(prod.site)+'">'+escHtml(prod.site)+'</span></span>' +
         '<span class="prod-name" style="display:block">'+escHtml(prod.name)+'</span>' +
         '<span class="prod-brand" style="display:block">'+escHtml(prod.brand)+' · '+escHtml(prod.color)+'</span>' +
-         '<span class="prod-price" style="display:block">'+won(prod.price)+(prod.priceNote?' <small>('+escHtml(prod.priceNote)+')</small>':'')+'</span>' +
-         '<span class="prod-meta" style="display:block">'+segmentFitLabel(prod,p)+' · 참고 사이즈 '+escHtml(pick.sizeLabel)+' (신체 치수만으로 확정되지 않으니 상세 실측 확인) · '+fmtDateSafe(REAL_CHECKED)+' 확인 · 배송비 '+(prod.shippingFee!==undefined&&prod.shippingFee!==null?won(prod.shippingFee):'미확인(합계 제외)')+' · 큐레이션 추천'+ownedNote+'</span>' +
+         '<span class="prod-price" style="display:block"><span class="price-caption">확인일 기준</span> '+won(prod.price)+(prod.priceNote?' <small>('+escHtml(prod.priceNote)+')</small>':'')+'</span>' +
+          '<span class="prod-status-row"><span class="prod-verified">실상품 DB 등록</span><span class="prod-checked">'+fmtDateSafe(REAL_CHECKED)+' 기준</span></span>' +
+         '<span class="prod-meta" style="display:block">'+segmentFitLabel(prod,p)+' · 참고 사이즈 '+escHtml(pick.sizeLabel)+' (신체 치수만으로 확정되지 않으니 상세 실측 확인) · 배송비 '+(prod.shippingFee!==undefined&&prod.shippingFee!==null?won(prod.shippingFee):'미확인(합계 제외)')+' · 큐레이션 추천'+ownedNote+'</span>' +
         '<span class="prod-buy">'+escHtml(prod.site)+'에서 만나보기</span>' +
         '<span class="swap-btn" data-swap-kind="'+x[0]+'" role="button" aria-label="'+x[1]+'만 교체">'+x[1]+'만 교체'+((itemSwap[x[0]]||0)>0?' · '+(itemSwap[x[0]]+1)+'번째':'')+'</span></span></button>';
     }).join('');
@@ -3851,7 +3862,7 @@ function decadeBonus(x, p) {
             return '<button type="button" class="cand-row" data-cand-kind="' + kind + '" data-cand-idx="' + i + '">' +
               '<span class="' + srcClass(prod.site) + '">' + escHtml(prod.site) + '</span>' +
               '<span class="cand-name">' + escHtml(prod.brand) + ' ' + escHtml(prod.name) + '</span>' +
-              (pickProd === prod ? '<span class="cand-picked">선택됨</span>' : '<span class="cand-apply" data-cand-apply-kind="' + kind + '" data-cand-apply-idx="' + i + '" role="button" aria-label="이 상품 입혀보기">입혀보기</span>') +
+              (pickProd === prod ? '<span class="cand-picked">선택됨</span>' : '<span class="cand-apply" data-cand-apply-kind="' + kind + '" data-cand-apply-idx="' + i + '" role="button" aria-label="이 상품을 코디에 넣기">코디에 넣기</span>') +
               '<span class="cand-price">' + won(prod.price) + '</span></button>';
           }).join('') + '</div>';
       }).join('') + '</div>';
@@ -3861,6 +3872,7 @@ function decadeBonus(x, p) {
     const adviceLines = personalAdvice(p, d, look);
     const advice = adviceLines.slice(0,2).map(function(l){ return '<p>'+l+'</p>'; }).join('') +
       (adviceLines.length>2 ? '<details><summary>왜 어울리는지 더 보기</summary>' + adviceLines.slice(2).map(function(l){ return '<p>'+l+'</p>'; }).join('') + '</details>' : '');
+    const rationale = '<div class="match-rationale"><strong>이렇게 추천한 이유</strong><p>'+escHtml(adviceLines[0] || (OCC_KO[look.occ]+' 상황과 '+tasteKo+' 취향, '+seasonKo+' 계절을 기준으로 골랐어요.'))+'</p></div>';
     box.innerHTML =
       '<div class="hero-occ hero-occ-top" role="group" aria-label="상황 선택">' + chips + '</div>' +
       '<div class="hero-occ temp-row" role="group" aria-label="오늘 기온 선택"><span class="temp-label">오늘 기온</span>' +
@@ -3868,6 +3880,7 @@ function decadeBonus(x, p) {
         return '<button type="button" class="hero-chip temp-chip' + (tempBand === t[0] ? ' active' : '') + '" data-temp-band="' + t[0] + '">' + t[1] + '</button>';
       }).join('') + '</div>' +
       '<p class="hero-occ-desc">' + escHtml(OCC_KO[look.occ] || '') + ' — ' + escHtml(OCC_DESC[look.occ] || '') + '</p>' +
+      rationale +
       '<div class="hero-grid hero-photos-first">' +
         '<div class="hero-figure">' + zones +
           '<div class="hero-fig-cap">' + escHtml(ageLookLabel(p, look.occ)) + ' 착장의 AI 참고 이미지예요. 나이·키·몸무게·예산을 바꾸면 사진과 비율이 함께 달라집니다. 실제 상품은 옆 카드에서 확인하세요.</div>' +
@@ -3884,7 +3897,7 @@ function decadeBonus(x, p) {
       '<button type="button" class="variant-btn" data-variant-next>다른 코디 보기'+(outfitVariant>0?' · '+(outfitVariant+1)+'번째 코디':'')+'</button>' + candHtmlFinal +
       '<p class="hero-note">실시간 쇼핑몰 연동이 아닙니다. 테무·알리익스프레스·네이버쇼핑·쿠팡·무신사는 공식 데이터 연동 자격이 확인되지 않아 <strong>미연동</strong> 상태이며, 표시 상품은 확인 시점에 수동으로 확인한 큐레이션 정보입니다. 판매량·판매순을 확인할 수 없어 가장 잘 팔리는 상품이라고 표시하지 않습니다. 정렬 기준은 예산·스펙 적합도와 확인된 상품 정보입니다. 마지막 데이터 확인: '+fmtDateSafe(REAL_CHECKED)+' · 매일 새벽 3시 자동 갱신은 아직 실제 실행이 검증되지 않아 완료로 표시하지 않습니다. 표시 가격은 확인일 기준이며 실시간 가격·재고를 보증하지 않으니, 구매 전 판매처에서 가격과 재고를 확인해 주세요.</p>' +
       '</div>';
-    (function(){ var mf=document.getElementById('mfTry'); var grid=box.querySelector('.hero-grid'); if(mf&&grid&&grid.parentNode){ grid.parentNode.insertBefore(mf, grid.nextSibling); } })();
+    // Optional photo try-on now follows the primary outfit recommendations.
     box.querySelectorAll('[data-variant-next]').forEach(function(btn) {
       btn.addEventListener('click', function() { outfitVariant = (outfitVariant + 1) % 9; itemSwap = {}; itemPick = {}; renderResult(); });
     });
