@@ -97,9 +97,10 @@ def main() -> int:
                         {date:'2026-12-27', price:59000}
                       ];
                       item.price = 59000;
+                      item.checkoutHistory = [{date:'2026-12-27',totalPrice:59000}];
                       all['comparison-test'] = {
                         id:'comparison-test', name:item.name, url:'https://example.com/item',
-                        site:'테스트 판매처', price:61000, history:[{date:'2026-12-27',price:61000}]
+                        site:'테스트 판매처', price:61000, history:[{date:'2026-12-27',price:61000}], checkoutHistory:[{date:'2026-12-27',totalPrice:61500}]
                       };
                       localStorage.setItem(key, JSON.stringify(all));
                     }""")
@@ -109,7 +110,12 @@ def main() -> int:
                     assert "목표가 도달" in price_text, f"{label}: target price threshold was not applied"
                     assert "관측 최저가" in price_text, f"{label}: observed low price missing"
                     assert "기록상 최저가권" in price_text, f"{label}: purchase timing signal was not rendered"
-                    assert "동일 상품명 판매처 비교" in price_text and "테스트 판매처" in price_text, f"{label}: seller comparison was not rendered"
+                    assert "최종 결제액 비교" in price_text and "테스트 판매처" in price_text, f"{label}: final checkout comparison was not rendered"
+                    assert "최근 최종 결제액" in price_text and "59,000원" in price_text, f"{label}: saved checkout total was not rendered"
+                    checkout_button = page.locator("[data-checkout-total]").first
+                    page.once("dialog", lambda dialog: dialog.accept("58000"))
+                    checkout_button.click()
+                    assert "58,000원" in page.locator("#priceWatchBody").inner_text(), f"{label}: manual final checkout total was not saved"
                     assert not errors, f"{label}: uncaught browser errors: {errors}"
                     print(f"PASS {label}: catalogue {state['count']:,}, validation, 2-step flow, wardrobe and outfit cards")
                     context.close()
