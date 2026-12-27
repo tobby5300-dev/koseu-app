@@ -15,6 +15,7 @@ ROOT=Path(__file__).resolve().parents[1]
 FILES=[ROOT/"data/products.json",ROOT/"data/products-ably.json",ROOT/"data/products-temuali.json"]
 LOCK=threading.Lock()
 HOSTS={}
+HOST_LAST_REQUEST={}
 UA="MAJORFIT-Link-Audit/1.0 (+https://github.com/tobby5300-dev/koseu-app; low-rate quality check)"
 
 def host_lock(url):
@@ -42,6 +43,12 @@ def probe(url,timeout):
     except (urllib.error.URLError,TimeoutError,OSError) as e:
         return None,type(getattr(e,"reason",e)).__name__,url,time.monotonic()-start
 
+def select_batch(items,limit,offset):
+    if not items: return []
+    start=offset % len(items)
+    if not limit or limit>=len(items): return items[start:]+items[:start]
+    return [items[(start+i)%len(items)] for i in range(limit)]
+
 def classify(code):
     if code is None: return "network_error"
     if 200<=code<400: return "reachable"
@@ -55,9 +62,11 @@ def main():
     ap.add_argument("--timeout",type=float,default=8)
     ap.add_argument("--workers",type=int,default=10)
     ap.add_argument("--limit",type=int,default=0,help="0 checks all unique product and external image URLs")
+    ap.add_argument("--offset",type=int,default=0,help="rotating start offset for scheduled batches")
+    ap.add_argument("--host-delay",type=float,default=1.0,help="minimum seconds between requests to the same host")
     ap.add_argument("--output",type=Path,default=Path("url-audit-report"))
     a=ap.parse_args()
-    if not 1<=a.workers<=20 or not 2<=a.timeout<=30: ap.error("workers 1..20 and timeout 2..30 required")
+    if not 1<=a.workers<=20 or not 2<=a.timeout<=30 or not 0.2<=a.host_delay<=10 or a.limit<0 or a.offset<0: ap.error("workers 1..20, timeout 2..30, host-delay 0.2..10 and non-negative limit/offset required")
     unique={}
     for file in FILES:
         data=json.loads(file.read_text(encoding="utf-8")); products=data.get("products",[]) if isinstance(data,dict) else data
@@ -67,21 +76,26 @@ def main():
                 u=p.get(field,"")
                 if isinstance(u,str) and u.startswith("https://"):
                     unique.setdefault((field,u),[]).append({"catalogue":file.name,"id":p.get("id",""),"site":p.get("site",""),"name":p.get("name","")})
-    items=list(unique.items())
-    if a.limit: items=items[:a.limit]
+    all_items=list(unique.items())
+    items=select_batch(all_items,a.limit,a.offset)
     def one(item):
         (field,url),refs=item
-        with host_lock(url): code,method,final,elapsed=probe(url,a.timeout)
+        with host_lock(url):
+            host=(urlsplit(url).hostname or "").lower()
+            wait=a.host_delay-(time.monotonic()-HOST_LAST_REQUEST.get(host,0))
+            if wait>0: time.sleep(wait)
+            code,method,final,elapsed=probe(url,a.timeout)
+            HOST_LAST_REQUEST[host]=time.monotonic()
         return {"field":field,"url":url,"status":code,"classification":classify(code),"method":method,"final_url":final,"elapsed_seconds":round(elapsed,3),"reference_count":len(refs),"references":refs}
     with concurrent.futures.ThreadPoolExecutor(max_workers=a.workers) as pool: rows=list(pool.map(one,items))
     a.output.mkdir(parents=True,exist_ok=True)
     counts=Counter(x["classification"] for x in rows)
-    payload={"generated_at_utc":time.strftime("%Y-%m-%dT%H:%M:%SZ",time.gmtime()),"unique_urls_checked":len(rows),"unique_urls_in_catalogues":len(unique),"scope":"HTTP reachability only; no price, inventory, terms, or visual-match verification","summary":dict(counts),"results":rows}
+    payload={"generated_at_utc":time.strftime("%Y-%m-%dT%H:%M:%SZ",time.gmtime()),"unique_urls_checked":len(rows),"unique_urls_in_catalogues":len(unique),"batch_offset":a.offset,"host_delay_seconds":a.host_delay,"scope":"HTTP reachability only; no price, inventory, terms, or visual-match verification","summary":dict(counts),"results":rows}
     (a.output/"url-audit.json").write_text(json.dumps(payload,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     with (a.output/"url-audit.csv").open("w",encoding="utf-8-sig",newline="") as f:
         w=csv.DictWriter(f,fieldnames=["field","url","status","classification","method","final_url","elapsed_seconds","reference_count"]);w.writeheader()
         for row in rows: w.writerow({k:row[k] for k in w.fieldnames})
-    print(f"Checked {len(rows):,}/{len(unique):,} unique URLs: {dict(counts)}")
+    print(f"Checked {len(rows):,}/{len(unique):,} unique URLs from offset {a.offset:,}: {dict(counts)}")
     print("403/429 are blocked/rate-limited, not proof of dead links.")
     return 0
 if __name__=="__main__": raise SystemExit(main())
