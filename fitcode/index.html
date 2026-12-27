@@ -1065,6 +1065,7 @@
 
   /* Keep the dark MAJORFIT wordmark legible in dark mode. */
   .portal-brandline .portal-logo{box-sizing:content-box;background:#fffdf7;padding:9px 13px;border-radius:12px;box-shadow:0 3px 14px rgba(22,18,14,.08)}
+.price-watch-action{display:flex;justify-content:flex-end;margin-top:6px}.price-watch-action [role="button"]{font-size:11px;color:var(--ink-3);text-decoration:underline;cursor:pointer}.price-watch-list{display:grid;gap:8px}.price-watch-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--mf-line)}.price-watch-item:last-child{border-bottom:0}.price-watch-item strong{display:block;font-size:13px}.price-watch-item small{display:block;color:var(--mf-muted);font-size:11px}.price-watch-delta{font-size:12px;font-weight:800;white-space:nowrap}.price-watch-delta.down{color:#28744f}.price-watch-delta.up{color:#a54b38}
 /* round40 · calm editorial UI */
 :root{--mf-paper:#f7f6f2;--mf-ink:#20201e;--mf-muted:#77746e;--mf-line:#e8e5de}
 body{background:var(--mf-paper);color:var(--mf-ink)}
@@ -1331,6 +1332,8 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
       <summary><span>이미 가지고 계신 옷이 있으신가요?</span><span class="chev">펼치기 ▾</span></summary>
       <div class="panel-body" id="wardrobeBody"></div>
     </details>
+
+    <details class="panel" id="priceWatchPanel"><summary><span>찜한 상품 · 가격 기록</span><span class="chev">펼치기 ▾</span></summary><div class="panel-body" id="priceWatchBody"></div></details>
 
     <details class="panel" id="guideBox">
       <summary><span>고객님 사이즈와 기장 안내</span><span class="chev">펼치기 ▾</span></summary>
@@ -3899,6 +3902,15 @@ function decadeBonus(x, p) {
   /* ROUND24(Groq 의견): 찜 ★ — 기기 안에만 저장, 안내문 없이 별 하나로. ROUND25(제미나이2 의견 축소): 찜 합계 금액만 표시. */
   const STORE_FAVS = 'fitcode_favs_v1';
   const STORE_FEEDBACK = 'fitcode_product_feedback_v1';
+  const STORE_PRICE_WATCH = 'fitcode_price_watch_v1';
+  function getPriceWatch(){try{const v=JSON.parse(localStorage.getItem(STORE_PRICE_WATCH)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}}
+  function savePriceWatch(v){try{localStorage.setItem(STORE_PRICE_WATCH,JSON.stringify(v));}catch(e){}}
+  function renderPriceWatch(){
+    const box=document.getElementById('priceWatchBody');if(!box)return;
+    const items=Object.values(getPriceWatch());
+    if(!items.length){box.innerHTML='<p class="muted">아직 가격을 기록한 상품이 없어요. 추천 상품에서 ‘가격 기록’을 누르면 현재 확인한 가격을 저장할 수 있어요.</p>';return;}
+    box.innerHTML='<div class="price-watch-list">'+items.map(function(x){const h=x.history||[];const first=h.length?h[0].price:x.price;const last=h.length?h[h.length-1].price:x.price;const diff=last-first;return '<div class="price-watch-item"><div><strong>'+escHtml(x.name)+'</strong><small>'+escHtml(x.site||'')+' · '+h.length+'회 기록 · 최근 '+escHtml(h.length?h[h.length-1].date:'기록 없음')+'</small></div><span class="price-watch-delta '+(diff<0?'down':diff>0?'up':'')+'">'+won(last)+(diff?'<small> '+(diff>0?'+':'')+won(diff)+'</small>':'')+'</span></div>';}).join('')+'</div><p class="muted" style="font-size:11px;margin-top:10px">가격은 사용자가 직접 확인해 기록한 값이며 자동 실시간 추적이나 할인 알림은 아닙니다.</p>';
+  }
   function getProductFeedback(){ try { const v=JSON.parse(localStorage.getItem(STORE_FEEDBACK)||'{}'); return v&&typeof v==='object'&&!Array.isArray(v)?v:{}; } catch(e){ return {}; } }
   function setProductFeedback(v){ try { localStorage.setItem(STORE_FEEDBACK,JSON.stringify(v)); } catch(e){} }
   function productFeedbackScore(x){ const v=getProductFeedback()[x.id]; return v==='like'?180:(v==='dislike'?-360:0); }
@@ -3997,7 +4009,8 @@ function decadeBonus(x, p) {
          '<span class="prod-price" style="display:block"><span class="price-caption">확인일 기준</span> '+won(prod.price)+(prod.priceNote?' <small>('+escHtml(prod.priceNote)+')</small>':'')+'</span>' +
           '<span class="prod-status-row"><span class="prod-verified">실상품 DB 등록</span><span class="prod-checked">'+fmtDateSafe(REAL_CHECKED)+' 기준</span></span>' +
          '<span class="prod-meta" style="display:block">'+segmentFitLabel(prod,p)+' · 참고 사이즈 '+escHtml(pick.sizeLabel)+' (신체 치수만으로 확정되지 않으니 상세 실측 확인) · 배송비 '+(prod.shippingFee!==undefined&&prod.shippingFee!==null?won(prod.shippingFee):'미확인(합계 제외)')+' · 큐레이션 추천'+ownedNote+'</span>' +
-        '<span class="product-feedback" role="group" aria-label="추천 상품 피드백"><span>이 추천은 어때요?</span><span role="button" tabindex="0" data-product-feedback="like" data-product-id="'+escHtml(prod.id)+'" aria-pressed="'+(getProductFeedback()[prod.id]==='like'?'true':'false')+'">👍 좋아요</span><span role="button" tabindex="0" data-product-feedback="dislike" data-product-id="'+escHtml(prod.id)+'" aria-pressed="'+(getProductFeedback()[prod.id]==='dislike'?'true':'false')+'">👎 별로예요</span></span>' +
+        '<span class="price-watch-action"><span role="button" tabindex="0" data-price-watch-id="'+escHtml(prod.id)+'" data-price-watch-name="'+escHtml(prod.brand+' '+prod.name)+'" data-price-watch-url="'+escHtml(prod.url)+'" data-price-watch-price="'+Number(prod.price||0)+'">가격 기록</span></span>' +
+         '<span class="product-feedback" role="group" aria-label="추천 상품 피드백"><span>이 추천은 어때요?</span><span role="button" tabindex="0" data-product-feedback="like" data-product-id="'+escHtml(prod.id)+'" aria-pressed="'+(getProductFeedback()[prod.id]==='like'?'true':'false')+'">👍 좋아요</span><span role="button" tabindex="0" data-product-feedback="dislike" data-product-id="'+escHtml(prod.id)+'" aria-pressed="'+(getProductFeedback()[prod.id]==='dislike'?'true':'false')+'">👎 별로예요</span></span>' +
         '<span class="prod-buy">'+escHtml(prod.site)+'에서 만나보기</span>' +
         '<span class="swap-btn" data-swap-kind="'+x[0]+'" role="button" aria-label="'+x[1]+'만 교체">'+x[1]+'만 교체'+((itemSwap[x[0]]||0)>0?' · '+(itemSwap[x[0]]+1)+'번째':'')+'</span>' +
         '<span class="lock-btn'+(itemLock[x[0]]===prod.url?' on':'')+'" data-lock-kind="'+x[0]+'" data-lock-url="'+escHtml(prod.url)+'" role="button" aria-pressed="'+(itemLock[x[0]]===prod.url?'true':'false')+'" aria-label="'+x[1]+' 고정 토글">'+(itemLock[x[0]]===prod.url?'고정됨 · 다른 코디에도 유지':'이 상품 고정')+'</span></span></button>';
@@ -4115,6 +4128,21 @@ function decadeBonus(x, p) {
       });
     }
     renderFavBar();
+    box.querySelectorAll('[data-price-watch-id]').forEach(function(btn){
+      function recordPrice(e){
+        if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;
+        e.stopPropagation();e.preventDefault();
+        const id=btn.dataset.priceWatchId;if(!id)return;
+        const watch=getPriceWatch(),existing=watch[id],base=Number(btn.dataset.priceWatchPrice||0);
+        let value=base;
+        if(existing){const raw=window.prompt('판매처에서 새로 확인한 가격(원)을 입력해 주세요.',String(existing.history&&existing.history.length?existing.history[existing.history.length-1].price:existing.price));if(raw===null)return;value=Number(String(raw).replace(/[^0-9]/g,''));if(!Number.isFinite(value)||value<1000||value>2000000){toast('1,000원~2,000,000원 사이 가격을 입력해 주세요');return;}}
+        const date=new Date().toISOString().slice(0,10);
+        if(!existing)watch[id]={id:id,name:btn.dataset.priceWatchName,url:btn.dataset.priceWatchUrl,site:'판매처',price:value,history:[{date:date,price:value}]};
+        else{existing.history=existing.history||[];existing.history.push({date:date,price:value});existing.price=value;existing.history=existing.history.slice(-24);}
+        savePriceWatch(watch);renderPriceWatch();toast(existing?'새 가격 기록을 저장했어요':'가격 기록을 시작했어요');
+      }
+      btn.addEventListener('click',recordPrice);btn.addEventListener('keydown',recordPrice);
+    });
     box.querySelectorAll('[data-product-feedback]').forEach(function(btn){
       function applyFeedback(e){
         if(e.type==='keydown' && e.key!=='Enter' && e.key!==' ') return;
@@ -4387,6 +4415,7 @@ function decadeBonus(x, p) {
     renderTips(p, d, ev, seasonKo, hasAge);
     renderShare(p, d, ev, seasonKo, tasteKo, allLooks, hasAge);
     renderWardrobe();
+    renderPriceWatch();
     renderCelebSection();
     if (_ikChanged) {
       setTimeout(function() {
