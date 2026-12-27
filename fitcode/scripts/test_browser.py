@@ -42,7 +42,9 @@ def main() -> int:
                     state = page.evaluate("window.__mfProductsState()")
                     assert state.get("count", 0) >= 1000, f"{label}: catalogue failed to load: {state}"
                     assert page.locator("#portalView").is_visible(), f"{label}: first onboarding step is not visible"
-                    assert not page.locator("#detailsView").is_visible(), f"{label}: second step should start hidden"
+                    hidden_state = page.locator("#detailsView").evaluate("(el) => ({className: el.className, display: getComputedStyle(el).display, visibility: getComputedStyle(el).visibility})")
+                    print(f"{label} initial details state: {hidden_state}")
+                    assert "hidden" in hidden_state["className"].split() and hidden_state["display"] == "none", f"{label}: second step should start hidden: {hidden_state}"
                     page.locator("#inAge").fill("35")
                     page.locator("#inHeight").fill("175")
                     page.locator("#inWeight").fill("72")
