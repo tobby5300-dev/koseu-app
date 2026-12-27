@@ -10,7 +10,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 from validate_products import metadata_count_valid, validate
-from audit_product_urls import probe, select_batch, expand_product_triage
+from audit_product_urls import probe, select_batch, expand_product_triage, audit_batch
 from validate_price_history import validate_history
 from prepare_image_review_patch import prepare as prepare_image_review_patch, PackageError
 from rollback_image_review_patch import rollback as rollback_image_review_patch, RollbackError
@@ -234,8 +234,8 @@ def main() -> int:
     covered = [item for offset in (0, 4, 8) for item in select_batch(rotating, 4, offset)]
     assert len(covered) == len(set(covered)) == len(rotating), covered
     assert select_batch(rotating, 20, 7) == select_batch(rotating, 0, 7)
-    # The audit must never run two requests for the same host concurrently.
-    # A busy host must also not occupy every worker while other hosts wait.
+    # Exercise the real scheduler: one in-flight request per host and
+    # round-robin progress to other hosts while a busy host has queued URLs.
     import threading, time
     from urllib.parse import urlsplit
     active_hosts = set()
@@ -258,24 +258,11 @@ def main() -> int:
         (("url", "https://b.example/1"), [{"id":"b1"}]),
         (("url", "https://c.example/1"), [{"id":"c1"}]),
     ]
-    # Exercise the same bounded host-aware dispatch strategy used by main().
-    host_queues = {}
-    host_order = []
-    for index, item in enumerate(fair_items):
-        host = (urlsplit(item[0][1]).hostname or "").lower()
-        if host not in host_queues:
-            host_order.append(host)
-            host_queues[host] = []
-        host_queues[host].append((index, item))
-    ready_hosts = list(host_order)
-    dispatch_order = []
-    while ready_hosts:
-        host = ready_hosts.pop(0)
-        dispatch_order.append(host)
-        host_queues[host].pop(0)
-        if host_queues[host]:
-            ready_hosts.append(host)
-    assert dispatch_order[:3] == ["a.example", "b.example", "c.example"], dispatch_order
+    with patch("audit_product_urls.probe", side_effect=fake_probe):
+        fair_rows = audit_batch(fair_items,workers=2,timeout=2,host_delay=0,show_progress=False)
+    assert [row["url"] for row in fair_rows] == [item[0][1] for item in fair_items]
+    assert started_hosts[:3] == ["a.example","b.example","c.example"], started_hosts
+
     triage = expand_product_triage([{
         "field":"img","url":"https://cdn.example/item.jpg","status":403,
         "classification":"blocked_or_rate_limited","method":"HEAD","final_url":"https://cdn.example/item.jpg",
