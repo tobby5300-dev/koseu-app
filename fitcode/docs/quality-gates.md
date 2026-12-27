@@ -32,8 +32,9 @@ GitHub Actions workflow: `.github/workflows/majorfit-quality.yml`
 
 
 ## count 메타데이터 정책
-- `products.json`의 `count`는 해당 파일 배열 길이(8,388) 또는 전체 3개 카탈로그 병합 수(12,640)만 허용한다.
+- `products.json`의 `count`는 해당 파일 배열 길이(8,413) 또는 전체 3개 카탈로그 병합 수(12,665)만 허용한다.
 - 전체 카탈로그를 검사할 때 두 값 외의 수량은 오류로 처리한다. `products-ably.json`과 `products-temuali.json`은 각 파일 배열 길이와 일치해야 한다.
+- 위 수량은 2026-12-27 최신 품질 검사에서 확인한 기준이다. 카탈로그가 변경되면 실제 배열 길이와 검증기 허용값을 함께 갱신한다.
 
 
 ## 수동 URL 도달성 검사
