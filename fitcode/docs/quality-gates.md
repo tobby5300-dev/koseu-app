@@ -59,3 +59,11 @@ GitHub Actions workflow: `.github/workflows/majorfit-quality.yml`
 - 하루 500개 고유 상품/외부 이미지 URL을 순환 점검하는 예약 workflow를 추가했다. 약 1초/호스트 요청 간격으로 속도 제한을 준수하며 결과를 JSON/CSV 아티팩트로 남긴다.
 - 전체 수동 점검은 workflow_dispatch에서 limit=0으로 실행할 수 있다. 기본 일일 실행은 500개 표본이며 전체 카탈로그 검증과 다르다.
 - HTTP 도달성은 가격·재고·판매조건·이미지의 상품 일치 여부를 증명하지 않는다. 403/429는 차단 또는 속도제한으로 분류한다.
+
+## 상품별 검증 근거 필드
+- 카탈로그의 `checked_at`은 파일 단위 기준일이며 개별 상품의 가격·재고·링크·이미지 검증일을 의미하지 않는다.
+- 상품 객체에는 실제 확인이 완료된 경우에만 선택 필드 `price_checked_at`, `stock_checked_at`, `url_checked_at`, `image_checked_at`을 ISO 날짜 또는 날짜시간으로 기록할 수 있다.
+- `image_match_status`는 `unverified`, `matched`, `mismatch`, `unclear` 중 하나를 사용한다. 확인하지 않은 값은 생략하거나 `unverified`로 둔다.
+- 앱은 상품별 필드가 없으면 확인 기록이 없다고 표시한다. 카탈로그 기준일을 상품별 확인일로 대신 표시하지 않는다.
+- 필드 추가는 검증 체계만 마련한 것이며, 실제 상품별 가격·재고·URL·이미지 검증을 수행했다는 뜻이 아니다.
+
