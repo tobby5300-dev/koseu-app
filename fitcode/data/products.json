@@ -2,7 +2,7 @@
  "schema_version": "1.0",
  "updated_at": "2026-12-27",
  "checked_at": "2026-12-27",
- "count": 370,
+ "count": 379,
  "source_note": "2026-12-27 fitcode/index.html 내장 REAL_PRODUCTS(354개)를 손실 0건으로 분리한 실제 상품 큐레이션 DB. 가격·재고는 변동될 수 있고, 공식 연동이 아닌 수동 확인 값이다.",
  "derived_fields": {
   "id": "상품 URL에서 만든 안정 식별자(플랫폼-상품번호). URL이 같으면 항상 같은 값.",
@@ -8763,6 +8763,191 @@
    "img": "https://image.msscdn.net/thumbnails/images/goods_img/20260304/6081212/6081212_17730597329568_big.jpg?w=780",
    "season": [
     "summer"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "temu-606792960585967",
+   "kind": "outer",
+   "gender": "M",
+   "brand": "테무",
+   "name": "회색 남성 캐주얼 롱 후드 코트",
+   "price": 21706,
+   "site": "테무",
+   "url": "https://www.temu.com/kr/g-606792960585967.html",
+   "color": "회색",
+   "occ": [
+    "daily"
+   ],
+   "img": "https://img.kwcdn.com/product/fancy/dede99f4-3014-4f64-9580-a2a74deda301.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "temu-601099530156387",
+   "kind": "outer",
+   "gender": "M",
+   "brand": "테무",
+   "name": "검정 중장길이 두꺼운 패딩 코트",
+   "price": 23693,
+   "site": "테무",
+   "url": "https://www.temu.com/kr/g-601099530156387.html",
+   "color": "블랙",
+   "occ": [
+    "work",
+    "daily"
+   ],
+   "img": "https://img.kwcdn.com/product/Fancyalgo/VirtualModelMatting/3661d719960dad2b0dc47b41c99886ff.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "temu-601102639186485",
+   "kind": "outer",
+   "gender": "M",
+   "brand": "테무",
+   "name": "고사리녹색 남성 후드 재킷",
+   "price": 20360,
+   "site": "테무",
+   "url": "https://www.temu.com/kr/g-601102639186485.html",
+   "color": "그린",
+   "occ": [
+    "daily"
+   ],
+   "img": "https://img.kwcdn.com/product/fancy/9de4a8f4-b388-4006-bd72-f2e9a84e9399.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "temu-601102960297932",
+   "kind": "outer",
+   "gender": "M",
+   "brand": "테무",
+   "name": "검정 남성용 두꺼운 겨울 자켓",
+   "price": 19427,
+   "site": "테무",
+   "url": "https://www.temu.com/kr/g-601102960297932.html",
+   "color": "블랙",
+   "occ": [
+    "daily"
+   ],
+   "img": "https://img.kwcdn.com/product/fancy/339e0781-1e34-4ac5-bb19-1ac628950062.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "temu-607279600532083",
+   "kind": "outer",
+   "gender": "M",
+   "brand": "테무",
+   "name": "검정 남성용 겨울 롱 후드 패딩 코트",
+   "price": 21896,
+   "site": "테무",
+   "url": "https://www.temu.com/kr/g-607279600532083.html",
+   "color": "블랙",
+   "occ": [
+    "date",
+    "daily"
+   ],
+   "img": "https://img.kwcdn.com/product/fancy/f5368c0d-7532-4efb-a139-f85a88029bb3.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "temu-601103114032179",
+   "kind": "top",
+   "gender": "M",
+   "brand": "테무",
+   "name": "올리브그린 남성 솔리드 니트 풀오버",
+   "price": 9891,
+   "site": "테무",
+   "url": "https://www.temu.com/kr/g-601103114032179.html",
+   "color": "그린",
+   "occ": [
+    "daily"
+   ],
+   "img": "https://img.kwcdn.com/product/fancy/5218b206-fda2-4010-bf0a-ca6a3af71750.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "temu-607104714775620",
+   "kind": "top",
+   "gender": "M",
+   "brand": "테무",
+   "name": "검정 페어아일 스웨터",
+   "price": 10689,
+   "site": "테무",
+   "url": "https://www.temu.com/kr/g-607104714775620.html",
+   "color": "블랙",
+   "occ": [
+    "date",
+    "daily"
+   ],
+   "img": "https://img.kwcdn.com/product/fancy/6f1cffb1-e934-472e-8e83-a720f266f341.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "temu-601103334252464",
+   "kind": "top",
+   "gender": "M",
+   "brand": "테무",
+   "name": "밝은회색 남성 폴로 스웨터",
+   "price": 15842,
+   "site": "테무",
+   "url": "https://www.temu.com/kr/g-601103334252464.html",
+   "color": "그레이",
+   "occ": [
+    "date",
+    "work"
+   ],
+   "img": "https://img.kwcdn.com/product/fancy/05199807-090e-40b3-9da3-7d75a41fa88e.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "temu-606666762370050",
+   "kind": "top",
+   "gender": "M",
+   "brand": "테무",
+   "name": "밝은회색 캐시미어 크루넥 스웨터",
+   "price": 28035,
+   "site": "테무",
+   "url": "https://www.temu.com/kr/g-606666762370050.html",
+   "color": "그레이",
+   "occ": [
+    "daily",
+    "work"
+   ],
+   "img": "https://img.kwcdn.com/product/fancy/2f6b1a10-2c1b-4cf1-ab85-352e815c559f.jpg",
+   "season": [
+    "fall",
+    "winter"
    ],
    "seasonBasis": "manual-verified-2026-12-27"
   }
