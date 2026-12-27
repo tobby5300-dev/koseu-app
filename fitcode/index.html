@@ -1491,6 +1491,19 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
   </main>
 </div>
 
+<section id="opsDashboard" hidden aria-labelledby="opsTitle" style="max-width:1120px;margin:18px auto;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink)">
+  <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
+    <div><p style="margin:0 0 5px;font-size:11px;letter-spacing:.12em;color:var(--ink-3)">MAJORFIT · INTERNAL DATA VIEW</p><h2 id="opsTitle" style="margin:0;font-size:22px">상품 데이터 품질 대시보드</h2><p id="opsMeta" style="margin:6px 0 0;color:var(--ink-3);font-size:12px">카탈로그 집계 준비 중</p></div>
+    <button type="button" id="opsRefresh" style="padding:9px 13px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);color:var(--ink)">데이터 다시 집계</button>
+  </div>
+  <div id="opsMetrics" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin:18px 0"></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px">
+    <div><h3 style="font-size:14px;margin:0 0 9px">판매처별 등록 상품</h3><div id="opsSellers"></div></div>
+    <div><h3 style="font-size:14px;margin:0 0 9px">검증 근거 현황</h3><div id="opsEvidence"></div></div>
+  </div>
+  <p style="margin:16px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:11px;line-height:1.6;color:var(--ink-3)">주의: 이 화면은 카탈로그에 저장된 필드의 완전성을 집계합니다. 링크의 실시간 접속, 이미지의 실제 상품 일치, 현재 가격·재고를 직접 확인한 결과가 아닙니다. 개별 확인일이 없는 항목은 미확인으로 표시하며, 누락을 오류나 판매 중단으로 단정하지 않습니다.</p>
+</section>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <div class="buy-overlay" id="buyOverlay" role="dialog" aria-modal="true" aria-label="상품 구매 연결 확인">
@@ -5731,6 +5744,61 @@ function decadeBonus(x, p) {
   loadTrends();
   loadWeather();
   loadProducts().catch(function(){});
+  // 운영 집계 화면은 ?ops=1로 명시적으로 요청한 경우에만 노출한다.
+  const opsPanel = document.getElementById('opsDashboard');
+  if (opsPanel && /(?:^|[?&])ops=1(?:&|$)/.test(window.location.search)) {
+    opsPanel.hidden = false;
+    const metric = function(label, value, detail) {
+      return '<div style="padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--surface-2)"><div style="font-size:11px;color:var(--ink-3)">'+label+'</div><strong style="display:block;margin:5px 0;font-size:22px;font-variant-numeric:tabular-nums">'+value+'</strong><small style="font-size:10px;color:var(--ink-3)">'+detail+'</small></div>';
+    };
+    const countField = function(field, alias) {
+      return REAL_PRODUCTS.filter(function(p){ return !!(p[field] || (alias && p[alias])); }).length;
+    };
+    const renderOpsDashboard = function() {
+      if (productsState !== 'ready') {
+        document.getElementById('opsMeta').textContent = '상품 데이터를 불러오지 못했습니다: ' + (productsLoadError || '다시 시도해 주세요');
+        return;
+      }
+      const total = REAL_PRODUCTS.length;
+      const ids = Object.create(null), sellers = Object.create(null), matches = {matched:0,mismatch:0,unclear:0,unverified:0};
+      let duplicateIds=0, missingUrl=0, missingPrice=0, missingImage=0;
+      REAL_PRODUCTS.forEach(function(p) {
+        if (p.id) { if (ids[p.id]) duplicateIds++; ids[p.id]=1; }
+        if (!/^https?:\\/\\//i.test(p.url || '')) missingUrl++;
+        if (!(Number.isFinite(Number(p.price)) && Number(p.price)>0)) missingPrice++;
+        if (!p.img) missingImage++;
+        sellers[p.site || '미분류'] = (sellers[p.site || '미분류'] || 0) + 1;
+        const m = p.image_match_status || p.imageMatchStatus || 'unverified';
+        matches[m] = (matches[m] || 0) + 1;
+      });
+      const priceChecked=countField('price_checked_at','priceCheckedAt');
+      const stockChecked=countField('stock_checked_at','stockCheckedAt');
+      const urlChecked=countField('url_checked_at','urlCheckedAt');
+      const imageChecked=countField('image_checked_at','imageCheckedAt');
+      const fmt=function(n){return n.toLocaleString('ko-KR');};
+      document.getElementById('opsMeta').textContent = '카탈로그 기준일 ' + ((productsMeta && productsMeta.checked_at) || REAL_CHECKED) + ' · 총 ' + fmt(total) + '개 · 이 브라우저에서 읽은 데이터 기준';
+      document.getElementById('opsMetrics').innerHTML = [
+        metric('전체 상품',fmt(total),'3개 카탈로그 파일 합산'),
+        metric('상품 ID 중복',fmt(duplicateIds),duplicateIds?'중복 확인 필요':'중복 없음'),
+        metric('상품 링크 형식 누락',fmt(missingUrl),'URL 형식 기준 · 접속 여부 아님'),
+        metric('가격 데이터 누락',fmt(missingPrice),'가격 값이 없는 상품'),
+        metric('이미지 데이터 누락',fmt(missingImage),'이미지 필드가 없는 상품'),
+        metric('가격 개별 확인',fmt(priceChecked),'확인일 기록 보유'),
+        metric('재고 개별 확인',fmt(stockChecked),'확인일 기록 보유'),
+        metric('링크 점검일 기록',fmt(urlChecked),'실제 접속 가능 여부와 별개'),
+        metric('이미지 점검일 기록',fmt(imageChecked),'시각적 상품 일치 여부와 별개')
+      ].join('');
+      document.getElementById('opsSellers').innerHTML = Object.keys(sellers).sort(function(a,b){return sellers[b]-sellers[a];}).map(function(k){
+        const pct=total?Math.round(sellers[k]/total*100):0;
+        return '<div style="display:grid;grid-template-columns:1fr auto;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:12px"><span>'+escHtml(k)+'<small style="display:block;color:var(--ink-3)">'+pct+'%</small></span><strong>'+fmt(sellers[k])+'</strong></div>';
+      }).join('');
+      document.getElementById('opsEvidence').innerHTML = [
+        ['이미지 일치 확인',matches.matched],['이미지 불일치 확인',matches.mismatch],['이미지 판정 불명',matches.unclear],['이미지 일치 미확인',matches.unverified]
+      ].map(function(row){return '<div style="display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:12px"><span>'+row[0]+'</span><strong>'+fmt(row[1]||0)+'</strong></div>';}).join('');
+    };
+    document.getElementById('opsRefresh').addEventListener('click',function(){renderOpsDashboard();});
+    loadProducts().then(renderOpsDashboard).catch(renderOpsDashboard);
+  }
 })();
 </script>
 
