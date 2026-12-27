@@ -44,7 +44,25 @@ jobs:
         run: |
           if [ "$EVENT_NAME" = "schedule" ]; then
             LIMIT=500
-            OFFSET=$(( ($(date -u +%s) / 86400) * 500 ))
+            TOTAL_URLS=$(python - <<'PY'
+          import json
+          from pathlib import Path
+          urls = set()
+          for path in (Path("fitcode/data/products.json"), Path("fitcode/data/products-ably.json"), Path("fitcode/data/products-temuali.json")):
+              data = json.loads(path.read_text(encoding="utf-8"))
+              products = data.get("products", []) if isinstance(data, dict) else data
+              for product in products:
+                  if isinstance(product, dict):
+                      for field in ("url", "img"):
+                          value = product.get(field)
+                          if isinstance(value, str) and value.startswith("https://"):
+                              urls.add((field, value))
+          print(len(urls))
+          PY
+            )
+            BATCH_COUNT=$(( (TOTAL_URLS + LIMIT - 1) / LIMIT ))
+            DAY_INDEX=$(($(date -u +%s) / 86400))
+            OFFSET=$(( (DAY_INDEX % BATCH_COUNT) * LIMIT ))
           elif [ "$EVENT_NAME" = "workflow_dispatch" ]; then
             LIMIT="${INPUT_LIMIT:-0}"
             OFFSET="${INPUT_OFFSET:-0}"
