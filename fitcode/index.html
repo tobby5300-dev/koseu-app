@@ -4667,13 +4667,33 @@ function decadeBonus(x, p) {
       return valid;
     } catch(e) { const o={};WEEK_DAYS.forEach(function(day,i){o[day]=looks[i%looks.length].id;});return o; }
   }
+  const STORE_WEEKLY_WEATHER='fitcode_weekly_weather_v1';
+  const WEATHER_OPTIONS={auto:'날씨 선택',cold:'추워요',hot:'더워요',rain:'비·눈',wind:'바람 강함',mild:'온화해요'};
+  function getWeeklyWeather(){try{const v=JSON.parse(localStorage.getItem(STORE_WEEKLY_WEATHER)||'{}');return v&&typeof v==='object'?v:{};}catch(e){return {};}}
+  function weeklyWeatherTip(weather){
+    return ({auto:'날씨를 선택하면 옷차림 팁을 보여 드려요.',cold:'보온 아우터와 얇은 이너를 겹쳐 입으세요.',hot:'통기성 좋은 소재와 가벼운 신발을 추천해요.',rain:'방수 신발과 어두운 하의, 우산을 챙기세요.',wind:'바람막이와 여밈이 안정적인 아우터를 골라요.',mild:'가벼운 겉옷 하나로 온도 변화에 대비해요.'})[weather]||'날씨를 선택해 주세요.';
+  }
   function renderWeeklyPlan(looks) {
     const grid=document.getElementById('weeklyGrid');if(!grid||!looks||!looks.length)return;
-    const plan=getWeeklyPlan(looks);
+    const plan=getWeeklyPlan(looks),weather=getWeeklyWeather();
     const opts=looks.map(function(l){return '<option value="'+escHtml(l.id)+'">'+escHtml(l.title)+'</option>';}).join('');
-    grid.innerHTML=WEEK_DAYS.map(function(day){const l=looks.filter(function(x){return x.id===plan[day];})[0]||looks[0];return '<label class="weekly-day"><b>'+day+'요일</b><select data-week-day="'+day+'" aria-label="'+day+'요일 코디">'+opts+'</select><small>'+escHtml(l.colorLabel||'추천 코디')+'</small></label>';}).join('');
-    grid.querySelectorAll('[data-week-day]').forEach(function(sel){sel.value=plan[sel.dataset.weekDay];sel.addEventListener('change',function(){const next=getWeeklyPlan(looks);next[sel.dataset.weekDay]=sel.value;try{localStorage.setItem(STORE_WEEKLY_PLAN,JSON.stringify(next));}catch(e){}renderWeeklyPlan(looks);});});
-    const copy=document.getElementById('weeklyCopyBtn');if(copy){copy._weeklyLooks=looks;if(!copy.dataset.bound){copy.dataset.bound='1';copy.addEventListener('click',function(){const activeLooks=copy._weeklyLooks||[];if(!activeLooks.length)return;const current=getWeeklyPlan(activeLooks);const lines=WEEK_DAYS.map(function(day){const l=activeLooks.filter(function(x){return x.id===current[day];})[0]||activeLooks[0];return day+'요일: '+l.title+' ('+l.colorLabel+')';});const value='MAJORFIT 이번 주 코디\n'+lines.join('\n');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(value).then(function(){toast('일주일 코디를 복사했어요');}).catch(function(){toast('복사 권한을 확인해 주세요');});else toast('이 브라우저에서는 복사를 지원하지 않아요');});}}
+    const weatherOpts=Object.keys(WEATHER_OPTIONS).map(function(k){return '<option value="'+k+'">'+WEATHER_OPTIONS[k]+'</option>';}).join('');
+    grid.innerHTML=WEEK_DAYS.map(function(day){const l=looks.filter(function(x){return x.id===plan[day];})[0]||looks[0];const w=weather[day]||'auto';return '<label class="weekly-day"><b>'+day+'요일</b><select data-week-day="'+day+'" aria-label="'+day+'요일 코디">'+opts+'</select><small>'+escHtml(l.colorLabel||'추천 코디')+'</small><select class="weather-select" data-week-weather="'+day+'" aria-label="'+day+'요일 날씨">'+weatherOpts+'</select><small class="weather-tip">'+escHtml(weeklyWeatherTip(w))+'</small></label>';}).join('');
+    grid.querySelectorAll('[data-week-day]').forEach(function(sel){sel.value=plan[sel.dataset.weekDay];sel.addEventListener('change',function(){
+      const next=getWeeklyPlan(looks);next[sel.dataset.weekDay]=sel.value;try{localStorage.setItem(STORE_WEEKLY_PLAN,JSON.stringify(next));}catch(e){}
+      trackLocalEvent('weekly_outfit_changed',{kind:sel.dataset.weekDay});renderWeeklyPlan(looks);
+    });});
+    grid.querySelectorAll('[data-week-weather]').forEach(function(sel){sel.value=weather[sel.dataset.weekWeather]||'auto';sel.addEventListener('change',function(){
+      const next=getWeeklyWeather();next[sel.dataset.weekWeather]=sel.value;try{localStorage.setItem(STORE_WEEKLY_WEATHER,JSON.stringify(next));}catch(e){}
+      trackLocalEvent('weekly_weather_selected',{kind:sel.value});renderWeeklyPlan(looks);
+    });});
+    const copy=document.getElementById('weeklyCopyBtn');if(copy){copy._weeklyLooks=looks;if(!copy.dataset.bound){copy.dataset.bound='1';copy.addEventListener('click',function(){
+      const activeLooks=copy._weeklyLooks||[];if(!activeLooks.length)return;
+      const current=getWeeklyPlan(activeLooks),wx=getWeeklyWeather();
+      const lines=WEEK_DAYS.map(function(day){const l=activeLooks.filter(function(x){return x.id===current[day];})[0]||activeLooks[0];const w=wx[day]||'auto';return day+'요일: '+l.title+' ('+l.colorLabel+') · '+WEATHER_OPTIONS[w]+' — '+weeklyWeatherTip(w);});
+      const value='MAJORFIT 이번 주 코디\n'+lines.join('\n');
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(value).then(function(){toast('일주일 코디를 복사했어요');}).catch(function(){toast('복사 권한을 확인해 주세요');});else toast('이 브라우저에서는 복사를 지원하지 않아요');
+    });}}
   }
 
   function showView(v) {
@@ -5219,6 +5239,7 @@ function decadeBonus(x, p) {
     selectedCelebId = null;
     saveProfile(currentProfile);
     hasResult = true;
+    trackLocalEvent('recommendation_created',{});
     heroOcc = portalOcc || 'daily';
     showView('result');
     renderResult(true);
@@ -5297,7 +5318,7 @@ function decadeBonus(x, p) {
   document.getElementById('wardrobeBody').addEventListener('change', function(e) {
     const t = e.target;
     if (!t || !t.dataset || !t.dataset.wid) return;
-    const list = getWardrobe();
+    const list = getManualWardrobe();
     const i = list.indexOf(t.dataset.wid);
     if (t.checked && i === -1) list.push(t.dataset.wid);
     if (!t.checked && i !== -1) list.splice(i, 1);
