@@ -3392,7 +3392,16 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
     if (!product) return false;
     const id = String(product.id || '');
     const imageMatch = String(product.image_match_status || product.imageMatchStatus || '').toLowerCase();
-    return !PRODUCT_GENDER_IMAGE_EXCLUSIONS[id] && imageMatch !== 'mismatch';
+    // A mismatch selected in the local review workbench must take effect immediately
+    // on this device, before an approved catalogue patch is prepared and merged.
+    let locallyReviewedMismatch = false;
+    try {
+      const localReviews = JSON.parse(window.localStorage.getItem('majorfit_ops_image_review_v1') || '{}');
+      locallyReviewedMismatch = !!localReviews && typeof localReviews === 'object' && localReviews[id] === 'mismatch';
+    } catch (error) {
+      // Storage may be unavailable (private browsing/quota); retain catalogue-level checks.
+    }
+    return !PRODUCT_GENDER_IMAGE_EXCLUSIONS[id] && imageMatch !== 'mismatch' && !locallyReviewedMismatch;
   }
   window.__mfProductGenderAllowed = function(id, imageMatchStatus) { return productGenderImageAllowed({id:id, image_match_status:imageMatchStatus}); };
   let REAL_PRODUCTS = [];
