@@ -6,6 +6,7 @@ the displayed price is current, or an image depicts the listed product.
 """
 from __future__ import annotations
 import argparse, json, re, sys
+from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -26,6 +27,15 @@ def image_ref(v):
     if not isinstance(v,str) or len(v)<20: return False
     if v.startswith("https://"): return https_url(v)
     return bool(re.match(r"^data:image/[a-zA-Z0-9.+-]+(?:;[^,]*)?,.+$",v,re.S))
+
+def valid_check_date(v):
+    if not isinstance(v, str) or not v.strip():
+        return False
+    try:
+        datetime.fromisoformat(v.strip().replace("Z", "+00:00"))
+        return True
+    except ValueError:
+        return False
 
 def load(path):
     d=json.loads(path.read_text(encoding="utf-8"))
@@ -52,6 +62,11 @@ def validate(path, ids, urls):
             elif k=="occ" and not v: errors.append(f"{loc}: at least one occasion tag is required")
             elif k=="season" and not v: warnings.append(f"{loc}: season untagged; no season-specific evidence (do not infer)")
             elif k=="season" and any(x in SEASON_ALIASES for x in v): warnings.append(f"{loc}: legacy season alias; app normalizes autumn/spring-autumn at runtime")
+        for field in ("price_checked_at", "stock_checked_at", "url_checked_at", "image_checked_at"):
+            if field in p and not valid_check_date(p[field]):
+                errors.append(f"{loc}: {field} must be an ISO date or datetime")
+        if "image_match_status" in p and p["image_match_status"] not in {"unverified", "matched", "mismatch", "unclear"}:
+            errors.append(f"{loc}: invalid image_match_status")
         price=p.get("price")
         if not isinstance(price,int) or isinstance(price,bool): errors.append(f"{loc}: price must be integer")
         elif price<1000: errors.append(f"{loc}: price below 1,000 KRW")
