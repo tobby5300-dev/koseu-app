@@ -955,7 +955,6 @@
     </div>
     <div class="input-key-bar" id="inputKeyBar" role="status" aria-live="polite"><span class="ik-label">현재 입력</span><span id="inputKeyText">입력하면 여기에 표시돼요</span><span class="ik-updated hidden" id="inputUpdated">업데이트됨</span><span class="ik-key" id="inputKeyCode"></span><span class="ik-ver" id="appVersion"></span><button type="button" class="ik-reload" id="forceReloadBtn">최신으로 새로고침</button></div>
     <div class="products-status hidden" id="productsStatus" role="status" aria-live="polite"></div>
-    <section class="hero-try" id="heroTry" aria-label="내 체형 착장 코디와 추천 상품"></section>
     <section class="mf-try" id="mfTry" aria-label="내 사진 입혀보기 시뮬레이션">
       <h2>내 사진에 입혀보기</h2>
       <p class="mf-sub">추천된 실제 상품 사진을 내 사진 위에 겹쳐 보는 합성 미리보기예요. 상품을 눌러 선택하고, 끌어서 위치를, 슬라이더로 크기를 맞춰보세요. 사진은 기기 밖으로 나가지 않아요.</p>
@@ -973,6 +972,7 @@
       </div>
       <div class="mf-advice" id="mfAdvice"></div>
     </section>
+    <section class="hero-try" id="heroTry" aria-label="내 체형 착장 코디와 추천 상품"></section>
 
     <section class="summary" aria-label="체형 요약">
       <h1 class="summary-spec" id="summarySpec">나이·키·몸무게 코디 추천</h1>
@@ -3605,19 +3605,16 @@ function decadeBonus(x, p) {
 
   function personalAdvice(p, d, look) {
     const lines = [];
-    const abAdv = trendBucketAge(p), hbAdv = trendBucketHeight(p);
-    const whoFirst = (p.gender === 'F' ? '여성' : '남성') + ' · ' + ((p.age !== null && p.age !== undefined) ? p.age+'세 · ' : '') + p.height+'cm · '+p.weight+'kg, '+d.bodyType+'(BMI '+d.bmi+')';
-    lines.push('<strong>'+whoFirst+'</strong> 기준으로 골라 드렸습니다. '+d.ageTone+' — '+d.ageDesc+' 방향이 잘 어울리십니다. 핏은 <strong>'+d.fitRule+'</strong>로 잡으시면 실패가 적습니다.');
-    if (abAdv) lines.push('<strong>' + escHtml(abAdv.label) + ' · ' + escHtml(abAdv.mood) + '</strong> — ' + escHtml(abAdv.silhouette) + '. <strong>' + escHtml(shortItem(abAdv.top)) + '</strong>' + (abAdv.outer ? '·' + escHtml(shortItem(abAdv.outer)) : '') + ' 중심으로 골랐어요. 피할 것: ' + escHtml(abAdv.avoid) + '.');
-    if (hbAdv) lines.push('<strong>키 ' + escHtml(hbAdv.label) + '</strong> ' + escHtml(hbAdv.tip || hbAdv.silhouette));
-    if (p.height >= 186) lines.push('키가 크신 편이라 기장이 중요합니다. 코트는 <strong>총장 115cm 이상</strong>, 바지는 <strong>총장 108cm 이상</strong>인지 상세 사이즈표에서 먼저 확인해 주세요. 짧으면 전체 비율이 어색해집니다.');
-    else if (p.height >= 179) lines.push('장신이시라 코트 총장 108cm 이상, 바지 총장 104cm 이상을 기준으로 보시면 기장이 안정적입니다.');
-    else if (p.height < 170) lines.push('아담하신 편이라 상·하의를 같은 톤으로 이어 입으시고, 아우터 기장을 허벅지 중간까지로 잡으시면 비율이 길어 보입니다.');
-    if (d.bmi >= 27.5) lines.push('탄탄한 원단과 일자 실루엣으로 수직 라인을 만드시면 체형이 정돈돼 보입니다. 얇고 몸에 붙는 소재는 피하시는 편이 좋습니다.');
-    else if (d.bmi < 19.5) lines.push('슬림하신 체형이라 레이어드와 세미 와이드로 볼륨을 더하시면 균형이 좋아집니다.');
-    lines.push('입력 구간은 <strong>'+((p.age!==null&&p.age!==undefined)?ageSegmentLabel(p.age)+' · ':'')+heightSegmentLabel(p.height)+'</strong>입니다. 공개 순위로 해당 구간 베스트셀러가 확인되지 않은 상품은 인접 구간·적합 상품으로 대체했습니다.' + (p.height < 100 ? ' 키 100cm 미만 구간은 확인된 상품이 아직 없어 가장 가까운 구간 상품으로 대체했어요.' : ''));
-    lines.push('<span class="tip">'+ageTrendText(p)+'</span> 방향으로 상품을 골라 드렸습니다.');
-    lines.push('권해 드리는 사이즈는 상의 <strong>'+evTop+'</strong>, 하의 <strong>'+evBottom+'</strong>입니다. 테무·알리익스프레스 상품은 작게 나오는 경우가 많아 한 치수 크게 보고, 상세 실측을 꼭 비교하세요.');
+    const abAdv = trendBucketAge(p);
+    const mood = abAdv ? abAdv.mood : d.ageTone;
+    lines.push('<strong>' + escHtml(mood) + '</strong> 무드로 실루엣을 정리했어요. 핏은 <strong>' + escHtml(d.fitRule) + '</strong> — 상·하의 볼륨 밸런스가 맞아 체형이 정돈돼 보여요.');
+    if (p.height >= 179) lines.push('장신이라 <strong>롱 기장</strong>이 핵심이에요. 코트 총장 ' + (p.height>=186?'115':'108') + 'cm 이상, 팬츠 총장 ' + (p.height>=186?'108':'104') + 'cm 이상이면 비율이 무너지지 않아요.');
+    else if (p.height < 170) lines.push('<strong>톤온톤</strong>으로 상·하의를 이어 입고 아우터는 허벅지 중간 기장으로 잡으면 레그 라인이 길어 보여요.');
+    else lines.push('컬러는 <strong>톤온톤</strong>으로 맞추고 텍스처로 포인트를 주면 과하지 않게 완성도 높은 룩이 돼요.');
+    if (d.bmi >= 27.5) lines.push('탄탄한 원단의 <strong>스트레이트 실루엣</strong>으로 수직 라인을 만들면 슬림해 보여요. 얇고 붙는 소재는 피해주세요.');
+    else if (d.bmi < 19.5) lines.push('<strong>레이어드</strong>와 세미 와이드로 볼륨을 더하면 밸런스가 좋아져요.');
+    if (abAdv) lines.push('피할 것: ' + escHtml(abAdv.avoid) + '.');
+    lines.push('사이즈는 상의 <strong>' + evTop + '</strong>, 하의 <strong>' + evBottom + '</strong> 추천이에요. 테무·알리는 작게 나오니 한 치수 크게 보고 실측을 비교하세요.');
     return lines;
   }
   let evTop='', evBottom='';
@@ -3777,7 +3774,7 @@ function decadeBonus(x, p) {
       '<div class="hero-head"><p class="hero-kicker">오늘의 코디 · ' + seasonKo + '</p>' +
       '<h2 class="hero-title">' + look.title + '</h2>' +
       '<p class="hero-sub">' + p.height + 'cm · ' + p.weight + 'kg · ' + d.bodyType + ' (BMI ' + d.bmi + ') 기준으로 준비했습니다. 실제 선택 상품 색상은 ' + pickedColors + ' 조합입니다. 위 아이템을 누르시면 상품을 만나보실 수 있는 곳으로 안내해 드리겠습니다.</p></div>' +
-      '<div class="hero-advice"><h3>이 코디, 왜 어울릴까요?</h3>' + advice + '</div>' +
+      '<div class="hero-advice"><h3>스타일링 포인트</h3>' + advice + '</div>' +
       '<div class="hero-total">한 벌 합계 <strong>'+won(total)+'</strong> · 예산 '+alloc.tier.label+' '+alloc.tier.range+budgetGapText(total, alloc.tier)+(budgetInRange?'':' 범위에서 가장 가까운 구성이에요.')+'</div>' +
       '<button type="button" class="variant-btn" data-variant-next>다른 코디 보기'+(outfitVariant>0?' · '+(outfitVariant+1)+'번째 코디':'')+'</button>' + candHtmlFinal +
       '<p class="hero-note">실시간 쇼핑몰 연동이 아닙니다. 테무·알리익스프레스·네이버쇼핑·쿠팡·무신사는 공식 데이터 연동 자격이 확인되지 않아 <strong>미연동</strong> 상태이며, 표시 상품은 확인 시점에 수동으로 확인한 큐레이션 정보입니다. 판매량·판매순을 확인할 수 없어 가장 잘 팔리는 상품이라고 표시하지 않습니다. 정렬 기준은 예산·스펙 적합도와 확인된 상품 정보입니다. 마지막 데이터 확인: '+fmtDateSafe(REAL_CHECKED)+' · 매일 새벽 3시 자동 갱신은 아직 실제 실행이 검증되지 않아 완료로 표시하지 않습니다. 표시 가격은 확인일 기준이며 실시간 가격·재고를 보증하지 않으니, 구매 전 판매처에서 가격과 재고를 확인해 주세요.</p>' +
