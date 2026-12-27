@@ -4299,7 +4299,7 @@ function decadeBonus(x, p) {
     box.querySelectorAll('[data-bundle-rule]').forEach(function(input){input.addEventListener('change',function(){
       const rules=getBundleRules(),site=input.dataset.bundleSite,field=input.dataset.bundleRule,raw=String(input.value).trim();
       if(!site)return;
-      if(raw!==''&&(!/^\\d+$/.test(raw)||Number(raw)>2000000)){toast('0~2,000,000원 사이 금액을 입력해 주세요');return;}
+      if(raw!==''&&(!/^\d+$/.test(raw)||Number(raw)>2000000)){toast('0~2,000,000원 사이 금액을 입력해 주세요');return;}
       rules[site]=rules[site]||{shippingFee:'',freeShippingThreshold:'',discount:'0'};
       rules[site][field]=raw;saveBundleRules(rules);renderPriceWatch();
     });});
