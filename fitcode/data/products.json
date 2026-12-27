@@ -2,7 +2,7 @@
  "schema_version": "1.0",
  "updated_at": "2026-12-27",
  "checked_at": "2026-12-27",
- "count": 379,
+ "count": 403,
  "source_note": "2026-12-27 fitcode/index.html 내장 REAL_PRODUCTS(354개)를 손실 0건으로 분리한 실제 상품 큐레이션 DB. 가격·재고는 변동될 수 있고, 공식 연동이 아닌 수동 확인 값이다.",
  "derived_fields": {
   "id": "상품 URL에서 만든 안정 식별자(플랫폼-상품번호). URL이 같으면 항상 같은 값.",
@@ -8945,6 +8945,501 @@
     "work"
    ],
    "img": "https://img.kwcdn.com/product/fancy/2f6b1a10-2c1b-4cf1-ab85-352e815c559f.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ably-1509762",
+   "kind": "outer",
+   "gender": "F",
+   "brand": "디얼제이",
+   "name": "겨울 트렌치 벨트 오버핏 롱 누빔 울코트 블랙",
+   "price": 85940,
+   "site": "에이블리",
+   "url": "https://m.a-bly.com/goods/1509762",
+   "color": "블랙",
+   "occ": [
+    "formal",
+    "work"
+   ],
+   "img": "https://d3ha2047wt6x28.cloudfront.net/XWI5skAhJkg/pr:GOODS_DETAIL/czM6Ly9hYmx5LWltYWdlLWxlZ2FjeS9kYXRhL2dvb2RzLzIwMjAxMDI3XzE2MDM3Mzg3MjU4NzgyOTNtLmpwZw",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ably-56147569",
+   "kind": "outer",
+   "gender": "F",
+   "brand": "배꼽",
+   "name": "데초르 롱코트 블랙",
+   "price": 37710,
+   "site": "에이블리",
+   "url": "https://m.a-bly.com/goods/56147569",
+   "color": "블랙",
+   "occ": [
+    "daily"
+   ],
+   "img": "https://d3ha2047wt6x28.cloudfront.net/mNsh-DOijmY/pr:GOODS_DETAIL/czM6Ly9hYmx5LWltYWdlLWxlZ2FjeS9kYXRhL2dvb2RzLzIwMjUxMTE5XzE3NjM0Nzg1NDQyMDg5NzVtLmpwZw",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ably-34650728",
+   "kind": "outer",
+   "gender": "F",
+   "brand": "그레이레이즈",
+   "name": "울스트랩 더블 롱코트 그레이",
+   "price": 111920,
+   "site": "에이블리",
+   "url": "https://m.a-bly.com/goods/34650728",
+   "color": "그레이",
+   "occ": [
+    "work",
+    "formal"
+   ],
+   "img": "https://d3ha2047wt6x28.cloudfront.net/_8nQj-n5nhY/pr:GOODS_DETAIL/czM6Ly9hYmx5LWltYWdlLWxlZ2FjeS9kYXRhL2dvb2RzLzIwMjQxMTEzXzE3MzE0NzY3Mzg0NzMyNzFtLmpwZw",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ably-11596160",
+   "kind": "outer",
+   "gender": "F",
+   "brand": "데얼쉬이즈",
+   "name": "헤이즐 겨울코트 누빔안감 롱코트 차콜",
+   "price": 126650,
+   "site": "에이블리",
+   "url": "https://m.a-bly.com/goods/11596160",
+   "color": "차콜",
+   "occ": [
+    "formal",
+    "work"
+   ],
+   "img": "https://d3ha2047wt6x28.cloudfront.net/CfxJPUupPtw/pr:GOODS_DETAIL/czM6Ly9hYmx5LWltYWdlLWxlZ2FjeS9kYXRhL2dvb2RzLzIwMjQxMDMwXzE3MzAyNTk0NzE1OTkwODhtLmpwZw",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ably-35647620",
+   "kind": "outer",
+   "gender": "F",
+   "brand": "온더히프",
+   "name": "핸드메이드 울 더블 버튼 롱코트 블랙",
+   "price": 144000,
+   "site": "에이블리",
+   "url": "https://m.a-bly.com/goods/35647620",
+   "color": "블랙",
+   "occ": [
+    "work",
+    "formal"
+   ],
+   "img": "https://d3ha2047wt6x28.cloudfront.net/j9SEvlXG2VE/pr:GOODS_DETAIL/czM6Ly9hYmx5LWltYWdlLWxlZ2FjeS9kYXRhL2dvb2RzLzIwMjQxMjA2XzE3MzM0Nzc5NTUyMTgzMzhtLmpwZw",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ably-54850849",
+   "kind": "outer",
+   "gender": "F",
+   "brand": "니어웨어",
+   "name": "이벤 데일리 롱코트 블랙",
+   "price": 66220,
+   "site": "에이블리",
+   "url": "https://m.a-bly.com/goods/54850849",
+   "color": "블랙",
+   "occ": [
+    "daily",
+    "work"
+   ],
+   "img": "https://d3ha2047wt6x28.cloudfront.net/zsh3vR5GIpk/pr:GOODS_DETAIL/czM6Ly9hYmx5LWltYWdlLWxlZ2FjeS9kYXRhL2dvb2RzLzIwMjUxMDMwXzE3NjE4MTIxNzg2NTU2ODNtLmpwZw",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ably-54500414",
+   "kind": "top",
+   "gender": "F",
+   "brand": "에잇세컨즈",
+   "name": "자수 포인트 후드 가디건 아이보리",
+   "price": 30520,
+   "site": "에이블리",
+   "url": "https://m.a-bly.com/goods/54500414",
+   "color": "아이보리",
+   "occ": [
+    "daily"
+   ],
+   "img": "https://d3ha2047wt6x28.cloudfront.net/1Tg_To4qrhU/pr:GOODS_DETAIL/czM6Ly9hYmx5LWltYWdlLWxlZ2FjeS9kYXRhL2dvb2RzLzIwMjUxMDIyXzE3NjExODQ0MjM3MTEzM20uanBn",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ably-62501307",
+   "kind": "top",
+   "gender": "F",
+   "brand": "에잇세컨즈",
+   "name": "후드 셔링 카디건 브라운",
+   "price": 25420,
+   "site": "에이블리",
+   "url": "https://m.a-bly.com/goods/62501307",
+   "color": "브라운",
+   "occ": [
+    "daily"
+   ],
+   "img": "https://d3ha2047wt6x28.cloudfront.net/7ZM37q8Y4lQ/pr:GOODS_DETAIL/czM6Ly9hYmx5LWltYWdlLWxlZ2FjeS9kYXRhL2dvb2RzLzIwMjYwNzA0XzE3ODMwOTYzMjE2NjczNjJtLmpwZw",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ably-54960934",
+   "kind": "top",
+   "gender": "F",
+   "brand": "그레이시티",
+   "name": "미엘 유즈 가디건 그레이",
+   "price": 50000,
+   "site": "에이블리",
+   "url": "https://m.a-bly.com/goods/54960934",
+   "color": "그레이",
+   "occ": [
+    "date",
+    "daily"
+   ],
+   "img": "https://d3ha2047wt6x28.cloudfront.net/SK7b_nthi18/pr:GOODS_DETAIL/czM6Ly9hYmx5LWltYWdlLWxlZ2FjeS9kYXRhL2dvb2RzLzIwMjUxMTAxXzE3NjE5OTg2MDI2MzE4NTJtLnBuZw",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ably-62875611",
+   "kind": "top",
+   "gender": "F",
+   "brand": "에잇세컨즈",
+   "name": "우븐 패치 저지 카디건 브라운",
+   "price": 27970,
+   "site": "에이블리",
+   "url": "https://m.a-bly.com/goods/62875611",
+   "color": "브라운",
+   "occ": [
+    "work",
+    "daily"
+   ],
+   "img": "https://d3ha2047wt6x28.cloudfront.net/5rlTS7GEQqg/pr:GOODS_DETAIL/czM6Ly9hYmx5LWltYWdlLWxlZ2FjeS9kYXRhL2dvb2RzLzIwMjYwNzA0XzE3ODMxMDI2NjkwMjk0NzVtLmpwZw",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ably-55601046",
+   "kind": "top",
+   "gender": "F",
+   "brand": "뮤즈드몽드",
+   "name": "버터 버튼 니트 아이보리",
+   "price": 29500,
+   "site": "에이블리",
+   "url": "https://m.a-bly.com/goods/55601046",
+   "color": "아이보리",
+   "occ": [
+    "date",
+    "daily"
+   ],
+   "img": "https://d3ha2047wt6x28.cloudfront.net/Ju9q_XUBMzc/pr:GOODS_DETAIL/czM6Ly9hYmx5LWltYWdlLWxlZ2FjeS9kYXRhL2dvb2RzLzIwMjUxMTEzXzE3NjMwMjY4NTE4Mzk2MTVtLmpwZw",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ably-57799758",
+   "kind": "top",
+   "gender": "F",
+   "brand": "이버라킴",
+   "name": "떡볶이 단추 코위찬 눈꽃 노르딕 가디건 블루",
+   "price": 17900,
+   "site": "에이블리",
+   "url": "https://m.a-bly.com/goods/57799758",
+   "color": "블루",
+   "occ": [
+    "date",
+    "daily"
+   ],
+   "img": "https://d3ha2047wt6x28.cloudfront.net/62Rmfz0lCIQ/pr:GOODS_DETAIL/czM6Ly9hYmx5LWltYWdlLWxlZ2FjeS9kYXRhL2dvb2RzLzIwMjUxMjE0XzE3NjU3MDQwMDcyNjU0MTdtLmpwZw",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ably-77085165",
+   "kind": "bottom",
+   "gender": "F",
+   "brand": "에잇세컨즈",
+   "name": "기모 트윌 부츠컷 슬랙스 블랙",
+   "price": 25420,
+   "site": "에이블리",
+   "url": "https://m.a-bly.com/goods/77085165",
+   "color": "블랙",
+   "occ": [
+    "work",
+    "formal"
+   ],
+   "img": "https://d3ha2047wt6x28.cloudfront.net/-pR4-xPzZ1U/pr:GOODS_DETAIL/czM6Ly9hYmx5LWltYWdlLWxlZ2FjeS9kYXRhL2dvb2RzLzIwMjUxMDI4XzE3NjE2MzEzNjY4ODc2ODctLmpwZw",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ably-55635279",
+   "kind": "bottom",
+   "gender": "F",
+   "brand": "드엘린",
+   "name": "루프 제리 사이드 핀턱 와이드 밴딩 팬츠 브라운",
+   "price": 17670,
+   "site": "에이블리",
+   "url": "https://m.a-bly.com/goods/55635279",
+   "color": "브라운",
+   "occ": [
+    "daily"
+   ],
+   "img": "https://d3ha2047wt6x28.cloudfront.net/KqMQbMYbLbc/pr:GOODS_DETAIL/czM6Ly9hYmx5LWltYWdlLWxlZ2FjeS9kYXRhL2dvb2RzLzIwMjUxMTEzXzE3NjMwMTkyOTc3NTk5NTVtLmpwZw",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ably-54206107",
+   "kind": "bottom",
+   "gender": "F",
+   "brand": "에잇세컨즈",
+   "name": "틴워싱 와이드 기모 데님 네이비",
+   "price": 30520,
+   "site": "에이블리",
+   "url": "https://m.a-bly.com/goods/54206107",
+   "color": "네이비",
+   "occ": [
+    "daily"
+   ],
+   "img": "https://d3ha2047wt6x28.cloudfront.net/3c4wlfhWQx8/pr:GOODS_DETAIL/czM6Ly9hYmx5LWltYWdlLWxlZ2FjeS9kYXRhL2dvb2RzLzIwMjUxMDE0XzE3NjA0MjI4MjA0ODg5OTJtLmpwZw",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ably-51450952",
+   "kind": "bottom",
+   "gender": "F",
+   "brand": "투뎃",
+   "name": "캣브러시 워싱 겨울 기모 데님 팬츠 진청",
+   "price": 27800,
+   "site": "에이블리",
+   "url": "https://m.a-bly.com/goods/51450952",
+   "color": "블루",
+   "occ": [
+    "daily"
+   ],
+   "img": "https://d3ha2047wt6x28.cloudfront.net/-zKQ0iJNW3c/pr:GOODS_DETAIL/czM6Ly9hYmx5LWltYWdlLWxlZ2FjeS9kYXRhL2dvb2RzLzQ3YWJiZjVkNGMxMDc1YmRiNzk3NDJlNTQxZGU1ZDQ4LmpwZw",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ably-13565515",
+   "kind": "bottom",
+   "gender": "F",
+   "brand": "센소버",
+   "name": "데얼 헤링본 울 주름 롱 스커트 그레이",
+   "price": 53550,
+   "site": "에이블리",
+   "url": "https://m.a-bly.com/goods/13565515",
+   "color": "그레이",
+   "occ": [
+    "work",
+    "date"
+   ],
+   "img": "https://d3ha2047wt6x28.cloudfront.net/BXe1aR3EiJo/pr:GOODS_DETAIL/czM6Ly9hYmx5LWltYWdlLWxlZ2FjeS9kYXRhL2dvb2RzLzIwMjYwMjIzXzE3NzE4MzUwNDU1OTIxMTFtLmpwZw",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ably-33049026",
+   "kind": "bottom",
+   "gender": "F",
+   "brand": "데이원트",
+   "name": "무드 모직 플리츠 미니 스커트 블랙",
+   "price": 29500,
+   "site": "에이블리",
+   "url": "https://m.a-bly.com/goods/33049026",
+   "color": "블랙",
+   "occ": [
+    "date",
+    "daily"
+   ],
+   "img": "https://d3ha2047wt6x28.cloudfront.net/MYYo5GSFrNw/pr:GOODS_DETAIL/czM6Ly9hYmx5LWltYWdlLWxlZ2FjeS9kYXRhL2dvb2RzLzIwMjQxMjAxXzE3MzMwNDE0Njc2OTM4MzBtLnBuZw",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ably-29167718",
+   "kind": "shoes",
+   "gender": "F",
+   "brand": "피피스타일",
+   "name": "트랙 버클 앵클부츠 블랙",
+   "price": 37500,
+   "site": "에이블리",
+   "url": "https://m.a-bly.com/goods/29167718",
+   "color": "블랙",
+   "occ": [
+    "daily"
+   ],
+   "img": "https://d3ha2047wt6x28.cloudfront.net/hFqvplK72PU/pr:GOODS_DETAIL/czM6Ly9hYmx5LWltYWdlLWxlZ2FjeS9kYXRhL2dvb2RzLzIwMjUwNTE0XzE3NDcyMjE5NzY1MzYzNzNtLnBuZw",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ably-11668661",
+   "kind": "shoes",
+   "gender": "F",
+   "brand": "쏭스마켓",
+   "name": "미들 가죽 슬림 롱부츠 블랙",
+   "price": 24920,
+   "site": "에이블리",
+   "url": "https://m.a-bly.com/goods/11668661",
+   "color": "블랙",
+   "occ": [
+    "date",
+    "daily"
+   ],
+   "img": "https://d3ha2047wt6x28.cloudfront.net/uSn5fhkeXLg/pr:GOODS_DETAIL/czM6Ly9hYmx5LWltYWdlLWxlZ2FjeS9kYXRhL2dvb2RzLzIyODJlMDFhNDcyNGM3ZTIwZTcyYjZmOWFhMjQyNTIuanBn",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ably-37251659",
+   "kind": "shoes",
+   "gender": "F",
+   "brand": "피피스타일",
+   "name": "무광 클래식 플랫폼 로퍼 블랙",
+   "price": 19900,
+   "site": "에이블리",
+   "url": "https://m.a-bly.com/goods/37251659",
+   "color": "블랙",
+   "occ": [
+    "work",
+    "daily"
+   ],
+   "img": "https://d3ha2047wt6x28.cloudfront.net/Kf5ywwVrgX4/pr:GOODS_DETAIL/czM6Ly9hYmx5LWltYWdlLWxlZ2FjeS9kYXRhL2dvb2RzLzIwMjUwNTA1XzE3NDY0NTA2MTgwMzgzMjZtLnBuZw",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ably-76239514",
+   "kind": "shoes",
+   "gender": "F",
+   "brand": "어패럴미",
+   "name": "모디온 심플 플랫 로퍼 블랙",
+   "price": 44630,
+   "site": "에이블리",
+   "url": "https://m.a-bly.com/goods/76239514",
+   "color": "블랙",
+   "occ": [
+    "formal",
+    "work"
+   ],
+   "img": "https://d3ha2047wt6x28.cloudfront.net/4QAONt4rNaE/pr:GOODS_DETAIL/czM6Ly9hYmx5LWltYWdlLWxlZ2FjeS9kYXRhL2dvb2RzLzIwMjUwNzMxXzE3NTM5NDY4NDEyMTk4MDRtLmpwZw",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ably-4155294",
+   "kind": "shoes",
+   "gender": "F",
+   "brand": "비비힙",
+   "name": "키높이 화이트 스니커즈 뮬 화이트",
+   "price": 44000,
+   "site": "에이블리",
+   "url": "https://m.a-bly.com/goods/4155294",
+   "color": "화이트",
+   "occ": [
+    "daily"
+   ],
+   "img": "https://d3ha2047wt6x28.cloudfront.net/UL3C3vxSRCA/pr:GOODS_DETAIL/czM6Ly9hYmx5LWltYWdlLWxlZ2FjeS9kYXRhL2dvb2RzLzIwMjEwOTA4XzE2MzEwOTM5MzE4MDI3OTJtLmpwZw",
+   "season": [
+    "fall",
+    "winter"
+   ],
+   "seasonBasis": "manual-verified-2026-12-27"
+  },
+  {
+   "id": "ably-75841814",
+   "kind": "shoes",
+   "gender": "F",
+   "brand": "반스",
+   "name": "올드 스쿨 호버 스니커즈 블랙화이트",
+   "price": 108600,
+   "site": "에이블리",
+   "url": "https://m.a-bly.com/goods/75841814",
+   "color": "블랙",
+   "occ": [
+    "daily"
+   ],
+   "img": "https://d3ha2047wt6x28.cloudfront.net/YJD-stHSWMU/pr:GOODS_DETAIL/czM6Ly9hYmx5LWltYWdlLWxlZ2FjeS9kYXRhL2dvb2RzLzIwMjQwOTAyXzE3MjUyNTY0NzYwMDcwNTltLmpwZw",
    "season": [
     "fall",
     "winter"
