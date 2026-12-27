@@ -1,0 +1,55 @@
+name: Catalogue change approval evidence
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  catalogue-approval-evidence:
+    name: Require approval evidence for catalogue changes
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate catalogue PR evidence
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            if (!pr) {
+              core.info("Manual run: no pull request context; nothing to validate.");
+              return;
+            }
+            const files = await github.paginate(
+              github.rest.pulls.listFiles,
+              { owner: context.repo.owner, repo: context.repo.repo, pull_number: pr.number, per_page: 100 }
+            );
+            const catalogueFiles = files.filter(file =>
+              /^fitcode\/data\/products(?:-ably|-temuali)?\.json$/.test(file.filename)
+            );
+            if (catalogueFiles.length === 0) {
+              core.info("No product catalogue files changed; approval evidence gate is not applicable.");
+              return;
+            }
+            const body = pr.body || "";
+            const required = [
+              "승인 패키지 파일과 SHA-256을 첨부했다.",
+              "패치 매니페스트 파일과 SHA-256을 첨부했다.",
+              "승인 로그의 `--verify-only` 검증 결과를 첨부했다.",
+              "변경 대상 상품 ID와 변경 전/후 상태를 확인했다.",
+              "카탈로그별 diff 및 백업을 검토했다.",
+              "롤백 절차와 복구 파일을 확인했다.",
+              "별도 리뷰어 승인 완료"
+            ];
+            const missing = required.filter(item => {
+              const escaped = item.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+              return !new RegExp("- \\[xX\\] " + escaped).test(body);
+            });
+            if (missing.length) {
+              core.setFailed("Catalogue changes require checked approval evidence: " + missing.join(" / "));
+            } else {
+              core.info("Required catalogue approval evidence checkboxes are checked.");
+            }
