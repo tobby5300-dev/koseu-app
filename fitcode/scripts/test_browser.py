@@ -232,6 +232,8 @@ def main() -> int:
                     fav_buttons.first.click()
                     assert page.locator("#buyOverlay").is_visible(), f"{label}: clicking the allowed male favourite did not open its product detail"
                     assert male_fav["name"] in page.locator("#buySheet").inner_text(), f"{label}: favourite detail opened a different product"
+                    page.locator("#buyCancel").click()
+                    assert not page.locator("#buyOverlay").is_visible(), f"{label}: favourite detail overlay did not close"
 
                     page.locator("#wardrobe summary").click()
                     owned_top = page.locator("#wardrobeBody input[data-wid='top']")
