@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import http.server
+import json
 import threading
 from pathlib import Path
 
@@ -60,6 +61,48 @@ def main() -> int:
                     for row_index in range(review_rows.count()):
                         row_text = review_rows.nth(row_index).inner_text()
                         assert "남성" in row_text, f"{label}: non-male product leaked into default male review queue: {row_text}"
+
+                    if review_rows.count():
+                        review_item = review_rows.nth(0).evaluate("""article => {
+                          const image = article.querySelector('img');
+                          const title = article.querySelector('strong');
+                          const meta = article.querySelector('small');
+                          const link = article.querySelector('a');
+                          const selector = article.querySelector('select[data-ops-image-review]');
+                          const parts = (meta?.textContent || '').split(' · ');
+                          return {
+                            id: selector?.getAttribute('data-ops-image-review'),
+                            name: title?.textContent || '',
+                            site: parts[0] || '',
+                            gender: parts[1] === '남성' ? 'M' : parts[1] === '여성' ? 'F' : '',
+                            url: link?.getAttribute('href') || '',
+                            image_url: image?.getAttribute('src') || ''
+                          };
+                        }""")
+                        assert review_item["id"] and review_item["image_url"], f"{label}: review row lacks stable product/image identity"
+                        import_record = {
+                          "format": "majorfit-image-review-v2",
+                          "reviews": [{
+                            **review_item,
+                            "status": "matched",
+                            "reviewed_at": "2026-12-27T00:00:00Z"
+                          }]
+                        }
+                        upload = page.locator("#opsImageReviewImportFile")
+                        upload.set_input_files({
+                          "name": "review.json",
+                          "mimeType": "application/json",
+                          "buffer": json.dumps(import_record, ensure_ascii=False).encode("utf-8")
+                        })
+                        assert "검증 통과" in page.locator("#opsImageReviewImportPreview").inner_text(), f"{label}: exact image URL review import was rejected"
+                        import_record["reviews"][0]["image_url"] += "?changed=1"
+                        upload.set_input_files({
+                          "name": "review-tampered.json",
+                          "mimeType": "application/json",
+                          "buffer": json.dumps(import_record, ensure_ascii=False).encode("utf-8")
+                        })
+                        preview_text = page.locator("#opsImageReviewImportPreview").inner_text()
+                        assert "가져오기 거부" in preview_text and "image_url" in preview_text, f"{label}: changed image URL was not rejected: {preview_text}"
                     assert page.evaluate("window.__mfProductGenderAllowed('zigzag-173855135')") is False, f"{label}: female-model image mismatch was not excluded"
                     assert page.evaluate("window.__mfProductGenderAllowed('test-explicit-mismatch', 'mismatch')") is False, f"{label}: explicitly mismatched catalogue image was not excluded"
                     local_review_excluded = page.evaluate("""() => {
