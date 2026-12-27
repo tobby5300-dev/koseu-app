@@ -20,6 +20,12 @@ def main() -> int:
                 assert page.locator("#detailsView").count() == 1, f"{label}: second onboarding step is missing"
                 assert page.locator("#detailsView").is_hidden(), f"{label}: second step is not initially hidden"
                 assert "필수" in page.locator("label[for='inAge']").inner_text(), f"{label}: age is not required on step one"
+                assert page.locator("#genderToggle button").count() == 2, f"{label}: gender choice missing"
+                assert page.locator("#portalBudgetChips button").count() == 5, f"{label}: budget choice missing"
+                page.locator("#genderToggle button[data-g='F']").click()
+                assert page.locator("#genderToggle button[data-g='F']").get_attribute("aria-pressed") == "true", f"{label}: gender choice did not update"
+                page.locator("#portalBudgetChips button[data-tier='low']").click()
+                assert page.locator("#portalBudgetChips button[data-tier='low']").get_attribute("aria-pressed") == "true", f"{label}: budget choice did not update"
                 assert "어떤 상황에 입을까요?" not in page.locator("#portalView").inner_text(), f"{label}: optional questions leaked into first screen"
                 page.locator("#toDetailsBtn").click()
                 assert page.locator("#inAgeError").inner_text().strip(), f"{label}: required-field validation failed"
