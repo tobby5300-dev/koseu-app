@@ -161,7 +161,9 @@ def main() -> int:
     assert classify(429) == "blocked_or_rate_limited"
     assert classify(404) == "not_found"
     assert classify(410) == "not_found"
-    assert classify(500) == "server_error"\n    assert classify(501, "RANGE_GET") == "inconclusive"\n    assert classify(501, "HEAD") == "server_error"
+    assert classify(500) == "server_error"
+    assert classify(501, "RANGE_GET") == "inconclusive"
+    assert classify(501, "HEAD") == "server_error"
     assert classify(None) == "network_error"
     assert classify(400) == "http_error"
     class FakeImageResponse:
