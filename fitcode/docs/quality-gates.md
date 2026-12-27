@@ -25,3 +25,5 @@ GitHub Actions workflow: `.github/workflows/majorfit-quality.yml`
 - `occ`(상황)는 최소 1개가 필요하다.
 - `season`은 빈 배열을 허용한다. 빈 배열은 '올시즌'이 아니라 '계절별 근거가 입력되지 않음'을 뜻하며 경고로만 남긴다.
 - 누락된 계절 태그를 임의로 전체 계절로 채우지 않는다. 상품 상세나 명시된 근거가 확보되면 그때 태그를 보정한다.
+
+- 기존 데이터의 `autumn` 및 `spring/autumn` 태그는 앱 로더가 각각 `fall`, `spring+fall`로 정규화하므로 검증기에서는 호환 경고로 허용한다. 다른 미등록 태그는 오류다.
