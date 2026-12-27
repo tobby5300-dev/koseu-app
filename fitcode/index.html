@@ -944,6 +944,9 @@
   @media(max-width:380px){.portal-inputs{gap:5px}.portal-field{padding:10px 8px}.portal-input-wrap input{font-size:25px}.portal-unit{font-size:11px}.pb-chip{font-size:9.5px}}
   @media(prefers-reduced-motion:reduce){.portal-choice{transition:none}}
 
+
+  /* Keep the dark MAJORFIT wordmark legible in dark mode. */
+  .portal-brandline .portal-logo{box-sizing:content-box;background:#fffdf7;padding:9px 13px;border-radius:12px;box-shadow:0 3px 14px rgba(22,18,14,.08)}
 </style>
 </head>
 <body>
@@ -2734,7 +2737,7 @@
     const segCount = (trendData.age_buckets && trendData.height_buckets) ? ' · 구간 데이터 v2(나이 ' + (Object.keys(trendData.age_buckets.m).length + Object.keys(trendData.age_buckets.f).length) + '구간·키 ' + (Object.keys(trendData.height_buckets.m).length + Object.keys(trendData.height_buckets.f).length) + '구간)' : '';
     const siteCounts = {}; REAL_PRODUCTS.forEach(function(x){ siteCounts[x.site] = (siteCounts[x.site]||0)+1; });
     const siteText = Object.keys(siteCounts).map(function(k){ return k+' '+siteCounts[k]+'개'; }).join(' · ');
-    el.innerHTML = '<strong>트렌드 기준 ' + upd + '</strong> · 실시간 호출이 아니라 매일 새벽 3시 갱신 데이터예요(네이버·구글 트렌드는 갱신 시점에 확인해 반영) · 현재 상품 출처: ' + siteText + ' (공식 연동이 아니라 확인일 기준 수동 큐레이션이에요) · ' + SEASON_KO[season] + ' 컬러: ' + s.colors.join(' · ') + ' / 아이템: ' + s.items.join(' · ') + note + segCount;
+    el.innerHTML = '<strong>트렌드 기준 ' + upd + '</strong> · 자동 갱신이 아니라 기준일에 확인해 수동 반영한 트렌드 큐레이션 데이터예요 · 현재 상품 출처: ' + siteText + ' (공식 연동이 아니라 확인일 기준 수동 큐레이션이에요) · ' + SEASON_KO[season] + ' 컬러: ' + s.colors.join(' · ') + ' / 아이템: ' + s.items.join(' · ') + note + segCount;
     el.classList.remove('hidden');
   }
   function loadTrends() {
@@ -3129,7 +3132,7 @@
         const portalLine = document.getElementById('portalUpdateLine');
         if (portalLine) {
           const checked = (productsMeta && productsMeta.checked_at) || REAL_CHECKED;
-          portalLine.textContent = '상품 확인일 ' + checked + ' · 검증 상품 ' + REAL_PRODUCTS.length + '개 · 실제 확인된 상품만 추천합니다';
+          portalLine.textContent = '상품 확인일 ' + checked + ' · 검증 상품 ' + REAL_PRODUCTS.length + '개 · 실제 확인된 상품만 추천합니다 · ' + APP_VERSION;
         }
         return REAL_PRODUCTS;
       })
@@ -3895,7 +3898,7 @@ function decadeBonus(x, p) {
       '<div class="hero-advice"><h3>스타일링 포인트</h3>' + advice + '</div>' +
       '<div class="hero-total">한 벌 합계 <strong>'+won(total)+'</strong> · 예산 '+alloc.tier.label+' '+alloc.tier.range+budgetGapText(total, alloc.tier)+(budgetInRange?'':' 범위에서 가장 가까운 구성이에요.')+'</div>' +
       '<button type="button" class="variant-btn" data-variant-next>다른 코디 보기'+(outfitVariant>0?' · '+(outfitVariant+1)+'번째 코디':'')+'</button>' + candHtmlFinal +
-      '<p class="hero-note">실시간 쇼핑몰 연동이 아닙니다. 테무·알리익스프레스·네이버쇼핑·쿠팡·무신사는 공식 데이터 연동 자격이 확인되지 않아 <strong>미연동</strong> 상태이며, 표시 상품은 확인 시점에 수동으로 확인한 큐레이션 정보입니다. 판매량·판매순을 확인할 수 없어 가장 잘 팔리는 상품이라고 표시하지 않습니다. 정렬 기준은 예산·스펙 적합도와 확인된 상품 정보입니다. 마지막 데이터 확인: '+fmtDateSafe(REAL_CHECKED)+' · 매일 새벽 3시 자동 갱신은 아직 실제 실행이 검증되지 않아 완료로 표시하지 않습니다. 표시 가격은 확인일 기준이며 실시간 가격·재고를 보증하지 않으니, 구매 전 판매처에서 가격과 재고를 확인해 주세요.</p>' +
+      '<p class="hero-note">실시간 쇼핑몰 연동이 아닙니다. 테무·알리익스프레스·네이버쇼핑·쿠팡·무신사는 공식 데이터 연동 자격이 확인되지 않아 <strong>미연동</strong> 상태이며, 표시 상품은 확인 시점에 수동으로 확인한 큐레이션 정보입니다. 판매량·판매순을 확인할 수 없어 가장 잘 팔리는 상품이라고 표시하지 않습니다. 정렬 기준은 예산·스펙 적합도와 확인된 상품 정보입니다. 마지막 데이터 확인: '+fmtDateSafe(REAL_CHECKED)+' · 상품은 실시간 연동이 아닌 확인일 기준 수동 큐레이션입니다. 표시 가격은 확인일 기준이며 실시간 가격·재고를 보증하지 않으니, 구매 전 판매처에서 가격과 재고를 확인해 주세요.</p>' +
       '</div>';
     // Optional photo try-on now follows the primary outfit recommendations.
     box.querySelectorAll('[data-variant-next]').forEach(function(btn) {
