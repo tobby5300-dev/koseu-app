@@ -39,3 +39,9 @@ GitHub Actions workflow: `.github/workflows/majorfit-quality.yml`
 - workflow `.github/workflows/majorfit-url-audit.yml`을 GitHub Actions에서 수동 실행할 수 있다. 기본은 카탈로그의 고유 HTTPS 상품 URL 및 외부 이미지 URL 전체 검사이며, 저속·호스트별 동시 1개로 제한한다.
 - 결과 JSON/CSV는 30일 보관 아티팩트로 제공한다. 403/429는 차단/속도제한, 404/410은 not-found로 구분한다.
 - HTTP 응답은 URL 도달성만 의미한다. 가격·재고·판매약관·이미지와 상품의 시각적 일치는 별도 확인이 필요하다. 카탈로그를 자동 수정하지 않는다.
+
+
+## round58 — 실브라우저 회귀
+- Playwright Chromium에서 .portal.hidden이 외부 에디토리얼 CSS의 .portal { display:block!important }에 덮이지 않도록 명시적 우선순위 규칙을 테스트한다.
+- 모바일·데스크톱에서 2단계 화면 전환, 이전 단계 입력값 유지, 건너뛰기, 코디 카드 표시, uncaught page error 0건을 확인한다.
+- URL 도달성 전수 점검은 별도 수동 workflow로 실행한다. 결과는 artifact로 보관하며, 차단/속도제한은 죽은 링크로 분류하지 않는다.
