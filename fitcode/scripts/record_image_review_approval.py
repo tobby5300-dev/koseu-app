@@ -30,6 +30,9 @@ def record_decision(
     decision: str,
     reason: str,
     reference: str = "",
+    manifest_path: Path | None = None,
+    expected_package_sha256: str = "",
+    expected_manifest_sha256: str = "",
 ) -> dict[str, Any]:
     approver = approver.strip()
     reason = reason.strip()
@@ -57,6 +60,25 @@ def record_decision(
     if not isinstance(changes, list) or not changes or package.get("change_count") != len(changes):
         raise ApprovalError("package has no valid change list")
     digest = sha256(package_path)
+    if expected_package_sha256 and digest.lower() != expected_package_sha256.strip().lower():
+        raise ApprovalError("package SHA-256 does not match the expected snapshot")
+    manifest_digest = ""
+    if manifest_path is not None:
+        try:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise ApprovalError(f"cannot read patch manifest: {exc}") from exc
+        if not isinstance(manifest, dict) or manifest.get("format") != "majorfit-image-review-patch-preview-v1":
+            raise ApprovalError("unsupported patch manifest format")
+        if manifest.get("status") != "prepared_for_human_review_not_applied":
+            raise ApprovalError("patch manifest is not in review-only state")
+        if manifest.get("total_change_count") != len(changes):
+            raise ApprovalError("manifest change count does not match approval package")
+        manifest_digest = sha256(manifest_path)
+        if expected_manifest_sha256 and manifest_digest.lower() != expected_manifest_sha256.strip().lower():
+            raise ApprovalError("manifest SHA-256 does not match the expected snapshot")
+    elif expected_manifest_sha256:
+        raise ApprovalError("manifest path is required when an expected manifest SHA-256 is supplied")
     audit_path.parent.mkdir(parents=True, exist_ok=True)
     existing = []
     if audit_path.exists():
@@ -78,6 +100,8 @@ def record_decision(
         "decided_at": datetime.now(timezone.utc).isoformat(),
         "package_file": package_path.name,
         "package_sha256": digest,
+        "manifest_file": manifest_path.name if manifest_path is not None else "",
+        "manifest_sha256": manifest_digest,
         "repository": package["repository"],
         "change_count": len(changes),
         "applied": False,
@@ -96,12 +120,18 @@ def main() -> int:
     parser.add_argument("--decision", choices=("approved", "rejected"), required=True)
     parser.add_argument("--reason", required=True)
     parser.add_argument("--reference", default="")
+    parser.add_argument("--manifest", type=Path)
+    parser.add_argument("--expected-package-sha256", default="")
+    parser.add_argument("--expected-manifest-sha256", default="")
     args = parser.parse_args()
     try:
         event = record_decision(
             args.approval_package, args.audit_log,
             approver=args.approver, decision=args.decision,
             reason=args.reason, reference=args.reference,
+            manifest_path=args.manifest,
+            expected_package_sha256=args.expected_package_sha256,
+            expected_manifest_sha256=args.expected_manifest_sha256,
         )
     except ApprovalError as exc:
         parser.error(str(exc))
@@ -110,6 +140,7 @@ def main() -> int:
         "approver": event["approver"],
         "decided_at": event["decided_at"],
         "package_sha256": event["package_sha256"],
+        "manifest_sha256": event["manifest_sha256"],
         "change_count": event["change_count"],
         "applied": event["applied"],
         "audit_log": str(args.audit_log),
