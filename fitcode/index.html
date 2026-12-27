@@ -4248,12 +4248,40 @@ function decadeBonus(x, p) {
       }).join('')+'</section>';
     }).join('');
   }
+  const STORE_BUNDLE_RULES='fitcode_bundle_rules_v1';
+  function getBundleRules(){try{const v=JSON.parse(localStorage.getItem(STORE_BUNDLE_RULES)||'{}');return v&&typeof v==='object'?v:{};}catch(e){return {};}}
+  function saveBundleRules(v){try{localStorage.setItem(STORE_BUNDLE_RULES,JSON.stringify(v));}catch(e){}}
+  function latestManualPrice(item){const rows=Array.isArray(item.history)?item.history:[],last=rows.length?rows[rows.length-1]:null;const value=Number(last&&last.price||item.price)||0;return Number.isInteger(value)&&value>=1000?value:0;}
+  function renderBundlePlanner(items){
+    const selected=items.filter(function(x){return x.bundleSelected&&String(x.comparisonKey||'').trim();});
+    const keys=Array.from(new Set(selected.map(function(x){return String(x.comparisonKey).trim().toLocaleLowerCase('ko-KR');})));
+    if(!keys.length)return '<section class="price-watch-comparison" style="margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px"><strong>판매처 묶음 구매 계산기</strong><p class="muted" style="font-size:11px">가격 기록에서 동일 상품 식별값을 등록하고 비교할 상품을 선택해 주세요. 같은 상품으로 확인된 품목만 판매처별 장바구니를 비교합니다.</p></section>';
+    const rules=getBundleRules(),groups={};
+    items.forEach(function(item){
+      const key=String(item.comparisonKey||'').trim().toLocaleLowerCase('ko-KR'),site=String(item.site||'판매처').trim(),price=latestManualPrice(item);
+      if(!key||keys.indexOf(key)<0||!price)return;
+      groups[site]=groups[site]||{};
+      if(!groups[site][key]||price<groups[site][key].price)groups[site][key]={price:price,name:item.name||'상품'};
+    });
+    const sellers=Object.keys(groups).filter(function(site){return keys.every(function(key){return !!groups[site][key];});}).map(function(site){
+      const subtotal=keys.reduce(function(sum,key){return sum+groups[site][key].price;},0),rule=rules[site]||{},shippingRaw=rule.shippingFee,shippingKnown=shippingRaw!==''&&shippingRaw!==undefined&&Number.isInteger(Number(shippingRaw))&&Number(shippingRaw)>=0;
+      const threshold=rule.freeShippingThreshold===''||rule.freeShippingThreshold===undefined?0:Number(rule.freeShippingThreshold),discount=rule.discount===''||rule.discount===undefined?0:Number(rule.discount);
+      const free=threshold>0&&subtotal>=threshold,shipping=free?0:(shippingKnown?Number(shippingRaw):0),valid=shippingKnown&&Number.isInteger(discount)&&discount>=0&&discount<=subtotal+shipping;
+      return {site:site,subtotal:subtotal,shipping:shipping,discount:discount,total:subtotal+shipping-discount,valid:valid,free:free,rule:rule};
+    }).sort(function(a,b){return (a.valid?0:1)-(b.valid?0:1)||a.total-b.total;});
+    if(!sellers.length)return '<section class="price-watch-comparison" style="margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px"><strong>판매처 묶음 구매 계산기</strong><p class="muted">선택한 '+keys.length+'개 상품을 모두 판매하는 판매처를 찾지 못했습니다. 각 상품의 동일 식별값과 판매처 가격 기록을 확인해 주세요.</p></section>';
+    return '<section class="price-watch-comparison" style="margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px"><strong>판매처 묶음 구매 계산기 · '+keys.length+'개 상품</strong><p class="muted" style="font-size:11px">선택한 동일 상품을 모두 판매하는 판매처만 비교합니다. 가격은 마지막으로 직접 기록한 값이며, 배송비·무료배송 기준·주문 할인은 각 판매처 조건을 직접 입력해야 합니다.</p>'+sellers.map(function(x,i){
+      const r=x.rule,ship=r.shippingFee===undefined?'':r.shippingFee,threshold=r.freeShippingThreshold===undefined?'':r.freeShippingThreshold,discount=r.discount===undefined?'0':r.discount;
+      return '<div style="padding:10px 0;border-top:1px solid var(--line-soft)"><div style="display:flex;justify-content:space-between;gap:8px"><strong>'+escHtml(x.site)+(i===0&&x.valid?' · 최저 예상액':'')+'</strong><strong>'+(x.valid?won(x.total):'배송비 입력 필요')+'</strong></div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0"><label style="font-size:11px">배송비<input inputmode="numeric" type="number" min="0" max="2000000" data-bundle-rule="shipping" data-bundle-site="'+escHtml(x.site)+'" value="'+escHtml(ship)+'" placeholder="원 입력" style="width:100%;min-width:0"></label><label style="font-size:11px">무료배송 기준<input inputmode="numeric" type="number" min="0" max="2000000" data-bundle-rule="threshold" data-bundle-site="'+escHtml(x.site)+'" value="'+escHtml(threshold)+'" placeholder="없으면 공란" style="width:100%;min-width:0"></label><label style="font-size:11px">주문 할인<input inputmode="numeric" type="number" min="0" max="2000000" data-bundle-rule="discount" data-bundle-site="'+escHtml(x.site)+'" value="'+escHtml(discount)+'" style="width:100%;min-width:0"></label></div><small class="muted">상품 '+won(x.subtotal)+' + 배송 '+(x.valid?won(x.shipping):'미입력')+' − 할인 '+won(x.discount)+(x.free?' · 무료배송 적용':'')+'</small></div>';
+    }).join('')+'</section>';
+  }
   function renderPriceWatch(){
     const box=document.getElementById('priceWatchBody');if(!box)return;
     const items=Object.values(getPriceWatch()).sort(function(a,b){return String(a.name||'').localeCompare(String(b.name||''),'ko');});
     if(!items.length){box.innerHTML='<p class="muted">아직 가격을 기록한 상품이 없어요. 추천 상품에서 ‘가격 기록’을 눌러 판매처에서 직접 확인한 가격을 입력해 주세요.</p>';return;}
     const comparisons=priceWatchSellerComparisons(items);
-    box.innerHTML=(comparisons?'<div class="price-watch-comparisons">'+comparisons+'</div>':'')+'<div class="price-watch-list">'+items.map(function(x){
+    const bundlePlanner=renderBundlePlanner(items);
+    box.innerHTML=bundlePlanner+(comparisons?'<div class="price-watch-comparisons">'+comparisons+'</div>':'')+'<div class="price-watch-list">'+items.map(function(x){
       const h=Array.isArray(x.history)?x.history:[],prices=h.map(function(v){return Number(v.price)||0;}).filter(function(v){return v>0;});
       const first=prices.length?prices[0]:Number(x.price)||0,last=prices.length?prices[prices.length-1]:Number(x.price)||0;
       const low=prices.length?Math.min.apply(null,prices):last,diff=last-first,target=Number(x.targetPrice)||0;
@@ -4262,8 +4290,19 @@ function decadeBonus(x, p) {
       const signal=priceWatchSignal(x);
       const recent=h.slice(-8),max=recent.reduce(function(m,v){return Math.max(m,Number(v.price)||0);},1);
       const bars=recent.map(function(v){const p=Number(v.price)||0;return '<span title="'+escHtml(v.date||'')+' · '+won(p)+'" style="height:'+Math.max(8,Math.round(p/max*42))+'px"></span>';}).join('');
-      return '<article class="price-watch-item" style="display:block;padding:12px 0;border-bottom:1px solid var(--line-soft)"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><div><strong>'+escHtml(x.name)+'</strong><small style="display:block">'+escHtml(x.site||'')+' · '+h.length+'회 직접 기록 · 최근 '+escHtml(h.length?h[h.length-1].date:'기록 없음')+'</small></div><span class="price-watch-delta '+(diff<0?'down':diff>0?'up':'')+'">'+won(last)+(diff?'<small> '+(diff>0?'+':'')+won(diff)+'</small>':'')+'</span></div><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--ink-2)"><span>관측 최저가 <strong>'+won(low)+'</strong></span><span>목표가 '+(target?'<strong>'+won(target)+'</strong>':'미설정')+'</span>'+(latestCheckout&&Number(latestCheckout.totalPrice)>0?'<span>최근 최종 결제액 <strong>'+won(latestCheckout.totalPrice)+'</strong>'+(Number.isFinite(Number(latestCheckout.itemPrice))?'<small style="display:block">상품 '+won(latestCheckout.itemPrice)+' + 배송 '+won(latestCheckout.shippingFee||0)+' − 할인 '+won(latestCheckout.discount||0)+'</small>':'')+'</span>':'<span>최종 결제액 미기록</span>')+(target&&last<=target?'<strong style="color:#17834b">목표가 도달</strong>':'')+'</div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0"><strong style="font-size:12px">'+escHtml(signal.label)+'</strong><span class="muted" style="font-size:11px">'+escHtml(signal.detail)+'</span></div><div aria-label="최근 가격 이력 막대 그래프" style="height:46px;display:flex;align-items:end;gap:4px;margin:8px 0">'+bars+'</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="share-btn" data-price-watch-target="'+escHtml(x.id)+'">'+(target?'목표가 변경':'목표가 설정')+'</button><button type="button" class="share-btn" data-checkout-total="'+escHtml(x.id)+'">최종 결제액 기록</button><button type="button" class="share-btn" data-compare-identity="'+escHtml(x.id)+'">'+(x.comparisonKey?'동일 상품 식별값 변경':'동일 상품 식별값 등록')+'</button><button type="button" class="share-btn" data-price-watch-delete="'+escHtml(x.id)+'">기록 삭제</button></div></article>';
+      return '<article class="price-watch-item" style="display:block;padding:12px 0;border-bottom:1px solid var(--line-soft)"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><div><strong>'+escHtml(x.name)+'</strong><small style="display:block">'+escHtml(x.site||'')+' · '+h.length+'회 직접 기록 · 최근 '+escHtml(h.length?h[h.length-1].date:'기록 없음')+'</small></div><span class="price-watch-delta '+(diff<0?'down':diff>0?'up':'')+'">'+won(last)+(diff?'<small> '+(diff>0?'+':'')+won(diff)+'</small>':'')+'</span></div><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--ink-2)"><span>관측 최저가 <strong>'+won(low)+'</strong></span><span>목표가 '+(target?'<strong>'+won(target)+'</strong>':'미설정')+'</span>'+(latestCheckout&&Number(latestCheckout.totalPrice)>0?'<span>최근 최종 결제액 <strong>'+won(latestCheckout.totalPrice)+'</strong>'+(Number.isFinite(Number(latestCheckout.itemPrice))?'<small style="display:block">상품 '+won(latestCheckout.itemPrice)+' + 배송 '+won(latestCheckout.shippingFee||0)+' − 할인 '+won(latestCheckout.discount||0)+'</small>':'')+'</span>':'<span>최종 결제액 미기록</span>')+(target&&last<=target?'<strong style="color:#17834b">목표가 도달</strong>':'')+'</div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0"><strong style="font-size:12px">'+escHtml(signal.label)+'</strong><span class="muted" style="font-size:11px">'+escHtml(signal.detail)+'</span></div><div aria-label="최근 가격 이력 막대 그래프" style="height:46px;display:flex;align-items:end;gap:4px;margin:8px 0">'+bars+'</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="share-btn" data-price-watch-target="'+escHtml(x.id)+'">'+(target?'목표가 변경':'목표가 설정')+'</button><button type="button" class="share-btn" data-checkout-total="'+escHtml(x.id)+'">최종 결제액 기록</button><button type="button" class="share-btn" data-compare-identity="'+escHtml(x.id)+'">'+(x.comparisonKey?'동일 상품 식별값 변경':'동일 상품 식별값 등록')+'</button>'+(x.comparisonKey?'<label style="font-size:11px;display:inline-flex;align-items:center;gap:4px"><input type="checkbox" data-bundle-select="'+escHtml(x.id)+'" '+(x.bundleSelected?'checked':'')+'>묶음 구매 비교</label>':'')+'<button type="button" class="share-btn" data-price-watch-delete="'+escHtml(x.id)+'">기록 삭제</button></div></article>';
     }).join('')+'</div><p class="muted" style="font-size:11px;margin-top:10px">가격은 판매처에서 직접 확인해 입력한 기록입니다. 그래프는 최근 8회 관측값이며, 관측 최저가는 전체 기록 중 최저값입니다. 구매 시점 신호는 동일 상품의 3회 이상·7일 이상 관측에만 표시하며 참고 정보입니다. 판매처 비교는 각 판매처의 배송비·할인·쿠폰을 반영해 직접 입력한 최종 결제액 기록만 사용합니다. 상품 비교는 동일 모델·색상·사이즈·옵션을 확인하고 동일 식별값을 등록한 기록끼리만 표시합니다. 백그라운드 감시·푸시 알림은 제공하지 않습니다.</p>';
+    box.querySelectorAll('[data-bundle-select]').forEach(function(input){input.addEventListener('change',function(){
+      const all=getPriceWatch(),item=all[input.dataset.bundleSelect];if(!item)return;
+      item.bundleSelected=input.checked;savePriceWatch(all);renderPriceWatch();
+    });});
+    box.querySelectorAll('[data-bundle-rule]').forEach(function(input){input.addEventListener('change',function(){
+      const rules=getBundleRules(),site=input.dataset.bundleSite,field=input.dataset.bundleRule,raw=String(input.value).trim();
+      if(!site)return;
+      if(raw!==''&&(!/^\\d+$/.test(raw)||Number(raw)>2000000)){toast('0~2,000,000원 사이 금액을 입력해 주세요');return;}
+      rules[site]=rules[site]||{shippingFee:'',freeShippingThreshold:'',discount:'0'};
+      rules[site][field]=raw;saveBundleRules(rules);renderPriceWatch();
+    });});
     box.querySelectorAll('[data-price-watch-target]').forEach(function(btn){btn.addEventListener('click',function(){
       const all=getPriceWatch(),item=all[btn.dataset.priceWatchTarget];if(!item)return;
       const raw=window.prompt('이 상품을 구매하고 싶은 목표 가격(원)을 입력해 주세요. 비우면 목표가를 해제합니다.',item.targetPrice?String(item.targetPrice):'');
