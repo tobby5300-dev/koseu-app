@@ -76,6 +76,9 @@ def main() -> int:
                     assert page.locator("#opsDashboard").is_visible(), f"{label}: image review workbench did not open"
                     assert page.locator("#opsImageReviewGender").input_value() == "M", f"{label}: image review did not default to male-tagged products"
                     assert "남성 이미지 검토 대기" in page.locator("#opsMetrics").inner_text(), f"{label}: male image review backlog metric missing"
+                    ops_metrics_text = page.locator("#opsMetrics").inner_text()
+                    assert "여성 이미지 검토 대기" in ops_metrics_text, f"{label}: female image review backlog metric missing"
+                    assert "성별 제목-태그 충돌" in ops_metrics_text, f"{label}: title/catalogue gender conflict metric missing"
                     review_rows = page.locator("#opsImageReviewList article")
                     load_more = page.locator("#opsImageReviewLoadMore")
                     if load_more.count():
