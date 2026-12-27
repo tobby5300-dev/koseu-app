@@ -26,8 +26,8 @@ def gender_test_favourites() -> tuple[dict[str, str], dict[str, str]]:
     male_markers = re.compile(r"남성|남자|man|men|mens|male", re.IGNORECASE)
     male = next((p for p in products if p.get("id") == "musinsa-7059357" and p.get("gender") == "M"), None)
     female = next((p for p in products if p.get("gender") == "F" and p.get("url", "").startswith("https://")
-                   and not female_markers.search(str(p.get("name", "")))
-                   and not male_markers.search(str(p.get("name", "")))
+                   and not female_markers.search(str(p.get("name", "")) + " " + str(p.get("brand", "")))
+                   and not male_markers.search(str(p.get("name", "")) + " " + str(p.get("brand", "")))
                    and not p.get("image_match_status") == "mismatch"), None)
     if not male or not female:
         raise AssertionError("Could not find stable male/female catalogue products for favourite regression")
@@ -231,6 +231,7 @@ def main() -> int:
                     assert female_fav["name"] not in fav_bar.inner_text(), f"{label}: female favourite title leaked into male profile"
                     fav_buttons.first.click()
                     assert page.locator("#buyOverlay").is_visible(), f"{label}: clicking the allowed male favourite did not open its product detail"
+                    assert male_fav["name"] in page.locator("#buySheet").inner_text(), f"{label}: favourite detail opened a different product"
 
                     page.locator("#wardrobe summary").click()
                     owned_top = page.locator("#wardrobeBody input[data-wid='top']")
