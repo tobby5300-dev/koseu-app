@@ -9,7 +9,7 @@ import tempfile
 from html.parser import HTMLParser
 from pathlib import Path
 
-from validate_products import validate
+from validate_products import metadata_count_valid, validate
 
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = ROOT / "index.html"
@@ -111,6 +111,10 @@ def main() -> int:
         fixture.write_text(json.dumps([legacy], ensure_ascii=False), encoding="utf-8")
         _, errors, warnings = validate(fixture, {}, {})
         assert not errors and any("legacy season alias" in warning for warning in warnings), (errors, warnings)
+    assert metadata_count_valid(Path("products.json"), {"count":12558}, 8306, 12558, True)
+    assert metadata_count_valid(Path("products.json"), {"count":8306}, 8306, 12558, True)
+    assert not metadata_count_valid(Path("products.json"), {"count":9999}, 8306, 12558, True)
+    assert not metadata_count_valid(Path("products-ably.json"), {"count":12558}, 2012, 12558, True)
 
     node = subprocess.run(["node", "--version"], capture_output=True, text=True)
     if node.returncode == 0:
