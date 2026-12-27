@@ -41,6 +41,10 @@
 
 - 상품은 `data/products.json` 한 곳에만 있다. `index.html`은 페이지 시작 시 이 파일을 `fetch`하고, 받기 전에는 결과 화면 상단에 ‘추천 상품 데이터를 불러오는 중’ 안내만 보여 준다. 실패하면 체형·사이즈 안내와 검색 링크 결과는 그대로 두고, 상단에 오류 안내 + ‘상품 다시 불러오기’ 버튼을 띄운다(가짜 상품·폴백 상품을 지어내지 않음).
 - 상품을 추가할 때: ① `data/coverage.json`의 빈칸·취약칸(우선순위 Top 20)을 고른다 → ② 실제 상품 페이지에서 썸네일 일치·가격·URL 생존을 확인하고 `data/product_queue.json`에 `pending`으로 기록 → ③ 확인한 후보만 `products.json`에 넣고 `verified`로 바꾼다 → ④ `python3 fitcode/scripts/validate_products.py` 통과 → ⑤ `python3 fitcode/scripts/coverage_report.py`로 커버리지 재측정.
+- **자동 후보 수집**: `.github/workflows/majorfit-product-collection.yml`이 네이버 쇼핑 검색 API로 커버리지 우선순위가 높은 칸을 조사한다. 수집 결과는 `pending` 후보로만 저장하며 실제 추천 DB에는 자동 등록하지 않는다. 매주 월요일 오전 3시(KST) 예약 실행과 수동 실행을 지원한다.
+- **API 키 설정**: GitHub 저장소 `Settings → Secrets and variables → Actions → New repository secret`에서 `NAVER_CLIENT_ID`, `NAVER_CLIENT_SECRET`을 등록한다. 키는 코드나 채팅에 입력하지 않는다. 네이버 개발자센터에서 쇼핑 검색 API 애플리케이션을 등록해 발급받는다.
+- **검증·반영 흐름**: 후보 상품 페이지에서 상품명·판매처·현재 가격·이미지·성별·카테고리를 확인한다. `product.color`, `product.occ`, `product.season`을 실제 정보로 수정하고 `thumbnail_matched`, `price_verified`, `url_live`를 모두 `true`로 표시한 뒤 `status: verified`로 바꾼다. Actions의 `MAJORFIT product candidate collection`을 수동 실행하고 `promote_verified`를 선택하면 검증기를 통과한 후보만 별도 PR로 제안된다. PR 검토·병합 후에만 공개 사이트에 반영된다.
+- 네이버 검색 결과의 노출 순서는 판매량·인기 순위가 아니다. API가 제공하지 않는 연령 적합성·계절·상황·색상을 사실처럼 자동 생성하지 않으며, 검색 목표 칸은 검토용 제안값으로만 기록한다.
 - 검증 기준(썸네일 일치·실가격 확인·URL 생존)은 낮추지 않는다. 판매량·랭킹 근거가 없으면 ‘적합 상품’으로만 다루고 베스트셀러라고 표기하지 않는다.
 
 ## 1. 첫 화면 (구글 포털형)
