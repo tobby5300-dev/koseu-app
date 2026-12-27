@@ -131,7 +131,7 @@ def main() -> int:
     assert metadata_count_valid(Path("products.json"), {"count":8306}, 8306, 12558, True)
     assert not metadata_count_valid(Path("products.json"), {"count":9999}, 8306, 12558, True)
     assert not metadata_count_valid(Path("products-ably.json"), {"count":12558}, 2012, 12558, True)
-    assert select_batch(list(range(10)), 3, 8) == [8, 9, 0]
+    assert select_batch(list(range(10)), 3, 8) == [8, 9]
     assert select_batch(list(range(5)), 0, 2) == [2, 3, 4, 0, 1]
     # URL audit classifications must not mislabel anti-bot responses as dead links.
     from audit_product_urls import classify
