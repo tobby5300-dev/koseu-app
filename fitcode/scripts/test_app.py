@@ -149,6 +149,7 @@ if (productGenderImageAllowed(femaleUnverified) !== true) {
     assert gender_test.returncode == 0, gender_test.stderr
     assert source.count("productGenderImageAllowed(pr)") >= 3 and source.count("productGenderImageAllowed(x)") >= 2, "manual picks, locked items and favourites must reject locally reviewed mismatches"
     assert '<option value="M" selected>남성 태그</option>' in source, "image review workbench should open on male-tagged products"
+    assert "genderRank(a)-genderRank(b)" in source and "productTitleGenderConflict(b))-Number(productTitleGenderConflict(a))" in source, "image review queue must prioritize male-tagged candidates and title/tag conflicts"
     assert "maleImageReviewPending" in source and "남성 이미지 검토 대기" in source, "ops dashboard must report unverified male image review backlog"
     assert "femaleImageReviewPending" in source and "여성 이미지 검토 대기" in source, "ops dashboard must report unverified female image review backlog"
     assert "titleGenderConflictCount" in source and "성별 제목-태그 충돌" in source, "ops dashboard must report title/catalogue gender conflicts"

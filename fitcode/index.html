@@ -6114,6 +6114,15 @@ function decadeBonus(x, p) {
       const allCandidates=REAL_PRODUCTS.filter(function(p){
         const status=String(p.image_match_status||p.imageMatchStatus||'unverified').toLowerCase();
         return p.img && (status==='unverified'||status==='unclear');
+      }).sort(function(a,b){
+        // Put male-image candidates first to accelerate investigation of the reported
+        // male-search contamination; within each gender, surface title/tag conflicts first.
+        const genderRank=function(p){return p.gender==='M'?0:p.gender==='F'?1:2;};
+        const genderDiff=genderRank(a)-genderRank(b);
+        if(genderDiff)return genderDiff;
+        const conflictDiff=Number(productTitleGenderConflict(b))-Number(productTitleGenderConflict(a));
+        if(conflictDiff)return conflictDiff;
+        return String(a.id||'').localeCompare(String(b.id||''));
       });
       const filtered=allCandidates.filter(function(p){
         if(seller && (p.site||'미분류')!==seller)return false;
