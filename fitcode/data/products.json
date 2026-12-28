@@ -2,8 +2,8 @@
  "schema_version": "1.0",
  "updated_at": "2026-12-28",
  "checked_at": "2026-12-28",
- "count": 12789,
- "source_note": "2026-12-28 실제 상품 큐레이션 DB. 총 12789개 (무신사 3207개, 에이블리 3019개, 지그재그 2121개, 테무 1162개, 알리익스프레스 1156개, W컨셉 1057개, 29CM 1039개, SSF샵 17개, 쿠팡 6개, 네이버쇼핑 5개). 가격·재고는 변동될 수 있고, 공식 연동이 아닌 수동 확인 값이다(미연동).",
+ "count": 12801,
+ "source_note": "2026-12-28 실제 상품 큐레이션 DB. 총 12801개 (무신사 3208개, 에이블리 3019개, 지그재그 2128개, 테무 1162개, 알리익스프레스 1156개, W컨셉 1061개, 29CM 1039개, SSF샵 17개, 쿠팡 6개, 네이버쇼핑 5개). 가격·재고는 변동될 수 있고, 공식 연동이 아닌 수동 확인 값이다(미연동).",
  "derived_fields": {
   "id": "상품 URL에서 만든 안정 식별자(플랫폼-상품번호). URL이 같으면 항상 같은 값.",
   "season": "상품명 키워드 기반 계절 적합 추정 태그(봄 spring · 여름 summer · 가을 fall · 겨울 winter). 실제 상품 페이지의 시즌 표기를 확인하면 보정한다.",
@@ -176368,6 +176368,258 @@
    "img": "https://cf.product-image.s.zigzag.kr/original/d/2026/4/8/58781_202604082008400726_54493.png?width=1200&height=1200&quality=80&format=webp",
    "season": [
     "spring",
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "musinsa-7128604",
+   "kind": "top",
+   "gender": "M",
+   "brand": "일꼬르소",
+   "name": "캐시미어 블렌드 모크넥 니트 블랙",
+   "price": 56070,
+   "site": "무신사",
+   "url": "https://www.musinsa.com/products/7128604",
+   "color": "블랙",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://image.msscdn.net/thumbnails/images/goods_img/20260821/7128604/7128604_17872869358849_big.jpg?w=192",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-172707815",
+   "kind": "top",
+   "gender": "M",
+   "brand": "에잇세컨즈",
+   "name": "소프트터치 버드아이 모크넥 버튼 니트 풀오버 카키 (456X51SS7H)",
+   "price": 37420,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/172707815",
+   "color": "카키",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2026/12/7/14875_202612071838374929_87241.jpeg?width=1200&height=1200&quality=80&format=webp",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-174298350",
+   "kind": "top",
+   "gender": "M",
+   "brand": "사이좋게",
+   "name": "남자 슬림 모크넥 니트 데일리 Y00829",
+   "price": 23100,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/174298350",
+   "color": "기타",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2026/12/26/51280_202612261948380174_53726.jpeg?width=1200&height=1200&quality=80&format=webp",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-307664512",
+   "kind": "top",
+   "gender": "M",
+   "brand": "이지오",
+   "name": "Seamless Turtle Knit_Ivory",
+   "price": 39600,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/307664512",
+   "color": "아이보리",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img0/12/307664512_HG11988.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-173790686",
+   "kind": "bottom",
+   "gender": "M",
+   "brand": "엘간소",
+   "name": "엘간소 헤링본 울 슬랙스 팬츠 1020W260057 AZUL",
+   "price": 192240,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/173790686",
+   "color": "블루",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2026/12/6/36111_202612061405054434_82824.jpeg?width=1200&height=1200&quality=80&format=webp",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-173765212",
+   "kind": "bottom",
+   "gender": "M",
+   "brand": "마시모두띠",
+   "name": "마시모두띠 멜란지 울 스트레이트핏 슬랙스 팬츠 2884/375 MOLE BROWN",
+   "price": 178030,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/173765212",
+   "color": "브라운",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2026/12/4/36111_202612041322132101_44368.jpeg?width=1200&height=1200&quality=80&format=webp",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-173613864",
+   "kind": "bottom",
+   "gender": "M",
+   "brand": "자라",
+   "name": "자라 아론 레빈 X 울 정장 슬랙스 6411/216/922 DARK GREY",
+   "price": 126530,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/173613864",
+   "color": "다크 그레이",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2026/11/28/36111_202611281504181099_96069.jpeg?width=1200&height=1200&quality=80&format=webp",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-172495913",
+   "kind": "bottom",
+   "gender": "M",
+   "brand": "자라",
+   "name": "자라 만테코 울 플리츠 슬랙스 팬츠 1102/554/099 BLACK / BROWN",
+   "price": 145610,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/172495913",
+   "color": "블랙",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2026/10/15/36111_202610151219451325_88459.jpeg?width=1200&height=1200&quality=80&format=webp",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-172495912",
+   "kind": "bottom",
+   "gender": "M",
+   "brand": "자라",
+   "name": "자라 만테코 울 플리츠 슬랙스 팬츠 1102/554/807 ANTHRACITE GREY",
+   "price": 145610,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/172495912",
+   "color": "차콜",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2026/10/15/36111_202610151219448656_87488.jpeg?width=1200&height=1200&quality=80&format=webp",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-307739563",
+   "kind": "bottom",
+   "gender": "M",
+   "brand": "파보에",
+   "name": "모벨 울 블렌드 팬츠_2colors",
+   "price": 125928,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/307739563",
+   "color": "차콜",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img0/63/307739563_XU27775.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-306079811",
+   "kind": "bottom",
+   "gender": "M",
+   "brand": "벨리프",
+   "name": "Wool stripe 2Pleats relaxed Pants (Brown)",
+   "price": 87120,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/306079811",
+   "color": "브라운",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img0/11/306079811_SW89516.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-307617058",
+   "kind": "outer",
+   "gender": "M",
+   "brand": "핀블랙",
+   "name": "(MEN) 클래식 이태리 울 맥코트",
+   "price": 316200,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/307617058",
+   "color": "기타",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img0/58/307617058_NR32491.jpg",
+   "season": [
     "fall",
     "winter"
    ]
