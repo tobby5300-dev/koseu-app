@@ -3411,6 +3411,7 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
   function productGenderImageAllowed(product) {
     if (!product) return false;
     const id = String(product.id || '');
+    const gender = String(product.gender || '').toUpperCase();
     const imageMatch = String(product.image_match_status || product.imageMatchStatus || '').toLowerCase();
     // A mismatch selected in the local review workbench must take effect immediately
     // on this device, before an approved catalogue patch is prepared and merged.
