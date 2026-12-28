@@ -2,8 +2,8 @@
  "schema_version": "1.0",
  "updated_at": "2026-12-28",
  "checked_at": "2026-12-28",
- "count": 12818,
- "source_note": "2026-12-28 실제 상품 큐레이션 DB. 총 12818개 (무신사 3213개, 에이블리 3019개, 지그재그 2140개, 테무 1162개, 알리익스프레스 1156개, W컨셉 1061개, 29CM 1039개, SSF샵 17개, 쿠팡 6개, 네이버쇼핑 5개). 가격·재고는 변동될 수 있고, 공식 연동이 아닌 수동 확인 값이다(미연동).",
+ "count": 12862,
+ "source_note": "2026-12-28 실제 상품 큐레이션 DB. 총 12862개 (무신사 3232개, 에이블리 3020개, 지그재그 2147개, 테무 1162개, 알리익스프레스 1156개, W컨셉 1078개, 29CM 1039개, SSF샵 17개, 쿠팡 6개, 네이버쇼핑 5개). 가격·재고는 변동될 수 있고, 공식 연동이 아닌 수동 확인 값이다(미연동).",
  "derived_fields": {
   "id": "상품 URL에서 만든 안정 식별자(플랫폼-상품번호). URL이 같으면 항상 같은 값.",
   "season": "상품명 키워드 기반 계절 적합 추정 태그(봄 spring · 여름 summer · 가을 fall · 겨울 winter). 실제 상품 페이지의 시즌 표기를 확인하면 보정한다.",
@@ -176976,6 +176976,939 @@
     "formal"
    ],
    "img": "https://image.msscdn.net/thumbnails/images/goods_img/20251117/5742742/5742742_17635328304094_big.jpg?w=192",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "musinsa-7786916",
+   "kind": "top",
+   "gender": "M",
+   "brand": "러기드하우스(RUGGED HOUSE)",
+   "name": "울 블렌드 양두 카라니트 블랙",
+   "price": 59500,
+   "site": "무신사",
+   "url": "https://www.musinsa.com/products/7786916",
+   "color": "블랙",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://image.msscdn.net/thumbnails/images/goods_img/20261113/7786916/7786916_17975604709848_big.jpg?w=1200",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "musinsa-7786919",
+   "kind": "top",
+   "gender": "M",
+   "brand": "러기드하우스(RUGGED HOUSE)",
+   "name": "울 블렌드 양두 카라니트 멜란지그레이",
+   "price": 59500,
+   "site": "무신사",
+   "url": "https://www.musinsa.com/products/7786919",
+   "color": "멜란지그레이",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://image.msscdn.net/thumbnails/images/goods_img/20261113/7786919/7786919_17975602976509_big.jpg?w=1200",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "musinsa-7786921",
+   "kind": "top",
+   "gender": "M",
+   "brand": "러기드하우스(RUGGED HOUSE)",
+   "name": "울 블렌드 양두 카라니트 아이보리",
+   "price": 59500,
+   "site": "무신사",
+   "url": "https://www.musinsa.com/products/7786921",
+   "color": "아이보리",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://image.msscdn.net/thumbnails/images/goods_img/20261113/7786921/7786921_17975602425126_big.jpg?w=1200",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "musinsa-7786917",
+   "kind": "top",
+   "gender": "M",
+   "brand": "러기드하우스(RUGGED HOUSE)",
+   "name": "울 블렌드 양두 카라니트 인디고",
+   "price": 59500,
+   "site": "무신사",
+   "url": "https://www.musinsa.com/products/7786917",
+   "color": "인디고",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://image.msscdn.net/thumbnails/images/goods_img/20261113/7786917/7786917_17975604073574_big.jpg?w=1200",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "musinsa-7653106",
+   "kind": "top",
+   "gender": "M",
+   "brand": "러기드하우스(RUGGED HOUSE)",
+   "name": "웨이즐리 반목 폴라 긴팔 티셔츠 네이비",
+   "price": 32500,
+   "site": "무신사",
+   "url": "https://www.musinsa.com/products/7653106",
+   "color": "네이비",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://image.msscdn.net/thumbnails/images/goods_img/20261029/7653106/7653106_17932395963430_big.jpg?w=1200",
+   "season": [
+    "spring",
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "musinsa-4387531",
+   "kind": "top",
+   "gender": "M",
+   "brand": "무신사 스탠다드(MUSINSA STANDARD)",
+   "name": "믹스드 얀 칼라드 니트 [브라운]",
+   "price": 55890,
+   "site": "무신사",
+   "url": "https://www.musinsa.com/products/4387531",
+   "color": "브라운",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://image.msscdn.net/thumbnails/images/goods_img/20240830/4387531/4387531_17332988402324_big.jpg?w=1200",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "musinsa-5484556",
+   "kind": "top",
+   "gender": "M",
+   "brand": "우석(WOOSUK)",
+   "name": "ARQ Shirt (Grey)",
+   "price": 132000,
+   "site": "무신사",
+   "url": "https://www.musinsa.com/products/5484556",
+   "color": "Grey",
+   "occ": [
+    "daily",
+    "work",
+    "date"
+   ],
+   "img": "https://image.msscdn.net/thumbnails/images/goods_img/20250918/5484556/5484556_17905842514744_big.jpg?w=1200",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "musinsa-2815313",
+   "kind": "top",
+   "gender": "M",
+   "brand": "무신사 스탠다드(MUSINSA STANDARD)",
+   "name": "릴렉스드 리브드 하프 집업 니트 [오트밀]",
+   "price": 63790,
+   "site": "무신사",
+   "url": "https://www.musinsa.com/products/2815313",
+   "color": "오트밀",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://image.msscdn.net/thumbnails/images/goods_img/20220923/2815313/2815313_17685453056961_big.jpg?w=1200",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "musinsa-4035182",
+   "kind": "top",
+   "gender": "M",
+   "brand": "무드인사이드(MOOD INSIDE)",
+   "name": "세미오버 데일리 바이오 셔츠_4Color",
+   "price": 39900,
+   "site": "무신사",
+   "url": "https://www.musinsa.com/products/4035182",
+   "color": "기타",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://image.msscdn.net/thumbnails/images/goods_img/20240408/4035182/4035182_17815025848280_big.jpg?w=1200",
+   "season": [
+    "spring",
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "musinsa-1498105",
+   "kind": "top",
+   "gender": "M",
+   "brand": "폴로 랄프 로렌(POLO RALPH LAUREN)",
+   "name": "커스텀핏 데님 셔츠 - 블루",
+   "price": 219000,
+   "site": "무신사",
+   "url": "https://www.musinsa.com/products/1498105",
+   "color": "블루",
+   "occ": [
+    "daily",
+    "work",
+    "date"
+   ],
+   "img": "https://image.msscdn.net/thumbnails/images/goods_img/20200626/1498105/1498105_2_big.jpg?w=1200",
+   "season": [
+    "spring",
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "musinsa-7691794",
+   "kind": "top",
+   "gender": "M",
+   "brand": "러기드하우스(RUGGED HOUSE)",
+   "name": "엘보패치 코만도 울 니트 브라운",
+   "price": 69500,
+   "site": "무신사",
+   "url": "https://www.musinsa.com/products/7691794",
+   "color": "브라운",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://image.msscdn.net/thumbnails/images/goods_img/20261103/7691794/7691794_17936865074709_big.jpg?w=1200",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "musinsa-7148061",
+   "kind": "top",
+   "gender": "M",
+   "brand": "커버낫(COVERNAT)",
+   "name": "워크 데님 셔츠 블루",
+   "price": 79000,
+   "site": "무신사",
+   "url": "https://www.musinsa.com/products/7148061",
+   "color": "블루",
+   "occ": [
+    "daily",
+    "work",
+    "date"
+   ],
+   "img": "https://image.msscdn.net/thumbnails/images/goods_img/20260824/7148061/7148061_17888597065568_big.jpg?w=1200",
+   "season": [
+    "spring",
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "musinsa-7862011",
+   "kind": "top",
+   "gender": "M",
+   "brand": "러기드하우스(RUGGED HOUSE)",
+   "name": "청키 울 브이넥 니트 그린",
+   "price": 59500,
+   "site": "무신사",
+   "url": "https://www.musinsa.com/products/7862011",
+   "color": "그린",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://image.msscdn.net/thumbnails/images/goods_img/20261120/7862011/7862011_17974749366857_big.jpg?w=1200",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "musinsa-5369150",
+   "kind": "top",
+   "gender": "M",
+   "brand": "러기드하우스(RUGGED HOUSE)",
+   "name": "포켓 반오픈 셔츠 브라운",
+   "price": 58500,
+   "site": "무신사",
+   "url": "https://www.musinsa.com/products/5369150",
+   "color": "브라운",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://image.msscdn.net/thumbnails/images/goods_img/20250827/5369150/5369150_17562774964591_big.jpg?w=1200",
+   "season": [
+    "spring",
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "musinsa-4020815",
+   "kind": "top",
+   "gender": "M",
+   "brand": "포터리(POTTERY)",
+   "name": "Comfort Shirt_Typewriter - 6 Color",
+   "price": 189000,
+   "site": "무신사",
+   "url": "https://www.musinsa.com/products/4020815",
+   "color": "기타",
+   "occ": [
+    "daily",
+    "work",
+    "date"
+   ],
+   "img": "https://image.msscdn.net/thumbnails/images/goods_img/20240403/4020815/4020815_17191934630098_big.png?w=1200",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "musinsa-3758307",
+   "kind": "top",
+   "gender": "M",
+   "brand": "무신사 스탠다드(MUSINSA STANDARD)",
+   "name": "릴렉스드 워시드 포플린 셔츠 [퍼플 그레이]",
+   "price": 29990,
+   "site": "무신사",
+   "url": "https://www.musinsa.com/products/3758307",
+   "color": "퍼플 그레이",
+   "occ": [
+    "daily",
+    "work",
+    "date"
+   ],
+   "img": "https://image.msscdn.net/thumbnails/images/goods_img/20231215/3758307/3758307_17128243065393_big.jpg?w=1200",
+   "season": [
+    "spring",
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "musinsa-5280699",
+   "kind": "top",
+   "gender": "M",
+   "brand": "무신사 스탠다드(MUSINSA STANDARD)",
+   "name": "릴렉스드 워시드 포플린 셔츠 2팩",
+   "price": 40990,
+   "site": "무신사",
+   "url": "https://www.musinsa.com/products/5280699",
+   "color": "기타",
+   "occ": [
+    "daily",
+    "work",
+    "date"
+   ],
+   "img": "https://image.msscdn.net/thumbnails/images/goods_img/20250730/5280699/5280699_17556752506491_big.jpg?w=1200",
+   "season": [
+    "spring",
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "musinsa-2815347",
+   "kind": "top",
+   "gender": "M",
+   "brand": "무신사 스탠다드(MUSINSA STANDARD)",
+   "name": "케이블 크루 넥 니트 [졸리 그린]",
+   "price": 49490,
+   "site": "무신사",
+   "url": "https://www.musinsa.com/products/2815347",
+   "color": "졸리 그린",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://image.msscdn.net/thumbnails/images/goods_img/20220923/2815347/2815347_17319218059056_big.jpg?w=1200",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "musinsa-2705296",
+   "kind": "top",
+   "gender": "M",
+   "brand": "무신사 스탠다드(MUSINSA STANDARD)",
+   "name": "미니멀 크루 넥 니트 [터콰이즈]",
+   "price": 45390,
+   "site": "무신사",
+   "url": "https://www.musinsa.com/products/2705296",
+   "color": "터콰이즈",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://image.msscdn.net/thumbnails/images/goods_img/20220809/2705296/2705296_1_big.jpg?w=1200",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-306107410",
+   "kind": "top",
+   "gender": "M",
+   "brand": "theweatherisawesome",
+   "name": "Merino Wool Turtleneck Sweater (Black)",
+   "price": 112000,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/306107410",
+   "color": "블랙",
+   "occ": [
+    "daily",
+    "work",
+    "date"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img0/10/306107410_RS94795.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-304264735",
+   "kind": "top",
+   "gender": "M",
+   "brand": "murray allan",
+   "name": "Rollneck Pullover_Ivory",
+   "price": 255064,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/304264735",
+   "color": "아이보리",
+   "occ": [
+    "daily",
+    "work",
+    "date"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img0/35/304264735_GG18680.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-304193464",
+   "kind": "top",
+   "gender": "M",
+   "brand": "Hooves",
+   "name": "벌룬 터틀넥 울 니트 - BLACK",
+   "price": 41055,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/304193464",
+   "color": "블랙",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img0/64/304193464_WV12582.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-306145345",
+   "kind": "top",
+   "gender": "M",
+   "brand": "Dunst for MEN",
+   "name": "UNISEX ESSENTIAL WOOL TURTLENECK SWEATER MELANGE GREY_M_UDSW4D124G2",
+   "price": 90300,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/306145345",
+   "color": "그레이",
+   "occ": [
+    "daily",
+    "work",
+    "date"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img0/45/306145345_GK69073.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-306074767",
+   "kind": "top",
+   "gender": "M",
+   "brand": "STCO",
+   "name": "뱀부 실크 터치 셔츠_화이트 (슬림핏)",
+   "price": 43912,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/306074767",
+   "color": "화이트",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img0/67/306074767_NI39592.jpg",
+   "season": [
+    "spring",
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-306108651",
+   "kind": "top",
+   "gender": "M",
+   "brand": "STCO",
+   "name": "이중우수 하찌조직 니트 브라운 (세미오버핏)",
+   "price": 51131,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/306108651",
+   "color": "브라운",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img0/51/306108651_GG15462.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-306035958",
+   "kind": "top",
+   "gender": "M",
+   "brand": "THOM BROWNE",
+   "name": "톰브라운 남성 옥스포드 셔츠 MWL010E 06177 480",
+   "price": 585040,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/306035958",
+   "color": "블루",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img0/58/306035958_GL10185.jpg",
+   "season": [
+    "spring",
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-300990368",
+   "kind": "top",
+   "gender": "M",
+   "brand": "GOZER",
+   "name": "OXFORD SHIRT CLASSIC OVER VERSION_IVORY",
+   "price": 101578,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/300990368",
+   "color": "아이보리",
+   "occ": [
+    "daily",
+    "work",
+    "date"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img0/68/300990368_MR22233.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-301862100",
+   "kind": "bottom",
+   "gender": "M",
+   "brand": "STCO",
+   "name": "[히든밴딩] 테이퍼드핏 스몰패턴 기모 웜팬츠 (베이지)",
+   "price": 33915,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/301862100",
+   "color": "베이지",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img0/00/301862100_HH35146.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-305262653",
+   "kind": "bottom",
+   "gender": "M",
+   "brand": "CUSTOMELLOW",
+   "name": "melange charcoal suit pants_CWFCS24301GYD",
+   "price": 259000,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/305262653",
+   "color": "차콜",
+   "occ": [
+    "daily",
+    "work",
+    "date"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img0/53/305262653_GK60680.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-302185726",
+   "kind": "bottom",
+   "gender": "M",
+   "brand": "ADHOC",
+   "name": "남성 백기모 풀밴딩 슬랙스 (블랙)",
+   "price": 16720,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/302185726",
+   "color": "블랙",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img0/26/302185726_LG66385.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-305916216",
+   "kind": "shoes",
+   "gender": "M",
+   "brand": "페라가모",
+   "name": "[페라가모]간치니 GRANDIOSO2 NERO 769880 남성 로퍼 구두",
+   "price": 629800,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/305916216",
+   "color": "블랙 계열",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img9/16/305916216_MB71604.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-306906727",
+   "kind": "shoes",
+   "gender": "M",
+   "brand": "셀린느",
+   "name": "[셀린느]25SS 셀린느 로퍼 334773602C38NS BLACK SILVER DOM",
+   "price": 1003315,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/306906727",
+   "color": "BLACK SILVER",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img0/27/306906727_GH19010.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-308573861",
+   "kind": "shoes",
+   "gender": "M",
+   "brand": "보테가베네타",
+   "name": "[보테가베네타]보테가베네타 타이어 첼시 남성 부츠 630284 VBS50 1291",
+   "price": 338000,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/308573861",
+   "color": "블랙",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img9/61/308573861_IO15402.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-309156925",
+   "kind": "outer",
+   "gender": "M",
+   "brand": "질샌더",
+   "name": "[질샌더] FW26 남성 코트 J21SW0155J40365 001 7646830",
+   "price": 3183700,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/309156925",
+   "color": "Black",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img0/25/309156925_GI16223.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-309156615",
+   "kind": "outer",
+   "gender": "M",
+   "brand": "파올로 페코라",
+   "name": "[파올로 페코라] FW25 남성 코트 N021_61001178 7644906",
+   "price": 464800,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/309156615",
+   "color": "BEIGE",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img9/15/309156615_GG70520.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "wconcept-307584988",
+   "kind": "outer",
+   "gender": "M",
+   "brand": "던스트 포 맨",
+   "name": "UNISEX OVERSIZED DOUBLE COAT BLACK_M_UDCO5D127BK",
+   "price": 163380,
+   "site": "W컨셉",
+   "url": "https://www.wconcept.co.kr/Product/307584988",
+   "color": "BLACK",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://product-image.wconcept.co.kr/productimg/image/img0/88/307584988_GO12318.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-153434148",
+   "kind": "shoes",
+   "gender": "F",
+   "brand": "릴리슈",
+   "name": "심플리티 스퀘어 발편한 겨울 여자 롱부츠",
+   "price": 64000,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/153434148",
+   "color": "기타",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2024/11/20/42332_202411200113230253_82699.jpeg?width=1200&height=1200&quality=80&format=webp",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-153428340",
+   "kind": "shoes",
+   "gender": "F",
+   "brand": "슈달링",
+   "name": "스퀘어 데일리 겨울 미들힐 여자 롱부츠",
+   "price": 62000,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/153428340",
+   "color": "기타",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2024/11/20/42249_202411200037570907_20582.jpeg?width=1200&height=1200&quality=80&format=webp",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-155587399",
+   "kind": "shoes",
+   "gender": "F",
+   "brand": "슈에스티",
+   "name": "발편한 2CM 플랫 스웨이드 통넓은 롱부츠",
+   "price": 55900,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/155587399",
+   "color": "기타",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/c/15/558/739/155587399-4665383526359161179.jpeg?width=1200&height=1200&quality=80&format=webp",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-159429213",
+   "kind": "shoes",
+   "gender": "F",
+   "brand": "가온쇼룸",
+   "name": "라운드미들부츠 블랙",
+   "price": 58000,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/159429213",
+   "color": "블랙",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2025/3/17/28794_202503171508170889_57132.jpeg?width=1200&height=1200&quality=80&format=webp",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-128531521",
+   "kind": "shoes",
+   "gender": "F",
+   "brand": "모디크코리아",
+   "name": "3컬러 지퍼 가죽 미들 하프부츠 3cm",
+   "price": 56400,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/128531521",
+   "color": "기타",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2023/8/31/24186_202308311126540451_36081.jpeg?width=1200&height=1200&quality=80&format=webp",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-130754278",
+   "kind": "shoes",
+   "gender": "F",
+   "brand": "모디크코리아",
+   "name": "둥근코 가죽 미들 하프 반부츠 슬림핏 통굽",
+   "price": 50900,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/130754278",
+   "color": "기타",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2023/10/25/24186_202310251436510995_76320.jpeg?width=1200&height=1200&quality=80&format=webp",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-132439148",
+   "kind": "top",
+   "gender": "F",
+   "brand": "키큰여자174",
+   "name": "[키큰여자]오데나*다이아라운드넥니트",
+   "price": 26720,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/132439148",
+   "color": "기타",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/c/13/243/914/132439148-7910205625820825006.jpeg?width=1200&height=1200&quality=80&format=webp",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "ably-61671305",
+   "kind": "bottom",
+   "gender": "F",
+   "brand": "트로이",
+   "name": "[기모버전추가!🔥숏,롱] 트로이 유하 겨울 기모 로우라이즈 힙시크 백포켓 밴딩 바지 핏보장 말라핏 스판 빅사이즈 부츠컷 트레이닝 팬츠",
+   "price": 23010,
+   "site": "에이블리",
+   "url": "https://mobile.a-bly.com/goods/61671305",
+   "color": "블랙",
+   "occ": [
+    "daily",
+    "work",
+    "date"
+   ],
+   "img": "https://shop-phinf.pstatic.net/20260202_231/1770017182672a7StY_JPEG/%EA%B8%B0%EC%9E%A5_%EC%88%8F.jpg",
    "season": [
     "fall",
     "winter"
