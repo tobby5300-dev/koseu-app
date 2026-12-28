@@ -147,6 +147,45 @@ if (productGenderImageAllowed(femaleUnverified) !== true) {
         capture_output=True, text=True
     )
     assert gender_test.returncode == 0, gender_test.stderr
+    # Run every explicitly contradictory title/tag record from all live catalogues
+    # through the exact production JavaScript guard, not only synthetic examples.
+    female_title = re.compile(r"여성|여자|우먼즈|\bwomen(?:'s|s)?\b|\bwoman(?:'s)?\b|\blad(?:y|ies)\b|\bgirls?\b|키작녀|키큰녀|(^|[^가-힣])여아(?:용)?($|[^가-힣])", re.I)
+    male_title = re.compile(r"남성|남자|맨즈|\bmen(?:'s|s)?\b|\bman(?:'s)?\b|\bboys?\b|(^|[^가-힣])남아(?:용)?($|[^가-힣])", re.I)
+    unisex_title = re.compile(r"남녀\s*공용|남여\s*공용|유니섹스|\bunisex\b|men\s*(?:and|&)\s*women", re.I)
+    real_gender_conflicts = []
+    for catalogue_name in ("products.json", "products-ably.json", "products-temuali.json"):
+        catalogue = json.loads((ROOT / "data" / catalogue_name).read_text(encoding="utf-8"))
+        products = catalogue.get("products", []) if isinstance(catalogue, dict) else catalogue
+        for product in products:
+            if not isinstance(product, dict):
+                continue
+            name = f"{product.get('name', '')} {product.get('brand', '')}"
+            gender = str(product.get("gender", "")).upper()
+            conflict = not unisex_title.search(name) and (
+                (gender == "M" and female_title.search(name) and not male_title.search(name))
+                or (gender == "F" and male_title.search(name) and not female_title.search(name))
+            )
+            if conflict:
+                real_gender_conflicts.append({
+                    "id": product.get("id", ""),
+                    "gender": gender,
+                    "name": name,
+                    "kind": product.get("kind", ""),
+                    "image_match_status": product.get("image_match_status", product.get("imageMatchStatus", ""))
+                })
+    assert real_gender_conflicts, "expected real catalogue title/tag conflicts to exercise the production guard"
+    catalogue_guard_harness = gender_helper + "\n" + (
+        "const realConflicts = " + json.dumps(real_gender_conflicts, ensure_ascii=False) + ";\n"
+        "for (const product of realConflicts) {\n"
+        "  if (!productTitleGenderConflict(product)) throw new Error('real catalogue conflict was not detected: ' + product.id);\n"
+        "  if (productGenderImageAllowed(product)) throw new Error('real catalogue gender conflict leaked into recommendations: ' + product.id);\n"
+        "}\n"
+    )
+    catalogue_guard_test = subprocess.run(
+        ["node", "-e", catalogue_guard_harness],
+        capture_output=True, text=True
+    )
+    assert catalogue_guard_test.returncode == 0, catalogue_guard_test.stderr
     assert source.count("productGenderImageAllowed(pr)") >= 3 and source.count("productGenderImageAllowed(x)") >= 2, "manual picks, locked items and favourites must reject locally reviewed mismatches"
     assert '<option value="M" selected>남성 태그</option>' in source, "image review workbench should open on male-tagged products"
     assert "genderRank(a)-genderRank(b)" in source and "productTitleGenderConflict(b))-Number(productTitleGenderConflict(a))" in source, "image review queue must prioritize male-tagged candidates and title/tag conflicts"
