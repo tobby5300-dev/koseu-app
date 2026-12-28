@@ -1540,8 +1540,8 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
   const DEFAULTS = Object.assign({ gender: 'M', age: '', height: '', weight: '', season: 'auto', taste: 'minimal', budgetTier: 'auto' }, CFG.defaults || {});
   const STORE_PROFILE = 'fitcode_profile_v2';
   /* GEMINI_REVIEW_V29: 데이터 파일 캐시 무력화용 버전 쿼리. 데이터 갱신 배포 때 이 값만 올린다. */
-  const DATA_VERSION = '2026-12-28-daily';
-  const APP_VERSION = '2026-12-28 · daily';
+  const DATA_VERSION = '2026-12-29-daily';
+  const APP_VERSION = '2026-12-29 · daily';
   const STORE_WARDROBE = 'fitcode_wardrobe_v1';
 
   const SEASONS = ['spring', 'summer', 'fall', 'winter'];
@@ -4097,6 +4097,12 @@ function decadeBonus(x, p) {
     if (/헤비|다운\s*(자켓|재킷|코트|점퍼)/.test(n)) sc += 35;
     if (/머플러|목도리|장갑/.test(n)) sc += 30;
     if (/패딩/.test(n)) sc += 20;
+    // 2026-12-29 새벽 교차 확인: 지그재그 퍼코트 거래 +111%·퍼자켓 +40%·플리스 집업 +100%·경량 롱패딩 +112%(한국경제 12/15, 11/8~12/7),
+    // 에이블리 야상 +158%·야상 패딩 +80%, 잦은 비로 레인부츠 수요 증가. 내일 서울 최고 5도·최저 -3도 예보(cold)와 함께 한파 가중 유지.
+    if (/퍼\s*코트|퍼코트/.test(n)) sc += 40;
+    if (/플리스\s*집업|후리스\s*집업/.test(n)) sc += 35;
+    if (/야상\s*패딩|누빔\s*야상/.test(n)) sc += 35;
+    if (/레인부츠|방수.*부츠/.test(n)) sc += 25;
     return sc;
   }
   // round46: 다음날 날씨(weather.json)에 맞춰 상품명·계절 태그 기준으로 맞는 상품을 우선한다. 사용자가 기온을 고르지 않는다.
