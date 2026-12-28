@@ -3411,6 +3411,7 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
   function productGenderImageAllowed(product) {
     if (!product) return false;
     const id = String(product.id || '');
+    const gender = String(product.gender || '').toUpperCase();
     const imageMatch = String(product.image_match_status || product.imageMatchStatus || '').toLowerCase();
     // A mismatch selected in the local review workbench must take effect immediately
     // on this device, before an approved catalogue patch is prepared and merged.
@@ -3421,7 +3422,16 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
     } catch (error) {
       // Storage may be unavailable (private browsing/quota); retain catalogue-level checks.
     }
-    return !PRODUCT_GENDER_IMAGE_EXCLUSIONS[id] && imageMatch !== 'mismatch' && !locallyReviewedMismatch && !productTitleGenderConflict(product);
+    // Prefer visually verified images whenever this gender/category has any.
+    // Keep the existing catalogue fallback only when no reviewed match exists yet,
+    // so a partially reviewed category does not mix verified and unverified photos.
+    const hasVerifiedAlternative = !!product.kind && Array.isArray(REAL_PRODUCTS) && REAL_PRODUCTS.some(function(candidate) {
+      return candidate.gender === gender && candidate.kind === product.kind
+        && String(candidate.image_match_status || candidate.imageMatchStatus || '').toLowerCase() === 'matched';
+    });
+    return !PRODUCT_GENDER_IMAGE_EXCLUSIONS[id] && imageMatch !== 'mismatch'
+      && !(hasVerifiedAlternative && imageMatch !== 'matched')
+      && !locallyReviewedMismatch && !productTitleGenderConflict(product);
   }
   window.__mfProductGenderAllowed = function(id, imageMatchStatus, gender, name) { return productGenderImageAllowed({id:id, image_match_status:imageMatchStatus, gender:gender, name:name}); };
   // Audit every loaded catalogue record, not a partial API response.
