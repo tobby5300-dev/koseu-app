@@ -2,8 +2,8 @@
  "schema_version": "1.0",
  "updated_at": "2026-12-28",
  "checked_at": "2026-12-28",
- "count": 12801,
- "source_note": "2026-12-28 실제 상품 큐레이션 DB. 총 12801개 (무신사 3208개, 에이블리 3019개, 지그재그 2128개, 테무 1162개, 알리익스프레스 1156개, W컨셉 1061개, 29CM 1039개, SSF샵 17개, 쿠팡 6개, 네이버쇼핑 5개). 가격·재고는 변동될 수 있고, 공식 연동이 아닌 수동 확인 값이다(미연동).",
+ "count": 12818,
+ "source_note": "2026-12-28 실제 상품 큐레이션 DB. 총 12818개 (무신사 3213개, 에이블리 3019개, 지그재그 2140개, 테무 1162개, 알리익스프레스 1156개, W컨셉 1061개, 29CM 1039개, SSF샵 17개, 쿠팡 6개, 네이버쇼핑 5개). 가격·재고는 변동될 수 있고, 공식 연동이 아닌 수동 확인 값이다(미연동).",
  "derived_fields": {
   "id": "상품 URL에서 만든 안정 식별자(플랫폼-상품번호). URL이 같으면 항상 같은 값.",
   "season": "상품명 키워드 기반 계절 적합 추정 태그(봄 spring · 여름 summer · 가을 fall · 겨울 winter). 실제 상품 페이지의 시즌 표기를 확인하면 보정한다.",
@@ -176619,6 +176619,363 @@
     "formal"
    ],
    "img": "https://product-image.wconcept.co.kr/productimg/image/img0/58/307617058_NR32491.jpg",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-173774040",
+   "kind": "top",
+   "gender": "M",
+   "brand": "트렌디허브",
+   "name": "남성 남자 꽈배기 슬림 폴라 목티 터틀넥 스웨터 니트",
+   "price": 35200,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/173774040",
+   "color": "그레이",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2026/12/4/56664_202612042051482322_55166.jpeg?width=1200&height=1200&quality=80&format=webp",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-173774855",
+   "kind": "top",
+   "gender": "M",
+   "brand": "넥스디스트",
+   "name": "보들보들 남자 반목폴라 폴라티 긴팔 터틀넥 니트티",
+   "price": 36500,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/173774855",
+   "color": "베이지",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2026/12/4/58350_202612042107407986_90966.jpeg?width=1200&height=1200&quality=80&format=webp",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-139266028",
+   "kind": "top",
+   "gender": "M",
+   "brand": "맨즈무드",
+   "name": "남자옷 반폴라 니트 데일리 목티 반목 터틀넥 남자 이너 레이어드 니트 티셔츠",
+   "price": 24800,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/139266028",
+   "color": "블랙",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2024/4/11/40693_202404111551270652_98573.jpeg?width=1200&height=1200&quality=80&format=webp",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-128176530",
+   "kind": "top",
+   "gender": "M",
+   "brand": "으니샵",
+   "name": "파스텔단가라폴라티 남여공용가능 남성폴라티셔츠 단가라니트",
+   "price": 22410,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/128176530",
+   "color": "블랙",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2023/8/23/23436_202308231928120601_85538.png?width=1200&height=1200&quality=80&format=webp",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-174206291",
+   "kind": "top",
+   "gender": "M",
+   "brand": "사이좋게",
+   "name": "남자 소프트 터틀넥 니트 데일리 Y00335",
+   "price": 17320,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/174206291",
+   "color": "그레이",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2026/12/22/51280_202612221153010190_77645.jpeg?width=1200&height=1200&quality=80&format=webp",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-172180035",
+   "kind": "top",
+   "gender": "M",
+   "brand": "세컨에디션",
+   "name": "국내생산 터틀넥 니트 목폴라",
+   "price": 38900,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/172180035",
+   "color": "화이트",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2026/9/30/63588_202609301333232418_66775.jpeg?width=1200&height=1200&quality=80&format=webp",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-143024176",
+   "kind": "shoes",
+   "gender": "M",
+   "brand": "바이탈메이트",
+   "name": "남자신발 남성로퍼 구두 스니커즈",
+   "price": 23130,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/143024176",
+   "color": "블랙",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2024/6/26/38855_202406260027210339_80408.jpeg?width=1200&height=1200&quality=80&format=webp",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-174265331",
+   "kind": "bottom",
+   "gender": "M",
+   "brand": "아트샵7",
+   "name": "[고퀄][당일발송] 겨울 슬랙스 울 바지 기모 팬츠 FW 슬렉스 두꺼운 고퀄리티 기본 원턱",
+   "price": 47800,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/174265331",
+   "color": "차콜",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2026/12/23/65605_202612232007334357_76202.jpeg?width=1200&height=1200&quality=80&format=webp",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-173765004",
+   "kind": "bottom",
+   "gender": "M",
+   "brand": "자라",
+   "name": "자라 핀스트라이프 울 정장 슬랙스 7891/829/700 BROWN",
+   "price": 107380,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/173765004",
+   "color": "브라운",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2026/12/4/36111_202612041321184887_43476.jpeg?width=1200&height=1200&quality=80&format=webp",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-172182847",
+   "kind": "bottom",
+   "gender": "M",
+   "brand": "마시모두띠",
+   "name": "마시모두띠 릴렉스핏 플리츠 울 슬랙스 0127/008 NAVY BLUE",
+   "price": 178030,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/172182847",
+   "color": "네이비",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2026/9/30/36111_202609301542396917_92140.jpeg?width=1200&height=1200&quality=80&format=webp",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-171893529",
+   "kind": "outer",
+   "gender": "M",
+   "brand": "컴젠",
+   "name": "[컴젠] 남성 울 블렌드 피코트 BLACK",
+   "price": 59850,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/171893529",
+   "color": "블랙",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2026/9/8/61429_202609081815078006_44871.jpeg?width=1200&height=1200&quality=80&format=webp",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "zigzag-172997581",
+   "kind": "outer",
+   "gender": "M",
+   "brand": "루미엔느",
+   "name": "남자 정장 가을겨울 세미 오버핏 롱 울더블코트_BL023",
+   "price": 158000,
+   "site": "지그재그",
+   "url": "https://zigzag.kr/catalog/products/172997581",
+   "color": "아이보리",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://cf.product-image.s.zigzag.kr/original/d/2026/11/13/59053_202611130009338681_97770.jpeg?width=1200&height=1200&quality=80&format=webp",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "musinsa-7589933",
+   "kind": "top",
+   "gender": "M",
+   "brand": "후브스",
+   "name": "오블리크 버튼 모크넥 니트 [블랙]",
+   "price": 67200,
+   "site": "무신사",
+   "url": "https://www.musinsa.com/products/7589933",
+   "color": "블랙",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://image.msscdn.net/thumbnails/images/goods_img/20261022/7589933/7589933_17932541883695_big.png?w=192",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "musinsa-6020825",
+   "kind": "outer",
+   "gender": "M",
+   "brand": "애습",
+   "name": "울 블렌디드 카코트 - 딥 차콜",
+   "price": 218400,
+   "site": "무신사",
+   "url": "https://www.musinsa.com/products/6020825",
+   "color": "딥 차콜",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://image.msscdn.net/thumbnails/images/goods_img/20260212/6020825/6020825_17715530397587_big.jpg?w=192",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "musinsa-7399567",
+   "kind": "outer",
+   "gender": "M",
+   "brand": "247시리즈",
+   "name": "WOOL 헤링본 자켓 BLACK",
+   "price": 193590,
+   "site": "무신사",
+   "url": "https://www.musinsa.com/products/7399567",
+   "color": "블랙",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://image.msscdn.net/thumbnails/images/goods_img/20260923/7399567/7399567_17901380680299_big.jpg?w=192",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "musinsa-5742811",
+   "kind": "outer",
+   "gender": "M",
+   "brand": "트립르센스",
+   "name": "[F/W]커스텀 울 세미 오버 블레이저_차콜",
+   "price": 147000,
+   "site": "무신사",
+   "url": "https://www.musinsa.com/products/5742811",
+   "color": "차콜",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://image.msscdn.net/thumbnails/images/goods_img/20251117/5742811/5742811_17679308439386_big.jpg?w=192",
+   "season": [
+    "fall",
+    "winter"
+   ]
+  },
+  {
+   "id": "musinsa-5742742",
+   "kind": "outer",
+   "gender": "M",
+   "brand": "트립르센스",
+   "name": "[F/W]커스텀 울 카라 히든 스냅 블레이저_헤비 트윌_네이비",
+   "price": 165200,
+   "site": "무신사",
+   "url": "https://www.musinsa.com/products/5742742",
+   "color": "네이비",
+   "occ": [
+    "work",
+    "date",
+    "formal"
+   ],
+   "img": "https://image.msscdn.net/thumbnails/images/goods_img/20251117/5742742/5742742_17635328304094_big.jpg?w=192",
    "season": [
     "fall",
     "winter"
