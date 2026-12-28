@@ -106,11 +106,14 @@ def main() -> int:
     assert "window.__mfProductEvidenceScore" in source
     assert "locallyReviewedMismatch" in source and "localReviews[id] === 'mismatch'" in source
 
-    # Execute the real gender-title conflict helper against both profile directions.
+    # Execute the real gender-title and image-review helpers against both profile directions.
     helper_start = source.index("function productTitleGenderConflict(product) {")
-    helper_end = source.index("\n  function productGenderImageAllowed", helper_start)
+    helper_end = source.index("\n  window.__mfProductGenderAllowed", helper_start)
     gender_helper = source[helper_start:helper_end]
     gender_cases = r"""
+const PRODUCT_GENDER_IMAGE_EXCLUSIONS = {};
+let REAL_PRODUCTS = [];
+global.window = {localStorage:{getItem:() => null}};
 const cases = [
   [{gender:"M", name:"여성 오버핏 코트"}, true],
   [{gender:"M", name:"남성 울 코트"}, false],
@@ -123,6 +126,20 @@ for (const [product, expected] of cases) {
   if (productTitleGenderConflict(product) !== expected) {
     throw new Error("gender conflict regression: " + JSON.stringify(product));
   }
+}
+const maleUnverified = {id:"male-unverified", gender:"M", kind:"top", image_match_status:"unverified", name:"남성 니트"};
+const maleMatched = {id:"male-matched", gender:"M", kind:"top", image_match_status:"matched", name:"남성 셔츠"};
+REAL_PRODUCTS = [maleUnverified, maleMatched];
+if (productGenderImageAllowed(maleUnverified) !== false) {
+  throw new Error("unverified male image remained eligible despite a reviewed match in the same category");
+}
+if (productGenderImageAllowed(maleMatched) !== true) {
+  throw new Error("reviewed matched male image was incorrectly excluded");
+}
+const femaleUnverified = {id:"female-unverified", gender:"F", kind:"top", image_match_status:"unverified", name:"여성 니트"};
+REAL_PRODUCTS = [femaleUnverified];
+if (productGenderImageAllowed(femaleUnverified) !== true) {
+  throw new Error("fallback should preserve availability when no reviewed match exists for that category");
 }
 """
     gender_test = subprocess.run(
