@@ -176,11 +176,12 @@
   .br-body { display: flex; gap: 16px; align-items: center; }
   .br-fig { width: 80px; height: 172px; flex: none; color: var(--ink); }
   .br-bars { list-style: none; margin: 0; padding: 0; flex: 1; min-width: 0; display: grid; gap: 6px; }
-  .br-bar { display: grid; grid-template-columns: 42px 1fr 50px; align-items: center; gap: 8px; font-size: 13px; }
+  .br-bar { display: grid; grid-template-columns: 42px 1fr 64px; align-items: center; gap: 8px; font-size: 13px; }
   .br-k { color: var(--ink-2); font-weight: 700; white-space: nowrap; }
   .br-track { height: 10px; border-radius: 99px; background: var(--surface-2); overflow: hidden; display: block; }
   .br-track i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(92deg, var(--accent), var(--accent2)); }
-  .br-bar em { font-style: normal; font-weight: 700; color: var(--ink); text-align: right; font-size: 12.5px; white-space: nowrap; }
+  .br-bar em { display: block; font-style: normal; font-weight: 700; color: var(--ink); text-align: right; font-size: 12.5px; white-space: nowrap; }
+  .br-bar-source { display: block; margin-top: 1px; color: var(--ink-3); font-size: 10px; font-weight: 600; line-height: 1.2; }
   .br-note { margin: 8px 0 0; font-size: 12.5px; color: var(--ink-3); line-height: 1.55; }
   .ai-look-age { position: absolute; left: 10px; bottom: 10px; background: rgba(255,255,255,.94); color: #222; font-size: 12px; font-weight: 800; padding: 5px 9px; border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
   .size-pill {
@@ -2651,18 +2652,61 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
     return 'assets/looks/' + s + '-' + g + '-' + imgOcc;
   }
 
+  /* Local body measurements stay on this device and override estimated bar values only. */
+  function getStoredBodyMeasurements() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('fitcode_body_measurements_v1') || '{}');
+      return saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
+    } catch (e) { return {}; }
+  }
+  function syncBodyRatioMeasurementRows(measurements) {
+    const root = document.getElementById('bodyRatio');
+    if (!root) return;
+    const saved = measurements || getStoredBodyMeasurements();
+    const rows = [
+      { key: 'bodyChest', label: '가슴' },
+      { key: 'bodyWaist', label: '허리' },
+      { key: 'bodyHip', label: '엉덩이' }
+    ];
+    rows.forEach(function(item) {
+      const row = root.querySelector('[data-body-measurement="' + item.key + '"]');
+      if (!row) return;
+      const raw = saved[item.key];
+      const value = raw !== null && raw !== undefined && raw !== '' ? Number(raw) : NaN;
+      const measured = Number.isFinite(value) && value > 0;
+      const shown = measured ? value : Number(row.dataset.estimateValue);
+      const max = measured ? Number(row.dataset.measuredMax) : Number(row.dataset.estimateMax);
+      const name = row.querySelector('.br-k');
+      const valueNode = row.querySelector('.br-bar-value');
+      const sourceNode = row.querySelector('.br-bar-source');
+      const fill = row.querySelector('.br-track i');
+      if (name) name.textContent = item.key === 'bodyHip' && !measured ? '허벅지' : item.label;
+      if (valueNode) valueNode.textContent = (Number.isInteger(shown) ? String(shown) : shown.toFixed(1)) + 'cm';
+      if (sourceNode) sourceNode.textContent = measured ? '실측' : '추정';
+      if (fill) fill.style.width = Math.max(6, Math.min(100, Math.round(shown / max * 100))) + '%';
+    });
+  }
+
   /* ───────────────────────── 내 체형 비율 미니 실루엣 (키·몸무게 반영 SVG) ───────────────────────── */
   function bodyRatioHtml(p, d, ev) {
     const isF = p.gender === 'F';
     const H = p.height, Wt = p.weight;
     const bmi = Wt / Math.pow(H / 100, 2);
     const mid = function(r) { return (r && r.length === 2) ? (r[0] + r[1]) / 2 : 0; };
+    const saved = getStoredBodyMeasurements();
+    const estimateChest = Math.round(mid(ev.top.chest) * 10) / 10;
+    const estimateWaist = Math.round(mid(ev.bottom.waist) * 10) / 10;
+    const estimateThigh = Math.round(mid(ev.bottom.thigh) * 10) / 10;
+    const valid = function(value) { return value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value)) && Number(value) > 0; };
+    const chestMeasured = valid(saved.bodyChest);
+    const waistMeasured = valid(saved.bodyWaist);
+    const hipMeasured = valid(saved.bodyHip);
     const vals = [
-      ['어깨', Math.round(mid(ev.top.shoulder) * 10) / 10, 60],
-      ['가슴', Math.round(mid(ev.top.chest) * 10) / 10, 65],
-      ['허리', Math.round(mid(ev.bottom.waist) * 10) / 10, 55],
-      ['허벅지', Math.round(mid(ev.bottom.thigh) * 10) / 10, 45],
-      ['다리', Math.round(mid(ev.bottom.length)), 120]
+      { label: '어깨', value: Math.round(mid(ev.top.shoulder) * 10) / 10, max: 60, source: '추정' },
+      { key: 'bodyChest', label: '가슴', value: chestMeasured ? Number(saved.bodyChest) : estimateChest, max: chestMeasured ? 130 : 65, source: chestMeasured ? '실측' : '추정', estimate: estimateChest, estimateMax: 65, measuredMax: 130 },
+      { key: 'bodyWaist', label: '허리', value: waistMeasured ? Number(saved.bodyWaist) : estimateWaist, max: waistMeasured ? 130 : 55, source: waistMeasured ? '실측' : '추정', estimate: estimateWaist, estimateMax: 55, measuredMax: 130 },
+      { key: 'bodyHip', label: hipMeasured ? '엉덩이' : '허벅지', value: hipMeasured ? Number(saved.bodyHip) : estimateThigh, max: hipMeasured ? 150 : 45, source: hipMeasured ? '실측' : '추정', estimate: estimateThigh, estimateMax: 45, measuredMax: 150 },
+      { label: '다리', value: Math.round(mid(ev.bottom.length)), max: 120, source: '추정' }
     ];
     // 실루엣: 세로=키, 가로=BMI
     const t = Math.max(0, Math.min(1, (H - 140) / 55));
@@ -2704,12 +2748,16 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
       '<path d="M' + f1(cx + headR + 1) + ' ' + f1(top) + ' H' + rx + '" stroke="var(--ink-3)" stroke-width="1" stroke-dasharray="2 2"/>' +
       '</svg>';
     const bars = vals.map(function(v) {
-      const pct = Math.max(6, Math.min(100, Math.round(v[1] / v[2] * 100)));
-      return '<li class="br-bar"><span class="br-k">' + v[0] + '</span><span class="br-track"><i style="width:' + pct + '%"></i></span><em>' + v[1] + 'cm</em></li>';
+      const pct = Math.max(6, Math.min(100, Math.round(v.value / v.max * 100)));
+      const dataAttrs = v.key
+        ? ' data-body-measurement="' + v.key + '" data-estimate-value="' + v.estimate + '" data-estimate-max="' + v.estimateMax + '" data-measured-max="' + v.measuredMax + '"'
+        : '';
+      const value = Number.isInteger(v.value) ? String(v.value) : v.value.toFixed(1);
+      return '<li class="br-bar"' + dataAttrs + '><span class="br-k">' + v.label + '</span><span class="br-track"><i style="width:' + pct + '%"></i></span><em><span class="br-bar-value">' + value + 'cm</span><small class="br-bar-source">' + v.source + '</small></em></li>';
     }).join('');
     return '<div class="br-head"><strong>내 체형 비율</strong><span>' + H + 'cm · ' + Wt + 'kg · BMI ' + bmi.toFixed(1) + ' · ' + escHtml(d.bodyType) + '</span></div>' +
       '<div class="br-body">' + svg + '<ul class="br-bars">' + bars + '</ul></div>' +
-      '<p class="br-note">세로는 키, 가로는 BMI(몸무게)로 그린 참고 실루엣입니다. 막대의 어깨·가슴·허리·허벅지 수치는 키·몸무게와 일반적인 사이즈 기준으로 계산한 추정값이며, 본인 실측이나 상품 실측이 아닙니다. 사이즈 정확도·착용 결과를 보장하지 않으므로 아래 ‘내 실측으로 상품 핏 비교’와 상품별 상세 사이즈표를 함께 확인해 주세요.</p>';
+      '<p class="br-note">윤곽은 키와 BMI를 바탕으로 그린 참고 실루엣입니다. 가슴·허리·엉덩이는 직접 입력한 값이 있으면 ‘실측’, 없으면 기준 추정값을 표시합니다. 어깨·허벅지·다리 수치는 추정값이며, 실제 착용감이나 사이즈를 보장하지 않습니다. 상품별 상세 실측과 함께 확인해 주세요.</p>';
   }
 
   /* ───────────────────────── 실제 스펙 착장 보기 (페이지 1회) ───────────────────────── */
@@ -6582,6 +6630,7 @@ function decadeBonus(x, p) {
         const saved=JSON.parse(localStorage.getItem(STORE_BODY_MEASUREMENTS)||'{}');
         bodyKeys.forEach(function(id){if(v[id]!==null)saved[id]=v[id];});
         localStorage.setItem(STORE_BODY_MEASUREMENTS,JSON.stringify(saved));
+        syncBodyRatioMeasurementRows(saved);
       }catch(e){}
       const rows=matched.map(function(x){
         const ease=Math.round((v[x[2]]*2-v[x[1]])*10)/10;
