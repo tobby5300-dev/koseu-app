@@ -59,6 +59,78 @@ class AppParser(HTMLParser):
 def main() -> int:
     source = INDEX.read_text(encoding="utf-8")
     assert "<noscript>" in source and "브라우저에서 JavaScript를 켜 주세요" in source, "users without JavaScript need a clear accessible fallback message"
+    # Store search links must use the requested clothing category, not one shared look-level query.
+    shop_helper_start = source.index("function isHttpUrl(u) {")
+    shop_helper_end = source.index("\\n  function platformLabel", shop_helper_start)
+    shop_helpers = source[shop_helper_start:shop_helper_end]
+    shop_search_cases = r"""
+const CFG = {links:{}, searchUrlTemplates:{
+  naver:"https://search.naver.com/search.naver?query={query}",
+  coupang:"https://www.coupang.com/np/search?q={query}"
+}};
+const ITEM_LOOK_KEY = {outer:"아우터",top:"상의",bottom:"하의",shoes:"신발"};
+const GENDER_KO = {M:"남성",F:"여성"};
+const SEASON_KO = {winter:"겨울"};
+const currentProfile = {gender:"M"};
+function activeSeason(){return "winter";}
+""" + shop_helpers + r"""
+const look = {
+  id:"test-winter-look",
+  baseQuery:"남성 겨울 롱패딩 터틀넥 기모 슬랙스",
+  baseCoupangQuery:"남성 롱패딩",
+  items:{
+    "아우터":"블랙 롱패딩 또는 캐시미어 롱코트",
+    "상의":"블랙 터틀넥/메리노울 니트",
+    "하의":"블랙 기모 울 슬랙스 (32)",
+    "신발":"블랙 방수 레더 부츠 또는 첼시부츠"
+  }
+};
+function decodedQuery(platform,kind){
+  const target=shopTarget(platform,look,null,kind);
+  const key=platform==="coupang"?"q":"query";
+  return new URL(target.url).searchParams.get(key) || "";
+}
+const expected={
+  outer:["남성","겨울","블랙","롱패딩"],
+  top:["남성","겨울","블랙","터틀넥"],
+  bottom:["남성","겨울","블랙","슬랙스"],
+  shoes:["남성","겨울","블랙","부츠"]
+};
+const seen=[];
+for(const [kind,tokens] of Object.entries(expected)){
+  const query=decodedQuery("naver",kind);
+  seen.push(query);
+  for(const token of tokens){
+    if(!query.includes(token)) throw new Error(kind+" query missing "+token+": "+query);
+  }
+}
+if(new Set(seen).size!==4) throw new Error("category links still share a query: "+seen.join(" | "));
+const coupang=decodedQuery("coupang","shoes");
+if(!coupang.includes("블랙")||!coupang.includes("부츠")||!coupang.includes("겨울")){
+  throw new Error("Coupang link did not use the item-specific query: "+coupang);
+}
+const custom=shopTarget("naver",look,"남성 겨울 액세서리","accessory");
+if(!new URL(custom.url).searchParams.get("query").includes("액세서리")){
+  throw new Error("explicit custom query was overridden");
+}
+const fallback=shopTarget("naver",{id:"missing",baseQuery:"남성 겨울 롱코트"},null,"outer");
+if(!new URL(fallback.url).searchParams.get("query").includes("롱코트")){
+  throw new Error("look-level fallback failed when item data was absent");
+}
+CFG.links[look.id]={naverUrl:"https://partner.example/item"};
+const affiliate=shopTarget("naver",look,null,"shoes");
+if(!affiliate.affiliate||affiliate.url!=="https://partner.example/item"){
+  throw new Error("existing affiliate product link was changed");
+}
+"""
+    shop_test = subprocess.run(
+        ["node", "-e", shop_helpers + "\\n" + shop_search_cases],
+        capture_output=True, text=True
+    )
+    assert shop_test.returncode == 0, shop_test.stderr
+    assert "shopTarget(p, look, queryOverride, kind)" in source
+    assert "function shopTarget(platform, look, queryOverride, kind)" in source
+
     parser = AppParser()
     parser.feed(source)
 
