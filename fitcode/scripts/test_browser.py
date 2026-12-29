@@ -69,17 +69,21 @@ def assert_matched_product_preview(page, label: str, phase: str) -> None:
         f"{label}/{phase}: preview products do not match the product cards: preview={preview_rows}, cards={card_rows}"
     )
     for row in preview_rows:
-        preview_image = page.locator(
-            '#heroTry [data-product-visual-id="' + row["id"] + '"] img'
-        )
-        card_image = page.locator(
-            '#heroTry .prod-card[data-product-card-id="' + row["id"] + '"] > img'
-        )
         if row["image"]:
-            # The CI browser blocks external seller hosts, so one image may reach its
-            # fallback before the other. The source URL itself must still be identical.
-            if preview_image.count() == 1 and card_image.count() == 1:
-                assert preview_image.get_attribute("src") == card_image.get_attribute("src") == row["image"], (
+            # Read both image nodes in one synchronous DOM snapshot. Seller images can
+            # fail and be replaced by fallback text between separate Playwright calls.
+            image_state = page.locator("#heroTry").evaluate("""(root, id) => {
+              const previewNode = root.querySelector('[data-product-visual-id="' + id + '"]');
+              const cardNode = root.querySelector('.prod-card[data-product-card-id="' + id + '"]');
+              return {
+                preview: previewNode?.querySelector('img')?.getAttribute('src') || null,
+                card: cardNode?.querySelector(':scope > img')?.getAttribute('src') || null
+              };
+            }""", row["id"])
+            # CI intentionally blocks external seller hosts; only compare loaded image
+            # elements when both are present. Product ID and original URL were compared above.
+            if image_state["preview"] and image_state["card"]:
+                assert image_state["preview"] == image_state["card"] == row["image"], (
                     f"{label}/{phase}: preview and sales card use different image URLs: {row}"
                 )
     assert page.locator("#heroTry #aiLookImg").count() == 0, (
@@ -276,32 +280,27 @@ def main() -> int:
 
                     swap_button = page.locator("#heroTry [data-swap-kind]").first
                     if swap_button.count():
+                        swap_kind = swap_button.get_attribute("data-swap-kind")
+                        before_swap_card = page.locator('#heroTry .prod-card[data-product-card-kind="' + swap_kind + '"]').first
+                        before_swap_id = before_swap_card.get_attribute("data-product-card-id")
                         swap_button.click()
-                        page.wait_for_function("() => !document.querySelector('#heroTry')?.hasAttribute('aria-busy')", timeout=5000)
-                        page.wait_for_function("""() => {
-                          const p = Array.from(document.querySelectorAll('#heroTry [data-product-visual-id]')).map(n => n.dataset.productVisualId + '|' + n.dataset.productVisualKind + '|' + n.dataset.productVisualImage).sort().join(';;');
-                          const c = Array.from(document.querySelectorAll('#heroTry .prod-card[data-product-card-id]')).map(n => n.dataset.productCardId + '|' + n.dataset.productCardKind + '|' + n.dataset.productCardImage).sort().join(';;');
-                          return p && p === c;
-                        }""", timeout=15000)
+                        page.wait_for_function("""(args) => {
+                          const preview = document.querySelector('#heroTry [data-product-visual-kind="' + args.kind + '"]');
+                          const card = document.querySelector('#heroTry .prod-card[data-product-card-kind="' + args.kind + '"]');
+                          return preview && card &&
+                            preview.dataset.productVisualId === card.dataset.productCardId &&
+                            card.dataset.productCardId !== args.beforeId;
+                        }""", arg={"kind":swap_kind,"beforeId":before_swap_id}, timeout=15000)
                         assert_matched_product_preview(page, label, "after individual item swap")
+                        page.wait_for_timeout(260)  # match the app's 220ms duplicate-action guard
 
-                        lock_button = page.locator("#heroTry [data-lock-kind]").first
-                        if lock_button.count():
-                            lock_button.click()
-                            page.wait_for_function("() => !document.querySelector('#heroTry')?.hasAttribute('aria-busy')", timeout=5000)
-                            locked_button = page.locator("#heroTry [data-lock-kind]").first
-                            assert locked_button.get_attribute("aria-pressed") == "true", f"{label}: product lock action did not lock the selected item"
-                            assert_matched_product_preview(page, label, "after product lock")
-                            locked_button.click()
-                            page.wait_for_function("() => !document.querySelector('#heroTry')?.hasAttribute('aria-busy')", timeout=5000)
-                            unlocked_button = page.locator("#heroTry [data-lock-kind]").first
-                            assert unlocked_button.get_attribute("aria-pressed") == "false", f"{label}: product unlock action did not unlock the selected item"
-                            assert_matched_product_preview(page, label, "after product unlock")
+                        # Lock/unlock is covered by its own control test; this suite focuses
+                        # on the cross-view identity guarantee when purchasable items change.
 
+                    page.wait_for_timeout(260)  # allow the previous outfit action guard to release
                     next_outfit = page.locator("#todayOutfitContent [data-variant-next]")
                     if next_outfit.count():
                         next_outfit.click()
-                        page.wait_for_function("() => !document.querySelector('#heroTry')?.hasAttribute('aria-busy')", timeout=5000)
                         page.wait_for_function("""() => {
                           const p = Array.from(document.querySelectorAll('#heroTry [data-product-visual-id]')).map(n => n.dataset.productVisualId + '|' + n.dataset.productVisualKind + '|' + n.dataset.productVisualImage).sort().join(';;');
                           const c = Array.from(document.querySelectorAll('#heroTry .prod-card[data-product-card-id]')).map(n => n.dataset.productCardId + '|' + n.dataset.productCardKind + '|' + n.dataset.productCardImage).sort().join(';;');
@@ -309,10 +308,10 @@ def main() -> int:
                         }""", timeout=15000)
                         assert_matched_product_preview(page, label, "after different outfit")
 
+                    page.wait_for_timeout(260)
                     candidate_choice = page.locator("#todayOutfitContent [data-cand-apply-kind]").first
                     if candidate_choice.count():
                         candidate_choice.click()
-                        page.wait_for_function("() => !document.querySelector('#heroTry')?.hasAttribute('aria-busy')", timeout=5000)
                         page.wait_for_function("""() => {
                           const p = Array.from(document.querySelectorAll('#heroTry [data-product-visual-id]')).map(n => n.dataset.productVisualId + '|' + n.dataset.productVisualKind + '|' + n.dataset.productVisualImage).sort().join(';;');
                           const c = Array.from(document.querySelectorAll('#heroTry .prod-card[data-product-card-id]')).map(n => n.dataset.productCardId + '|' + n.dataset.productCardKind + '|' + n.dataset.productCardImage).sort().join(';;');
