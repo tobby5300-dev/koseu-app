@@ -50,6 +50,44 @@ def block_external(route):
         route.continue_()
 
 
+
+def assert_matched_product_preview(page, label: str, phase: str) -> None:
+    preview = page.locator("#heroTry [data-product-visual-id]")
+    cards = page.locator("#heroTry .prod-card[data-product-card-id]")
+    preview_rows = preview.evaluate_all("""nodes => nodes.map(node => ({
+      id: node.getAttribute('data-product-visual-id'),
+      kind: node.getAttribute('data-product-visual-kind'),
+      image: node.getAttribute('data-product-visual-image') || ''
+    }))""")
+    card_rows = cards.evaluate_all("""nodes => nodes.map(node => ({
+      id: node.getAttribute('data-product-card-id'),
+      kind: node.getAttribute('data-product-card-kind'),
+      image: node.getAttribute('data-product-card-image') || ''
+    }))""")
+    assert preview_rows, f"{label}/{phase}: no selected product images appear in the outfit preview"
+    assert sorted(preview_rows, key=lambda row: row["kind"]) == sorted(card_rows, key=lambda row: row["kind"]), (
+        f"{label}/{phase}: preview products do not match the product cards: preview={preview_rows}, cards={card_rows}"
+    )
+    for row in preview_rows:
+        preview_image = page.locator(
+            '#heroTry [data-product-visual-id="' + row["id"] + '"] img'
+        )
+        card_image = page.locator(
+            '#heroTry .prod-card[data-product-card-id="' + row["id"] + '"] > img'
+        )
+        if row["image"]:
+            assert preview_image.count() == 1, f"{label}/{phase}: selected product image missing from preview: {row}"
+            assert card_image.count() == 1, f"{label}/{phase}: selected product image missing from product card: {row}"
+            assert preview_image.get_attribute("src") == card_image.get_attribute("src") == row["image"], (
+                f"{label}/{phase}: preview and sales card use different image URLs: {row}"
+            )
+    assert page.locator("#heroTry #aiLookImg").count() == 0, (
+        f"{label}/{phase}: unrelated static AI reference image still shown as outfit"
+    )
+    assert "같은 상품 ID·이미지 주소" in page.locator("#heroTry .mf-op-foot").inner_text(), (
+        f"{label}/{phase}: exact-match explanation is missing"
+    )
+
 def main() -> int:
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), QuietHandler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
@@ -232,6 +270,39 @@ def main() -> int:
                     assert not page.locator("#resultSheetToday").is_visible(), f"{label}: today's outfit must not appear below the AI image in the personal sheet"
                     page.locator('[data-result-sheet="today"]').click()
                     assert page.locator("#todayOutfitContent .hero-title").is_visible(), f"{label}: selected outfit narrative did not open in today's sheet"
+                    assert page.locator('#heroTry [data-outfit-visual="matched"]').is_visible(), f"{label}: exact-product outfit preview did not appear"
+                    assert_matched_product_preview(page, label, "initial")
+
+                    swap_button = page.locator("#todayOutfitContent [data-swap-kind]").first
+                    if swap_button.count():
+                        swap_button.click()
+                        page.wait_for_function("""() => {
+                          const p = Array.from(document.querySelectorAll('#heroTry [data-product-visual-id]')).map(n => n.dataset.productVisualId + '|' + n.dataset.productVisualKind + '|' + n.dataset.productVisualImage).sort().join(';;');
+                          const c = Array.from(document.querySelectorAll('#heroTry .prod-card[data-product-card-id]')).map(n => n.dataset.productCardId + '|' + n.dataset.productCardKind + '|' + n.dataset.productCardImage).sort().join(';;');
+                          return p && p === c;
+                        }""", timeout=15000)
+                        assert_matched_product_preview(page, label, "after individual item swap")
+
+                    next_outfit = page.locator("#todayOutfitContent [data-variant-next]")
+                    if next_outfit.count():
+                        next_outfit.click()
+                        page.wait_for_function("""() => {
+                          const p = Array.from(document.querySelectorAll('#heroTry [data-product-visual-id]')).map(n => n.dataset.productVisualId + '|' + n.dataset.productVisualKind + '|' + n.dataset.productVisualImage).sort().join(';;');
+                          const c = Array.from(document.querySelectorAll('#heroTry .prod-card[data-product-card-id]')).map(n => n.dataset.productCardId + '|' + n.dataset.productCardKind + '|' + n.dataset.productCardImage).sort().join(';;');
+                          return p && p === c;
+                        }""", timeout=15000)
+                        assert_matched_product_preview(page, label, "after different outfit")
+
+                    candidate_choice = page.locator("#todayOutfitContent [data-cand-apply-kind]").first
+                    if candidate_choice.count():
+                        candidate_choice.click()
+                        page.wait_for_function("""() => {
+                          const p = Array.from(document.querySelectorAll('#heroTry [data-product-visual-id]')).map(n => n.dataset.productVisualId + '|' + n.dataset.productVisualKind + '|' + n.dataset.productVisualImage).sort().join(';;');
+                          const c = Array.from(document.querySelectorAll('#heroTry .prod-card[data-product-card-id]')).map(n => n.dataset.productCardId + '|' + n.dataset.productCardKind + '|' + n.dataset.productCardImage).sort().join(';;');
+                          return p && p === c;
+                        }""", timeout=15000)
+                        assert_matched_product_preview(page, label, "after selecting candidate")
+
                     page.locator('[data-result-sheet="places"]').click()
                     page.wait_for_selector("#outfitGrid .look-card", timeout=90000)
                     assert page.locator("#outfitGrid .look-card").count() >= 1, f"{label}: no place-based outfit cards rendered"
@@ -282,6 +353,15 @@ def main() -> int:
                     assert owned_top.is_checked(), f"{label}: wardrobe owned-item checkbox did not persist"
                     assert "보유" in page.locator("#wardrobeBody").inner_text(), f"{label}: wardrobe budget did not update"
                     assert "구매 우선순위" in page.locator("#wardrobeBody").inner_text(), f"{label}: wardrobe-aware purchase priority missing"
+
+                    page.wait_for_function("""() => {
+                      const owned = document.querySelector('#heroTry [data-closet-visual-kind="top"]');
+                      const soldCard = document.querySelector('#heroTry .prod-card[data-product-card-kind="top"]');
+                      return !!owned && !soldCard;
+                    }""", timeout=15000)
+                    assert page.locator('#heroTry [data-closet-visual-kind="top"]').count() == 1, f"{label}: owned top missing from outfit preview"
+                    assert page.locator('#heroTry .prod-card[data-product-card-kind="top"]').count() == 0, f"{label}: owned top incorrectly shown as new purchase"
+
 
                     # Price observations must be explicitly entered by the user; target-price state stays local.
                     price_button = page.locator("[data-price-watch-id]").first
