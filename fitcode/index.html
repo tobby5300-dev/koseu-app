@@ -1831,14 +1831,40 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
     }
     return out.join(' ');
   }
-  function shopTarget(platform, look, queryOverride) {
+  function shopTarget(platform, look, queryOverride, kind) {
     const links = CFG.links || {};
     const slot = (links[look.id] || {})[platform + 'Url'];
     if (isHttpUrl(slot)) return { url: slot.trim(), affiliate: true };
     let rawQ;
-    if (queryOverride) rawQ = queryOverride;
-    else if (platform === 'coupang') rawQ = look.baseCoupangQuery || look.coupangQuery || look.query;
-    else rawQ = look.baseQuery || look.query;
+    if (queryOverride) {
+      // Explicit accessory/custom searches remain authoritative.
+      rawQ = queryOverride;
+    } else {
+      // A look-level query used to be shared by outerwear, tops, bottoms and shoes.
+      // Build a short, category-specific query from the actual item description instead.
+      const itemKey = ITEM_LOOK_KEY[kind];
+      const itemText = itemKey && look.items ? look.items[itemKey] : '';
+      const itemPhrase = String(itemText || '')
+        .split(/\s+또는\s+/i)[0]
+        .split(/\s+\(/)[0]
+        .replace(/[·,/]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      const itemTokens = itemPhrase ? productKeyword(itemPhrase).split(/\s+/).filter(Boolean) : [];
+      // Preserve the item noun within the five-word storefront query budget.
+      const itemQuery = itemTokens.length > 3
+        ? [itemTokens[0], itemTokens[1], itemTokens[itemTokens.length - 1]].join(' ')
+        : itemTokens.join(' ');
+      if (itemQuery) {
+        rawQ = [GENDER_KO[currentProfile.gender], SEASON_KO[activeSeason()], itemQuery]
+          .filter(Boolean).join(' ');
+      } else if (platform === 'coupang') {
+        // Keep the existing fallback for older or incomplete look data.
+        rawQ = look.baseCoupangQuery || look.coupangQuery || look.query;
+      } else {
+        rawQ = look.baseQuery || look.query;
+      }
+    }
     let kw = productKeyword(rawQ);
     if (platform === 'official') kw = kw + ' 공식몰';
     return { url: searchUrl(platform, kw), affiliate: false };
@@ -2704,7 +2730,7 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
     const affText = d.affiliateText || '이 링크로 구매하면 수수료를 받을 수 있습니다';
     const normalText = d.normalText || '일반 검색 링크';
     return platforms.map(function(p) {
-      const t = shopTarget(p, look, queryOverride);
+      const t = shopTarget(p, look, queryOverride, kind);
       const label = platformLabel(p, tier);
       const rel = t.affiliate ? 'sponsored noopener noreferrer' : 'noopener noreferrer';
       const title = t.affiliate ? ('제휴 링크 · ' + affText) : normalText;
