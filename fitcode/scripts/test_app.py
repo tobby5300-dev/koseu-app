@@ -199,6 +199,8 @@ assert(products.map(x=>x.id).join(",")==="a,b,c,d,e","sorting must not mutate ca
     assert "callGradio('health', []" in ai_js
     assert "callGradio('validate', [personRef]" in ai_js
     assert "validation.usable !== true" in ai_js
+    assert "function personValidationMessage(validation)" in ai_js
+    assert "validation.has_legs === false" in ai_js
     assert "기준 전신 사진 확인 중" in ai_js
     assert "callGradio('tryon', [" in ai_js
     assert "{ path: paths[0], meta: { _type: 'gradio.FileData' } }" in ai_js
