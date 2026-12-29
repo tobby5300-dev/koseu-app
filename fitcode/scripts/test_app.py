@@ -61,7 +61,7 @@ def main() -> int:
     assert "<noscript>" in source and "브라우저에서 JavaScript를 켜 주세요" in source, "users without JavaScript need a clear accessible fallback message"
     # Store search links must use the requested clothing category, not one shared look-level query.
     shop_helper_start = source.index("function isHttpUrl(u) {")
-    shop_helper_end = source.index("\\n  function platformLabel", shop_helper_start)
+    shop_helper_end = source.index("\n  function platformLabel", shop_helper_start)
     shop_helpers = source[shop_helper_start:shop_helper_end]
     shop_search_cases = r"""
 const CFG = {links:{}, searchUrlTemplates:{
@@ -124,7 +124,7 @@ if(!affiliate.affiliate||affiliate.url!=="https://partner.example/item"){
 }
 """
     shop_test = subprocess.run(
-        ["node", "-e", shop_helpers + "\\n" + shop_search_cases],
+        ["node", "-e", shop_helpers + "\n" + shop_search_cases],
         capture_output=True, text=True
     )
     assert shop_test.returncode == 0, shop_test.stderr
