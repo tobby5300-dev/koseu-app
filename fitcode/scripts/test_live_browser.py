@@ -40,7 +40,32 @@ def main() -> int:
                 page.locator("#skipDetailsBtn").click()
                 assert page.locator("#resultView").is_visible(), f"{label}: result screen did not open"
                 page.wait_for_function("() => window.__mfProductsState && window.__mfProductsState().state === 'ready'", timeout=90000)
+                assert page.locator("#resultSheetTabs").is_visible(), f"{label}: workbook-style result tabs are missing"
+                assert page.locator("#resultSheetPersonal").is_visible(), f"{label}: personalized criteria must be the default sheet"
+                assert page.locator("#profileSummaryPanel").is_visible(), f"{label}: personal criteria summary is not visible"
+                assert not page.locator("#resultSheetPlaces").is_visible(), f"{label}: occasion outfits should not stack below the default sheet"
+                page.locator('[data-result-sheet="today"]').click()
+                assert page.locator("#todayOutfitContent .hero-title").is_visible(), f"{label}: today's selected outfit is missing from its sheet"
+                page.locator('[data-result-sheet="places"]').click()
                 page.wait_for_selector("#outfitGrid .look-card", timeout=90000)
+                assert page.locator("#outfitSection").is_visible(), f"{label}: occasion outfit list is not in its own sheet"
+                assert not page.locator("#weeklyPlan").is_visible(), f"{label}: weekly planner must not be stacked under occasion outfits"
+                page.locator('[data-result-sheet="week"]').click()
+                assert page.locator("#weeklyPlan").is_visible(), f"{label}: weekly planner is not in its own sheet"
+                page.locator('[data-result-sheet="tryon"]').click()
+                assert page.locator("#mfTry").is_visible(), f"{label}: photo try-on is not in its own sheet"
+                page.locator('[data-result-sheet="products"]').click()
+                assert page.locator("#priceWatchPanel").is_visible(), f"{label}: product and price controls are not in their own sheet"
+                page.locator('[data-result-sheet="wardrobe"]').click()
+                assert page.locator("#wardrobe").is_visible(), f"{label}: wardrobe and fit controls are not in their own sheet"
+                fit_controls = page.locator("#heroTry .fit-signal button")
+                assert fit_controls.count() >= 3, f"{label}: actual-wear fit feedback controls are missing"
+                fit_colors = fit_controls.first.evaluate("""el => {
+                  const style = getComputedStyle(el);
+                  return {color: style.color, background: style.backgroundColor};
+                }""")
+                assert fit_colors["color"] == "rgb(36, 35, 31)", f"{label}: fit feedback text lacks dark high contrast: {fit_colors}"
+                assert fit_colors["background"] == "rgb(255, 255, 255)", f"{label}: unselected fit feedback background is unclear: {fit_colors}"
                 state = page.evaluate("window.__mfProductsState()")
                 assert state.get("count", 0) >= 10000, f"{label}: unexpected published catalogue size {state}"
                 assert not errors, f"{label}: browser errors: {errors}"
