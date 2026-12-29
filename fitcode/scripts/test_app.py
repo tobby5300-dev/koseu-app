@@ -191,8 +191,8 @@ assert(products.map(x=>x.id).join(",")==="a,b,c,d,e","sorting must not mutate ca
 
     # Full-body AI try-on is a genuine remote inference flow, not the product tile board
     # and not the local CSS overlay used by the optional personal-photo tool.
-    assert 'assets/majorfit-ai-tryon.js?v=round85' in source
-    assert 'assets/majorfit-ai-tryon.css?v=round85' in source
+    assert 'assets/majorfit-ai-tryon.js?v=round86-state-stream' in source
+    assert 'assets/majorfit-ai-tryon.css?v=round86-state-stream' in source
     assert AI_TRYON_JS.is_file() and AI_TRYON_CSS.is_file()
     ai_js = AI_TRYON_JS.read_text(encoding="utf-8")
     ai_css = AI_TRYON_CSS.read_text(encoding="utf-8")
@@ -200,6 +200,12 @@ assert(products.map(x=>x.id).join(",")==="a,b,c,d,e","sorting must not mutate ca
     assert "/gradio_api/upload" in ai_js and "form.append('files'" in ai_js
     assert "new File([blob]" in ai_js and "new FormData()" in ai_js
     assert "/gradio_api/call/" in ai_js and "event_id" in ai_js
+    assert "function profileFingerprint()" in ai_js
+    assert "['top', 'outer', 'bottom', 'shoes']" in ai_js, "shoe changes must invalidate a stale try-on result"
+    assert "fitcode_body_measurements_v1" in ai_js, "saved body measurements must invalidate old try-on output"
+    assert "getReader()" in ai_js and "TextDecoder()" in ai_js, "Gradio SSE must be consumed incrementally"
+    assert "timeoutMs = Math.min(540000, 90000 + garments.length * 150000)" in ai_js
+    assert "동의를 해제해 진행 중인 AI 서버 요청을 중단했습니다." in ai_js
     assert "callGradio('health', []" in ai_js
     assert "callGradio('validate', [personRef]" in ai_js
     assert "validation.usable !== true" in ai_js
@@ -221,7 +227,7 @@ assert(products.map(x=>x.id).join(",")==="a,b,c,d,e","sorting must not mutate ca
     ]
     positions = [ai_js.index(item, ai_js.index("callGradio('tryon', [")) for item in ordered_payload]
     assert positions == sorted(positions), "Gradio API payload order no longer matches app.py inputs"
-    assert "eventName === 'complete'" in ai_js and "eventName === 'error'" in ai_js
+    assert "event.event === 'complete'" in ai_js and "event.event === 'error'" in ai_js
     assert "garment.category" in ai_js and "20," in ai_js
     assert "window.__mfAiTryOnModelImage" in ai_js
     assert "mfAiTryOnConsent" in ai_js and "mfAiGarmentWorn" in ai_js
@@ -233,7 +239,8 @@ assert(products.map(x=>x.id).join(",")==="a,b,c,d,e","sorting must not mutate ca
     assert 'id="mfAiTryOn"' in source and 'id="mfAiTryOnImage"' in source
     assert 'id="mfAiTryOnConsent"' in source and 'id="mfAiTryOnButton"' in source
     assert "신발은 이 무료 엔진의 지원 범위가 아니므로" in ai_js or "신발은" in source
-    assert "round85" in SW.read_text(encoding="utf-8")
+    assert "round86-state-stream" in source
+    assert "v35-round86-state-stream" in SW.read_text(encoding="utf-8")
 
     parser = AppParser()
     parser.feed(source)
@@ -269,7 +276,7 @@ assert(products.map(x=>x.id).join(",")==="a,b,c,d,e","sorting must not mutate ca
     assert ".portal.hidden{display:none!important}" in CSS.read_text(encoding="utf-8")
     sw_source = SW.read_text(encoding="utf-8")
     assert "round84" in source and "round84" in sw_source
-    assert "v34-body-measurements" in sw_source, "body measurement changes must invalidate the cached app shell"
+    assert "v35-round86-state-stream" in sw_source, "AI state and streaming changes must invalidate the cached app shell"
     assert 'id="resultSheetTabs"' in source and 'data-result-sheet="personal"' in source
     expected_result_sheets = {
         "personal": "맞춤 기준",

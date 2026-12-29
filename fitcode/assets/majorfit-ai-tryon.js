@@ -1,4 +1,4 @@
-/* MAJORFIT round85 — full-body AI virtual try-on using the public Leffa ZeroGPU API.
+/* MAJORFIT round86 — full-body AI virtual try-on using the public Leffa ZeroGPU API.
    Only the app's profile-matched editorial model image and selected catalogue garment images are sent.
    User-uploaded photos are never read by this module. */
 (function () {
@@ -21,15 +21,34 @@
     } catch (e) { return ''; }
   }
   function modelRef() { return imageRef(window.__mfAiTryOnModelImage || ''); }
+  function profileFingerprint() {
+    var profile = window.__mfProfile || {};
+    var measurements = {};
+    try {
+      var saved = JSON.parse(localStorage.getItem('fitcode_body_measurements_v1') || '{}');
+      measurements = {
+        chest: saved.bodyChest || '',
+        waist: saved.bodyWaist || '',
+        hip: saved.bodyHip || ''
+      };
+    } catch (e) {}
+    return JSON.stringify({
+      gender: profile.gender || '',
+      age: profile.age === undefined || profile.age === null ? '' : profile.age,
+      height: profile.height || '',
+      weight: profile.weight || '',
+      measurements: measurements
+    });
+  }
   function currentSignature() {
-    var kinds = ['top', 'outer', 'bottom'];
+    var kinds = ['top', 'outer', 'bottom', 'shoes'];
     var p = kinds.map(function (kind) {
       var x = pick(kind);
       return kind + ':' + (x ? [x.id || '', x.img || '', x.url || ''].join('|') : '-');
     }).join('::');
     var plan = byId('mfAiUpperPlan') ? byId('mfAiUpperPlan').value : '';
     var worn = byId('mfAiGarmentWorn') && byId('mfAiGarmentWorn').checked ? 'worn' : 'flat';
-    return [modelRef(), p, plan, worn].join('||');
+    return [modelRef(), profileFingerprint(), p, plan, worn].join('||');
   }
   function availableUpper() {
     return ['top', 'outer'].filter(function (kind) { return !!pick(kind); });
@@ -104,8 +123,8 @@
       });
     }
     if (img) img.src = state.result || model;
-    if (img) img.alt = state.result ? 'AI가 생성한 전신 가상 착장 결과' : '성별·연령대·키·체중 기준으로 선택된 전신 모델 사진';
-    if (badge) badge.textContent = state.result ? 'AI TRY-ON RESULT' : 'PROFILE-MATCHED MODEL';
+    if (img) img.alt = state.result ? 'AI가 생성한 전신 가상 착장 결과' : '성별·연령대 및 코디 상황에 맞춰 선택된 기존 룩북 전신 사진';
+    if (badge) badge.textContent = state.result ? 'AI TRY-ON RESULT' : 'PROFILE-SELECTED MODEL';
     if (status) {
       status.textContent = state.status || (state.result
         ? 'AI 착장 이미지가 생성됐습니다. 실제 상품과 옷의 디테일·색상·핏은 차이가 날 수 있습니다.'
@@ -166,6 +185,75 @@
     if (!Array.isArray(paths) || !paths[0]) throw new Error('AI 서버가 업로드 파일 경로를 반환하지 않았습니다.');
     return { path: paths[0], meta: { _type: 'gradio.FileData' } };
   }
+  function parseGradioEventBlock(block) {
+    var eventName = '';
+    var dataLines = [];
+    block.split(/\r?\n/).forEach(function (line) {
+      if (line.indexOf('event:') === 0) eventName = line.slice(6).trim();
+      else if (line.indexOf('data:') === 0) dataLines.push(line.slice(5).replace(/^ /, ''));
+    });
+    if (!eventName || !dataLines.length) return null;
+    return { event: eventName, data: dataLines.join('\n') };
+  }
+  function decodeGradioEvent(event) {
+    if (!event) return null;
+    if (event.event === 'error') {
+      var detail = event.data || '알 수 없는 Gradio 작업 오류';
+      try {
+        var errorData = JSON.parse(detail);
+        detail = (errorData && (errorData.message || errorData.error)) || errorData;
+      } catch (e) {}
+      throw new Error('AI 작업 실패: ' + String(detail));
+    }
+    if (event.event === 'complete') {
+      var parsed;
+      try { parsed = JSON.parse(event.data); }
+      catch (e) { throw new Error('AI 서버 결과를 해석할 수 없습니다.'); }
+      return { done: true, value: Array.isArray(parsed) ? parsed[0] : parsed };
+    }
+    return null;
+  }
+  async function readGradioStream(stream) {
+    if (!stream.body || typeof stream.body.getReader !== 'function' || typeof TextDecoder === 'undefined') {
+      var raw = await stream.text();
+      var blocks = raw.split(/\r?\n\r?\n/);
+      for (var i = 0; i < blocks.length; i += 1) {
+        var fallbackResult = decodeGradioEvent(parseGradioEventBlock(blocks[i]));
+        if (fallbackResult && fallbackResult.done) return fallbackResult.value;
+      }
+      throw new Error('AI 서버가 완료 결과를 보내지 않았습니다.');
+    }
+
+    var reader = stream.body.getReader();
+    var decoder = new TextDecoder();
+    var buffer = '';
+    var finished = false;
+    while (!finished) {
+      var chunk = await reader.read();
+      finished = !!chunk.done;
+      buffer += decoder.decode(chunk.value || new Uint8Array(), { stream: !finished });
+      var separator;
+      while ((separator = /\r?\n\r?\n/.exec(buffer))) {
+        var block = buffer.slice(0, separator.index);
+        buffer = buffer.slice(separator.index + separator[0].length);
+        var result;
+        try { result = decodeGradioEvent(parseGradioEventBlock(block)); }
+        catch (error) {
+          try { await reader.cancel(); } catch (cancelError) {}
+          throw error;
+        }
+        if (result && result.done) {
+          try { await reader.cancel(); } catch (cancelError) {}
+          return result.value;
+        }
+      }
+    }
+    if (buffer.trim()) {
+      var lastResult = decodeGradioEvent(parseGradioEventBlock(buffer));
+      if (lastResult && lastResult.done) return lastResult.value;
+    }
+    throw new Error('AI 서버가 완료 결과를 보내지 않았습니다.');
+  }
   async function callGradio(apiName, data, signal) {
     var response = await fetch(API_BASE + '/gradio_api/call/' + encodeURIComponent(apiName), {
       method: 'POST',
@@ -184,25 +272,7 @@
       { method: 'GET', mode: 'cors', credentials: 'omit', cache: 'no-store', headers: { 'Accept': 'text/event-stream' }, signal: signal }
     );
     if (!stream.ok) throw new Error('AI 작업 결과 조회 실패 (' + stream.status + ', ' + apiName + ')');
-    var raw = await stream.text();
-    var finalData = '';
-    var eventError = '';
-    raw.split(/\r?\n\r?\n/).forEach(function (block) {
-      var eventName = '';
-      var dataLines = [];
-      block.split(/\r?\n/).forEach(function (line) {
-        if (line.indexOf('event:') === 0) eventName = line.slice(6).trim();
-        else if (line.indexOf('data:') === 0) dataLines.push(line.slice(5).trim());
-      });
-      if (eventName === 'complete') finalData = dataLines.join('\n');
-      if (eventName === 'error') eventError = dataLines.join('\n');
-    });
-    if (eventError) throw new Error('AI 작업 실패: ' + eventError);
-    if (!finalData) throw new Error('AI 서버가 완료 결과를 보내지 않았습니다.');
-    var parsed;
-    try { parsed = JSON.parse(finalData); }
-    catch (e) { throw new Error('AI 서버 결과를 해석할 수 없습니다.'); }
-    return Array.isArray(parsed) ? parsed[0] : parsed;
+    return await readGradioStream(stream);
   }
 
   function personValidationMessage(validation) {
@@ -246,7 +316,9 @@
 
     var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
     state.controller = controller;
-    var timeout = controller ? window.setTimeout(function () { controller.abort(); }, 180000) : null;
+    // Leffa applies garments sequentially; budget a separate queue window per item.
+    var timeoutMs = Math.min(540000, 90000 + garments.length * 150000);
+    var timeout = controller ? window.setTimeout(function () { controller.abort(); }, timeoutMs) : null;
     try {
       var health = await callGradio('health', [], controller ? controller.signal : undefined);
       if (!health || health.ready !== true) {
@@ -302,7 +374,7 @@
       if (requestId !== state.requestId || signature !== currentSignature()) return;
       state.result = '';
       state.status = (error && error.name === 'AbortError')
-        ? 'AI 생성 시간이 초과됐습니다. 무료 GPU 대기열이 혼잡할 수 있어요.'
+        ? 'AI 생성 작업이 예상 처리 시간을 넘겨 중단됐습니다. 무료 GPU 대기열이 혼잡할 수 있어요.'
         : (error && error.code ? messageFor(error.code, error.message) : (error && error.message) || 'AI 착장 생성에 실패했습니다.');
       if (error && error.stage) state.status += ' (단계: ' + error.stage + ')';
     } finally {
@@ -323,7 +395,25 @@
   document.addEventListener('change', function (event) {
     var target = event.target;
     if (!target) return;
-    if (target.id === 'mfAiTryOnConsent' || target.id === 'mfAiUpperPlan' || target.id === 'mfAiGarmentWorn') refresh();
+    if (target.id === 'mfAiTryOnConsent') {
+      if (!target.checked && state.busy) {
+        state.requestId += 1;
+        state.busy = false;
+        state.result = '';
+        state.status = '동의를 해제해 진행 중인 AI 서버 요청을 중단했습니다.';
+        if (state.controller) {
+          try { state.controller.abort(); } catch (e) {}
+          state.controller = null;
+        }
+      }
+      refresh();
+      return;
+    }
+    if (target.id === 'mfAiUpperPlan' || target.id === 'mfAiGarmentWorn') refresh();
+  });
+  document.addEventListener('click', function (event) {
+    var target = event.target;
+    if (target && target.closest && target.closest('#fitCompareBtn')) refresh();
   });
   document.addEventListener('mf-hero-updated', refresh);
   if (document.readyState === 'loading') {
