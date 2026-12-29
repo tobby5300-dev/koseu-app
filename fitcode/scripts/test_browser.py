@@ -285,8 +285,35 @@ def main() -> int:
                     assert ai_button.is_disabled(), f"{label}: AI generation must be disabled until consent"
                     ai_consent.check()
                     assert ai_button.is_enabled(), f"{label}: consenting to AI processing should enable generation"
+
+                    # Exercise the real client flow against a deterministic mock endpoint.
+                    # No external image is sent and CI never depends on the public free GPU queue.
+                    mocked_ai_calls = []
+                    mock_png = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j2ioAAAAASUVORK5CYII="
+                    def mock_ai_endpoint(route):
+                        if route.request.url.endswith("/health"):
+                            route.fulfill(status=200, content_type="application/json", body=json.dumps({"ready": True}))
+                        elif route.request.url.endswith("/tryon"):
+                            payload = route.request.post_data_json
+                            assert payload.get("person_image"), f"{label}: AI request omitted the current model image"
+                            assert payload.get("garment_image"), f"{label}: AI request omitted the selected garment image"
+                            mocked_ai_calls.append(payload)
+                            route.fulfill(status=200, content_type="application/json", body=json.dumps({"ok": True, "image": mock_png}))
+                        else:
+                            route.continue_()
+                    page.route("https://monk7-vtryon-a.hf.space/**", mock_ai_endpoint)
+                    model_src = page.locator("#heroTry #mfAiTryOnImage").evaluate("(el) => el.src")
+                    ai_button.click()
+                    page.wait_for_function(
+                        "() => document.querySelector('#heroTry #mfAiTryOnImageBadge')?.textContent === 'AI TRY-ON RESULT'",
+                        timeout=15000,
+                    )
+                    assert mocked_ai_calls, f"{label}: AI try-on flow did not call the mocked inference endpoint"
+                    assert page.locator("#heroTry #mfAiTryOnImage").evaluate("(el) => el.src").startswith("data:image/png"), (
+                        f"{label}: generated full-body image was not rendered"
+                    )
                     ai_consent.uncheck()
-                    assert ai_button.is_disabled(), f"{label}: withdrawing consent should disable generation again"
+                    assert ai_button.is_disabled(), f"{label}: withdrawing consent should disable generation"
                     page.locator("#heroTry .mf-ai-reference-details summary").click()
                     assert page.locator('#heroTry [data-outfit-visual="matched"]').is_visible(), f"{label}: collapsed product reference images did not open"
                     assert_matched_product_preview(page, label, "initial")
