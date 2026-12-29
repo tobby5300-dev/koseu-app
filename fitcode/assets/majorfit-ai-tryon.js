@@ -5,7 +5,7 @@
   'use strict';
 
   var API = 'https://monk7-vtryon-a.hf.space';
-  var state = { signature: '', result: '', busy: false, requestId: 0, status: '' };
+  var state = { signature: '', result: '', busy: false, requestId: 0, status: '', modelFailed: false };
 
   function byId(id) { return document.getElementById(id); }
   function pick(kind) {
@@ -68,6 +68,7 @@
       state.signature = signature;
       state.result = '';
       state.status = '';
+      state.modelFailed = false;
       state.requestId += 1;
       state.busy = false;
     }
@@ -81,6 +82,22 @@
     var status = byId('mfAiTryOnStatus');
     var garments = selectedGarments();
 
+    if (img && !img.dataset.fallbackBound) {
+      img.dataset.fallbackBound = '1';
+      img.addEventListener('error', function () {
+        var backup = imageRef(img.dataset.fallback || window.__mfAiTryOnModelImageFallback || '');
+        if (!state.result && backup && backup !== img.src) {
+          window.__mfAiTryOnModelImage = backup;
+          img.src = backup;
+          return;
+        }
+        state.modelFailed = true;
+        var failedStatus = byId('mfAiTryOnStatus');
+        var failedButton = byId('mfAiTryOnButton');
+        if (failedStatus) failedStatus.textContent = '기준 모델 사진을 불러오지 못했습니다. 새로고침한 뒤 다시 시도해 주세요.';
+        if (failedButton) failedButton.disabled = true;
+      });
+    }
     if (img) img.src = state.result || model;
     if (img) img.alt = state.result ? 'AI가 생성한 전신 가상 착장 결과' : '성별·연령대·키·체중 기준으로 선택된 전신 모델 사진';
     if (badge) badge.textContent = state.result ? 'AI TRY-ON RESULT' : 'PROFILE-MATCHED MODEL';
@@ -100,7 +117,7 @@
       if (opts.length === 0) select.value = '';
     }
     if (button) {
-      button.disabled = state.busy || !model || !garments.length || !(consent && consent.checked);
+      button.disabled = state.busy || state.modelFailed || !model || !garments.length || !(consent && consent.checked);
       button.textContent = state.busy ? 'AI 착장 생성 중…' : (state.result ? '다시 생성하기' : '전신 AI 착장 생성');
     }
     var coverage = byId('mfAiTryOnCoverage');
