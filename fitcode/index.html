@@ -1850,7 +1850,11 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
         .replace(/[·,/]/g, ' ')
         .replace(/\s+/g, ' ')
         .trim();
-      const itemQuery = itemPhrase ? productKeyword(itemPhrase) : '';
+      const itemTokens = itemPhrase ? productKeyword(itemPhrase).split(/\\s+/).filter(Boolean) : [];
+      // Preserve the item noun within the five-word storefront query budget.
+      const itemQuery = itemTokens.length > 3
+        ? [itemTokens[0], itemTokens[1], itemTokens[itemTokens.length - 1]].join(' ')
+        : itemTokens.join(' ');
       if (itemQuery) {
         rawQ = [GENDER_KO[currentProfile.gender], SEASON_KO[activeSeason()], itemQuery]
           .filter(Boolean).join(' ');
