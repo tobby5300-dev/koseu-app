@@ -346,7 +346,7 @@ if(markPriceTargetAlert(once)) throw new Error("the same observation must not tr
 if(!markPriceTargetAlert(once,8000,"2026-12-02")) throw new Error("a new qualifying observation must trigger again");
 once.targetPrice=7500;
 if(!markPriceTargetAlert(once,7000,"2026-12-02")) throw new Error("changing the target must create a distinct alert condition");
-if(markPriceTargetAlert({id:"p8",targetPrice:10000},9000,"2026-12-01")) throw new Error("invalid empty observation must not trigger");
+if(markPriceTargetAlert({id:"p8",targetPrice:10000})) throw new Error("missing observation must not trigger");
 """
     target_alert_test = subprocess.run(
         ["node", "-e", target_alert_cases],
