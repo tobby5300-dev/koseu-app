@@ -427,6 +427,7 @@ def main() -> int:
                     saved_measurements = page.evaluate("() => JSON.parse(localStorage.getItem('fitcode_body_measurements_v1') || '{}')")
                     assert saved_measurements.get("bodyChest") == 98, f"{label}: measured body data was not saved locally"
                     assert saved_measurements.get("bodyWaist") is None, f"{label}: blank body measurements should remain unset"
+                    page.locator('[data-result-sheet="personal"]').click()
                     chest_summary = page.locator('#bodyRatio [data-body-measurement="bodyChest"]')
                     assert chest_summary.locator(".br-bar-value").inner_text() == "98cm", (
                         f"{label}: personal summary should immediately reflect the saved chest measurement"
