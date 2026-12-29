@@ -197,6 +197,9 @@ assert(products.map(x=>x.id).join(",")==="a,b,c,d,e","sorting must not mutate ca
     assert "new File([blob]" in ai_js and "new FormData()" in ai_js
     assert "/gradio_api/call/" in ai_js and "event_id" in ai_js
     assert "callGradio('health', []" in ai_js
+    assert "callGradio('validate', [personRef]" in ai_js
+    assert "validation.usable !== true" in ai_js
+    assert "기준 전신 사진 확인 중" in ai_js
     assert "callGradio('tryon', [" in ai_js
     assert "{ path: paths[0], meta: { _type: 'gradio.FileData' } }" in ai_js
     assert "cdn.jsdelivr.net" not in ai_js, "do not depend on a runtime third-party JS CDN"
