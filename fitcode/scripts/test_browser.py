@@ -288,6 +288,7 @@ def main() -> int:
                             card.dataset.productCardId !== args.beforeId;
                         }""", arg={"kind":swap_kind,"beforeId":before_swap_id}, timeout=15000)
                         assert_matched_product_preview(page, label, "after individual item swap")
+                        page.wait_for_timeout(260)  # match the app's 220ms duplicate-action guard
 
                         lock_button = page.locator("#heroTry [data-lock-kind]").first
                         if lock_button.count():
@@ -295,11 +296,13 @@ def main() -> int:
                             locked_button = page.locator("#heroTry [data-lock-kind]").first
                             assert locked_button.get_attribute("aria-pressed") == "true", f"{label}: product lock action did not lock the selected item"
                             assert_matched_product_preview(page, label, "after product lock")
+                            page.wait_for_timeout(260)
                             locked_button.click()
                             unlocked_button = page.locator("#heroTry [data-lock-kind]").first
                             assert unlocked_button.get_attribute("aria-pressed") == "false", f"{label}: product unlock action did not unlock the selected item"
                             assert_matched_product_preview(page, label, "after product unlock")
 
+                    page.wait_for_timeout(260)  # allow the previous outfit action guard to release
                     next_outfit = page.locator("#todayOutfitContent [data-variant-next]")
                     if next_outfit.count():
                         next_outfit.click()
@@ -310,6 +313,7 @@ def main() -> int:
                         }""", timeout=15000)
                         assert_matched_product_preview(page, label, "after different outfit")
 
+                    page.wait_for_timeout(260)
                     candidate_choice = page.locator("#todayOutfitContent [data-cand-apply-kind]").first
                     if candidate_choice.count():
                         candidate_choice.click()
