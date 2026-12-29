@@ -136,18 +136,46 @@
         'AI 이미지는 시각적 참고용이며 상품 디테일과 실제 핏을 보증하지 않습니다.';
     }
   }
-  async function postJson(path, body, signal) {
-    var response = await fetch(API + path, {
-      method: 'POST',
+  var gradioClientPromise = null;
+  var gradioAppPromise = null;
+  function loadGradioClient() {
+    if (!gradioClientPromise) {
+      gradioClientPromise = import('https://cdn.jsdelivr.net/npm/@gradio/client@1.13.3/dist/index.min.js')
+        .then(function (mod) {
+          if (!mod || !mod.Client || !mod.handle_file) throw new Error('Gradio 클라이언트를 불러오지 못했습니다.');
+          return mod;
+        });
+    }
+    return gradioClientPromise;
+  }
+  async function getGradioApp() {
+    if (!gradioAppPromise) {
+      gradioAppPromise = loadGradioClient().then(function (mod) {
+        return mod.Client.connect('monk7/vtryon-a');
+      }).catch(function (error) {
+        gradioAppPromise = null;
+        throw error;
+      });
+    }
+    return gradioAppPromise;
+  }
+  async function asUploadFile(source, filename, signal) {
+    var response = await fetch(source, {
+      method: 'GET',
       mode: 'cors',
       credentials: 'omit',
       cache: 'no-store',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify(body || {}),
       signal: signal
     });
-    if (!response.ok) throw new Error('AI 서비스 응답 오류 (' + response.status + ')');
-    return response.json();
+    if (!response.ok) throw new Error('상품 또는 모델 이미지를 AI 서버로 전달하지 못했습니다. 이미지 서버 응답: ' + response.status);
+    var blob = await response.blob();
+    if (!blob || !blob.size) throw new Error('AI 전송용 이미지 파일이 비어 있습니다.');
+    var mime = blob.type && /^image\//i.test(blob.type) ? blob.type : 'image/jpeg';
+    return new File([blob], filename, { type: mime, lastModified: Date.now() });
+  }
+  function unwrapGradioData(response) {
+    var data = response && Array.isArray(response.data) ? response.data : [];
+    return data.length ? data[0] : null;
   }
   async function createTryOn() {
     var button = byId('mfAiTryOnButton');
@@ -173,9 +201,13 @@
     state.controller = controller;
     var timeout = controller ? window.setTimeout(function () { controller.abort(); }, 180000) : null;
     try {
-      var health = await postJson('/health', {}, controller ? controller.signal : undefined);
-      if (!health || health.ready === false) {
-        throw new Error('AI 엔진이 현재 준비되지 않았습니다. 잠시 후 다시 시도해 주세요.');
+      var gradioModule = await loadGradioClient();
+      var modHandleFile = gradioModule.handle_file;
+      var app = await getGradioApp();
+      var healthResponse = await app.predict('/health', []);
+      var health = unwrapGradioData(healthResponse);
+      if (!health || health.ready !== true) {
+        throw new Error('AI 엔진이 현재 준비되지 않았습니다. 잠시 후 다시 시도해 주세요. ' + (health && health.error ? health.error : ''));
       }
       var person = model;
       var wornControl = byId('mfAiGarmentWorn');
@@ -187,16 +219,19 @@
           (garment.kind === 'bottom' ? '하의' : (garment.kind === 'outer' ? '아우터' : '상의')) +
           ' AI 착장 생성 중… 무료 GPU 대기열에 따라 시간이 걸릴 수 있습니다.';
         refresh();
-        var result = await postJson('/tryon', {
-          person_image: person,
-          garment_image: imageRef(garment.product.img),
-          category: garment.category,
-          garment_is_worn: isWorn,
-          request_hash: 'majorfit-' + requestId + '-' + garment.kind,
-          steps: 20,
-          scale: 2.5,
-          seed: 42
-        }, controller ? controller.signal : undefined);
+        var personFile = await asUploadFile(person, 'majorfit-model.png', controller ? controller.signal : undefined);
+        var garmentFile = await asUploadFile(imageRef(garment.product.img), 'majorfit-' + garment.kind + '.jpg', controller ? controller.signal : undefined);
+        var tryOnResponse = await app.predict('/tryon', [
+          modHandleFile(personFile),
+          modHandleFile(garmentFile),
+          garment.category,
+          isWorn,
+          'majorfit-' + requestId + '-' + garment.kind,
+          20,
+          2.5,
+          42
+        ]);
+        var result = unwrapGradioData(tryOnResponse);
         if (!result || result.ok !== true || !result.image) {
           throw Object.assign(new Error(messageFor(result && result.error_code, result && result.message)), {
             code: result && result.error_code,
