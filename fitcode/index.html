@@ -1845,10 +1845,10 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
       const itemKey = ITEM_LOOK_KEY[kind];
       const itemText = itemKey && look.items ? look.items[itemKey] : '';
       const itemPhrase = String(itemText || '')
-        .split(/\\s+또는\\s+/i)[0]
-        .split(/\\s+\\(/)[0]
+        .split(/\s+또는\s+/i)[0]
+        .split(/\s+\\(/)[0]
         .replace(/[·,/]/g, ' ')
-        .replace(/\\s+/g, ' ')
+        .replace(/\s+/g, ' ')
         .trim();
       const itemQuery = itemPhrase ? productKeyword(itemPhrase) : '';
       if (itemQuery) {
