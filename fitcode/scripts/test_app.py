@@ -192,10 +192,14 @@ assert(products.map(x=>x.id).join(",")==="a,b,c,d,e","sorting must not mutate ca
     assert AI_TRYON_JS.is_file() and AI_TRYON_CSS.is_file()
     ai_js = AI_TRYON_JS.read_text(encoding="utf-8")
     ai_css = AI_TRYON_CSS.read_text(encoding="utf-8")
+    # The production engine uses Gradio's client API (not a raw JSON REST payload).
     assert "https://monk7-vtryon-a.hf.space" in ai_js
-    assert "person_image:" in ai_js and "garment_image:" in ai_js
-    assert "category: garment.category" in ai_js
-    assert "steps: 20" in ai_js
+    assert "mod.Client.connect('monk7/vtryon-a')" in ai_js
+    assert "app.predict('/health', [])" in ai_js
+    assert "app.predict('/tryon', [" in ai_js
+    assert "modHandleFile(personFile)" in ai_js and "modHandleFile(garmentFile)" in ai_js
+    assert "garment.category" in ai_js
+    assert "20,\n          2.5,\n          42" in ai_js
     assert "window.__mfAiTryOnModelImage" in ai_js
     assert "mfAiTryOnConsent" in ai_js and "mfAiGarmentWorn" in ai_js
     assert "mfPhotoInput" not in ai_js, "user-uploaded personal photos must not be forwarded to remote AI"
