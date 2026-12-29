@@ -205,11 +205,13 @@
       } catch (e) {}
       throw new Error('AI 작업 실패: ' + String(detail));
     }
-    if (event.event !== 'complete') return null;
-    var parsed;
-    try { parsed = JSON.parse(event.data); }
-    catch (e) { throw new Error('AI 서버 결과를 해석할 수 없습니다.'); }
-    return { done: true, value: Array.isArray(parsed) ? parsed[0] : parsed };
+    if (event.event === 'complete') {
+      var parsed;
+      try { parsed = JSON.parse(event.data); }
+      catch (e) { throw new Error('AI 서버 결과를 해석할 수 없습니다.'); }
+      return { done: true, value: Array.isArray(parsed) ? parsed[0] : parsed };
+    }
+    return null;
   }
   async function readGradioStream(stream) {
     if (!stream.body || typeof stream.body.getReader !== 'function' || typeof TextDecoder === 'undefined') {
