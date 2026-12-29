@@ -270,6 +270,15 @@ if(!overseas.includes("개인 기준 상의 L 우선 확인") || !overseas.inclu
     assert "escHtml(pick.sizeLabel)" in source, "product cards must show the unified size label"
     assert "const sizeLabel = overrideSize || pick.sizeLabel;" in source, "buy sheet must reuse the same unified size label"
 
+    # Fit feedback controls must have high-contrast labels and expose the saved choice accessibly.
+    assert ".fit-signal button[aria-pressed=\"true\"]{background:#24231f!important;color:#fff!important" in source
+    assert ".fit-signal button:focus-visible{outline:3px solid #1f5fae!important" in source
+    assert ".fit-signal-note{flex:0 0 100%;font-size:11px;line-height:1.5;color:#49443a;font-weight:650}" in source
+    assert "const sizeFitRecord = getSizeFitLogs().filter(function(row){return row.id===prod.id&&row.profileKey===currentFitProfileKey();}).slice(-1)[0];" in source
+    assert "aria-pressed=\"'+(sizeFitValue==='small'?'true':'false')+'\"" in source
+    assert "aria-pressed=\"'+(sizeFitValue==='good'?'true':'false')+'\"" in source
+    assert "aria-pressed=\"'+(sizeFitValue==='large'?'true':'false')+'\"" in source
+
     # Fresh, user-confirmed availability must influence local product recommendations only.
     availability_start = source.index("function getProductChecks()")
     availability_end = source.index("function renderProductChecks()", availability_start)
