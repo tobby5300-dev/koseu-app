@@ -1131,7 +1131,7 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
 
 </style>
 <!-- MAJORFIT ROUND52 DESIGN LOCK: preserve the external editorial theme during product-data syncs. See /MUSE_HANDOFF.md. -->
-<link rel="stylesheet" href="assets/majorfit-editorial.css?v=round58">
+<link rel="stylesheet" href="assets/majorfit-editorial.css?v=round81">
 <!-- Hero image is lazy-loaded on step 2 to keep the first screen fast. -->
 </head>
 <body>
@@ -1255,8 +1255,40 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
     </div>
     <div class="input-key-bar" id="inputKeyBar" role="status" aria-live="polite"><span class="ik-label">현재 입력</span><span id="inputKeyText">입력하면 여기에 표시돼요</span><span class="ik-updated hidden" id="inputUpdated">업데이트됨</span><span class="ik-key" id="inputKeyCode"></span><span class="ik-ver" id="appVersion"></span><button type="button" class="ik-reload" id="forceReloadBtn">최신으로 새로고침</button></div>
     <div class="products-status hidden" id="productsStatus" role="status" aria-live="polite"></div>
-    <nav class="result-jump" aria-label="추천 결과 빠른 이동"><a href="#heroTry">내 맞춤 상품</a><a href="#outfitSection">코디 4가지</a><a href="#mfTry">내 사진에 입혀보기</a></nav>
     <section class="hero-try" id="heroTry" aria-label="내 체형 착장 코디와 추천 상품"></section>
+
+    <div class="result-workspace" id="resultWorkspace">
+      <nav class="result-sheet-tabs" id="resultSheetTabs" role="tablist" aria-label="추천 결과 카테고리">
+        <button type="button" class="result-sheet-tab active" id="resultTabPersonal" role="tab" data-result-sheet="personal" aria-controls="resultSheetPersonal" aria-selected="true">맞춤 기준</button>
+        <button type="button" class="result-sheet-tab" id="resultTabToday" role="tab" data-result-sheet="today" aria-controls="resultSheetToday" aria-selected="false" tabindex="-1">오늘의 코디</button>
+        <button type="button" class="result-sheet-tab" id="resultTabPlaces" role="tab" data-result-sheet="places" aria-controls="resultSheetPlaces" aria-selected="false" tabindex="-1">자리별 코디</button>
+        <button type="button" class="result-sheet-tab" id="resultTabWeek" role="tab" data-result-sheet="week" aria-controls="resultSheetWeek" aria-selected="false" tabindex="-1">이번 주 코디 계획</button>
+        <button type="button" class="result-sheet-tab" id="resultTabTryOn" role="tab" data-result-sheet="tryon" aria-controls="resultSheetTryOn" aria-selected="false" tabindex="-1">사진 입혀보기</button>
+        <button type="button" class="result-sheet-tab" id="resultTabProducts" role="tab" data-result-sheet="products" aria-controls="resultSheetProducts" aria-selected="false" tabindex="-1">상품·가격</button>
+        <button type="button" class="result-sheet-tab" id="resultTabWardrobe" role="tab" data-result-sheet="wardrobe" aria-controls="resultSheetWardrobe" aria-selected="false" tabindex="-1">옷장·핏 기록</button>
+      </nav>
+      <section class="result-sheet-panel" id="resultSheetPersonal" role="tabpanel" aria-labelledby="resultTabPersonal">
+        <div id="resultSheetPersonalContent" class="result-sheet-content"></div>
+      </section>
+      <section class="result-sheet-panel" id="resultSheetToday" role="tabpanel" aria-labelledby="resultTabToday" hidden>
+        <div id="todayOutfitContent"></div>
+      </section>
+      <section class="result-sheet-panel" id="resultSheetPlaces" role="tabpanel" aria-labelledby="resultTabPlaces" hidden>
+        <div id="resultSheetPlacesContent" class="result-sheet-content"></div>
+      </section>
+      <section class="result-sheet-panel" id="resultSheetWeek" role="tabpanel" aria-labelledby="resultTabWeek" hidden>
+        <div id="resultSheetWeekContent" class="result-sheet-content"></div>
+      </section>
+      <section class="result-sheet-panel" id="resultSheetTryOn" role="tabpanel" aria-labelledby="resultTabTryOn" hidden>
+        <div id="resultSheetTryOnContent" class="result-sheet-content"></div>
+      </section>
+      <section class="result-sheet-panel" id="resultSheetProducts" role="tabpanel" aria-labelledby="resultTabProducts" hidden>
+        <div id="resultSheetProductsContent" class="result-sheet-content"></div>
+      </section>
+      <section class="result-sheet-panel" id="resultSheetWardrobe" role="tabpanel" aria-labelledby="resultTabWardrobe" hidden>
+        <div id="resultSheetWardrobeContent" class="result-sheet-content"></div>
+      </section>
+    </div>
 
     <section id="outfitSection" aria-label="자리별로 준비한 코디입니다">
       <div class="sec-head">
@@ -1295,7 +1327,7 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
     </section>
 
 
-    <details class="panel"><summary><span>내 체형·사이즈 요약</span><span class="chev">펼치기 ▾</span></summary><div class="panel-body">
+    <details class="panel" id="profileSummaryPanel"><summary><span>내 체형·사이즈 요약</span><span class="chev">펼치기 ▾</span></summary><div class="panel-body">
     <section class="summary" aria-label="체형 요약">
       <h1 class="summary-spec" id="summarySpec">나이·키·몸무게 코디 추천</h1>
       <p class="summary-sub" id="summarySub">입력하신 스펙 기준으로 코디를 준비해 드립니다.</p>
@@ -1308,7 +1340,7 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
       </div>
     </section>
     </div></details>
-    <details class="panel"><summary><span>예산 바꾸기</span><span class="chev">펼치기 ▾</span></summary><div class="panel-body">
+    <details class="panel" id="budgetSettingsPanel"><summary><span>예산 바꾸기</span><span class="chev">펼치기 ▾</span></summary><div class="panel-body">
     <section class="budget-bar" id="budgetBar" aria-label="예산 선택">
       <div class="budget-chips" id="budgetChips" role="group" aria-label="예산 등급">
         <button class="budget-chip" data-tier="low" type="button"><b>에센셜</b><span>22만 이하</span><span class="bc-desc">꼭 필요한 것만 스마트하게</span></button>
@@ -1322,10 +1354,10 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
       <p class="trend-line hidden" id="trendLine"></p>
     </section>
     </div></details>
-    <details class="panel"><summary><span>실제 스펙 착장 보기</span><span class="chev">펼치기 ▾</span></summary><div class="panel-body">
+    <details class="panel" id="specTryPanel"><summary><span>실제 스펙 착장 보기</span><span class="chev">펼치기 ▾</span></summary><div class="panel-body">
     <section id="specTryBlock" aria-label="실제 스펙 착장 보기"></section>
     </div></details>
-    <details class="panel"><summary><span>비슷한 체형 스타일 참고</span><span class="chev">펼치기 ▾</span></summary><div class="panel-body">
+    <details class="panel" id="celebStylePanel"><summary><span>비슷한 체형 스타일 참고</span><span class="chev">펼치기 ▾</span></summary><div class="panel-body">
     <section id="celebBlock" class="celeb-block hidden" aria-label="나와 비슷한 체형의 스타일 참고"></section>
     </div></details>
 
@@ -1551,7 +1583,7 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
   const STORE_PROFILE = 'fitcode_profile_v2';
   /* GEMINI_REVIEW_V29: 데이터 파일 캐시 무력화용 버전 쿼리. 데이터 갱신 배포 때 이 값만 올린다. */
   const DATA_VERSION = '2026-12-29-daily';
-  const APP_VERSION = '2026-12-29 · daily';
+  const APP_VERSION = '2026-12-29 · sheets';
   const STORE_WARDROBE = 'fitcode_wardrobe_v1';
 
   const SEASONS = ['spring', 'summer', 'fall', 'winter'];
@@ -4940,7 +4972,8 @@ function decadeBonus(x, p) {
         '</div>' +
         '<div><div class="hero-products">' + cardsFinal + '</div></div>' +
       '</div>' +
-      '<div class="fav-bar" id="favBar"></div>' +
+      '<div class="fav-bar" id="favBar"></div>';
+    const todayOutfitHtml =
       '<div class="hero-explain">' + rationale +
       '<div class="hero-head"><p class="hero-kicker">오늘의 코디 · ' + seasonKo + '</p>' +
       '<h2 class="hero-title">' + look.title + '</h2>' +
@@ -4950,14 +4983,16 @@ function decadeBonus(x, p) {
       '<div class="variant-row"><button type="button" class="variant-btn prev-btn" data-variant-prev'+(outfitHistory.length?'':' disabled')+'>이전 코디'+(outfitHistory.length?' · '+outfitHistory.length:'')+'</button><button type="button" class="variant-btn" data-variant-next>다른 코디 보기'+(outfitVariant>0?' · '+(outfitVariant+1)+'번째 코디':'')+'</button></div>' + candHtmlFinal +
       '<p class="hero-note">실시간 쇼핑몰 연동이 아닙니다. 테무·알리익스프레스·네이버쇼핑·쿠팡·무신사·에이블리는 공식 데이터 연동 자격이 확인되지 않아 <strong>미연동</strong> 상태이며, 표시 상품은 확인 시점에 수동으로 확인한 큐레이션 정보입니다. 판매량·판매순을 확인할 수 없어 가장 잘 팔리는 상품이라고 표시하지 않습니다. 정렬 기준은 예산·스펙 적합도와 확인된 상품 정보입니다. 카탈로그 일괄 기준일: '+fmtDateSafe(catalogueCheckedDate())+' · 상품별 가격·재고 확인일은 별도로 기록되지 않았습니다. 상품은 실시간 연동이 아닌 수동 큐레이션입니다. 표시 가격은 확인일 기준이며 실시간 가격·재고를 보증하지 않으니, 구매 전 판매처에서 가격과 재고를 확인해 주세요.</p>' +
       '</div>';
+    const todayOutfitTarget = document.getElementById('todayOutfitContent');
+    if (todayOutfitTarget) todayOutfitTarget.innerHTML = todayOutfitHtml;
     // Optional photo try-on now follows the primary outfit recommendations.
-    box.querySelectorAll('[data-variant-next]').forEach(function(btn) {
+    todayOutfitTarget.querySelectorAll('[data-variant-next]').forEach(function(btn) {
       btn.addEventListener('click', function() { if (!beginOutfitAction(btn)) return; pushOutfitHistory(); outfitVariant = (outfitVariant + 1) % 9; itemSwap = {}; itemPick = {}; renderResult(); });
     });
-    box.querySelectorAll('[data-variant-prev]').forEach(function(btn) {
+    todayOutfitTarget.querySelectorAll('[data-variant-prev]').forEach(function(btn) {
       btn.addEventListener('click', function() { if (!outfitHistory.length || !beginOutfitAction(btn)) return; const prev = outfitHistory.pop(); outfitVariant = prev.v; itemSwap = prev.s; itemPick = prev.p; itemLock = prev.l; renderResult(); });
     });
-    box.querySelectorAll('[data-swap-kind]').forEach(function(btn) {
+    todayOutfitTarget.querySelectorAll('[data-swap-kind]').forEach(function(btn) {
       btn.addEventListener('click', function(e) {
         e.stopPropagation(); e.preventDefault();
         const k = btn.dataset.swapKind;
@@ -4968,7 +5003,7 @@ function decadeBonus(x, p) {
         renderResult();
       });
     });
-    box.querySelectorAll('[data-cand-apply-kind]').forEach(function(btn) {
+    todayOutfitTarget.querySelectorAll('[data-cand-apply-kind]').forEach(function(btn) {
       btn.addEventListener('click', function(e) {
         e.stopPropagation(); e.preventDefault();
         const kind = btn.dataset.candApplyKind;
@@ -4976,7 +5011,7 @@ function decadeBonus(x, p) {
         if (prod && beginOutfitAction(btn)) { pushOutfitHistory(); itemPick[kind] = prod.url; delete itemLock[kind]; renderResult(); }
       });
     });
-    box.querySelectorAll('[data-lock-kind]').forEach(function(btn) {
+    todayOutfitTarget.querySelectorAll('[data-lock-kind]').forEach(function(btn) {
       btn.addEventListener('click', function(e) {
         e.stopPropagation(); e.preventDefault();
         const k = btn.dataset.lockKind;
@@ -4988,10 +5023,13 @@ function decadeBonus(x, p) {
     box.querySelectorAll('[data-hero-occ]').forEach(function(btn) {
       btn.addEventListener('click', function() { heroOcc = btn.dataset.heroOcc; lastSpecDim = ''; renderResult(); });
     });
-    box.querySelectorAll('[data-buy-kind]').forEach(function(btn) {
-      btn.addEventListener('click', function() { openBuy(btn.dataset.buyKind); });
+    [box, todayOutfitTarget].forEach(function(scope) {
+      if (!scope) return;
+      scope.querySelectorAll('[data-buy-kind]').forEach(function(btn) {
+        btn.addEventListener('click', function() { openBuy(btn.dataset.buyKind); });
+      });
     });
-    box.querySelectorAll('[data-cand-kind]').forEach(function(btn) {
+    todayOutfitTarget.querySelectorAll('[data-cand-kind]').forEach(function(btn) {
       btn.addEventListener('click', function() {
         const kind = btn.dataset.candKind;
         const prod = (candByKind[kind] || [])[parseInt(btn.dataset.candIdx, 10)];
@@ -6145,6 +6183,70 @@ function decadeBonus(x, p) {
     });
   }
 
+  let activeResultSheet = 'personal';
+  function setResultSheet(name, focusTab) {
+    const tabs = Array.from(document.querySelectorAll('[data-result-sheet]'));
+    const valid = ['personal','today','places','week','tryon','products','wardrobe'];
+    if (valid.indexOf(name) === -1) name = 'personal';
+    activeResultSheet = name;
+    const panels = {
+      personal:'resultSheetPersonal',
+      today:'resultSheetToday',
+      places:'resultSheetPlaces',
+      week:'resultSheetWeek',
+      tryon:'resultSheetTryOn',
+      products:'resultSheetProducts',
+      wardrobe:'resultSheetWardrobe'
+    };
+    tabs.forEach(function(tab) {
+      const active = tab.dataset.resultSheet === name;
+      tab.setAttribute('aria-selected', active ? 'true' : 'false');
+      tab.tabIndex = active ? 0 : -1;
+      tab.classList.toggle('active', active);
+    });
+    document.querySelectorAll('.result-sheet-panel').forEach(function(panel) {
+      panel.hidden = panel.id !== panels[name];
+    });
+    if (focusTab) {
+      const activeTab = tabs.filter(function(tab){ return tab.dataset.resultSheet === name; })[0];
+      if (activeTab) {
+        activeTab.focus();
+        try { activeTab.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'}); } catch(e) {}
+      }
+    }
+  }
+  function initResultSheets() {
+    const move = function(id, targetId) {
+      const node = document.getElementById(id), target = document.getElementById(targetId);
+      if (node && target && node.parentNode !== target) target.appendChild(node);
+    };
+    // Move the planner first so it is separated from the place-based outfit sheet.
+    move('weeklyPlan','resultSheetWeekContent');
+    move('outfitSection','resultSheetPlacesContent');
+    move('mfTry','resultSheetTryOnContent');
+    ['profileSummaryPanel','budgetSettingsPanel','refineBox','guideBox','specTryPanel','celebStylePanel']
+      .forEach(function(id){ move(id,'resultSheetPersonalContent'); });
+    ['priceWatchPanel','productCheckPanel']
+      .forEach(function(id){ move(id,'resultSheetProductsContent'); });
+    ['wardrobe','brandFitPanel','fitComparePanel','tipsBox','shareWrap']
+      .forEach(function(id){ move(id,'resultSheetWardrobeContent'); });
+    const profileSummary = document.getElementById('profileSummaryPanel');
+    if (profileSummary) profileSummary.open = true;
+    document.querySelectorAll('[data-result-sheet]').forEach(function(tab) {
+      tab.addEventListener('click',function(){ setResultSheet(tab.dataset.resultSheet,false); });
+      tab.addEventListener('keydown',function(event) {
+        const keys=['ArrowRight','ArrowLeft','Home','End'];
+        if (keys.indexOf(event.key)===-1) return;
+        event.preventDefault();
+        const tabs=Array.from(document.querySelectorAll('[data-result-sheet]'));
+        const current=tabs.indexOf(tab);
+        const next=event.key==='Home'?0:event.key==='End'?tabs.length-1:
+          (current+(event.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;
+        setResultSheet(tabs[next].dataset.resultSheet,true);
+      });
+    });
+    setResultSheet(activeResultSheet,false);
+  }
   const STORE_BODY_MEASUREMENTS='fitcode_body_measurements_v1';
   function initFitComparator(){
     const bodyKeys=['bodyChest','bodyWaist','bodyHip'];
@@ -6201,6 +6303,7 @@ function decadeBonus(x, p) {
     });
     syncPortalBudgetDesc();
   }
+  initResultSheets();
   initFitComparator();
   initLocalAnalytics();
   syncPortalBudget();
