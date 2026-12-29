@@ -5070,6 +5070,13 @@ function decadeBonus(x, p) {
     const chips = HERO_OCC.map(function(o) {
       return '<button type="button" class="hero-chip' + (o[0] === look.occ ? ' active' : '') + '" data-hero-occ="' + o[0] + '">' + o[1] + '</button>';
     }).join('');
+    // Freeze the final choices once. Both the product board and the sale cards
+    // below render from this exact per-category snapshot.
+    const matchedProductPicks = Object.create(null);
+    purchaseDefs.forEach(function(def) {
+      const pick = heroPicks[def[0]];
+      if (pick && pick.product) matchedProductPicks[def[0]] = pick;
+    });
     const specBadge = (p.gender === 'F' ? '여성' : '남성') + (p.age !== null && p.age !== undefined ? ' · ' + p.age + '세' : '') + ' · ' + p.height + 'cm · ' + p.weight + 'kg · ' + d.bodyType;
     // This preview deliberately uses the same catalogue image object as the product cards.
     // It is a product-matched outfit board, not an unrelated generated reference photo.
@@ -5090,7 +5097,7 @@ function decadeBonus(x, p) {
               '<span class="mf-op-tag">MY CLOSET</span>' +
             '</div>';
           }
-          const pick = heroPicks[x[0]];
+          const pick = matchedProductPicks[x[0]];
           if (!pick || !pick.product) {
             return '<div class="mf-op-item mf-op-item-empty" data-visual-placeholder-kind="' + escHtml(x[0]) + '">' +
               '<span class="mf-op-kind">' + escHtml(x[1]) + '</span><span class="mf-op-image"><span class="mf-op-image-empty">일치하는 판매 상품을 찾지 못했어요.</span></span>' +
@@ -5111,7 +5118,7 @@ function decadeBonus(x, p) {
         '<p class="mf-op-foot">미리보기의 각 품목은 오른쪽 추천 상품 카드와 같은 상품 ID·이미지 주소를 사용합니다. 상품을 교체하면 두 화면이 동시에 갱신됩니다.</p>' +
       '</section>';
     const cards = purchaseDefs.map(function(x){
-      const pick = heroPicks[x[0]]; if (!pick) return '';
+      const pick = matchedProductPicks[x[0]]; if (!pick) return '';
       const prod = pick.product;
       const ownedNote = owned.indexOf(x[0])!==-1 ? '<br>내 옷장 보유로 체크한 아이템이에요' : '';
       const favOn = getFavs().indexOf(prod.url) !== -1;
