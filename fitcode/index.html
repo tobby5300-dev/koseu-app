@@ -4174,7 +4174,7 @@ function decadeBonus(x, p) {
   function productScore(x, p, look, target, tierKey) {
     return weatherScore(x) + ageScore(x,p) + bodyScore(x,p) * 3 + occScore(x, look.occ) + decadeBonus(x, p)
       + fitScore(x, p, look.occ) * 2 + heightScore(x, p) * 2 + trendKeywordScore(x) + segmentScore(x, p) + ageBestScore(x, p) + ageBand5Score(x, p) + budgetScore(x, tierKey, target)
-      + lookScore(x, look) + productFeedbackScore(x) + productEvidenceScore(x);
+      + lookScore(x, look) + productFeedbackScore(x) + productEvidenceScore(x) + sizeFitPersonalizationScore(x);
   }
   function candidatesFor(kind, p, look, target, tierKey) {
     const pool = REAL_PRODUCTS.filter(function(x){ return x.kind===kind && x.gender===p.gender && productGenderImageAllowed(x); });
@@ -4575,6 +4575,27 @@ function decadeBonus(x, p) {
     return '현재 체형 구간의 개인 기록 '+e.total+'회 중 '+e.count+'회가 '+label[e.fit]+'으로 기록됐습니다. 개인 이력 참고이며 모든 상품의 착용 결과를 보장하지 않습니다.';
   }
   function sizeFitHint(brand,kind){const x=sizeFitSummary(brand,kind);return x?x.advice+' ('+x.count+'/'+x.total+'회 기록)':'';}
+  function sizeFitPersonalizationScore(product){
+    if(!product||!product.id||!product.kind)return 0;
+    const profileKey=currentFitProfileKey();
+    const rows=getSizeFitLogs().filter(function(x){
+      return x.profileKey===profileKey&&x.kind===product.kind;
+    });
+    const exact=rows.filter(function(x){return x.id===product.id;}).slice(-1)[0];
+    // 정확히 같은 상품을 현재 체형 구간에서 입어 본 기록은 가장 강한 개인 신호다.
+    if(exact){
+      if(exact.fit==='good')return 180;
+      if(exact.fit==='small'||exact.fit==='large')return -240;
+    }
+    // 다른 상품의 기록은 같은 브랜드·아이템 종류에서 반복 경향이 확인된 경우만 약하게 반영한다.
+    const evidence=sizeFitEvidence(product.brand||'',product.kind);
+    if(!evidence.stable)return 0;
+    if(evidence.fit==='good')return Math.round(32*evidence.ratio);
+    return -Math.round(48*evidence.ratio);
+  }
+  window.__mfSizeFitPersonalizationScore=function(product){
+    return sizeFitPersonalizationScore(product||{});
+  };
   function renderBrandFitRecords(){
     const box=document.getElementById('brandFitRecords');if(!box)return;
     const rows=getSizeFitLogs().filter(function(x){return x.profileKey===currentFitProfileKey();}),groups={};
@@ -4763,7 +4784,7 @@ function decadeBonus(x, p) {
           '<span class="prod-status-row"><span class="prod-unlinked" title="공식 연동 자격 미확인 · 수동 확인 큐레이션">미연동</span><span class="prod-verified" title="상품별 검증 기록을 별도로 확인합니다">개별 검증 현황</span><span class="prod-checked">카탈로그 기준일 '+fmtDateSafe(catalogueCheckedDate())+' · '+escHtml(productEvidenceText(prod))+'</span></span>' +
          '<span class="prod-meta" style="display:block">'+segmentFitLabel(prod,p)+' · 참고 사이즈 '+escHtml(pick.sizeLabel)+' (신체 치수만으로 확정되지 않으니 상세 실측 확인) · 배송비 '+(prod.shippingFee!==undefined&&prod.shippingFee!==null?won(prod.shippingFee):'미확인(합계 제외)')+' · 큐레이션 추천'+ownedNote+'</span>' +
         '<span class="price-watch-action"><button type="button" aria-label="직접 확인한 상품 가격 기록" data-price-watch-id="'+escHtml(prod.id)+'" data-price-watch-name="'+escHtml(prod.brand+' '+prod.name)+'" data-price-watch-url="'+escHtml(prod.url)+'" data-price-watch-site="'+escHtml(prod.site)+'" data-price-watch-kind="'+escHtml(x[0])+'" data-price-watch-price="'+Number(prod.price||0)+'">가격 기록</button></span>' +
-         '<span class="fit-signal"><span>실제 착용 후 핏:</span><button type="button" data-size-fit="small" data-size-fit-id="'+escHtml(prod.id)+'" data-size-fit-brand="'+escHtml(prod.brand)+'" data-size-fit-kind="'+x[0]+'" aria-label="작아요">작아요</button><button type="button" data-size-fit="good" data-size-fit-id="'+escHtml(prod.id)+'" data-size-fit-brand="'+escHtml(prod.brand)+'" data-size-fit-kind="'+x[0]+'" aria-label="잘 맞아요">잘 맞아요</button><button type="button" data-size-fit="large" data-size-fit-id="'+escHtml(prod.id)+'" data-size-fit-brand="'+escHtml(prod.brand)+'" data-size-fit-kind="'+x[0]+'" aria-label="커요">커요</button>'+(sizeHint?'<span class="fit-signal-note">'+escHtml(sizeHint)+'</span>':'')+'</span>' +
+         '<span class="fit-signal"><span>실제 착용 후 핏 · 다음 추천에 반영:</span><button type="button" data-size-fit="small" data-size-fit-id="'+escHtml(prod.id)+'" data-size-fit-brand="'+escHtml(prod.brand)+'" data-size-fit-kind="'+x[0]+'" aria-label="작아요">작아요</button><button type="button" data-size-fit="good" data-size-fit-id="'+escHtml(prod.id)+'" data-size-fit-brand="'+escHtml(prod.brand)+'" data-size-fit-kind="'+x[0]+'" aria-label="잘 맞아요">잘 맞아요</button><button type="button" data-size-fit="large" data-size-fit-id="'+escHtml(prod.id)+'" data-size-fit-brand="'+escHtml(prod.brand)+'" data-size-fit-kind="'+x[0]+'" aria-label="커요">커요</button>'+(sizeHint?'<span class="fit-signal-note">'+escHtml(sizeHint)+'</span>':'')+'</span>' +
          '<span class="price-watch-action"><button type="button" aria-label="판매상태 확인 목록에 추가" data-product-check-id="'+escHtml(prod.id)+'" data-product-check-name="'+escHtml(prod.brand+' '+prod.name)+'" data-product-check-url="'+escHtml(prod.url)+'" data-product-check-site="'+escHtml(prod.site)+'" data-product-check-kind="'+x[0]+'">판매상태 확인 목록에 추가</button></span>' +
          '<span class="product-feedback" role="group" aria-label="추천 상품 피드백"><span>이 추천은 어때요?</span><button type="button" data-product-feedback="like" data-product-id="'+escHtml(prod.id)+'" data-product-brand="'+escHtml(prod.brand)+'" data-product-kind="'+x[0]+'" data-product-color="'+escHtml(prod.color)+'" aria-pressed="'+(feedbackValue(getProductFeedback()[prod.id])==='like'?'true':'false')+'">👍 좋아요</button><button type="button" data-product-feedback="dislike" data-product-id="'+escHtml(prod.id)+'" data-product-brand="'+escHtml(prod.brand)+'" data-product-kind="'+x[0]+'" data-product-color="'+escHtml(prod.color)+'" aria-pressed="'+(feedbackValue(getProductFeedback()[prod.id])==='dislike'?'true':'false')+'">👎 별로예요</button></span>' +
         '<button type="button" class="prod-buy" data-buy-kind="'+x[0]+'">'+escHtml(prod.site)+'에서 만나보기</button>' +
