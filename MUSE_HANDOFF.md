@@ -122,3 +122,12 @@ If a product-generation tool outputs a whole replacement `index.html`, merge onl
 - Use anonymous/free inference only. ZeroGPU has a daily anonymous GPU quota; never add a paid token, paid inference API, or recurring GPU cost without explicit user approval.
 - Do not advertise the feature as an all-category, exact-fidelity outfit engine. Revisit footwear and true single-pass multi-reference try-on only when a free, commercially suitable, technically available model has been verified.
 - Preserve all seven result tabs, the product catalog browser, existing lookbook and wardrobe tools, editorial stylesheet, and seller purchase links.
+
+## Round87 — AI look is the visual priority; secondary tools are foldered
+- The result screen's primary reading order is: AI full-body try-on image, selected purchasable items in one horizontal rail, and then secondary information folders.
+- Weather, occasion and style filters are grouped under the closed-by-default "코디 상황 · 날씨 · 스타일" disclosure. The seven existing result tabs remain intact inside the closed-by-default "다른 정보와 관리 도구" folder.
+- The product rail uses the exact same product-card DOM and item IDs as the seller cards. It is a horizontal scroll row on both desktop and mobile; never substitute the reference-photo collage for the AI result.
+- The hero labels its age/gender-selected source image as an age-group style reference, not a statistically averaged Korean face or a size-accurate 3D avatar. Current lookbook base assets are cropped around the head/face; validate that a replacement synthetic Korean full-body asset shows head, torso, legs and feet before enabling Leffa inference with it.
+- The AI provider must remain free/no-token by default. Leffa's public ZeroGPU endpoint is quota-limited; it supports sequential upper/lower garments but not footwear. Do not describe this as unlimited free service, exact product fidelity, or complete footwear try-on. BFL FLUX VTO is multi-reference but paid and must not be wired in without explicit approval.
+- The Size Korea 8th-survey 3D shapes are not bundled or redistributed. The public 3D search requires login and the portal's terms prohibit unauthorized commercial use/redistribution; obtain written permission before using those assets in MAJORFIT.
+- Preserve the seven tabs, seller product cards and external link actions, consent gate, local profile-data handling, and editorial visual system.

@@ -1133,7 +1133,7 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
 </style>
 <!-- MAJORFIT ROUND52 DESIGN LOCK: preserve the external editorial theme during product-data syncs. See /MUSE_HANDOFF.md. -->
 <link rel="stylesheet" href="assets/majorfit-editorial.css?v=round84">
-<link rel="stylesheet" href="assets/majorfit-ai-tryon.css?v=round86-state-stream">
+<link rel="stylesheet" href="assets/majorfit-ai-tryon.css?v=round87-hero-folders">
 <!-- Hero image is lazy-loaded on step 2 to keep the first screen fast. -->
 </head>
 <body>
@@ -1259,7 +1259,9 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
     <div class="products-status hidden" id="productsStatus" role="status" aria-live="polite"></div>
     <section class="hero-try" id="heroTry" aria-label="내 체형 착장 코디와 추천 상품"></section>
 
-    <div class="result-workspace" id="resultWorkspace">
+    <details class="mf-secondary-folder" id="mfSecondaryFolder">
+      <summary><span>다른 정보와 관리 도구</span><small>프로필 · 코디 계획 · 사진 입혀보기 · 상품·가격 · 옷장·사이즈</small></summary>
+      <div class="result-workspace" id="resultWorkspace">
       <div class="result-sheet-nav-wrap" id="resultSheetNavWrap">
       <nav class="result-sheet-tabs" id="resultSheetTabs" role="tablist" aria-label="추천 결과 카테고리">
         <button type="button" class="result-sheet-tab active" id="resultTabPersonal" role="tab" data-result-sheet="personal" aria-controls="resultSheetPersonal" aria-selected="true">맞춤 기준</button>
@@ -1293,7 +1295,8 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
       <section class="result-sheet-panel" id="resultSheetWardrobe" role="tabpanel" aria-labelledby="resultTabWardrobe" hidden>
         <div id="resultSheetWardrobeContent" class="result-sheet-content"></div>
       </section>
-    </div>
+      </div>
+    </details>
 
     <section id="outfitSection" aria-label="자리별로 준비한 코디입니다">
       <div class="sec-head">
@@ -5140,13 +5143,13 @@ function decadeBonus(x, p) {
       '</select>';
     const aiTryOnMarkup =
       '<section class="mf-ai-tryon" id="mfAiTryOn" aria-label="전신 AI 착장 미리보기">' +
-        '<div class="mf-ai-tryon-head"><div><span class="mf-ai-tryon-kicker">FULL-BODY AI TRY-ON</span><h3>실제 상품을 전신 모델 사진에 AI로 입혀보기</h3><p class="mf-ai-tryon-desc">성별·연령대 및 코디 상황에 따라 선택된 기존 룩북 전신 사진에 현재 상품을 생성형 AI로 순차 적용합니다. 키·몸무게·둘레를 그대로 재현한 3D 아바타는 아니며, 신발은 현재 엔진의 생성 범위에 포함되지 않습니다.</p></div></div>' +
-        '<div class="mf-ai-tryon-frame"><img id="mfAiTryOnImage" src="'+escHtml(aiModelImageUrl)+'" data-fallback="'+escHtml(aiModelFallbackUrl)+'" alt="성별·연령대 및 코디 상황에 맞춰 선택된 기존 룩북 전신 사진" loading="eager" decoding="async"><span class="mf-ai-tryon-frame-badge" id="mfAiTryOnImageBadge">PROFILE-SELECTED MODEL</span></div>' +
+        '<div class="mf-ai-tryon-head"><div><span class="mf-ai-tryon-kicker">MAJORFIT · AI LOOK</span><h3>오늘의 전신 AI 코디</h3><p class="mf-ai-tryon-desc">'+escHtml(specBadge)+' 연령대·성별에 맞춰 선택한 스타일 레퍼런스에 실제 추천 상품을 AI로 입혀 봅니다. 키·몸무게·둘레를 재현한 3D 아바타나 통계적 한국인 평균 얼굴은 아니며, 신발은 현재 무료 엔진의 생성 범위에 포함되지 않습니다.</p></div></div>' +
+        '<div class="mf-ai-tryon-frame"><img id="mfAiTryOnImage" src="'+escHtml(aiModelImageUrl)+'" data-fallback="'+escHtml(aiModelFallbackUrl)+'" alt="성별·연령대별 스타일 레퍼런스 전신 사진" loading="eager" decoding="async"><span class="mf-ai-tryon-frame-badge" id="mfAiTryOnImageBadge">AGE-GROUP MODEL</span></div>' +
         '<div class="mf-ai-tryon-controls"><label class="mf-ai-tryon-field">상의 구성 '+aiUpperSelectHtml+'</label><label class="mf-ai-tryon-field">하의 '+(matchedProductPicks.bottom?'추천 하의 자동 적용':'선택 가능한 판매 하의 없음')+'</label></div>' +
         '<label class="mf-ai-tryon-worn"><input type="checkbox" id="mfAiGarmentWorn" checked> 상품 사진에 모델 또는 마네킹이 함께 있어요 (옷만 분리해서 입히기)</label>' +
-        '<label class="mf-ai-tryon-consent"><input type="checkbox" id="mfAiTryOnConsent"> 기준 모델 사진과 선택한 상품 사진을 Hugging Face 공개 AI 서버로 전송해 착장 이미지를 생성하는 데 동의합니다. 사용자 본인 사진은 전송하지 않습니다.</label>' +
-        '<button type="button" class="mf-ai-tryon-button" id="mfAiTryOnButton" disabled>전신 AI 착장 생성</button>' +
-        '<p class="mf-ai-tryon-status" id="mfAiTryOnStatus" role="status" aria-live="polite">아직 생성 전입니다. 기준 모델 사진을 확인한 뒤 동의하고 생성 버튼을 눌러 주세요.</p>' +
+        '<label class="mf-ai-tryon-consent"><input type="checkbox" id="mfAiTryOnConsent"> 선택한 기준 모델과 상품 사진을 Hugging Face의 무료 공개 AI 서버로 전송해 착장 이미지를 생성하는 데 동의합니다. 사용자 본인 사진은 전송하지 않습니다.</label>' +
+        '<button type="button" class="mf-ai-tryon-button" id="mfAiTryOnButton" disabled>AI로 이 코디 입혀보기</button>' +
+        '<p class="mf-ai-tryon-status" id="mfAiTryOnStatus" role="status" aria-live="polite">기준 모델과 상품을 확인한 뒤 동의하면 AI 착장을 생성합니다.</p>' +
         '<p class="mf-ai-tryon-coverage" id="mfAiTryOnCoverage"></p>' +
       '</section>';
     // Product tiles remain available only as a collapsed reference—not as the AI outfit image.
@@ -5240,14 +5243,17 @@ function decadeBonus(x, p) {
       (adviceLines.length>2 ? '<details><summary>왜 어울리는지 더 보기</summary>' + adviceLines.slice(2).map(function(l){ return '<p>'+l+'</p>'; }).join('') + '</details>' : '');
     const rationale = '<div class="match-rationale"><strong>이렇게 추천한 이유</strong><p>'+escHtml(adviceLines[0] || (OCC_KO[look.occ]+' 상황과 '+tasteKo+' 취향, '+seasonKo+' 계절을 기준으로 골랐어요.'))+'</p></div>';
     box.innerHTML =
-      '<div class="hero-occ hero-occ-top" role="group" aria-label="상황 선택">' + chips + '</div>' +
-      '<p class="hero-occ-desc weather-line">' + escHtml(weatherLineText()) + '</p>' +
-      '<p class="hero-occ-desc">' + escHtml(OCC_KO[look.occ] || '') + ' — ' + escHtml(OCC_DESC[look.occ] || '') + '</p>' +
-      '<div class="hero-grid hero-photos-first">' +
-        '<div class="hero-figure">' + aiTryOnMarkup +
-          '<details class="mf-ai-reference-details"><summary>선택된 상품 사진 참고 보기 (AI 착장 결과가 아님)</summary>' + zones + '</details>' +
-        '</div>' +
-        '<div><div class="hero-products">' + cardsFinal + '</div></div>' +
+      '<details class="mf-look-folder" id="mfLookFolder"><summary><span>코디 상황 · 날씨 · 스타일</span><small>현재 '+escHtml(OCC_KO[look.occ] || '선택된 상황')+' · 조건 바꾸기</small></summary>' +
+        '<div class="mf-look-folder-body"><div class="hero-occ hero-occ-top" role="group" aria-label="상황 선택">' + chips + '</div>' +
+        '<p class="hero-occ-desc weather-line">' + escHtml(weatherLineText()) + '</p>' +
+        '<p class="hero-occ-desc">' + escHtml(OCC_KO[look.occ] || '') + ' — ' + escHtml(OCC_DESC[look.occ] || '') + '</p></div></details>' +
+      '<div class="mf-hero-stack">' +
+        '<div class="hero-figure mf-primary-model">' + aiTryOnMarkup + '</div>' +
+        '<section class="mf-product-rail" aria-label="AI 착장에 사용된 추천 상품">' +
+          '<div class="mf-product-rail-head"><div><span class="mf-product-rail-kicker">THE LOOK · SHOP THE ITEMS</span><h3>AI 모델이 입은 상품</h3><p>위 전신 착장에 사용된 추천 상품입니다. 가로로 넘겨 상품을 바꾸거나 판매처를 확인하세요.</p></div><span class="mf-product-rail-count">'+Object.keys(matchedProductPicks).length+'개</span></div>' +
+          '<div class="hero-products mf-product-strip">' + cardsFinal + '</div>' +
+        '</section>' +
+        '<details class="mf-ai-reference-details"><summary>원본 상품 사진 비교하기 (AI 생성 결과가 아님)</summary>' + zones + '</details>' +
       '</div>' +
       '<div class="fav-bar" id="favBar"></div>';
     const todayOutfitHtml =
@@ -6573,6 +6579,10 @@ function decadeBonus(x, p) {
       .forEach(function(id){ move(id,'resultSheetWardrobeContent'); });
     const profileSummary = document.getElementById('profileSummaryPanel');
     if (profileSummary) profileSummary.open = true;
+    const secondaryFolder = document.getElementById('mfSecondaryFolder');
+    if (secondaryFolder) secondaryFolder.addEventListener('toggle',function(){
+      if (secondaryFolder.open) scheduleResultSheetRefresh();
+    });
     document.querySelectorAll('[data-result-sheet]').forEach(function(tab) {
       if (!tab.dataset.resultLabel) tab.dataset.resultLabel = tab.textContent.trim();
       tab.addEventListener('click',function(){ setResultSheet(tab.dataset.resultSheet,false); });
@@ -7082,6 +7092,6 @@ function decadeBonus(x, p) {
   render();
 })();
 </script>
-<script src="assets/majorfit-ai-tryon.js?v=round86-state-stream" defer></script>
+<script src="assets/majorfit-ai-tryon.js?v=round87-hero-folders" defer></script>
 </body>
 </html>

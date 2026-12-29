@@ -40,7 +40,14 @@ def main() -> int:
                 page.locator("#skipDetailsBtn").click()
                 assert page.locator("#resultView").is_visible(), f"{label}: result screen did not open"
                 page.wait_for_function("() => window.__mfProductsState && window.__mfProductsState().state === 'ready'", timeout=90000)
-                assert page.locator("#resultSheetTabs").is_visible(), f"{label}: workbook-style result tabs are missing"
+                secondary_folder = page.locator("#mfSecondaryFolder")
+                assert secondary_folder.is_visible() and not secondary_folder.evaluate("(el) => el.open"), f"{label}: secondary information folder should start collapsed"
+                rail = page.locator("#heroTry .mf-product-strip")
+                assert rail.is_visible(), f"{label}: horizontal outfit product rail is missing"
+                layout = rail.evaluate("(el) => getComputedStyle(el).gridAutoFlow")
+                assert layout == "column", f"{label}: products must appear in one horizontal row, got {layout}"
+                secondary_folder.locator(":scope > summary").click()
+                assert page.locator("#resultSheetTabs").is_visible(), f"{label}: secondary folder did not reveal result tabs"
                 assert page.locator("#resultSheetPersonal").is_visible(), f"{label}: personalized criteria must be the default sheet"
                 assert page.locator("#profileSummaryPanel").is_visible(), f"{label}: personal criteria summary is not visible"
                 assert not page.locator("#resultSheetPlaces").is_visible(), f"{label}: occasion outfits should not stack below the default sheet"
