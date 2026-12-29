@@ -1131,7 +1131,7 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
 
 </style>
 <!-- MAJORFIT ROUND52 DESIGN LOCK: preserve the external editorial theme during product-data syncs. See /MUSE_HANDOFF.md. -->
-<link rel="stylesheet" href="assets/majorfit-editorial.css?v=round81">
+<link rel="stylesheet" href="assets/majorfit-editorial.css?v=round82">
 <!-- Hero image is lazy-loaded on step 2 to keep the first screen fast. -->
 </head>
 <body>
@@ -1258,6 +1258,7 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
     <section class="hero-try" id="heroTry" aria-label="내 체형 착장 코디와 추천 상품"></section>
 
     <div class="result-workspace" id="resultWorkspace">
+      <div class="result-sheet-nav-wrap" id="resultSheetNavWrap">
       <nav class="result-sheet-tabs" id="resultSheetTabs" role="tablist" aria-label="추천 결과 카테고리">
         <button type="button" class="result-sheet-tab active" id="resultTabPersonal" role="tab" data-result-sheet="personal" aria-controls="resultSheetPersonal" aria-selected="true">맞춤 기준</button>
         <button type="button" class="result-sheet-tab" id="resultTabToday" role="tab" data-result-sheet="today" aria-controls="resultSheetToday" aria-selected="false" tabindex="-1">오늘의 코디</button>
@@ -1267,6 +1268,8 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
         <button type="button" class="result-sheet-tab" id="resultTabProducts" role="tab" data-result-sheet="products" aria-controls="resultSheetProducts" aria-selected="false" tabindex="-1">상품·가격</button>
         <button type="button" class="result-sheet-tab" id="resultTabWardrobe" role="tab" data-result-sheet="wardrobe" aria-controls="resultSheetWardrobe" aria-selected="false" tabindex="-1">옷장·핏 기록</button>
       </nav>
+      <p class="result-sheet-scroll-cue" id="resultSheetScrollCue" aria-hidden="true"></p>
+      </div>
       <section class="result-sheet-panel" id="resultSheetPersonal" role="tabpanel" aria-labelledby="resultTabPersonal">
         <div id="resultSheetPersonalContent" class="result-sheet-content"></div>
       </section>
@@ -6214,7 +6217,88 @@ function decadeBonus(x, p) {
         try { activeTab.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'}); } catch(e) {}
       }
     }
+    scheduleResultSheetRefresh();
   }
+
+  function refreshResultSheetCounts() {
+    const productIds = new Set();
+    document.querySelectorAll('#priceWatchBody .price-watch-item [data-price-watch-delete]').forEach(function(button) {
+      const id = button.dataset.priceWatchDelete;
+      if (id) productIds.add(id);
+    });
+    document.querySelectorAll('#productCheckBody [data-product-check-status]').forEach(function(select) {
+      const id = select.dataset.productCheckStatus;
+      if (id) productIds.add(id);
+    });
+    const countSpecs = {
+      today: { value: document.querySelectorAll('#todayOutfitContent .hero-explain').length, unit: '개 코디' },
+      places: { value: document.querySelectorAll('#outfitGrid .look-card').length, unit: '개 코디' },
+      week: { value: document.querySelectorAll('#weeklyGrid .weekly-day').length, unit: '일' },
+      tryon: { value: document.querySelectorAll('#mfStage .mf-item').length, unit: '개 품목' },
+      products: { value: productIds.size, unit: '개 상품 기록' },
+      wardrobe: {
+        value: document.querySelectorAll('#wardrobeBody .closet-card').length +
+          document.querySelectorAll('#brandFitRecords .product-check-row').length,
+        unit: '개 기록'
+      }
+    };
+    Object.keys(countSpecs).forEach(function(key) {
+      const tab = document.querySelector('[data-result-sheet="' + key + '"]');
+      if (!tab) return;
+      const label = tab.dataset.resultLabel || tab.textContent.trim();
+      tab.dataset.resultLabel = label;
+      const spec = countSpecs[key];
+      let badge = tab.querySelector('.result-sheet-count');
+      if (!spec.value) {
+        if (badge) badge.remove();
+        tab.removeAttribute('aria-label');
+        return;
+      }
+      if (!badge) {
+        badge = document.createElement('span');
+        badge.className = 'result-sheet-count';
+        badge.setAttribute('aria-hidden', 'true');
+        tab.appendChild(badge);
+      }
+      const value = String(spec.value);
+      if (badge.textContent !== value) badge.textContent = value;
+      const ariaLabel = label + ', ' + value + spec.unit;
+      if (tab.getAttribute('aria-label') !== ariaLabel) tab.setAttribute('aria-label', ariaLabel);
+    });
+  }
+
+  function updateResultSheetScrollCue() {
+    const tabs = document.getElementById('resultSheetTabs');
+    const cue = document.getElementById('resultSheetScrollCue');
+    if (!tabs || !cue) return;
+    const maxScroll = Math.max(0, tabs.scrollWidth - tabs.clientWidth);
+    const mobile = window.innerWidth <= 760;
+    const overflow = mobile && maxScroll > 4;
+    cue.classList.toggle('is-visible', overflow);
+    tabs.classList.toggle('is-at-start', overflow && tabs.scrollLeft <= 4);
+    tabs.classList.toggle('is-at-end', overflow && tabs.scrollLeft >= maxScroll - 4);
+    if (!overflow) {
+      cue.textContent = '';
+      return;
+    }
+    if (tabs.scrollLeft <= 4) cue.textContent = '옆으로 밀면 나머지 메뉴가 보여요 →';
+    else if (tabs.scrollLeft >= maxScroll - 4) cue.textContent = '← 왼쪽으로 밀어 돌아가기';
+    else cue.textContent = '← 좌우로 더 보기 →';
+  }
+
+  let resultSheetRefreshQueued = false;
+  function scheduleResultSheetRefresh() {
+    if (resultSheetRefreshQueued) return;
+    resultSheetRefreshQueued = true;
+    const refresh = function() {
+      resultSheetRefreshQueued = false;
+      refreshResultSheetCounts();
+      updateResultSheetScrollCue();
+    };
+    if (window.requestAnimationFrame) window.requestAnimationFrame(refresh);
+    else window.setTimeout(refresh, 16);
+  }
+
   function initResultSheets() {
     const move = function(id, targetId) {
       const node = document.getElementById(id), target = document.getElementById(targetId);
@@ -6233,6 +6317,7 @@ function decadeBonus(x, p) {
     const profileSummary = document.getElementById('profileSummaryPanel');
     if (profileSummary) profileSummary.open = true;
     document.querySelectorAll('[data-result-sheet]').forEach(function(tab) {
+      if (!tab.dataset.resultLabel) tab.dataset.resultLabel = tab.textContent.trim();
       tab.addEventListener('click',function(){ setResultSheet(tab.dataset.resultSheet,false); });
       tab.addEventListener('keydown',function(event) {
         const keys=['ArrowRight','ArrowLeft','Home','End'];
@@ -6245,7 +6330,21 @@ function decadeBonus(x, p) {
         setResultSheet(tabs[next].dataset.resultSheet,true);
       });
     });
+    const tabStrip = document.getElementById('resultSheetTabs');
+    if (tabStrip) tabStrip.addEventListener('scroll', updateResultSheetScrollCue, { passive: true });
+    window.addEventListener('resize', updateResultSheetScrollCue, { passive: true });
+    if (window.MutationObserver) {
+      const observer = new MutationObserver(scheduleResultSheetRefresh);
+      ['todayOutfitContent','outfitGrid','weeklyGrid','mfStage','priceWatchBody',
+        'productCheckBody','wardrobeBody','brandFitRecords'].forEach(function(id) {
+        const target = document.getElementById(id);
+        if (target) observer.observe(target, { childList: true, subtree: true });
+      });
+      const resultView = document.getElementById('resultView');
+      if (resultView) observer.observe(resultView, { attributes: true, attributeFilter: ['class'] });
+    }
     setResultSheet(activeResultSheet,false);
+    scheduleResultSheetRefresh();
   }
   const STORE_BODY_MEASUREMENTS='fitcode_body_measurements_v1';
   function initFitComparator(){
