@@ -227,7 +227,7 @@ assert(products.map(x=>x.id).join(",")==="a,b,c,d,e","sorting must not mutate ca
     ]
     positions = [ai_js.index(item, ai_js.index("callGradio('tryon', [")) for item in ordered_payload]
     assert positions == sorted(positions), "Gradio API payload order no longer matches app.py inputs"
-    assert "eventName === 'complete'" in ai_js and "eventName === 'error'" in ai_js
+    assert "event.event === 'complete'" in ai_js and "event.event === 'error'" in ai_js
     assert "garment.category" in ai_js and "20," in ai_js
     assert "window.__mfAiTryOnModelImage" in ai_js
     assert "mfAiTryOnConsent" in ai_js and "mfAiGarmentWorn" in ai_js
