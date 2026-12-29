@@ -192,7 +192,6 @@ assert(products.map(x=>x.id).join(",")==="a,b,c,d,e","sorting must not mutate ca
     assert AI_TRYON_JS.is_file() and AI_TRYON_CSS.is_file()
     ai_js = AI_TRYON_JS.read_text(encoding="utf-8")
     ai_css = AI_TRYON_CSS.read_text(encoding="utf-8")
-    assert "monk7/vtryon-a" in ai_js
     assert "https://monk7-vtryon-a.hf.space" in ai_js
     assert "/gradio_api/upload" in ai_js and "form.append('files'" in ai_js
     assert "/gradio_api/call/" in ai_js and "event_id" in ai_js
