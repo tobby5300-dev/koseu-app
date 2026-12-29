@@ -184,6 +184,10 @@ assert(products.map(x=>x.id).join(",")==="a,b,c,d,e","sorting must not mutate ca
     for required in (".mf-catalog-browser", ".mf-catalog-filter-grid", ".mf-catalog-grid", ".mf-catalog-card", "@media(max-width:600px)"):
         assert required in catalog_css, f"product browser stylesheet missing: {required}"
     assert "initCatalogBrowser();" in source
+    assert "function getStoredBodyMeasurements()" in source
+    assert "function syncBodyRatioMeasurementRows(measurements)" in source
+    assert "br-bar-source" in source
+    assert "fitcode_body_measurements_v1" in source
 
     # Full-body AI try-on is a genuine remote inference flow, not the product tile board
     # and not the local CSS overlay used by the optional personal-photo tool.
