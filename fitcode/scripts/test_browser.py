@@ -331,6 +331,20 @@ def main() -> int:
                             preview.dataset.productVisualId === card.dataset.productCardId &&
                             card.dataset.productCardId !== args.beforeId;
                         }""", arg={"kind":swap_kind,"beforeId":before_swap_id}, timeout=15000)
+                        page.wait_for_function(
+                            """(expectedModel) => {
+                              const image = document.querySelector('#heroTry #mfAiTryOnImage');
+                              const badge = document.querySelector('#heroTry #mfAiTryOnImageBadge');
+                              return image && badge &&
+                                badge.textContent === 'PROFILE-MATCHED MODEL' &&
+                                image.src === expectedModel;
+                            }""",
+                            arg=model_src,
+                            timeout=15000,
+                        )
+                        assert page.locator("#heroTry #mfAiTryOnStatus").inner_text().find("아직 생성 전입니다") >= 0, (
+                            f"{label}: changing a selected product did not invalidate the previous AI result"
+                        )
                         assert_matched_product_preview(page, label, "after individual item swap")
                         page.wait_for_timeout(260)  # match the app's 220ms duplicate-action guard
 
