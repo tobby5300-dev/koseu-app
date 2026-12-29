@@ -280,7 +280,7 @@ write([
 if(score(product)!==0) throw new Error("fit evidence must not cross item categories");
 """
     fit_test = subprocess.run(
-        ["node", "-e", fit_helpers + "\n" + fit_cases],
+        ["node", "-e", fit_cases],
         capture_output=True, text=True
     )
     assert fit_test.returncode == 0, fit_test.stderr
