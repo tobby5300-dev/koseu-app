@@ -4266,8 +4266,20 @@ function decadeBonus(x, p) {
     if (kind === 'bottom') base = ev.bottomLabel + '인치';
     else if (kind === 'shoes') base = '평소 신는 사이즈 (발 실측 확인)';
     else base = ev.topLabel;
+
+    // 사용자가 직접 고른 '잘 맞는 기존 옷' 사이즈를 상품 카드와 구매 안내에 함께 표시한다.
+    // 브랜드별 표기·패턴 차이가 있으므로 체형 추정치를 지우거나 무조건 다른 브랜드에 이식하지 않는다.
+    let personal = '';
+    if (kind === 'top' && LOVED_TOPS.indexOf(currentProfile.lovedTop) !== -1) {
+      personal = '상의 ' + currentProfile.lovedTop;
+    } else if (kind === 'bottom' && /^\d{2}$/.test(String(currentProfile.lovedBottom || ''))) {
+      personal = '하의 ' + currentProfile.lovedBottom + '인치';
+    }
+    if (personal) {
+      base = '개인 기준 ' + personal + ' 우선 확인 · 체형 추정 ' + base + ' (브랜드별 실측 비교)';
+    }
     if (site === '테무' || site === '알리익스프레스') {
-      base += ' · 해외 사이즈는 작게 나오는 편이라 한 치수 크게 보세요 (예: 평소 100이면 105, 평소 32인치면 33~34인치)';
+      base += ' · 해외 판매처는 표기 차이가 있을 수 있어 상세 실측·사이즈표 확인';
     }
     return base;
   }
