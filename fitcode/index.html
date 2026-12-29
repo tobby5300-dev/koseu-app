@@ -4174,10 +4174,11 @@ function decadeBonus(x, p) {
   function productScore(x, p, look, target, tierKey) {
     return weatherScore(x) + ageScore(x,p) + bodyScore(x,p) * 3 + occScore(x, look.occ) + decadeBonus(x, p)
       + fitScore(x, p, look.occ) * 2 + heightScore(x, p) * 2 + trendKeywordScore(x) + segmentScore(x, p) + ageBestScore(x, p) + ageBand5Score(x, p) + budgetScore(x, tierKey, target)
-      + lookScore(x, look) + productFeedbackScore(x) + productEvidenceScore(x) + sizeFitPersonalizationScore(x);
+      + lookScore(x, look) + productFeedbackScore(x) + productEvidenceScore(x) + sizeFitPersonalizationScore(x) + localProductStatusScore(x);
   }
   function candidatesFor(kind, p, look, target, tierKey) {
-    const pool = REAL_PRODUCTS.filter(function(x){ return x.kind===kind && x.gender===p.gender && productGenderImageAllowed(x); });
+    // 최근 14일 안에 사용자가 직접 품절·링크 오류로 확인한 상품은 추천 후보에서 제외한다.
+    const pool = REAL_PRODUCTS.filter(function(x){ return x.kind===kind && x.gender===p.gender && productGenderImageAllowed(x) && localProductStatusScore(x) > -100; });
     if (!pool.length) return [];
     const occPool = pool.filter(function(x){ return x.occ.indexOf(look.occ)!==-1; });
     const cand = occPool.length ? occPool : pool;
@@ -4623,6 +4624,20 @@ function decadeBonus(x, p) {
   }
   function getProductChecks(){try{const v=JSON.parse(localStorage.getItem(STORE_PRODUCT_CHECKS)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}}
   function saveProductChecks(v){try{localStorage.setItem(STORE_PRODUCT_CHECKS,JSON.stringify(v));}catch(e){}}
+  // 판매처에서 직접 확인한 상태만 추천에 반영한다. 14일이 지나거나 확인일이 비정상이면 중립 처리한다.
+  function localProductStatusScore(product){
+    if(!product||!product.id)return 0;
+    const record=getProductChecks()[String(product.id)];
+    if(!record)return 0;
+    const status=String(record.status||'pending');
+    const checkedAt=Date.parse(record.checkedAt||'');
+    const age=Date.now()-checkedAt;
+    if(!Number.isFinite(checkedAt)||age<0||age>14*86400000)return 0;
+    if(status==='available')return 20;
+    if(status==='soldout'||status==='linkerror')return -1000;
+    return 0;
+  }
+  window.__mfLocalProductStatusScore=function(product){return localProductStatusScore(product||{});};
   function renderProductChecks(){
     const box=document.getElementById('productCheckBody');if(!box)return;
     const items=Object.values(getProductChecks()).sort(function(a,b){return String(b.addedAt||'').localeCompare(String(a.addedAt||''));});
@@ -4738,7 +4753,7 @@ function decadeBonus(x, p) {
     purchaseDefs.forEach(function(x){
       const url = itemPick[x[0]];
       if (!url || !heroPicks[x[0]]) return;
-      const prod = REAL_PRODUCTS.filter(function(pr){ return pr.url === url && pr.kind === x[0] && pr.gender === p.gender && productGenderImageAllowed(pr); })[0];
+      const prod = REAL_PRODUCTS.filter(function(pr){ return pr.url === url && pr.kind === x[0] && pr.gender === p.gender && productGenderImageAllowed(pr) && localProductStatusScore(pr) > -100; })[0];
       if (!prod) { delete itemPick[x[0]]; return; }
       total += prod.price - heroPicks[x[0]].product.price;
       heroPicks[x[0]] = { product: prod, sizeLabel: sizeFor(x[0], ev, prod.site), label: x[1] };
@@ -4747,7 +4762,7 @@ function decadeBonus(x, p) {
     purchaseDefs.forEach(function(x){
       const url = itemLock[x[0]];
       if (!url || !heroPicks[x[0]]) return;
-      const prod = REAL_PRODUCTS.filter(function(pr){ return pr.url === url && pr.kind === x[0] && pr.gender === p.gender && productGenderImageAllowed(pr); })[0];
+      const prod = REAL_PRODUCTS.filter(function(pr){ return pr.url === url && pr.kind === x[0] && pr.gender === p.gender && productGenderImageAllowed(pr) && localProductStatusScore(pr) > -100; })[0];
       if (!prod) { delete itemLock[x[0]]; return; }
       total += prod.price - heroPicks[x[0]].product.price;
       heroPicks[x[0]] = { product: prod, sizeLabel: sizeFor(x[0], ev, prod.site), label: x[1] };

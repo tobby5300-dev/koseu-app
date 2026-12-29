@@ -270,6 +270,50 @@ if(!overseas.includes("개인 기준 상의 L 우선 확인") || !overseas.inclu
     assert "escHtml(pick.sizeLabel)" in source, "product cards must show the unified size label"
     assert "const sizeLabel = overrideSize || pick.sizeLabel;" in source, "buy sheet must reuse the same unified size label"
 
+    # Fresh, user-confirmed availability must influence local product recommendations only.
+    availability_start = source.index("function getProductChecks()")
+    availability_end = source.index("function renderProductChecks()", availability_start)
+    availability_helpers = source[availability_start:availability_end]
+    availability_cases = r"""
+global.window = {};
+const store = new Map();
+global.localStorage = {
+  getItem:key => store.has(key) ? store.get(key) : null,
+  setItem:(key,value) => store.set(key,String(value)),
+  removeItem:key => store.delete(key)
+};
+const STORE_PRODUCT_CHECKS = "fitcode_product_checks_v1";
+""" + availability_helpers + r"""
+const product = {id:"sku-available"};
+const put = record => localStorage.setItem(STORE_PRODUCT_CHECKS,JSON.stringify({"sku-available":record}));
+if(localProductStatusScore(product)!==0) throw new Error("no manual status record must remain neutral");
+put({status:"pending",checkedAt:new Date().toISOString()});
+if(localProductStatusScore(product)!==0) throw new Error("pending checks must remain neutral");
+put({status:"available",checkedAt:new Date().toISOString()});
+if(localProductStatusScore(product)!==20) throw new Error("fresh user-confirmed availability must be preferred");
+put({status:"soldout",checkedAt:new Date().toISOString()});
+if(localProductStatusScore(product)!==-1000) throw new Error("fresh user-confirmed sold-out items must be strongly demoted");
+put({status:"linkerror",checkedAt:new Date().toISOString()});
+if(localProductStatusScore(product)!==-1000) throw new Error("fresh user-confirmed broken links must be strongly demoted");
+put({status:"soldout",checkedAt:new Date(Date.now()-15*86400000).toISOString()});
+if(localProductStatusScore(product)!==0) throw new Error("old status records must not suppress recommendations");
+put({status:"soldout",checkedAt:new Date(Date.now()+86400000).toISOString()});
+if(localProductStatusScore(product)!==0) throw new Error("future-dated status records must be treated as invalid");
+put({status:"soldout",checkedAt:"not-a-date"});
+if(localProductStatusScore(product)!==0) throw new Error("invalid status dates must be treated as unknown");
+if(localProductStatusScore({})!==0) throw new Error("products without IDs must remain neutral");
+localStorage.setItem(STORE_PRODUCT_CHECKS,"{broken");
+if(localProductStatusScore(product)!==0) throw new Error("corrupt local records must fail safely");
+"""
+    availability_test = subprocess.run(
+        ["node", "-e", availability_cases],
+        capture_output=True, text=True
+    )
+    assert availability_test.returncode == 0, availability_test.stderr
+    assert "+ localProductStatusScore(x)" in source, "product ranking must consume locally confirmed availability"
+    assert "localProductStatusScore(x) > -100" in source, "confirmed unavailable items must leave recommendation candidates"
+    assert source.count("localProductStatusScore(pr) > -100") >= 2, "manually selected or locked products must respect confirmed availability"
+
     # Personal fit records must influence ranking only for the same local profile.
     fit_helper_start = source.index("const STORE_SIZE_FIT=")
     fit_helper_end = source.index("function renderBrandFitRecords", fit_helper_start)
