@@ -277,6 +277,7 @@ def main() -> int:
                     swap_button = page.locator("#heroTry [data-swap-kind]").first
                     if swap_button.count():
                         swap_button.click()
+                        page.wait_for_function("() => !document.querySelector('#heroTry')?.hasAttribute('aria-busy')", timeout=5000)
                         page.wait_for_function("""() => {
                           const p = Array.from(document.querySelectorAll('#heroTry [data-product-visual-id]')).map(n => n.dataset.productVisualId + '|' + n.dataset.productVisualKind + '|' + n.dataset.productVisualImage).sort().join(';;');
                           const c = Array.from(document.querySelectorAll('#heroTry .prod-card[data-product-card-id]')).map(n => n.dataset.productCardId + '|' + n.dataset.productCardKind + '|' + n.dataset.productCardImage).sort().join(';;');
@@ -300,6 +301,7 @@ def main() -> int:
                     next_outfit = page.locator("#todayOutfitContent [data-variant-next]")
                     if next_outfit.count():
                         next_outfit.click()
+                        page.wait_for_function("() => !document.querySelector('#heroTry')?.hasAttribute('aria-busy')", timeout=5000)
                         page.wait_for_function("""() => {
                           const p = Array.from(document.querySelectorAll('#heroTry [data-product-visual-id]')).map(n => n.dataset.productVisualId + '|' + n.dataset.productVisualKind + '|' + n.dataset.productVisualImage).sort().join(';;');
                           const c = Array.from(document.querySelectorAll('#heroTry .prod-card[data-product-card-id]')).map(n => n.dataset.productCardId + '|' + n.dataset.productCardKind + '|' + n.dataset.productCardImage).sort().join(';;');
@@ -310,6 +312,7 @@ def main() -> int:
                     candidate_choice = page.locator("#todayOutfitContent [data-cand-apply-kind]").first
                     if candidate_choice.count():
                         candidate_choice.click()
+                        page.wait_for_function("() => !document.querySelector('#heroTry')?.hasAttribute('aria-busy')", timeout=5000)
                         page.wait_for_function("""() => {
                           const p = Array.from(document.querySelectorAll('#heroTry [data-product-visual-id]')).map(n => n.dataset.productVisualId + '|' + n.dataset.productVisualKind + '|' + n.dataset.productVisualImage).sort().join(';;');
                           const c = Array.from(document.querySelectorAll('#heroTry .prod-card[data-product-card-id]')).map(n => n.dataset.productCardId + '|' + n.dataset.productCardKind + '|' + n.dataset.productCardImage).sort().join(';;');
