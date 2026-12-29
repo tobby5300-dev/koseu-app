@@ -362,3 +362,31 @@ button{transition:background-color .18s ease,border-color .18s ease,color .18s e
 
 /* ROUND58: portal display rules are !important; retain hidden state when switching steps. */
 .portal.hidden{display:none!important}
+
+
+/* MAJORFIT ROUND81 — workbook-style category sheets */
+.result-workspace{margin:24px 0 20px}
+.result-sheet-tabs{display:flex;align-items:stretch;gap:5px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scroll-snap-type:x proximity;padding:3px 2px 0;margin:0 0 16px;border-bottom:1px solid var(--mf-line);white-space:nowrap}
+.result-sheet-tab{position:relative;flex:0 0 auto;min-height:48px;padding:11px 16px;border:1px solid transparent;border-bottom:0;border-radius:10px 10px 0 0;background:rgba(120,110,90,.08);color:#514d43;font:inherit;font-size:13px;font-weight:750;cursor:pointer;scroll-snap-align:start}
+.result-sheet-tab:hover{background:rgba(120,110,90,.14);color:#24211c}
+.result-sheet-tab[aria-selected="true"]{background:var(--surface);border-color:var(--mf-line);color:var(--ink);font-weight:850;box-shadow:0 2px 0 var(--surface)}
+.result-sheet-tab[aria-selected="true"]::before{content:"";position:absolute;left:10px;right:10px;top:-1px;height:3px;border-radius:3px;background:#a98750}
+.result-sheet-tab:focus-visible{outline:3px solid #1f5fae!important;outline-offset:2px}
+.result-sheet-panel[hidden]{display:none!important}
+.result-sheet-panel:not([hidden]){animation:resultSheetEnter .16s ease-out}
+.result-sheet-content{display:grid;gap:12px}
+.result-sheet-content>.panel{margin:0 0 10px}
+#todayOutfitContent .hero-explain{margin:0 0 18px}
+#todayOutfitContent .hero-head{margin-bottom:12px}
+#todayOutfitContent .hero-advice{margin-top:12px}
+#resultSheetPlacesContent #outfitSection{margin-top:4px}
+#resultSheetWeekContent #weeklyPlan{margin:0}
+#resultSheetTryOnContent #mfTry{margin-top:0}
+@keyframes resultSheetEnter{from{opacity:.55;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:600px){
+  .result-workspace{margin-top:18px}
+  .result-sheet-tabs{gap:4px;margin-bottom:12px;padding-bottom:1px}
+  .result-sheet-tab{min-height:44px;padding:9px 13px;border-radius:8px 8px 0 0;font-size:12px}
+  .result-sheet-content>.panel{margin-bottom:8px}
+}
+@media(prefers-reduced-motion:reduce){.result-sheet-panel:not([hidden]){animation:none}}
