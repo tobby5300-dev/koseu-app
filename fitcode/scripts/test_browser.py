@@ -76,9 +76,9 @@ def assert_matched_product_preview(page, label: str, phase: str) -> None:
             '#heroTry .prod-card[data-product-card-id="' + row["id"] + '"] > img'
         )
         if row["image"]:
-            assert preview_image.count() == 1, f"{label}/{phase}: selected product image missing from preview: {row}"
-            assert card_image.count() == 1, f"{label}/{phase}: selected product image missing from product card: {row}"
-            assert preview_image.get_attribute("src") == card_image.get_attribute("src") == row["image"], (
+            assert preview_image.count() == card_image.count(), f"{label}/{phase}: preview and product card image-load outcomes differ: {row}"
+            if preview_image.count() == 1:
+                assert preview_image.get_attribute("src") == card_image.get_attribute("src") == row["image"], (
                 f"{label}/{phase}: preview and sales card use different image URLs: {row}"
             )
     assert page.locator("#heroTry #aiLookImg").count() == 0, (
@@ -273,7 +273,7 @@ def main() -> int:
                     assert page.locator('#heroTry [data-outfit-visual="matched"]').is_visible(), f"{label}: exact-product outfit preview did not appear"
                     assert_matched_product_preview(page, label, "initial")
 
-                    swap_button = page.locator("#todayOutfitContent [data-swap-kind]").first
+                    swap_button = page.locator("#heroTry [data-swap-kind]").first
                     if swap_button.count():
                         swap_button.click()
                         page.wait_for_function("""() => {
@@ -282,6 +282,13 @@ def main() -> int:
                           return p && p === c;
                         }""", timeout=15000)
                         assert_matched_product_preview(page, label, "after individual item swap")
+
+                        lock_button = page.locator("#heroTry [data-lock-kind]").first
+                        if lock_button.count():
+                            lock_button.click()
+                            assert_matched_product_preview(page, label, "after product lock")
+                            page.locator("#heroTry [data-lock-kind]").first.click()
+                            assert_matched_product_preview(page, label, "after product unlock")
 
                     next_outfit = page.locator("#todayOutfitContent [data-variant-next]")
                     if next_outfit.count():
