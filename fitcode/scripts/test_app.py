@@ -262,7 +262,8 @@ assert(products.map(x=>x.id).join(",")==="a,b,c,d,e","sorting must not mutate ca
     ):
         assert token in source, f"expected app behavior missing: {token}"
 
-    assert "키·몸무게와 일반적인 사이즈 기준으로 계산한 추정값" in source
+    assert "윤곽은 키와 BMI를 바탕으로 그린 참고 실루엣입니다." in source
+    assert "직접 입력한 값이 있으면 ‘실측’" in source
     assert "반복 경향을 판단하기에는 기록이 아직 부족합니다" in source
     assert "buy-fit-evidence" in CSS.read_text(encoding="utf-8")
     assert ".portal.hidden{display:none!important}" in CSS.read_text(encoding="utf-8")
