@@ -1132,6 +1132,7 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
 </style>
 <!-- MAJORFIT ROUND52 DESIGN LOCK: preserve the external editorial theme during product-data syncs. See /MUSE_HANDOFF.md. -->
 <link rel="stylesheet" href="assets/majorfit-editorial.css?v=round84">
+<link rel="stylesheet" href="assets/majorfit-ai-tryon.css?v=round85">
 <!-- Hero image is lazy-loaded on step 2 to keep the first screen fast. -->
 </head>
 <body>
@@ -1586,7 +1587,7 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
   const STORE_PROFILE = 'fitcode_profile_v2';
   /* GEMINI_REVIEW_V29: 데이터 파일 캐시 무력화용 버전 쿼리. 데이터 갱신 배포 때 이 값만 올린다. */
   const DATA_VERSION = '2026-12-29-catalog83';
-  const APP_VERSION = '2026-12-29 · matched84';
+  const APP_VERSION = '2026-12-29 · AI85';
   const STORE_WARDROBE = 'fitcode_wardrobe_v1';
 
   const SEASONS = ['spring', 'summer', 'fall', 'winter'];
@@ -5007,6 +5008,8 @@ function decadeBonus(x, p) {
     if (currentOcc !== 'all') heroOcc = currentOcc;
     const look = allLooks.filter(function(l){ return l.occ === heroOcc; })[0] || allLooks[0];
     const seasonKo = SEASON_KO[activeSeason()];
+    const aiModelImageUrl = lookImageSrc(look, activeSeason()).src;
+    window.__mfAiTryOnModelImage = aiModelImageUrl;
     evTop = ev.topLabel; evBottom = ev.bottomLabel;
     const tierKey = currentProfile.budgetTier || 'auto';
     const _vKey = [p.gender, p.age, p.height, p.weight, look.occ, tierKey, weatherBand].join('|');
@@ -5078,8 +5081,24 @@ function decadeBonus(x, p) {
       if (pick && pick.product) matchedProductPicks[def[0]] = pick;
     });
     const specBadge = (p.gender === 'F' ? '여성' : '남성') + (p.age !== null && p.age !== undefined ? ' · ' + p.age + '세' : '') + ' · ' + p.height + 'cm · ' + p.weight + 'kg · ' + d.bodyType;
-    // This preview deliberately uses the same catalogue image object as the product cards.
-    // It is a product-matched outfit board, not an unrelated generated reference photo.
+    const aiUpperOptions = ['top','outer'].filter(function(kind){ return !!matchedProductPicks[kind]; });
+    const aiUpperDefault = aiUpperOptions.length > 1 ? 'layered' : (aiUpperOptions[0] || '');
+    const aiUpperSelectHtml = '<select id="mfAiUpperPlan" aria-label="AI 착장에 적용할 상의 구성">' +
+      (aiUpperOptions.length > 1 ? '<option value="layered">상의 + 아우터 함께 적용</option><option value="top">상의만 적용</option><option value="outer">아우터만 적용</option>' :
+        aiUpperOptions.map(function(kind){ return '<option value="'+kind+'">'+(kind==='outer'?'아우터':'상의')+' 적용</option>'; }).join('')) +
+      '</select>';
+    const aiTryOnMarkup =
+      '<section class="mf-ai-tryon" id="mfAiTryOn" aria-label="전신 AI 착장 미리보기">' +
+        '<div class="mf-ai-tryon-head"><div><span class="mf-ai-tryon-kicker">FULL-BODY AI TRY-ON</span><h3>내 체형 기준 모델에 실제 상품 입혀보기</h3><p class="mf-ai-tryon-desc">'+escHtml(specBadge)+' 기준으로 선택된 전신 모델 사진에 현재 추천 상품을 생성형 AI로 입혀 봅니다.</p></div></div>' +
+        '<div class="mf-ai-tryon-frame"><img id="mfAiTryOnImage" src="'+escHtml(aiModelImageUrl)+'" alt="성별·연령대·키·체중 기준으로 선택된 전신 모델 사진" loading="eager" decoding="async"><span class="mf-ai-tryon-frame-badge" id="mfAiTryOnImageBadge">PROFILE-MATCHED MODEL</span></div>' +
+        '<div class="mf-ai-tryon-controls"><label class="mf-ai-tryon-field">상의 구성 '+aiUpperSelectHtml+'</label><label class="mf-ai-tryon-field">하의 '+(matchedProductPicks.bottom?'추천 하의 자동 적용':'선택 가능한 판매 하의 없음')+'</label></div>' +
+        '<label class="mf-ai-tryon-worn"><input type="checkbox" id="mfAiGarmentWorn" checked> 상품 사진에 모델 또는 마네킹이 함께 있어요 (옷만 분리해서 입히기)</label>' +
+        '<label class="mf-ai-tryon-consent"><input type="checkbox" id="mfAiTryOnConsent"> 기준 모델 사진과 선택한 상품 사진을 Hugging Face 공개 AI 서버로 전송해 착장 이미지를 생성하는 데 동의합니다. 사용자 본인 사진은 전송하지 않습니다.</label>' +
+        '<button type="button" class="mf-ai-tryon-button" id="mfAiTryOnButton" disabled>전신 AI 착장 생성</button>' +
+        '<p class="mf-ai-tryon-status" id="mfAiTryOnStatus" role="status" aria-live="polite">아직 생성 전입니다. 기준 모델 사진을 확인한 뒤 동의하고 생성 버튼을 눌러 주세요.</p>' +
+        '<p class="mf-ai-tryon-coverage" id="mfAiTryOnCoverage"></p>' +
+      '</section>';
+    // Product tiles remain available only as a collapsed reference—not as the AI outfit image.
     const zones =
       '<section class="mf-outfit-preview" id="aiLookBox" data-outfit-visual="matched" aria-label="실제 추천 상품 조합 미리보기">' +
         '<div class="mf-op-heading"><div><span class="mf-op-eyebrow">EXACT PRODUCT MATCH</span><h3>판매 상품 그대로 구성한 착장</h3><p>아래 상품 카드와 같은 상품 사진입니다.</p></div><span class="mf-op-profile">' + escHtml(specBadge) + '</span></div>' +
@@ -5174,8 +5193,8 @@ function decadeBonus(x, p) {
       '<p class="hero-occ-desc weather-line">' + escHtml(weatherLineText()) + '</p>' +
       '<p class="hero-occ-desc">' + escHtml(OCC_KO[look.occ] || '') + ' — ' + escHtml(OCC_DESC[look.occ] || '') + '</p>' +
       '<div class="hero-grid hero-photos-first">' +
-        '<div class="hero-figure">' + zones +
-          '<div class="hero-fig-cap">왼쪽 미리보기는 선택된 실제 판매 상품 사진으로 구성됩니다. 상품을 바꾸면 이 화면과 오른쪽 카드가 함께 바뀝니다.</div>' +
+        '<div class="hero-figure">' + aiTryOnMarkup +
+          '<details class="mf-ai-reference-details"><summary>선택된 상품 사진 참고 보기 (AI 착장 결과가 아님)</summary>' + zones + '</details>' +
         '</div>' +
         '<div><div class="hero-products">' + cardsFinal + '</div></div>' +
       '</div>' +
@@ -6996,5 +7015,6 @@ function decadeBonus(x, p) {
   render();
 })();
 </script>
+<script src="assets/majorfit-ai-tryon.js?v=round85" defer></script>
 </body>
 </html>
