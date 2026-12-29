@@ -69,17 +69,21 @@ def assert_matched_product_preview(page, label: str, phase: str) -> None:
         f"{label}/{phase}: preview products do not match the product cards: preview={preview_rows}, cards={card_rows}"
     )
     for row in preview_rows:
-        preview_image = page.locator(
-            '#heroTry [data-product-visual-id="' + row["id"] + '"] img'
-        )
-        card_image = page.locator(
-            '#heroTry .prod-card[data-product-card-id="' + row["id"] + '"] > img'
-        )
         if row["image"]:
-            # The CI browser blocks external seller hosts, so one image may reach its
-            # fallback before the other. The source URL itself must still be identical.
-            if preview_image.count() == 1 and card_image.count() == 1:
-                assert preview_image.get_attribute("src") == card_image.get_attribute("src") == row["image"], (
+            # Read both image nodes in one synchronous DOM snapshot. Seller images can
+            # fail and be replaced by fallback text between separate Playwright calls.
+            image_state = page.locator("#heroTry").evaluate("""(root, id) => {
+              const previewNode = root.querySelector('[data-product-visual-id="' + id + '"]');
+              const cardNode = root.querySelector('.prod-card[data-product-card-id="' + id + '"]');
+              return {
+                preview: previewNode?.querySelector('img')?.getAttribute('src') || null,
+                card: cardNode?.querySelector(':scope > img')?.getAttribute('src') || null
+              };
+            }""", row["id"])
+            # CI intentionally blocks external seller hosts; only compare loaded image
+            # elements when both are present. Product ID and original URL were compared above.
+            if image_state["preview"] and image_state["card"]:
+                assert image_state["preview"] == image_state["card"] == row["image"], (
                     f"{label}/{phase}: preview and sales card use different image URLs: {row}"
                 )
     assert page.locator("#heroTry #aiLookImg").count() == 0, (
