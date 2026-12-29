@@ -5140,8 +5140,8 @@ function decadeBonus(x, p) {
       '</select>';
     const aiTryOnMarkup =
       '<section class="mf-ai-tryon" id="mfAiTryOn" aria-label="전신 AI 착장 미리보기">' +
-        '<div class="mf-ai-tryon-head"><div><span class="mf-ai-tryon-kicker">FULL-BODY AI TRY-ON</span><h3>내 체형 기준 모델에 실제 상품 입혀보기</h3><p class="mf-ai-tryon-desc">'+escHtml(specBadge)+' 기준으로 선택된 전신 모델 사진에 현재 추천 상품을 생성형 AI로 입혀 봅니다.</p></div></div>' +
-        '<div class="mf-ai-tryon-frame"><img id="mfAiTryOnImage" src="'+escHtml(aiModelImageUrl)+'" data-fallback="'+escHtml(aiModelFallbackUrl)+'" alt="성별·연령대·키·체중 기준으로 선택된 전신 모델 사진" loading="eager" decoding="async"><span class="mf-ai-tryon-frame-badge" id="mfAiTryOnImageBadge">PROFILE-MATCHED MODEL</span></div>' +
+        '<div class="mf-ai-tryon-head"><div><span class="mf-ai-tryon-kicker">FULL-BODY AI TRY-ON</span><h3>실제 상품을 전신 모델 사진에 AI로 입혀보기</h3><p class="mf-ai-tryon-desc">성별·연령대 및 코디 상황에 따라 선택된 기존 룩북 전신 사진에 현재 상품을 생성형 AI로 순차 적용합니다. 키·몸무게·둘레를 그대로 재현한 3D 아바타는 아니며, 신발은 현재 엔진의 생성 범위에 포함되지 않습니다.</p></div></div>' +
+        '<div class="mf-ai-tryon-frame"><img id="mfAiTryOnImage" src="'+escHtml(aiModelImageUrl)+'" data-fallback="'+escHtml(aiModelFallbackUrl)+'" alt="성별·연령대 및 코디 상황에 맞춰 선택된 기존 룩북 전신 사진" loading="eager" decoding="async"><span class="mf-ai-tryon-frame-badge" id="mfAiTryOnImageBadge">PROFILE-SELECTED MODEL</span></div>' +
         '<div class="mf-ai-tryon-controls"><label class="mf-ai-tryon-field">상의 구성 '+aiUpperSelectHtml+'</label><label class="mf-ai-tryon-field">하의 '+(matchedProductPicks.bottom?'추천 하의 자동 적용':'선택 가능한 판매 하의 없음')+'</label></div>' +
         '<label class="mf-ai-tryon-worn"><input type="checkbox" id="mfAiGarmentWorn" checked> 상품 사진에 모델 또는 마네킹이 함께 있어요 (옷만 분리해서 입히기)</label>' +
         '<label class="mf-ai-tryon-consent"><input type="checkbox" id="mfAiTryOnConsent"> 기준 모델 사진과 선택한 상품 사진을 Hugging Face 공개 AI 서버로 전송해 착장 이미지를 생성하는 데 동의합니다. 사용자 본인 사진은 전송하지 않습니다.</label>' +
@@ -7082,6 +7082,6 @@ function decadeBonus(x, p) {
   render();
 })();
 </script>
-<script src="assets/majorfit-ai-tryon.js?v=round85-gradio1" defer></script>
+<script src="assets/majorfit-ai-tryon.js?v=round86-state-stream" defer></script>
 </body>
 </html>

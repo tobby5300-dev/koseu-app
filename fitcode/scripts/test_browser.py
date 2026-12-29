@@ -349,6 +349,47 @@ def main() -> int:
                     assert page.locator("#heroTry #mfAiTryOnImage").evaluate("(el) => el.src.startsWith('data:image/png') && el.complete && el.naturalWidth > 0"), (
                         f"{label}: mocked Gradio result image failed to render"
                     )
+
+                    # Changing selected footwear invalidates the old result even
+                    # though the current free model cannot render shoes.
+                    shoe_changed = page.evaluate("""() => {
+                      const picks = window.__mfHeroPicks || {};
+                      if (!picks.shoes || !picks.shoes.product) return false;
+                      const current = picks.shoes.product;
+                      picks.shoes.product = Object.assign({}, current, {id: String(current.id || '') + '-signature-test'});
+                      document.dispatchEvent(new CustomEvent('mf-hero-updated'));
+                      return true;
+                    }""")
+                    if shoe_changed:
+                        page.wait_for_function(
+                            """(expectedModel) => {
+                              const image = document.querySelector('#heroTry #mfAiTryOnImage');
+                              const badge = document.querySelector('#heroTry #mfAiTryOnImageBadge');
+                              return image && badge && badge.textContent === 'PROFILE-SELECTED MODEL' && image.src === expectedModel;
+                            }""",
+                            arg=model_src,
+                            timeout=10000,
+                        )
+
+                    # Profile edits must also retire a previously generated image.
+                    page.evaluate("""() => {
+                      const profile = window.__mfProfile || {};
+                      window.__mfProfile = Object.assign({}, profile, {height: Number(profile.height || 175) + 1});
+                      document.dispatchEvent(new CustomEvent('mf-hero-updated'));
+                    }""")
+                    page.wait_for_function(
+                        """(expectedModel) => {
+                          const image = document.querySelector('#heroTry #mfAiTryOnImage');
+                          const badge = document.querySelector('#heroTry #mfAiTryOnImageBadge');
+                          return image && badge && badge.textContent === 'PROFILE-SELECTED MODEL' && image.src === expectedModel;
+                        }""",
+                        arg=model_src,
+                        timeout=10000,
+                    )
+                    assert "아직 생성 전입니다" in page.locator("#heroTry #mfAiTryOnStatus").inner_text(), (
+                        f"{label}: a changed profile left a stale generated image visible"
+                    )
+
                     tryon_calls_before_invalid_profile = len([call for call in mocked_ai_calls if call[0] == "tryon"])
                     ai_button.click()
                     page.wait_for_function(
@@ -381,7 +422,7 @@ def main() -> int:
                             """(expectedModel) => {
                               const image = document.querySelector('#heroTry #mfAiTryOnImage');
                               const badge = document.querySelector('#heroTry #mfAiTryOnImageBadge');
-                              return image && badge && badge.textContent === 'PROFILE-MATCHED MODEL' &&
+                              return image && badge && badge.textContent === 'PROFILE-SELECTED MODEL' &&
                                 image.src === expectedModel;
                             }""",
                             arg=model_src,
