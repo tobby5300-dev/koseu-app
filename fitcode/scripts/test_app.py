@@ -98,6 +98,18 @@ def main() -> int:
     assert ".prod-image-fallback" in source and "상품 이미지 확인 필요" in source
     assert "image_match_status" in source and "개별 검증 현황" in source
     assert "function productEvidenceScore" in source
+    # Product-card controls use native buttons, without nesting them inside a button wrapper.
+    assert "return '<article class=\"prod-card\" role=\"group\" aria-label=\"추천 상품 카드\">' +" in source
+    assert "return '<button type=\"button\" class=\"prod-card\"" not in source
+    assert "'<button type=\"button\" class=\"fav-star" in source
+    assert "aria-pressed=\"'+(favOn?'true':'false')+'" in source
+    assert "'<button type=\"button\" class=\"prod-buy\" data-buy-kind=\"'+x[0]+'\">" in source
+    for token in ('data-price-watch-id="', 'data-size-fit="small"', 'data-product-check-id="', 'data-product-feedback="like"', 'class="swap-btn"', 'class="lock-btn'):
+        assert token in source, f"missing native product action: {token}"
+    assert "btn.addEventListener('keydown',recordPrice)" not in source
+    assert "btn.addEventListener('keydown',saveFit)" not in source
+    assert "btn.addEventListener('keydown',applyFeedback)" not in source
+    assert ".prod-card button:focus-visible" in source
     assert "const g = p && p.gender === 'F' ? 'f' : 'm';" in source, "lookbook image gender must follow the active profile, not a template ID"
     assert "productEvidenceScore(x)" in source
     assert "if (match === 'mismatch') score -= 100" in source
