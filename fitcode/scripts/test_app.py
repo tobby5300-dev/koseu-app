@@ -131,6 +131,58 @@ if(!affiliate.affiliate||affiliate.url!=="https://partner.example/item"){
     assert "shopTarget(p, look, queryOverride, kind)" in source
     assert "function shopTarget(platform, look, queryOverride, kind)" in source
 
+
+    # Product browser filter/sort regressions (pure local functions; no browser/network required).
+    catalog_helper_start = source.index("function catalogFilterProducts(")
+    catalog_helper_end = source.index("\n  let catalogVisibleCount", catalog_helper_start)
+    catalog_helpers = source[catalog_helper_start:catalog_helper_end]
+    catalog_cases = r"""
+const products = [
+  {id:"a",kind:"outer",gender:"M",brand:"브랜드A",name:"울 코트",color:"블랙",site:"무신사",price:120000},
+  {id:"b",kind:"top",gender:"F",brand:"브랜드B",name:"니트 가디건",color:"아이보리",site:"에이블리",price:39000},
+  {id:"c",kind:"shoes",gender:"M",brand:"브랜드C",name:"러닝화",color:"화이트",site:"무신사",price:89000},
+  {id:"d",kind:"bottom",gender:"F",brand:"브랜드D",name:"와이드 팬츠",color:"블랙",site:"테무",price:19000},
+  {id:"e",kind:"top",gender:"M",brand:"브랜드E",name:"블랙 니트",color:"블랙",site:"테무",price:29000}
+];
+const assert = (value, message) => { if(!value) throw new Error(message); };
+assert(catalogFilterProducts(products,{query:"블랙"}).length===3,"search must match product name/color");
+assert(catalogFilterProducts(products,{kind:"top",gender:"M"}).map(x=>x.id).join(",")==="e","category and gender filters must combine");
+assert(catalogFilterProducts(products,{site:"무신사",minPrice:"80000",maxPrice:"130000"}).map(x=>x.id).join(",")==="a,c","seller and price filters must combine");
+assert(catalogFilterProducts(products,{minPrice:"50000",maxPrice:"100000"}).length===1,"numeric price range must work");
+assert(catalogFilterProducts(products,{minPrice:"100000",maxPrice:"10"}).length===0,"invalid price range must return no matches");
+assert(catalogSortProducts(products,"price-asc").map(x=>x.id).join(",")==="d,e,b,c,a","ascending price sort must work");
+assert(catalogSortProducts(products,"price-desc").map(x=>x.id).join(",")==="a,c,b,e,d","descending price sort must work");
+assert(catalogSortProducts(products,"name")[0].id==="a","name sort must use Korean locale");
+assert(catalogSortProducts(products,"source").map(x=>x.id).join(",")==="a,b,c,d,e","default sort must preserve catalogue order");
+assert(products.map(x=>x.id).join(",")==="a,b,c,d,e","sorting must not mutate catalogue input");
+"""
+    catalog_test = subprocess.run(
+        ["node", "-e", catalog_helpers + "\n" + catalog_cases],
+        capture_output=True, text=True
+    )
+    assert catalog_test.returncode == 0, catalog_test.stderr
+    for required in (
+        'id="resultSheetProductsContent"',
+        "function catalogFilterProducts(",
+        "function catalogSortProducts(",
+        "function initCatalogBrowser()",
+        "function renderCatalogBrowser()",
+        'id="mfCatalogSearch"',
+        'id="mfCatalogKind"',
+        'id="mfCatalogGender"',
+        'id="mfCatalogSite"',
+        'id="mfCatalogMinPrice"',
+        'id="mfCatalogMaxPrice"',
+        'id="mfCatalogMore"',
+        "mf-catalog-grid",
+        "mf-catalog-disclaimer",
+    ):
+        assert required in source, f"product browser element or behavior missing: {required}"
+    catalog_css = CSS.read_text(encoding="utf-8")
+    for required in (".mf-catalog-browser", ".mf-catalog-filter-grid", ".mf-catalog-grid", ".mf-catalog-card", "@media(max-width:600px)"):
+        assert required in catalog_css, f"product browser stylesheet missing: {required}"
+    assert "initCatalogBrowser();" in source
+
     parser = AppParser()
     parser.feed(source)
 
@@ -163,7 +215,7 @@ if(!affiliate.affiliate||affiliate.url!=="https://partner.example/item"){
     assert "buy-fit-evidence" in CSS.read_text(encoding="utf-8")
     assert ".portal.hidden{display:none!important}" in CSS.read_text(encoding="utf-8")
     sw_source = SW.read_text(encoding="utf-8")
-    assert "round82" in source and "round82" in sw_source
+    assert "round83" in source and "round83" in sw_source
     assert 'id="resultSheetTabs"' in source and 'data-result-sheet="personal"' in source
     expected_result_sheets = {
         "personal": "맞춤 기준",
