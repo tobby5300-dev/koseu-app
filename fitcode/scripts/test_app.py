@@ -275,6 +275,7 @@ if(!overseas.includes("개인 기준 상의 L 우선 확인") || !overseas.inclu
     availability_end = source.index("function renderProductChecks()", availability_start)
     availability_helpers = source[availability_start:availability_end]
     availability_cases = r"""
+global.window = {};
 const store = new Map();
 global.localStorage = {
   getItem:key => store.has(key) ? store.get(key) : null,
