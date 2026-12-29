@@ -205,6 +205,25 @@
     return Array.isArray(parsed) ? parsed[0] : parsed;
   }
 
+  function personValidationMessage(validation) {
+    if (!validation || typeof validation !== 'object') {
+      return '기준 전신 사진을 확인하지 못했습니다. 머리부터 발끝까지 보이는 사진으로 다시 시도해 주세요.';
+    }
+    if (Number(validation.person_fraction || 0) < 0.05) {
+      return '사진에서 사람을 확인하지 못했습니다. 한 사람의 전신이 선명하게 보이는 사진을 선택해 주세요.';
+    }
+    if (validation.has_head === false) {
+      return '머리까지 모두 보이는 사진이 필요합니다. 얼굴과 머리 위쪽이 잘리지 않게 촬영해 주세요.';
+    }
+    if (validation.has_torso === false) {
+      return '상체가 가려지거나 잘렸습니다. 어깨와 몸통이 보이는 사진을 선택해 주세요.';
+    }
+    if (validation.has_legs === false) {
+      return '다리와 발까지 모두 보이는 전신 사진이 필요합니다. 하체가 잘리지 않게 촬영해 주세요.';
+    }
+    return '전신을 정확히 확인하지 못했습니다. 정면에서 머리부터 발끝까지 보이는 사진으로 다시 시도해 주세요.';
+  }
+
   async function createTryOn() {
     var button = byId('mfAiTryOnButton');
     var consent = byId('mfAiTryOnConsent');
@@ -240,7 +259,7 @@
       refresh();
       var validation = await callGradio('validate', [personRef], controller ? controller.signal : undefined);
       if (!validation || validation.usable !== true) {
-        throw new Error((validation && validation.reason) || '기준 사진에서 머리부터 발끝까지 인식하지 못했습니다. 전신이 보이는 사진으로 다시 시도해 주세요.');
+        throw new Error(personValidationMessage(validation));
       }
       var wornControl = byId('mfAiGarmentWorn');
       var isWorn = !!(wornControl && wornControl.checked);
