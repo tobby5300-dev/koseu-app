@@ -89,7 +89,7 @@ def assert_matched_product_preview(page, label: str, phase: str) -> None:
     assert page.locator("#heroTry #aiLookImg").count() == 0, (
         f"{label}/{phase}: unrelated static AI reference image still shown as outfit"
     )
-    assert "같은 상품 ID·이미지 주소" in page.locator("#heroTry .mf-op-foot").inner_text(), (
+    assert "같은 상품 ID·이미지 주소" in (page.locator("#heroTry .mf-op-foot").text_content() or ""), (
         f"{label}/{phase}: exact-match explanation is missing"
     )
 
@@ -275,7 +275,20 @@ def main() -> int:
                     assert not page.locator("#resultSheetToday").is_visible(), f"{label}: today's outfit must not appear below the AI image in the personal sheet"
                     page.locator('[data-result-sheet="today"]').click()
                     assert page.locator("#todayOutfitContent .hero-title").is_visible(), f"{label}: selected outfit narrative did not open in today's sheet"
-                    assert page.locator('#heroTry [data-outfit-visual="matched"]').is_visible(), f"{label}: exact-product outfit preview did not appear"
+                    ai_panel = page.locator("#heroTry #mfAiTryOn")
+                    assert ai_panel.is_visible(), f"{label}: full-body AI try-on panel did not appear in the hero"
+                    assert page.locator("#heroTry #mfAiTryOnImage").is_visible(), f"{label}: full-body profile model image is missing"
+                    assert page.locator("#heroTry #mfAiTryOnImage").get_attribute("src"), f"{label}: profile model image source is empty"
+                    ai_button = page.locator("#heroTry #mfAiTryOnButton")
+                    ai_consent = page.locator("#heroTry #mfAiTryOnConsent")
+                    assert ai_consent.is_visible() and not ai_consent.is_checked(), f"{label}: remote AI consent must be off by default"
+                    assert ai_button.is_disabled(), f"{label}: AI generation must be disabled until consent"
+                    ai_consent.check()
+                    assert ai_button.is_enabled(), f"{label}: consenting to AI processing should enable generation"
+                    ai_consent.uncheck()
+                    assert ai_button.is_disabled(), f"{label}: withdrawing consent should disable generation again"
+                    page.locator("#heroTry .mf-ai-reference-details summary").click()
+                    assert page.locator('#heroTry [data-outfit-visual="matched"]').is_visible(), f"{label}: collapsed product reference images did not open"
                     assert_matched_product_preview(page, label, "initial")
 
                     swap_button = page.locator("#heroTry [data-swap-kind]").first
