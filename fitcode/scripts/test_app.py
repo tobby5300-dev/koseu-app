@@ -184,6 +184,10 @@ assert(products.map(x=>x.id).join(",")==="a,b,c,d,e","sorting must not mutate ca
     for required in (".mf-catalog-browser", ".mf-catalog-filter-grid", ".mf-catalog-grid", ".mf-catalog-card", "@media(max-width:600px)"):
         assert required in catalog_css, f"product browser stylesheet missing: {required}"
     assert "initCatalogBrowser();" in source
+    assert "function getStoredBodyMeasurements()" in source
+    assert "function syncBodyRatioMeasurementRows(measurements)" in source
+    assert "br-bar-source" in source
+    assert "fitcode_body_measurements_v1" in source
 
     # Full-body AI try-on is a genuine remote inference flow, not the product tile board
     # and not the local CSS overlay used by the optional personal-photo tool.
@@ -258,12 +262,14 @@ assert(products.map(x=>x.id).join(",")==="a,b,c,d,e","sorting must not mutate ca
     ):
         assert token in source, f"expected app behavior missing: {token}"
 
-    assert "키·몸무게와 일반적인 사이즈 기준으로 계산한 추정값" in source
+    assert "윤곽은 키와 BMI를 바탕으로 그린 참고 실루엣입니다." in source
+    assert "직접 입력한 값이 있으면 ‘실측’" in source
     assert "반복 경향을 판단하기에는 기록이 아직 부족합니다" in source
     assert "buy-fit-evidence" in CSS.read_text(encoding="utf-8")
     assert ".portal.hidden{display:none!important}" in CSS.read_text(encoding="utf-8")
     sw_source = SW.read_text(encoding="utf-8")
     assert "round84" in source and "round84" in sw_source
+    assert "v34-body-measurements" in sw_source, "body measurement changes must invalidate the cached app shell"
     assert 'id="resultSheetTabs"' in source and 'data-result-sheet="personal"' in source
     expected_result_sheets = {
         "personal": "맞춤 기준",
