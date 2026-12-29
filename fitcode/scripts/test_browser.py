@@ -301,13 +301,13 @@ def main() -> int:
                             route.fulfill(status=200, content_type="application/json", body='{"event_id":"evt-health"}')
                         elif url.endswith("/gradio_api/call/health/evt-health"):
                             route.fulfill(status=200, content_type="text/event-stream",
-                                          body='event: complete\\ndata: [{"ready":true}]\\n\\n')
+                                          body='event: complete\ndata: [{"ready":true}]\n\n')
                         elif url.endswith("/gradio_api/call/tryon") and route.request.method == "POST":
                             mocked_ai_calls.append(("tryon", route.request.method))
                             route.fulfill(status=200, content_type="application/json", body='{"event_id":"evt-tryon"}')
                         elif url.endswith("/gradio_api/call/tryon/evt-tryon"):
                             route.fulfill(status=200, content_type="text/event-stream",
-                                          body='event: complete\\ndata: [{"ok":true,"image":"data:image/png;base64,' + mock_png + '"}]\\n\\n')
+                                          body='event: complete\ndata: [{"ok":true,"image":"data:image/png;base64,' + mock_png + '"}]\n\n')
                         elif route.request.method == "GET" and route.request.resource_type == "fetch":
                             route.fulfill(status=200, content_type="image/png", body=base64.b64decode(mock_png))
                         else:
