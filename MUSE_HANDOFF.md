@@ -21,6 +21,44 @@ The MAJORFIT homepage now has an intentional premium editorial art direction. Do
 - The preview is intentionally honest: it is a product-image outfit board, not a newly generated AI try-on. Do not label it AI-generated or substitute unrelated images. A true generated try-on requires a model that receives the exact selected item references, suitable consent and a privacy/cost review.
 - Regression tests verify image URL/product ID equality after initial render, item swaps, alternate outfits, candidate selection, and wardrobe ownership. Preserve these in `fitcode/scripts/test_app.py` and `fitcode/scripts/test_browser.py`.
 
+## Avatar-first virtual try-on architecture — user's clarified direction
+
+The intended sequence is **create the user's anonymous virtual model first, then dress that same model in the exact selected products**. Do not replace the person with a collage of product thumbnails.
+
+### 1. Build a Korean-reference body avatar
+- Use the latest publicly documented Size Korea 8th anthropometric survey and its 3D standard body-shape references as the source for Korean body proportions, not a randomly generated "fashion body".
+- Size Korea announced on 2026-11-02 that 8th-survey 3D standard body shapes for men and women in their 20s, 30s, 40s, 50s and 60s are registered; source file formats include OBJ, STL, PLY, IGS, STP and ASC. Use the appropriate age/sex cohort as the starting body mesh.
+- Apply the user's entered height to scale the base mesh. Use weight/BMI only as a cautious body-volume adjustment informed by cohort distribution; height + weight + age cannot determine exact waist, chest, hip, muscle or fat distribution. Where better accuracy is needed, use optional user-entered circumferences/fit measurements already supported by the app. Label inferred details as a visual estimate, never as a scan or exact measurement.
+- The currently announced 3D standard-shape cohorts cover adults in their 20s–60s. Do not silently apply an adult body mesh to a minor or a 70+ user. Until a verified suitable shape cohort exists for those ages, use a clearly disclosed generic silhouette or mark the feature unavailable for that age group.
+- Generate or select a **fictional, non-identifiable Korean-looking face/model appearance** and keep it consistent for the session. Do not claim there is a scientifically defined "average Korean face": Size Korea is an anthropometric/body-shape source, not a national average-face dataset. Do not copy a real person's face or use identifiable scan images as the avatar face.
+- Keep the virtual model's identity, proportions, pose framing and skin/face appearance stable when products change. The user should see the same avatar with different outfits, not a new random person for each try-on.
+- Prefer client-side body geometry rendering from properly licensed source-derived parameters when practical. Before bundling or redistributing raw Size Korea 3D files, verify the exact terms for those files. The published general data terms require attribution to the National Institute of Technology and Standards/related operators, prohibit selling the data to other corporations/groups/individuals, and allow anonymized data to be used for commercial and non-commercial R&D. Obtain clarification or separate approval for non-public/bulk 3D-shape data; do not assume raw meshes can be mirrored in a public repository.
+
+### 2. Dress the avatar with the exact selected products
+- Build one immutable per-render snapshot from the currently selected `heroPicks`: outer, top, bottom and shoes product IDs plus their exact source image URLs.
+- Send that snapshot's reference images to a true multi-reference virtual try-on model and render one coherent, full-body outfit on the already-created avatar. The primary hero must be one person wearing the outfit, not four product tiles.
+- Keep the original seller product cards beside/below the model as the commercial source of truth. The generated photo is a visualization; it must never replace the actual source product details, seller URL or price.
+- On product swap, candidate selection, alternate outfit, lock/unlock or wardrobe change, invalidate the previous render and regenerate from the new snapshot. While generation is running, show a neutral loading state or the last image with a clearly visible stale-state warning; never imply an old image represents the new SKU selection.
+- Do not trust a generated picture as proof that every logo, pattern, material or silhouette is exact. Test the rendered result against all source items; disclose visual simulation limits and retain links to the real product images.
+
+### 3. Model candidates and current blocker
+- Oxygen-TryOn (JD/Oxygen AIGC Group, arXiv:2607.21694, July 2026) is a technically relevant candidate: its report/README describes variable multi-item references, clothing, outerwear and footwear, and says it can dress stylized 3D avatars. This matches the intended flow unusually well.
+- However, the public GitHub README still lists the online demo, inference code and model weights as roadmap inputs/unreleased. The repository does not provide a confirmed production-ready inference package or an explicit commercial-use license for the full stack. Treat it as a research candidate only; do not describe it as an available, free, commercially approved runtime.
+- FastFit remains unsuitable for this commercial shopping app without a commercial license (non-commercial license). FASHN VTON v1.5 alone is not a complete outer/top/bottom/shoes solution because its documented categories do not include shoes.
+- Do not add a paid API, paid cloud GPU, subscription or other cost-bearing inference provider without explicit user approval. No API key, access token, user photo or selected-product image may be sent outside the browser before explicit, informed consent identifying the provider, payload, retention/deletion and purpose.
+- If no free, commercially compatible runtime is available, deliver the avatar-body prototype separately from the garment-generation stage, and clearly label what is and is not active. Do not fake AI try-on with generic model photographs or product-tile collages.
+
+### 4. Acceptance checks
+1. One stable, full-body Korean-reference avatar is created from the user's age cohort and selected body profile; user height affects model scale and weight affects only appropriately qualified body-volume estimates.
+2. The hero shows one coherent person wearing the current outfit, not a four-image grid.
+3. The same avatar identity and proportions survive outfit changes.
+4. Outer/top/bottom/shoes in the inference request match the current seller cards by product ID and source image URL.
+5. Changing a product invalidates the old image; the new image is tied to the new outfit snapshot.
+6. Users can inspect original product photos, price evidence and seller links independently of the generated image.
+7. All seven existing result tabs remain separate and functional on desktop and mobile.
+8. Source data attribution, license and redistribution restrictions are satisfied; no paid inference or external personal-data transfer occurs without explicit approval.
+9. Results are labeled as visual styling estimates, not size fit guarantees.
+
 ## Current non-negotiable requirement — full-body AI outfit try-on (supersedes the round84 hero layout)
 
 The user's actual request is **not** to replace the full-body model photo with four separate product pictures. The round84 four-tile board is not an acceptable final hero and must not be treated as completion.
