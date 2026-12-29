@@ -2,6 +2,7 @@
 """Real Chromium smoke tests for MAJORFIT's onboarding, wardrobe and PWA."""
 from __future__ import annotations
 
+import base64
 import http.server
 import json
 import threading
@@ -288,7 +289,7 @@ def main() -> int:
 
                     # Mock Gradio's REST upload/queue endpoints. The real browser
                     # flow is exercised without contacting Hugging Face or uploading images.
-                    mock_png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC1HAwC"
+                    mock_png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j2ioAAAAASUVORK5CYII="
                     mocked_ai_calls = []
                     def mock_external(route):
                         url = route.request.url
@@ -308,8 +309,7 @@ def main() -> int:
                             route.fulfill(status=200, content_type="text/event-stream",
                                           body='event: complete\\ndata: [{"ok":true,"image":"data:image/png;base64,' + mock_png + '"}]\\n\\n')
                         elif route.request.method == "GET" and route.request.resource_type == "fetch":
-                            route.fulfill(status=200, content_type="image/png", body=bytes.fromhex(
-                                "89504e470d0a1a0a0000000d49484452000000010000000108040000000b4944415478da63fcff1c0003030200efa3da2a0000000049454e44ae426082"))
+                            route.fulfill(status=200, content_type="image/png", body=base64.b64decode(mock_png))
                         else:
                             route.abort()
                     page.route("https://**/*", mock_external)
@@ -324,8 +324,8 @@ def main() -> int:
                     assert len([call for call in mocked_ai_calls if call[0] == "upload"]) >= 2, (
                         f"{label}: model and garment images were not uploaded through the mocked Gradio endpoint"
                     )
-                    assert page.locator("#heroTry #mfAiTryOnImage").evaluate("(el) => el.src").startswith("data:image/png"), (
-                        f"{label}: mocked Gradio result was not rendered"
+                    assert page.locator("#heroTry #mfAiTryOnImage").evaluate("(el) => el.src.startsWith('data:image/png') && el.complete && el.naturalWidth > 0"), (
+                        f"{label}: mocked Gradio result image failed to render"
                     )
                     ai_consent.uncheck()
                     assert ai_button.is_disabled(), f"{label}: withdrawing consent should disable generation"
