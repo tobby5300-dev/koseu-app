@@ -259,6 +259,7 @@ def main() -> int:
                     page.locator("#buyCancel").click()
                     assert not page.locator("#buyOverlay").is_visible(), f"{label}: favourite detail overlay did not close"
 
+                    page.locator('[data-result-sheet="wardrobe"]').click()
                     page.locator("#wardrobe summary").click()
                     owned_top = page.locator("#wardrobeBody input[data-wid='top']")
                     owned_top.check()
@@ -271,6 +272,7 @@ def main() -> int:
                     assert price_button.count() == 1, f"{label}: no product price-record action"
                     page.once("dialog", lambda dialog: dialog.accept("59000"))
                     price_button.click()
+                    page.locator('[data-result-sheet="products"]').click()
                     page.locator("#priceWatchPanel summary").click()
                     assert "59,000원" in page.locator("#priceWatchBody").inner_text(), f"{label}: manual price snapshot was not rendered"
                     target_button = page.locator("[data-price-watch-target]").first
