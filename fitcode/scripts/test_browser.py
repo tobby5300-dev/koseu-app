@@ -302,6 +302,12 @@ def main() -> int:
                         elif url.endswith("/gradio_api/call/health/evt-health"):
                             route.fulfill(status=200, content_type="text/event-stream",
                                           body='event: complete\ndata: [{"ready":true}]\n\n')
+                        elif url.endswith("/gradio_api/call/validate") and route.request.method == "POST":
+                            mocked_ai_calls.append(("validate", route.request.method))
+                            route.fulfill(status=200, content_type="application/json", body='{"event_id":"evt-validate"}')
+                        elif url.endswith("/gradio_api/call/validate/evt-validate"):
+                            route.fulfill(status=200, content_type="text/event-stream",
+                                          body='event: complete\\ndata: [{"ok":true,"usable":true,"error_code":"OK","reason":"Usable full-body person detected."}]\\n\\n')
                         elif url.endswith("/gradio_api/call/tryon") and route.request.method == "POST":
                             mocked_ai_calls.append(("tryon", route.request.method))
                             route.fulfill(status=200, content_type="application/json", body='{"event_id":"evt-tryon"}')
@@ -320,6 +326,7 @@ def main() -> int:
                         timeout=15000,
                     )
                     assert ("health", "POST") in mocked_ai_calls, f"{label}: mocked Gradio health endpoint was not called"
+                    assert ("validate", "POST") in mocked_ai_calls, f"{label}: CPU-only full-body validation was not called before inference"
                     assert ("tryon", "POST") in mocked_ai_calls, f"{label}: mocked Gradio try-on endpoint was not called"
                     assert len([call for call in mocked_ai_calls if call[0] == "upload"]) >= 2, (
                         f"{label}: model and garment images were not uploaded through the mocked Gradio endpoint"
