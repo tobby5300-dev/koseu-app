@@ -199,7 +199,7 @@ assert(products.map(x=>x.id).join(",")==="a,b,c,d,e","sorting must not mutate ca
     assert "window.__mfAiTryOnModelImage" in ai_js
     assert "mfAiTryOnConsent" in ai_js and "mfAiGarmentWorn" in ai_js
     assert "mfPhotoInput" not in ai_js, "user-uploaded personal photos must not be forwarded to remote AI"
-    assert "data:image/" in ai_js
+    assert "data:image" in ai_js, "AI client must accept generated image data URIs"
     assert "mf-ai-tryon-frame" in ai_css and "mf-ai-tryon-button" in ai_css
     ai_syntax = subprocess.run(["node", "--check", str(AI_TRYON_JS)], capture_output=True, text=True)
     assert ai_syntax.returncode == 0, ai_syntax.stderr
