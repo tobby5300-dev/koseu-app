@@ -500,11 +500,12 @@
   .worn-legend .lg-price{margin-left:auto;font-weight:800;white-space:nowrap}
   .hero-fig-cap{font-size:13px;color:var(--ink-3);line-height:1.55;padding:10px 14px;background:var(--surface)}
   .hero-products{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
-  .prod-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;cursor:pointer;text-align:left;padding:0;color:var(--ink);width:100%}
+  .prod-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;cursor:default;text-align:left;padding:0;color:var(--ink);width:100%;font:inherit}
+  .prod-card button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .prod-card img{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:top center;display:block}
   .prod-image-fallback{aspect-ratio:4/3;min-height:120px;display:flex;align-items:center;justify-content:center;background:var(--surface-2);color:var(--ink-3);font-size:13px;font-weight:700}
   .prod-card{position:relative}
-  .fav-star{position:absolute;top:8px;right:8px;z-index:2;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.92);color:#b9b3a4;font-size:22px;line-height:38px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+  .fav-star{position:absolute;top:8px;right:8px;z-index:2;width:38px;height:38px;border:0;padding:0;border-radius:50%;background:rgba(255,255,255,.92);color:#b9b3a4;font-size:22px;line-height:38px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.18);cursor:pointer;display:grid;place-items:center}
   .fav-star.on{color:#f2a900}
   .fav-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 2px}
   .fav-bar .fav-label{font-size:13px;font-weight:700}
@@ -519,18 +520,18 @@
   .prod-price{font-size:17px;font-weight:800;margin:0 0 4px}
   .prod-meta{font-size:13.5px;color:var(--ink-2);margin:0;line-height:1.55}
   .product-feedback{display:flex;align-items:center;gap:7px;margin-top:9px;padding-top:8px;border-top:1px solid var(--line-soft);font-size:12px;color:var(--ink-3)}
-  .product-feedback [role="button"]{min-height:32px;display:inline-flex;align-items:center;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink-2);font:inherit;font-weight:750;cursor:pointer}
-  .product-feedback [role="button"][aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-  .product-feedback [role="button"]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-  .prod-buy{margin-top:10px;display:block;text-align:center;background:var(--ink);color:var(--bg);font-weight:800;font-size:14.5px;padding:11px;border-radius:10px}
+  .product-feedback button{min-height:32px;display:inline-flex;align-items:center;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink-2);font:inherit;font-weight:750;cursor:pointer}
+  .product-feedback button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+  .product-feedback button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .prod-buy{margin-top:10px;display:block;width:100%;border:0;text-align:center;background:var(--ink);color:var(--bg);font:inherit;font-weight:800;font-size:14.5px;padding:11px;border-radius:10px;cursor:pointer}
   .hero-total{margin-top:12px;background:var(--surface-2);border-radius:12px;padding:12px 14px;font-size:14.5px;color:var(--ink-2);line-height:1.6}
   .hero-total strong{color:var(--ink)}
   .variant-btn{display:block;width:100%;margin-top:10px;padding:13px;border:1.5px solid var(--ink);border-radius:12px;background:transparent;color:var(--ink);font-size:15px;font-weight:800;cursor:pointer}
   .variant-btn:active{opacity:.6}
   .variant-row{display:flex;gap:8px}.variant-row .variant-btn{flex:1}.variant-row .prev-btn{flex:0 0 118px}.variant-row .prev-btn:disabled{opacity:.35;cursor:default}
-  .swap-btn{display:block;margin-top:8px;text-align:center;border:1.5px solid var(--line);border-radius:10px;padding:9px;font-size:13.5px;font-weight:800;color:var(--ink)}
+  .swap-btn{display:block;width:100%;margin-top:8px;text-align:center;border:1.5px solid var(--line);border-radius:10px;padding:9px;background:transparent;font:inherit;font-size:13.5px;font-weight:800;color:var(--ink);cursor:pointer}
   .swap-btn:active{opacity:.6}
-  .lock-btn{display:block;margin-top:6px;text-align:center;border:1.5px dashed var(--line);border-radius:10px;padding:8px;font-size:13px;font-weight:800;color:var(--muted,#777)}
+  .lock-btn{display:block;width:100%;margin-top:6px;text-align:center;border:1.5px dashed var(--line);border-radius:10px;padding:8px;background:transparent;font:inherit;font-size:13px;font-weight:800;color:var(--muted,#777);cursor:pointer}
   .lock-btn.on{border-style:solid;border-color:#111;background:#111;color:#fff}
   .lock-btn:active{opacity:.6}
   /* round44: 코디 액션 연타 가드 — 렌더 중 재클릭으로 코디가 건너뛰지 않게 흐리게 표시 */
@@ -1069,7 +1070,7 @@
 
   /* Keep the dark MAJORFIT wordmark legible in dark mode. */
   .portal-brandline .portal-logo{box-sizing:content-box;background:#fffdf7;padding:9px 13px;border-radius:12px;box-shadow:0 3px 14px rgba(22,18,14,.08)}
-.price-watch-action{display:flex;justify-content:flex-end;margin-top:6px}.price-watch-action [role="button"]{font-size:11px;color:var(--ink-3);text-decoration:underline;cursor:pointer}.price-watch-list{display:grid;gap:8px}.price-watch-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--mf-line)}.price-watch-item:last-child{border-bottom:0}.price-watch-item strong{display:block;font-size:13px}.price-watch-item small{display:block;color:var(--mf-muted);font-size:11px}.price-watch-delta{font-size:12px;font-weight:800;white-space:nowrap}.price-watch-delta.down{color:#28744f}.price-watch-delta.up{color:#a54b38}
+.price-watch-action{display:flex;justify-content:flex-end;margin-top:6px}.price-watch-action button{border:0;padding:0;background:transparent;font:inherit;font-size:11px;color:var(--ink-3);text-decoration:underline;cursor:pointer}.price-watch-list{display:grid;gap:8px}.price-watch-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--mf-line)}.price-watch-item:last-child{border-bottom:0}.price-watch-item strong{display:block;font-size:13px}.price-watch-item small{display:block;color:var(--mf-muted);font-size:11px}.price-watch-delta{font-size:12px;font-weight:800;white-space:nowrap}.price-watch-delta.down{color:#28744f}.price-watch-delta.up{color:#a54b38}
 .fit-compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.fit-compare-grid fieldset{min-width:0;margin:0;padding:12px;border:1px solid var(--mf-line);border-radius:10px}.fit-compare-grid legend{padding:0 5px;font-size:12px;font-weight:800}.fit-compare-grid label{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;font-size:12px}.fit-compare-grid input{width:90px;max-width:48%;padding:8px;border:1px solid var(--mf-line);border-radius:8px;font:inherit}.fit-compare-result{margin-top:12px;padding:12px;border-radius:10px;background:#f7f6f2}.fit-compare-result p{margin:5px 0;font-size:13px}.fit-compare-result strong{font-weight:800}@media(max-width:600px){.fit-compare-grid{grid-template-columns:1fr}}
 /* round40 · calm editorial UI */
 :root{--mf-paper:#f7f6f2;--mf-ink:#20201e;--mf-muted:#77746e;--mf-line:#e8e5de}
@@ -1111,7 +1112,7 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
 .closet-mix-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .closet-mix-item{min-width:0;text-align:center}.closet-mix-item img{width:100%;height:85px;object-fit:cover;border-radius:8px;background:#f0eee8}.closet-mix-item select{width:100%;margin-top:6px;padding:7px 3px;border:1px solid var(--mf-line);border-radius:7px;background:#fff;font-size:10px}
 .fit-signal{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:7px;font-size:11px;color:var(--mf-muted)}
-.fit-signal [role=button]{padding:5px 8px;border:1px solid var(--mf-line);border-radius:999px;background:#fff;color:var(--ink);cursor:pointer}
+.fit-signal button{padding:5px 8px;border:1px solid var(--mf-line);border-radius:999px;background:#fff;color:var(--ink);font:inherit;cursor:pointer}
 .fit-signal .active{background:#292825;color:#fff}
 .fit-signal-note{width:100%;font-size:10px;color:#8c754c}
 .product-check-list{display:grid;gap:8px}
@@ -4725,8 +4726,8 @@ function decadeBonus(x, p) {
       const ownedNote = owned.indexOf(x[0])!==-1 ? '<br>내 옷장 보유로 체크한 아이템이에요' : '';
       const favOn = getFavs().indexOf(prod.url) !== -1;
       const sizeHint = sizeFitHint(prod.brand,x[0]);
-      return '<button type="button" class="prod-card" data-buy-kind="'+x[0]+'">' +
-        '<span class="fav-star'+(favOn?' on':'')+'" data-fav-url="'+escHtml(prod.url)+'" role="button" aria-label="찜하기" title="찜하기">'+(favOn?'★':'☆')+'</span>' +
+      return '<article class="prod-card" role="group" aria-label="추천 상품 카드">' +
+        '<button type="button" class="fav-star'+(favOn?' on':'')+'" data-fav-url="'+escHtml(prod.url)+'" aria-label="'+(favOn?'찜 해제':'찜하기')+'" aria-pressed="'+(favOn?'true':'false')+'" title="'+(favOn?'찜 해제':'찜하기')+'">'+(favOn?'★':'☆')+'</button>' +
         '<img src="'+escHtml(prod.img)+'" alt="'+escHtml(prod.brand+' '+prod.name)+'" loading="lazy" decoding="async" referrerpolicy="no-referrer">' +
         '<span class="prod-body" style="display:block">' +
         '<span class="prod-top"><span class="prod-kind">'+x[1]+'</span><span class="'+srcClass(prod.site)+'">'+escHtml(prod.site)+'</span></span>' +
@@ -4735,13 +4736,13 @@ function decadeBonus(x, p) {
          '<span class="prod-price" style="display:block"><span class="price-caption">카탈로그 기준</span> '+won(prod.price)+(prod.priceNote?' <small>('+escHtml(prod.priceNote)+')</small>':'')+'</span>' +
           '<span class="prod-status-row"><span class="prod-unlinked" title="공식 연동 자격 미확인 · 수동 확인 큐레이션">미연동</span><span class="prod-verified" title="상품별 검증 기록을 별도로 확인합니다">개별 검증 현황</span><span class="prod-checked">카탈로그 기준일 '+fmtDateSafe(catalogueCheckedDate())+' · '+escHtml(productEvidenceText(prod))+'</span></span>' +
          '<span class="prod-meta" style="display:block">'+segmentFitLabel(prod,p)+' · 참고 사이즈 '+escHtml(pick.sizeLabel)+' (신체 치수만으로 확정되지 않으니 상세 실측 확인) · 배송비 '+(prod.shippingFee!==undefined&&prod.shippingFee!==null?won(prod.shippingFee):'미확인(합계 제외)')+' · 큐레이션 추천'+ownedNote+'</span>' +
-        '<span class="price-watch-action"><span role="button" tabindex="0" data-price-watch-id="'+escHtml(prod.id)+'" data-price-watch-name="'+escHtml(prod.brand+' '+prod.name)+'" data-price-watch-url="'+escHtml(prod.url)+'" data-price-watch-site="'+escHtml(prod.site)+'" data-price-watch-kind="'+escHtml(x[0])+'" data-price-watch-price="'+Number(prod.price||0)+'">가격 기록</span></span>' +
-         '<span class="fit-signal"><span>실제 착용 후 핏:</span><span role="button" tabindex="0" data-size-fit="small" data-size-fit-id="'+escHtml(prod.id)+'" data-size-fit-brand="'+escHtml(prod.brand)+'" data-size-fit-kind="'+x[0]+'" aria-label="작아요">작아요</span><span role="button" tabindex="0" data-size-fit="good" data-size-fit-id="'+escHtml(prod.id)+'" data-size-fit-brand="'+escHtml(prod.brand)+'" data-size-fit-kind="'+x[0]+'" aria-label="잘 맞아요">잘 맞아요</span><span role="button" tabindex="0" data-size-fit="large" data-size-fit-id="'+escHtml(prod.id)+'" data-size-fit-brand="'+escHtml(prod.brand)+'" data-size-fit-kind="'+x[0]+'" aria-label="커요">커요</span>'+(sizeHint?'<span class="fit-signal-note">'+escHtml(sizeHint)+'</span>':'')+'</span>' +
-         '<span class="price-watch-action"><span role="button" tabindex="0" data-product-check-id="'+escHtml(prod.id)+'" data-product-check-name="'+escHtml(prod.brand+' '+prod.name)+'" data-product-check-url="'+escHtml(prod.url)+'" data-product-check-site="'+escHtml(prod.site)+'" data-product-check-kind="'+x[0]+'">판매상태 확인 목록에 추가</span></span>' +
-         '<span class="product-feedback" role="group" aria-label="추천 상품 피드백"><span>이 추천은 어때요?</span><span role="button" tabindex="0" data-product-feedback="like" data-product-id="'+escHtml(prod.id)+'" data-product-brand="'+escHtml(prod.brand)+'" data-product-kind="'+x[0]+'" data-product-color="'+escHtml(prod.color)+'" aria-pressed="'+(feedbackValue(getProductFeedback()[prod.id])==='like'?'true':'false')+'">👍 좋아요</span><span role="button" tabindex="0" data-product-feedback="dislike" data-product-id="'+escHtml(prod.id)+'" data-product-brand="'+escHtml(prod.brand)+'" data-product-kind="'+x[0]+'" data-product-color="'+escHtml(prod.color)+'" aria-pressed="'+(feedbackValue(getProductFeedback()[prod.id])==='dislike'?'true':'false')+'">👎 별로예요</span></span>' +
-        '<span class="prod-buy">'+escHtml(prod.site)+'에서 만나보기</span>' +
-        '<span class="swap-btn" data-swap-kind="'+x[0]+'" role="button" aria-label="'+x[1]+'만 교체">'+x[1]+'만 교체'+((itemSwap[x[0]]||0)>0?' · '+(itemSwap[x[0]]+1)+'번째':'')+'</span>' +
-        '<span class="lock-btn'+(itemLock[x[0]]===prod.url?' on':'')+'" data-lock-kind="'+x[0]+'" data-lock-url="'+escHtml(prod.url)+'" role="button" aria-pressed="'+(itemLock[x[0]]===prod.url?'true':'false')+'" aria-label="'+x[1]+' 고정 토글">'+(itemLock[x[0]]===prod.url?'고정됨 · 다른 코디에도 유지':'이 상품 고정')+'</span></span></button>';
+        '<span class="price-watch-action"><button type="button" aria-label="직접 확인한 상품 가격 기록" data-price-watch-id="'+escHtml(prod.id)+'" data-price-watch-name="'+escHtml(prod.brand+' '+prod.name)+'" data-price-watch-url="'+escHtml(prod.url)+'" data-price-watch-site="'+escHtml(prod.site)+'" data-price-watch-kind="'+escHtml(x[0])+'" data-price-watch-price="'+Number(prod.price||0)+'">가격 기록</button></span>' +
+         '<span class="fit-signal"><span>실제 착용 후 핏:</span><button type="button" data-size-fit="small" data-size-fit-id="'+escHtml(prod.id)+'" data-size-fit-brand="'+escHtml(prod.brand)+'" data-size-fit-kind="'+x[0]+'" aria-label="작아요">작아요</button><button type="button" data-size-fit="good" data-size-fit-id="'+escHtml(prod.id)+'" data-size-fit-brand="'+escHtml(prod.brand)+'" data-size-fit-kind="'+x[0]+'" aria-label="잘 맞아요">잘 맞아요</button><button type="button" data-size-fit="large" data-size-fit-id="'+escHtml(prod.id)+'" data-size-fit-brand="'+escHtml(prod.brand)+'" data-size-fit-kind="'+x[0]+'" aria-label="커요">커요</button>'+(sizeHint?'<span class="fit-signal-note">'+escHtml(sizeHint)+'</span>':'')+'</span>' +
+         '<span class="price-watch-action"><button type="button" aria-label="판매상태 확인 목록에 추가" data-product-check-id="'+escHtml(prod.id)+'" data-product-check-name="'+escHtml(prod.brand+' '+prod.name)+'" data-product-check-url="'+escHtml(prod.url)+'" data-product-check-site="'+escHtml(prod.site)+'" data-product-check-kind="'+x[0]+'">판매상태 확인 목록에 추가</button></span>' +
+         '<span class="product-feedback" role="group" aria-label="추천 상품 피드백"><span>이 추천은 어때요?</span><button type="button" data-product-feedback="like" data-product-id="'+escHtml(prod.id)+'" data-product-brand="'+escHtml(prod.brand)+'" data-product-kind="'+x[0]+'" data-product-color="'+escHtml(prod.color)+'" aria-pressed="'+(feedbackValue(getProductFeedback()[prod.id])==='like'?'true':'false')+'">👍 좋아요</button><button type="button" data-product-feedback="dislike" data-product-id="'+escHtml(prod.id)+'" data-product-brand="'+escHtml(prod.brand)+'" data-product-kind="'+x[0]+'" data-product-color="'+escHtml(prod.color)+'" aria-pressed="'+(feedbackValue(getProductFeedback()[prod.id])==='dislike'?'true':'false')+'">👎 별로예요</button></span>' +
+        '<button type="button" class="prod-buy" data-buy-kind="'+x[0]+'">'+escHtml(prod.site)+'에서 만나보기</button>' +
+        '<button type="button" class="swap-btn" data-swap-kind="'+x[0]+'" aria-label="'+x[1]+'만 교체">'+x[1]+'만 교체'+((itemSwap[x[0]]||0)>0?' · '+(itemSwap[x[0]]+1)+'번째':'')+'</button>' +
+        '<button type="button" class="lock-btn'+(itemLock[x[0]]===prod.url?' on':'')+'" data-lock-kind="'+x[0]+'" data-lock-url="'+escHtml(prod.url)+'" aria-pressed="'+(itemLock[x[0]]===prod.url?'true':'false')+'" aria-label="'+x[1]+' 고정 토글">'+(itemLock[x[0]]===prod.url?'고정됨 · 다른 코디에도 유지':'이 상품 고정')+'</button></span></article>';
     }).join('');
     const candByKind = {};
     const candHtml = purchaseDefs.length ? '<div class="cand-box"><p class="cand-title">새로 구매할 후보 상품</p>' +
@@ -4866,7 +4867,6 @@ function decadeBonus(x, p) {
     });
     box.querySelectorAll('[data-price-watch-id]').forEach(function(btn){
       function recordPrice(e){
-        if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;
         e.stopPropagation();e.preventDefault();
         const id=btn.dataset.priceWatchId;if(!id)return;
         const watch=getPriceWatch(),existing=watch[id],base=Number(btn.dataset.priceWatchPrice||0);
@@ -4880,14 +4880,13 @@ function decadeBonus(x, p) {
         else{existing.history=existing.history||[];existing.history.push({date:date,price:value});existing.price=value;if(btn.dataset.priceWatchKind)existing.kind=btn.dataset.priceWatchKind;existing.history=existing.history.slice(-120);}
         savePriceWatch(watch);trackLocalEvent('manual_price_record',{productId:id,site:btn.dataset.priceWatchSite,price:value});renderPriceWatch();toast(existing?'새 가격 기록을 저장했어요':'가격 기록을 시작했어요');
       }
-      btn.addEventListener('click',recordPrice);btn.addEventListener('keydown',recordPrice);
+      btn.addEventListener('click',recordPrice);
     });
     box.querySelectorAll('[data-product-check-id]').forEach(function(btn){
       btn.addEventListener('click',function(e){e.stopPropagation();e.preventDefault();addProductCheck({id:btn.dataset.productCheckId,name:btn.dataset.productCheckName,url:btn.dataset.productCheckUrl,site:btn.dataset.productCheckSite,kind:btn.dataset.productCheckKind});});
     });
     box.querySelectorAll('[data-size-fit]').forEach(function(btn){
       function saveFit(e){
-        if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;
         e.stopPropagation();e.preventDefault();
         const rows=getSizeFitLogs(),id=btn.dataset.sizeFitId,fit=btn.dataset.sizeFit;
         const item={id:id,brand:btn.dataset.sizeFitBrand||'',kind:btn.dataset.sizeFitKind||'',fit:fit,profileKey:currentFitProfileKey(),date:new Date().toISOString().slice(0,10)};
@@ -4896,11 +4895,10 @@ function decadeBonus(x, p) {
         saveSizeFitLogs(rows);trackLocalEvent('brand_fit_feedback',{productId:id,kind:item.kind,status:fit});
         renderResult();toast(fit==='small'?'작게 느낀 기록을 저장했어요':fit==='large'?'크게 느낀 기록을 저장했어요':'잘 맞은 기록을 저장했어요');
       }
-      btn.addEventListener('click',saveFit);btn.addEventListener('keydown',saveFit);
+      btn.addEventListener('click',saveFit);
     });
     box.querySelectorAll('[data-product-feedback]').forEach(function(btn){
       function applyFeedback(e){
-        if(e.type==='keydown' && e.key!=='Enter' && e.key!==' ') return;
         e.stopPropagation(); e.preventDefault();
         const id=btn.dataset.productId, value=btn.dataset.productFeedback;
         if(!id) return;
@@ -4913,7 +4911,6 @@ function decadeBonus(x, p) {
         toast(value==='like'?'좋아하는 상품 취향을 다음 추천에 반영했어요':'선호하지 않는 상품을 다음 추천에서 낮췄어요');
       }
       btn.addEventListener('click',applyFeedback);
-      btn.addEventListener('keydown',applyFeedback);
     });
     box.querySelectorAll('[data-fav-url]').forEach(function(star) {
       star.addEventListener('click', function(e) {
@@ -4922,6 +4919,10 @@ function decadeBonus(x, p) {
         let favs = getFavs();
         if (favs.indexOf(url) !== -1) { favs = favs.filter(function(u){ return u !== url; }); star.textContent = '☆'; star.classList.remove('on'); }
         else { favs.unshift(url); star.textContent = '★'; star.classList.add('on'); }
+        const isFav = favs.indexOf(url) !== -1;
+        star.setAttribute('aria-pressed', isFav ? 'true' : 'false');
+        star.setAttribute('aria-label', isFav ? '찜 해제' : '찜하기');
+        star.title = isFav ? '찜 해제' : '찜하기';
         setFavs(favs);trackLocalEvent('favorite_toggle',{status:favs.indexOf(url)!==-1?'added':'removed'}); renderFavBar();
       });
     });
