@@ -270,7 +270,7 @@ assert(products.map(x=>x.id).join(",")==="a,b,c,d,e","sorting must not mutate ca
     assert "image_match_status" in source and "개별 검증 현황" in source
     assert "function productEvidenceScore" in source
     # Product-card controls use native buttons, without nesting them inside a button wrapper.
-    assert "return '<article class=\"prod-card\" role=\"group\" aria-label=\"추천 상품 카드\">' +" in source
+    assert "return '<article class=\"prod-card\" role=\"group\" aria-label=\"추천 상품 카드\" data-product-card-id=\"'" in source
     assert "return '<button type=\"button\" class=\"prod-card\"" not in source
     assert "'<button type=\"button\" class=\"fav-star" in source
     assert "aria-pressed=\"'+(favOn?'true':'false')+'" in source
