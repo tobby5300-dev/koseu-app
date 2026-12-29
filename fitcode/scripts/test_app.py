@@ -58,6 +58,7 @@ class AppParser(HTMLParser):
 
 def main() -> int:
     source = INDEX.read_text(encoding="utf-8")
+    assert "<noscript>" in source and "브라우저에서 JavaScript를 켜 주세요" in source, "users without JavaScript need a clear accessible fallback message"
     parser = AppParser()
     parser.feed(source)
 
