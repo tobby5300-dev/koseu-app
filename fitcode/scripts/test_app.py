@@ -319,7 +319,7 @@ if(localProductStatusScore(product)!==0) throw new Error("corrupt local records 
     target_alert_end = source.index("function priceWatchSignal(item)", target_alert_start)
     target_alert_helpers = source[target_alert_start:target_alert_end]
     target_alert_cases = r"""
-const latestPriceObservation = null;
+global.window = {};
 """ + target_alert_helpers + r"""
 const atTarget = {id:"p1",targetPrice:12000,history:[{date:"2026-12-01",price:12000}]};
 if(!priceTargetStatus(atTarget).reached) throw new Error("price equal to target must count as reached");
