@@ -234,6 +234,14 @@
         throw new Error('AI 엔진이 현재 준비되지 않았습니다. 잠시 후 다시 시도해 주세요. ' + (health && health.error ? health.error : ''));
       }
       var person = model;
+      var personFile = await asUploadFile(person, 'majorfit-model.png', controller ? controller.signal : undefined);
+      var personRef = await uploadGradioFile(personFile, controller ? controller.signal : undefined);
+      state.status = '기준 전신 사진 확인 중… GPU를 사용하지 않는 사전 검사입니다.';
+      refresh();
+      var validation = await callGradio('validate', [personRef], controller ? controller.signal : undefined);
+      if (!validation || validation.usable !== true) {
+        throw new Error((validation && validation.reason) || '기준 사진에서 머리부터 발끝까지 인식하지 못했습니다. 전신이 보이는 사진으로 다시 시도해 주세요.');
+      }
       var wornControl = byId('mfAiGarmentWorn');
       var isWorn = !!(wornControl && wornControl.checked);
       for (var i = 0; i < garments.length; i += 1) {
@@ -243,9 +251,11 @@
           (garment.kind === 'bottom' ? '하의' : (garment.kind === 'outer' ? '아우터' : '상의')) +
           ' AI 착장 생성 중… 무료 GPU 대기열에 따라 시간이 걸릴 수 있습니다.';
         refresh();
-        var personFile = await asUploadFile(person, 'majorfit-model.png', controller ? controller.signal : undefined);
+        if (i > 0) {
+          personFile = await asUploadFile(person, 'majorfit-model.png', controller ? controller.signal : undefined);
+          personRef = await uploadGradioFile(personFile, controller ? controller.signal : undefined);
+        }
         var garmentFile = await asUploadFile(imageRef(garment.product.img), 'majorfit-' + garment.kind + '.jpg', controller ? controller.signal : undefined);
-        var personRef = await uploadGradioFile(personFile, controller ? controller.signal : undefined);
         var garmentRef = await uploadGradioFile(garmentFile, controller ? controller.signal : undefined);
         var result = await callGradio('tryon', [
           personRef,
