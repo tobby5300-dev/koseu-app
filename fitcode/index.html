@@ -6558,24 +6558,39 @@ function decadeBonus(x, p) {
   const STORE_BODY_MEASUREMENTS='fitcode_body_measurements_v1';
   function initFitComparator(){
     const bodyKeys=['bodyChest','bodyWaist','bodyHip'];
-    try{const saved=JSON.parse(localStorage.getItem(STORE_BODY_MEASUREMENTS)||'{}');bodyKeys.forEach(function(id){const el=document.getElementById(id);if(el&&saved[id])el.value=saved[id];});}catch(e){}
+    const garmentKeys=['garmentChest','garmentWaist','garmentHip'];
+    const specs=[['가슴','bodyChest','garmentChest',6,12],['허리','bodyWaist','garmentWaist',2,8],['엉덩이','bodyHip','garmentHip',4,10]];
+    try{
+      const saved=JSON.parse(localStorage.getItem(STORE_BODY_MEASUREMENTS)||'{}');
+      bodyKeys.forEach(function(id){const el=document.getElementById(id);if(el&&saved[id]!=null&&saved[id]!=='')el.value=saved[id];});
+    }catch(e){}
     const btn=document.getElementById('fitCompareBtn');if(!btn)return;
     btn.addEventListener('click',function(){
-      const ids=bodyKeys.concat(['garmentChest','garmentWaist','garmentHip']);
-      const v={};let bad=false;
-      ids.forEach(function(id){const el=document.getElementById(id);const n=el&&el.value!==''?Number(el.value):null;v[id]=n;if(n!==null&&!Number.isFinite(n))bad=true;});
-      if(bad||bodyKeys.some(function(id){return !(v[id]>0);})||['garmentChest','garmentWaist','garmentHip'].every(function(id){return !(v[id]>0); })){
-        toast('내 신체 둘레와 비교할 상품 단면 실측을 하나 이상 입력해 주세요');return;
+      const ids=bodyKeys.concat(garmentKeys),v={};let bad=false;
+      ids.forEach(function(id){
+        const el=document.getElementById(id),raw=el?String(el.value||'').trim():'';
+        const n=raw===''?null:Number(raw);v[id]=n;
+        if(n!==null&&(!Number.isFinite(n)||n<=0||
+          (el.min!==''&&n<Number(el.min))||(el.max!==''&&n>Number(el.max))))bad=true;
+      });
+      if(bad){toast('입력한 실측값이 허용 범위를 벗어났어요. 단위를 cm로 확인해 주세요');return;}
+      const matched=specs.filter(function(x){return v[x[1]]!==null&&v[x[2]]!==null;});
+      if(!matched.length){
+        toast('비교할 부위의 내 신체 실측과 상품 옷 단면을 함께 입력해 주세요');return;
       }
-      try{localStorage.setItem(STORE_BODY_MEASUREMENTS,JSON.stringify({bodyChest:v.bodyChest,bodyWaist:v.bodyWaist,bodyHip:v.bodyHip}));}catch(e){}
-      const specs=[['가슴','bodyChest','garmentChest',6,12],['허리','bodyWaist','garmentWaist',2,8],['엉덩이','bodyHip','garmentHip',4,10]];
-      const rows=specs.filter(function(x){return v[x[1]]>0&&v[x[2]]>0;}).map(function(x){
+      try{
+        const saved=JSON.parse(localStorage.getItem(STORE_BODY_MEASUREMENTS)||'{}');
+        bodyKeys.forEach(function(id){if(v[id]!==null)saved[id]=v[id];});
+        localStorage.setItem(STORE_BODY_MEASUREMENTS,JSON.stringify(saved));
+      }catch(e){}
+      const rows=matched.map(function(x){
         const ease=Math.round((v[x[2]]*2-v[x[1]])*10)/10;
         const label=ease<0?'신체 둘레보다 작음':ease<x[3]?'밀착되는 핏':ease<=x[4]?'기본 여유':ease<=x[4]+8?'여유 있는 핏':'넉넉한 오버핏';
         return '<p><strong>'+x[0]+' 여유분</strong> '+(ease>0?'+':'')+ease+'cm · '+label+'</p>';
       });
       const out=document.getElementById('fitCompareResult');
-      out.className='fit-compare-result';out.innerHTML=rows.join('')+'<p style="color:#77746e;font-size:11px">옷 단면을 두 배로 계산한 단순 비교입니다. 일부 입력 항목만으로 결과를 냈으며, 핏 확정이나 사이즈 보장은 아닙니다.</p>';
+      out.className='fit-compare-result';
+      out.innerHTML=rows.join('')+'<p style="color:#77746e;font-size:11px">입력한 부위만 계산한 참고값입니다. 옷 단면×2와 신체 둘레의 차이를 보여주며, 신축성·안감·패턴·측정 오차에 따라 실제 착용감은 달라집니다. 공식 사이즈표를 대신하지 않습니다.</p>';
     });
   }
   /* ───────────────────────── 초기화 ───────────────────────── */
