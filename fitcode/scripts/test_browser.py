@@ -291,6 +291,7 @@ def main() -> int:
                     # flow is exercised without contacting Hugging Face or uploading images.
                     mock_png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j2ioAAAAASUVORK5CYII="
                     mocked_ai_calls = []
+                    validation_call_count = {"value": 0}
                     def mock_external(route):
                         url = route.request.url
                         if url.endswith("/gradio_api/upload") and route.request.method == "POST":
@@ -303,11 +304,16 @@ def main() -> int:
                             route.fulfill(status=200, content_type="text/event-stream",
                                           body='event: complete\ndata: [{"ready":true}]\n\n')
                         elif url.endswith("/gradio_api/call/validate") and route.request.method == "POST":
+                            validation_call_count["value"] += 1
                             mocked_ai_calls.append(("validate", route.request.method))
-                            route.fulfill(status=200, content_type="application/json", body='{"event_id":"evt-validate"}')
-                        elif url.endswith("/gradio_api/call/validate/evt-validate"):
+                            event_id = "evt-validate-" + str(validation_call_count["value"])
+                            route.fulfill(status=200, content_type="application/json", body=json.dumps({"event_id": event_id}))
+                        elif url.endswith("/gradio_api/call/validate/evt-validate-1"):
                             route.fulfill(status=200, content_type="text/event-stream",
-                                          body='event: complete\\ndata: [{"ok":true,"usable":true,"error_code":"OK","reason":"Usable full-body person detected."}]\\n\\n')
+                                          body='event: complete\\ndata: [{"ok":true,"usable":true,"error_code":"OK","person_fraction":0.8,"has_head":true,"has_torso":true,"has_legs":true}]\\n\\n')
+                        elif url.endswith("/gradio_api/call/validate/evt-validate-2"):
+                            route.fulfill(status=200, content_type="text/event-stream",
+                                          body='event: complete\\ndata: [{"ok":true,"usable":false,"error_code":"NO_PERSON_DETECTED","person_fraction":0.12,"has_head":true,"has_torso":true,"has_legs":false}]\\n\\n')
                         elif url.endswith("/gradio_api/call/tryon") and route.request.method == "POST":
                             mocked_ai_calls.append(("tryon", route.request.method))
                             route.fulfill(status=200, content_type="application/json", body='{"event_id":"evt-tryon"}')
@@ -333,6 +339,15 @@ def main() -> int:
                     )
                     assert page.locator("#heroTry #mfAiTryOnImage").evaluate("(el) => el.src.startsWith('data:image/png') && el.complete && el.naturalWidth > 0"), (
                         f"{label}: mocked Gradio result image failed to render"
+                    )
+                    tryon_calls_before_invalid_profile = len([call for call in mocked_ai_calls if call[0] == "tryon"])
+                    ai_button.click()
+                    page.wait_for_function(
+                        "() => document.querySelector('#heroTry #mfAiTryOnStatus')?.textContent.includes('다리와 발까지')",
+                        timeout=15000,
+                    )
+                    assert len([call for call in mocked_ai_calls if call[0] == "tryon"]) == tryon_calls_before_invalid_profile, (
+                        f"{label}: invalid full-body photo must be stopped before GPU inference"
                     )
                     ai_consent.uncheck()
                     assert ai_button.is_disabled(), f"{label}: withdrawing consent should disable generation"
