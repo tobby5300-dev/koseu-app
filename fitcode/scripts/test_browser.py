@@ -222,6 +222,20 @@ def main() -> int:
                     assert page.locator("#resultView").is_visible(), f"{label}: recommendation result did not open"
                     page.wait_for_selector("#outfitGrid .look-card", timeout=90000)
                     assert page.locator("#outfitGrid .look-card").count() >= 1, f"{label}: no outfit cards rendered"
+                    assert page.locator("#resultSheetTabs").is_visible(), f"{label}: workbook-style result tabs are not visible"
+                    assert page.locator("#resultSheetPersonal").is_visible(), f"{label}: personalized criteria should be the default sheet"
+                    assert page.locator("#profileSummaryPanel").is_visible(), f"{label}: personal body and size summary should be visible on the first sheet"
+                    assert not page.locator("#resultSheetToday").is_visible(), f"{label}: today's outfit must not appear below the AI image in the personal sheet"
+                    page.locator('[data-result-sheet="today"]').click()
+                    assert page.locator("#todayOutfitContent .hero-title").is_visible(), f"{label}: selected outfit narrative did not open in today's sheet"
+                    page.locator('[data-result-sheet="places"]').click()
+                    assert page.locator("#outfitSection").is_visible(), f"{label}: place-based outfits did not open in their own sheet"
+                    assert page.locator("#weeklyPlan").count() == 1 and not page.locator("#weeklyPlan").is_visible(), f"{label}: weekly plan should be separated from place-based outfits"
+                    page.locator('[data-result-sheet="week"]').click()
+                    assert page.locator("#weeklyPlan").is_visible(), f"{label}: weekly outfit planner did not open in its own sheet"
+                    page.locator('[data-result-sheet="tryon"]').click()
+                    assert page.locator("#mfTry").is_visible(), f"{label}: photo try-on did not open in its own sheet"
+                    page.locator('[data-result-sheet="personal"]').click()
                     # Verification evidence belongs to the individual product cards in the hero recommendation,
                     # not the separate lookbook cards rendered inside #outfitGrid.
                     evidence_rows = page.locator("#heroTry .prod-card .prod-checked")
