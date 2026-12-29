@@ -53,40 +53,49 @@ def block_external(route):
 
 
 def assert_matched_product_preview(page, label: str, phase: str) -> None:
-    preview = page.locator("#heroTry [data-product-visual-id]")
-    cards = page.locator("#heroTry .prod-card[data-product-card-id]")
-    preview_rows = preview.evaluate_all("""nodes => nodes.map(node => ({
-      id: node.getAttribute('data-product-visual-id'),
-      kind: node.getAttribute('data-product-visual-kind'),
-      image: node.getAttribute('data-product-visual-image') || ''
-    }))""")
-    card_rows = cards.evaluate_all("""nodes => nodes.map(node => ({
-      id: node.getAttribute('data-product-card-id'),
-      kind: node.getAttribute('data-product-card-kind'),
-      image: node.getAttribute('data-product-card-image') || ''
-    }))""")
+    # Capture the preview tiles and seller cards in one synchronous DOM read.
+    # renderResult() replaces both regions; separate evaluate_all() calls can straddle
+    # that replacement and report a false mismatch from two different renders.
+    snapshot = page.locator("#heroTry").evaluate("""root => {
+      const previewNodes = Array.from(root.querySelectorAll('[data-product-visual-id]'));
+      const cardNodes = Array.from(root.querySelectorAll('.prod-card[data-product-card-id]'));
+      return {
+        previewRows: previewNodes.map(node => {
+          const id = node.getAttribute('data-product-visual-id');
+          const card = root.querySelector('.prod-card[data-product-card-id="' + id + '"]');
+          return {
+            id,
+            kind: node.getAttribute('data-product-visual-kind'),
+            image: node.getAttribute('data-product-visual-image') || '',
+            previewSrc: node.querySelector('img')?.getAttribute('src') || null,
+            cardSrc: card?.querySelector(':scope > img')?.getAttribute('src') || null
+          };
+        }),
+        cardRows: cardNodes.map(node => ({
+          id: node.getAttribute('data-product-card-id'),
+          kind: node.getAttribute('data-product-card-kind'),
+          image: node.getAttribute('data-product-card-image') || ''
+        }))
+      };
+    }""")
+    preview_rows = snapshot["previewRows"]
+    card_rows = snapshot["cardRows"]
     assert preview_rows, f"{label}/{phase}: no selected product images appear in the outfit preview"
-    assert sorted(preview_rows, key=lambda row: row["kind"]) == sorted(card_rows, key=lambda row: row["kind"]), (
-        f"{label}/{phase}: preview products do not match the product cards: preview={preview_rows}, cards={card_rows}"
+    expected_preview = [
+        {"id": row["id"], "kind": row["kind"], "image": row["image"]}
+        for row in preview_rows
+    ]
+    assert sorted(expected_preview, key=lambda row: row["kind"]) == sorted(card_rows, key=lambda row: row["kind"]), (
+        f"{label}/{phase}: preview products do not match the product cards in one DOM snapshot: "
+        f"preview={expected_preview}, cards={card_rows}"
     )
     for row in preview_rows:
-        if row["image"]:
-            # Read both image nodes in one synchronous DOM snapshot. Seller images can
-            # fail and be replaced by fallback text between separate Playwright calls.
-            image_state = page.locator("#heroTry").evaluate("""(root, id) => {
-              const previewNode = root.querySelector('[data-product-visual-id="' + id + '"]');
-              const cardNode = root.querySelector('.prod-card[data-product-card-id="' + id + '"]');
-              return {
-                preview: previewNode?.querySelector('img')?.getAttribute('src') || null,
-                card: cardNode?.querySelector(':scope > img')?.getAttribute('src') || null
-              };
-            }""", row["id"])
-            # CI intentionally blocks external seller hosts; only compare loaded image
-            # elements when both are present. Product ID and original URL were compared above.
-            if image_state["preview"] and image_state["card"]:
-                assert image_state["preview"] == image_state["card"] == row["image"], (
-                    f"{label}/{phase}: preview and sales card use different image URLs: {row}"
-                )
+        # CI intentionally blocks external seller hosts; compare image elements when both
+        # are present. IDs and original image URLs are always checked in the snapshot above.
+        if row["image"] and row["previewSrc"] and row["cardSrc"]:
+            assert row["previewSrc"] == row["cardSrc"] == row["image"], (
+                f"{label}/{phase}: preview and sales card use different image URLs: {row}"
+            )
     assert page.locator("#heroTry #aiLookImg").count() == 0, (
         f"{label}/{phase}: unrelated static AI reference image still shown as outfit"
     )
