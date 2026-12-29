@@ -191,8 +191,8 @@ assert(products.map(x=>x.id).join(",")==="a,b,c,d,e","sorting must not mutate ca
 
     # Full-body AI try-on is a genuine remote inference flow, not the product tile board
     # and not the local CSS overlay used by the optional personal-photo tool.
-    assert 'assets/majorfit-ai-tryon.js?v=round86-state-stream' in source
-    assert 'assets/majorfit-ai-tryon.css?v=round86-state-stream' in source
+    assert 'assets/majorfit-ai-tryon.js?v=round87-hero-folders' in source
+    assert 'assets/majorfit-ai-tryon.css?v=round87-hero-folders' in source
     assert AI_TRYON_JS.is_file() and AI_TRYON_CSS.is_file()
     ai_js = AI_TRYON_JS.read_text(encoding="utf-8")
     ai_css = AI_TRYON_CSS.read_text(encoding="utf-8")
