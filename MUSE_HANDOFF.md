@@ -4,6 +4,15 @@
 
 The MAJORFIT homepage now has an intentional premium editorial art direction. Do not revert it during product collection, catalogue expansion, data regeneration, or app maintenance.
 
+
+## Latest round to preserve — round83 product browser
+- The existing `상품·가격` result sheet now begins with a multi-store catalogue browser. Keep its `상품 둘러보기` panel and its search, category, gender, seller, minimum/maximum price, sorting, and 24-at-a-time pagination controls.
+- Product cards reuse the existing catalogue fields and local favourites store. Keep favourites in the browser's existing local storage; do not add account registration, a server, analytics upload, or a paid API for this feature.
+- Preserve the visible disclaimer: catalogue price and stock are not real-time and must be checked at the seller before purchase.
+- Round83 code and responsive styles live in `fitcode/index.html` and `fitcode/assets/majorfit-editorial.css`; the service-worker cache key is bumped in `fitcode/sw.js`.
+- Regression coverage lives in `fitcode/scripts/test_app.py` and `fitcode/scripts/test_browser.py`. Do not remove these tests when refreshing the UI.
+- This round intentionally does not modify any product catalogue, product collection queue, hero image, or editorial design foundation.
+
 ## Must keep
 1. Landing hero image: `fitcode/assets/hero-fashion-editorial.webp` (photographic fashion campaign image; no cartoon, robot, mascot, sticker, or clip-art).
 2. Editorial design system: `fitcode/assets/majorfit-editorial.css`.
