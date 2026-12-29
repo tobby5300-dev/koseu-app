@@ -2703,9 +2703,9 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
     const hipMeasured = valid(saved.bodyHip);
     const vals = [
       { label: '어깨', value: Math.round(mid(ev.top.shoulder) * 10) / 10, max: 60, source: '추정' },
-      { key: 'bodyChest', label: '가슴', value: chestMeasured ? Number(saved.bodyChest) : estimateChest, max: chestMeasured ? 130 : 65, source: chestMeasured ? '실측' : '추정', estimate: estimateChest, estimateMax: 65, measuredMax: 130 },
-      { key: 'bodyWaist', label: '허리', value: waistMeasured ? Number(saved.bodyWaist) : estimateWaist, max: waistMeasured ? 130 : 55, source: waistMeasured ? '실측' : '추정', estimate: estimateWaist, estimateMax: 55, measuredMax: 130 },
-      { key: 'bodyHip', label: hipMeasured ? '엉덩이' : '허벅지', value: hipMeasured ? Number(saved.bodyHip) : estimateThigh, max: hipMeasured ? 150 : 45, source: hipMeasured ? '실측' : '추정', estimate: estimateThigh, estimateMax: 45, measuredMax: 150 },
+      { key: 'bodyChest', label: '가슴', value: chestMeasured ? Number(saved.bodyChest) : estimateChest, max: chestMeasured ? 180 : 65, source: chestMeasured ? '실측' : '추정', estimate: estimateChest, estimateMax: 65, measuredMax: 180 },
+      { key: 'bodyWaist', label: '허리', value: waistMeasured ? Number(saved.bodyWaist) : estimateWaist, max: waistMeasured ? 160 : 55, source: waistMeasured ? '실측' : '추정', estimate: estimateWaist, estimateMax: 55, measuredMax: 160 },
+      { key: 'bodyHip', label: hipMeasured ? '엉덩이' : '허벅지', value: hipMeasured ? Number(saved.bodyHip) : estimateThigh, max: hipMeasured ? 180 : 45, source: hipMeasured ? '실측' : '추정', estimate: estimateThigh, estimateMax: 45, measuredMax: 180 },
       { label: '다리', value: Math.round(mid(ev.bottom.length)), max: 120, source: '추정' }
     ];
     // 실루엣: 세로=키, 가로=BMI
@@ -2757,7 +2757,7 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
     }).join('');
     return '<div class="br-head"><strong>내 체형 비율</strong><span>' + H + 'cm · ' + Wt + 'kg · BMI ' + bmi.toFixed(1) + ' · ' + escHtml(d.bodyType) + '</span></div>' +
       '<div class="br-body">' + svg + '<ul class="br-bars">' + bars + '</ul></div>' +
-      '<p class="br-note">윤곽은 키와 BMI를 바탕으로 그린 참고 실루엣입니다. 가슴·허리·엉덩이는 직접 입력한 값이 있으면 ‘실측’, 없으면 기준 추정값을 표시합니다. 어깨·허벅지·다리 수치는 추정값이며, 실제 착용감이나 사이즈를 보장하지 않습니다. 상품별 상세 실측과 함께 확인해 주세요.</p>';
+      '<p class="br-note">윤곽은 키와 BMI를 바탕으로 그린 참고 실루엣입니다. 가슴·허리·엉덩이는 직접 입력한 값이 있으면 ‘실측’, 없으면 기준 추정값을 표시합니다. 어깨·허벅지·다리 수치는 추정값입니다. 막대 길이는 항목별 표시 범위에 따른 참고 표현이며, 실제 착용감이나 사이즈를 보장하지 않습니다. 상품별 상세 실측과 함께 확인해 주세요.</p>';
   }
 
   /* ───────────────────────── 실제 스펙 착장 보기 (페이지 1회) ───────────────────────── */
