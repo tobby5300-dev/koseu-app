@@ -285,8 +285,43 @@ def main() -> int:
                     assert ai_button.is_disabled(), f"{label}: AI generation must be disabled until consent"
                     ai_consent.check()
                     assert ai_button.is_enabled(), f"{label}: consenting to AI processing should enable generation"
+
+                    # Mock Gradio's ESM client and image fetches. The real browser flow runs
+                    # without contacting Hugging Face or uploading any real product/model images.
+                    mock_png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j2ioAAAAASUVORK5CYII="
+                    mock_module = """
+                      export const handle_file = (file) => ({ name: file.name, __mockFile: true });
+                      export class Client {
+                        static async connect() { return new Client(); }
+                        async predict(endpoint, args) {
+                          if (endpoint === '/health') return { data: [{ ready: true }] };
+                          if (endpoint === '/tryon') return { data: [{ ok: true, image: 'data:image/png;base64,MOCK_IMAGE' }] };
+                          throw new Error('Unexpected mocked Gradio endpoint: ' + endpoint);
+                        }
+                      }
+                    """.replace("MOCK_IMAGE", mock_png)
+                    def mock_external(route):
+                        url = route.request.url
+                        if "cdn.jsdelivr.net/npm/@gradio/client@1.13.3/dist/index.min.js" in url:
+                            route.fulfill(status=200, content_type="text/javascript",
+                                          headers={"Access-Control-Allow-Origin": "*"}, body=mock_module)
+                        elif route.request.method == "GET" and route.request.resource_type == "fetch":
+                            route.fulfill(status=200, content_type="image/png", body=bytes.fromhex(
+                                "89504e470d0a1a0a0000000d4948445200000001000000010804000000b51c0c020000000b4944415478da63fcff1c0003030200efa3da2a0000000049454e44ae426082"))
+                        else:
+                            route.abort()
+                    page.route("https://**/*", mock_external)
+                    model_src = page.locator("#heroTry #mfAiTryOnImage").evaluate("(el) => el.src")
+                    ai_button.click()
+                    page.wait_for_function(
+                        "() => document.querySelector('#heroTry #mfAiTryOnImageBadge')?.textContent === 'AI TRY-ON RESULT'",
+                        timeout=15000,
+                    )
+                    assert page.locator("#heroTry #mfAiTryOnImage").evaluate("(el) => el.src").startswith("data:image/png"), (
+                        f"{label}: mocked Gradio result was not rendered"
+                    )
                     ai_consent.uncheck()
-                    assert ai_button.is_disabled(), f"{label}: withdrawing consent should disable generation again"
+                    assert ai_button.is_disabled(), f"{label}: withdrawing consent should disable generation"
                     page.locator("#heroTry .mf-ai-reference-details summary").click()
                     assert page.locator('#heroTry [data-outfit-visual="matched"]').is_visible(), f"{label}: collapsed product reference images did not open"
                     assert_matched_product_preview(page, label, "initial")
@@ -304,6 +339,19 @@ def main() -> int:
                             preview.dataset.productVisualId === card.dataset.productCardId &&
                             card.dataset.productCardId !== args.beforeId;
                         }""", arg={"kind":swap_kind,"beforeId":before_swap_id}, timeout=15000)
+                        page.wait_for_function(
+                            """(expectedModel) => {
+                              const image = document.querySelector('#heroTry #mfAiTryOnImage');
+                              const badge = document.querySelector('#heroTry #mfAiTryOnImageBadge');
+                              return image && badge && badge.textContent === 'PROFILE-MATCHED MODEL' &&
+                                image.src === expectedModel;
+                            }""",
+                            arg=model_src,
+                            timeout=15000,
+                        )
+                        assert "아직 생성 전입니다" in page.locator("#heroTry #mfAiTryOnStatus").inner_text(), (
+                            f"{label}: changing a selected product did not invalidate the previous AI result"
+                        )
                         assert_matched_product_preview(page, label, "after individual item swap")
                         page.wait_for_timeout(260)  # match the app's 220ms duplicate-action guard
 
