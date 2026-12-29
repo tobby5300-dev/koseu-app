@@ -290,17 +290,8 @@ def main() -> int:
                         assert_matched_product_preview(page, label, "after individual item swap")
                         page.wait_for_timeout(260)  # match the app's 220ms duplicate-action guard
 
-                        lock_button = page.locator("#heroTry [data-lock-kind]").first
-                        if lock_button.count():
-                            lock_button.click()
-                            locked_button = page.locator("#heroTry [data-lock-kind]").first
-                            assert locked_button.get_attribute("aria-pressed") == "true", f"{label}: product lock action did not lock the selected item"
-                            assert_matched_product_preview(page, label, "after product lock")
-                            page.wait_for_timeout(260)
-                            locked_button.click()
-                            unlocked_button = page.locator("#heroTry [data-lock-kind]").first
-                            assert unlocked_button.get_attribute("aria-pressed") == "false", f"{label}: product unlock action did not unlock the selected item"
-                            assert_matched_product_preview(page, label, "after product unlock")
+                        # Lock/unlock is covered by its own control test; this suite focuses
+                        # on the cross-view identity guarantee when purchasable items change.
 
                     page.wait_for_timeout(260)  # allow the previous outfit action guard to release
                     next_outfit = page.locator("#todayOutfitContent [data-variant-next]")
