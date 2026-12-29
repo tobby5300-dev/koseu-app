@@ -215,7 +215,7 @@ assert(products.map(x=>x.id).join(",")==="a,b,c,d,e","sorting must not mutate ca
     assert "buy-fit-evidence" in CSS.read_text(encoding="utf-8")
     assert ".portal.hidden{display:none!important}" in CSS.read_text(encoding="utf-8")
     sw_source = SW.read_text(encoding="utf-8")
-    assert "round83" in source and "round83" in sw_source
+    assert "round84" in source and "round84" in sw_source
     assert 'id="resultSheetTabs"' in source and 'data-result-sheet="personal"' in source
     expected_result_sheets = {
         "personal": "맞춤 기준",
@@ -233,13 +233,33 @@ assert(products.map(x=>x.id).join(",")==="a,b,c,d,e","sorting must not mutate ca
     assert "function initResultSheets()" in source and "function setResultSheet(name, focusTab)" in source
     assert "move('weeklyPlan','resultSheetWeekContent')" in source, "weekly plan must move to its own sheet"
     assert "move('outfitSection','resultSheetPlacesContent')" in source, "place-based outfit list must have its own sheet"
-    assert "todayOutfitTarget.innerHTML = todayOutfitHtml" in source, "today's selected outfit summary must be separate from the AI image header"
+    assert "todayOutfitTarget.innerHTML = todayOutfitHtml" in source, "today's selected outfit summary must be separate from the matched-product preview"
     assert "todayOutfitTarget.querySelectorAll('[data-variant-next]')" in source
     assert "todayOutfitTarget.querySelectorAll('[data-cand-kind]')" in source
     css_source = CSS.read_text(encoding="utf-8")
     assert ".result-sheet-tabs" in css_source
     assert ".result-sheet-panel[hidden]{display:none!important}" in css_source
     assert ".result-sheet-count" in css_source and ".result-sheet-scroll-cue.is-visible" in css_source
+
+    # The hero preview must be sourced from the exact product objects rendered in the cards.
+    hero_start = source.index("function renderHero(")
+    hero_end = source.index("\n  let quickEls", hero_start)
+    hero_source = source[hero_start:hero_end]
+    for required in (
+        'data-outfit-visual="matched"',
+        "data-product-visual-id",
+        "data-product-visual-image",
+        "data-product-card-id",
+        "data-product-card-image",
+        "판매 상품 그대로 구성한 착장",
+    ):
+        assert required in hero_source, f"matched outfit preview missing: {required}"
+    assert 'id="aiLookImg"' not in hero_source, "the unrelated fixed AI reference image must not be presented as the selected outfit"
+    assert "AI 생성 참고 이미지" not in hero_source, "the hero must not label an unrelated static image as the purchased outfit"
+    matched_css = CSS.read_text(encoding="utf-8")
+    for required in (".mf-outfit-preview", ".mf-op-grid", ".mf-op-item", ".mf-op-image", "#heroTry .prod-card>img"):
+        assert required in matched_css, f"matched outfit preview style missing: {required}"
+
     assert "function refreshResultSheetCounts()" in source
     assert "function updateResultSheetScrollCue()" in source
     assert "scheduleResultSheetRefresh" in source
@@ -250,7 +270,7 @@ assert(products.map(x=>x.id).join(",")==="a,b,c,d,e","sorting must not mutate ca
     assert "image_match_status" in source and "개별 검증 현황" in source
     assert "function productEvidenceScore" in source
     # Product-card controls use native buttons, without nesting them inside a button wrapper.
-    assert "return '<article class=\"prod-card\" role=\"group\" aria-label=\"추천 상품 카드\">' +" in source
+    assert "return '<article class=\"prod-card\" role=\"group\" aria-label=\"추천 상품 카드\" data-product-card-id=\"'" in source
     assert "return '<button type=\"button\" class=\"prod-card\"" not in source
     assert "'<button type=\"button\" class=\"fav-star" in source
     assert "aria-pressed=\"'+(favOn?'true':'false')+'" in source

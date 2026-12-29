@@ -440,3 +440,32 @@ button{transition:background-color .18s ease,border-color .18s ease,color .18s e
 @media(max-width:900px){.mf-catalog-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.mf-catalog-filter-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.mf-catalog-browser{padding:13px;margin-bottom:18px}.mf-catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mf-catalog-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mf-catalog-controls{padding:10px}.mf-catalog-card-body{min-height:185px;padding:9px}.mf-catalog-actions{gap:5px}.mf-catalog-actions a,.mf-catalog-actions button{padding:6px 5px;font-size:9px}.mf-catalog-control-foot{align-items:flex-start}.mf-catalog-heading h2{font-size:25px}}
 @media(prefers-reduced-motion:reduce){.mf-catalog-card,.mf-catalog-more{transition:none!important}}
+
+
+/* MAJORFIT ROUND84 — exact-match outfit preview from the selected products */
+.mf-outfit-preview{overflow:hidden;border:1px solid var(--mf-border);border-radius:12px;background:var(--mf-card);color:var(--mf-ink)}
+.mf-op-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px 15px 12px;border-bottom:1px solid var(--mf-border-soft)}
+.mf-op-eyebrow{display:block;margin:0 0 6px;color:var(--mf-gold);font-size:9px;font-weight:900;letter-spacing:.2em}
+.mf-op-heading h3{margin:0;color:var(--mf-ink);font-family:var(--serif);font-size:clamp(18px,2vw,22px);line-height:1.35}
+.mf-op-heading p{margin:5px 0 0;color:var(--mf-muted);font-size:11px;line-height:1.5}
+.mf-op-profile{flex:0 0 auto;max-width:45%;padding:5px 8px;border:1px solid var(--mf-border);border-radius:999px;color:var(--mf-muted);font-size:9px;line-height:1.4;text-align:center}
+.mf-op-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:12px}
+.mf-op-item{position:relative;display:flex;flex-direction:column;min-width:0;overflow:hidden;padding:0;border:1px solid var(--mf-border);border-radius:9px;background:var(--mf-paper);color:var(--mf-ink);font:inherit;text-align:left;text-decoration:none}
+button.mf-op-item{cursor:pointer}
+button.mf-op-item:hover{border-color:var(--mf-gold);box-shadow:0 5px 14px rgba(52,43,29,.08)}
+.mf-op-kind{display:block;padding:7px 9px 5px;color:var(--mf-gold);font-size:10px;font-weight:900}
+.mf-op-image{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:4/5;overflow:hidden;background:var(--mf-soft)}
+.mf-op-image img{display:block;width:100%;height:100%;object-fit:contain;object-position:center}
+.mf-op-image-empty{display:flex;align-items:center;justify-content:center;width:100%;height:100%;padding:10px;color:var(--mf-muted);font-size:10px;line-height:1.5;text-align:center}
+.mf-op-copy{display:flex;flex-direction:column;gap:3px;padding:8px 9px 3px}
+.mf-op-copy strong{overflow:hidden;color:var(--mf-ink);font-size:10px;font-weight:850;text-overflow:ellipsis;white-space:nowrap}
+.mf-op-copy small{display:-webkit-box;min-height:2.7em;overflow:hidden;color:var(--mf-body);font-size:10px;line-height:1.4;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.mf-op-price{padding:5px 9px 9px;color:var(--mf-ink);font-size:11px;font-weight:900;font-variant-numeric:tabular-nums}
+.mf-op-tag{align-self:flex-start;margin:4px 9px 9px;padding:3px 6px;border-radius:4px;background:var(--mf-ink);color:var(--mf-card);font-size:8px;font-weight:850;letter-spacing:.08em}
+.mf-op-item-empty{border-style:dashed;background:transparent}
+.mf-op-item-empty .mf-op-image{background:transparent}
+.mf-op-item-empty .mf-op-copy small{min-height:auto}
+.mf-op-foot{margin:0;padding:10px 13px 12px;border-top:1px solid var(--mf-border-soft);color:var(--mf-muted);font-size:10px;line-height:1.55}
+#heroTry .prod-card>img{aspect-ratio:4/5;object-fit:contain;object-position:center;background:var(--mf-soft)}
+@media(max-width:760px){.mf-op-heading{padding:13px 12px 10px}.mf-op-grid{gap:7px;padding:9px}.mf-op-kind{padding:6px 7px 4px}.mf-op-copy{padding:7px 7px 2px}.mf-op-price{padding:4px 7px 7px}.mf-op-foot{padding:9px 10px 11px}}
+@media(prefers-reduced-motion:reduce){button.mf-op-item{transition:none!important}}

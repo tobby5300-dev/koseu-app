@@ -13,6 +13,14 @@ The MAJORFIT homepage now has an intentional premium editorial art direction. Do
 - Regression coverage lives in `fitcode/scripts/test_app.py` and `fitcode/scripts/test_browser.py`. Do not remove these tests when refreshing the UI.
 - This round intentionally does not modify any product catalogue, product collection queue, hero image, or editorial design foundation.
 
+## Latest round to preserve — round84 exact product/outfit matching
+- The main `#heroTry` visual is now a product-matched board, not a static age/occasion reference image. Do not restore the unrelated `aiLookImg` reference photo as though it showed the selected products.
+- Every purchasable visual tile in `[data-outfit-visual="matched"]` uses the same product object, product ID, and image URL as its matching `.prod-card`. Keep `data-product-visual-id/kind/image` and `data-product-card-id/kind/image` paired.
+- Product swap and lock controls live in `#heroTry`; their handlers must query `box`, not `todayOutfitTarget`. Candidate selection remains in `todayOutfitTarget`. Any outfit change must rerender both the product-matched preview and the recommendation cards from `heroPicks`.
+- Owned wardrobe pieces are represented as owned items in the preview and must not appear as new-purchase cards. When an owned item has no registered photo, show an explicit missing-photo state rather than a catalogue garment.
+- The preview is intentionally honest: it is a product-image outfit board, not a newly generated AI try-on. Do not label it AI-generated or substitute unrelated images. A true generated try-on requires a model that receives the exact selected item references, suitable consent and a privacy/cost review.
+- Regression tests verify image URL/product ID equality after initial render, item swaps, alternate outfits, candidate selection, and wardrobe ownership. Preserve these in `fitcode/scripts/test_app.py` and `fitcode/scripts/test_browser.py`.
+
 ## Must keep
 1. Landing hero image: `fitcode/assets/hero-fashion-editorial.webp` (photographic fashion campaign image; no cartoon, robot, mascot, sticker, or clip-art).
 2. Editorial design system: `fitcode/assets/majorfit-editorial.css`.
