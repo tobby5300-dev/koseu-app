@@ -380,6 +380,22 @@ def main() -> int:
                         }""", timeout=15000)
                         assert_matched_product_preview(page, label, "after selecting candidate")
 
+                    # A single matched body/garment measurement pair is sufficient.
+                    fit_panel = page.locator("#fitComparePanel")
+                    fit_panel.locator("summary").click()
+                    page.locator("#bodyChest").fill("98")
+                    page.locator("#garmentChest").fill("56")
+                    page.locator("#fitCompareBtn").click()
+                    assert "가슴 여유분" in page.locator("#fitCompareResult").inner_text(), (
+                        f"{label}: chest-only fit comparison should produce a result"
+                    )
+                    assert "허리 여유분" not in page.locator("#fitCompareResult").inner_text(), (
+                        f"{label}: empty measurements should not produce fabricated fit comparisons"
+                    )
+                    saved_measurements = page.evaluate("() => JSON.parse(localStorage.getItem('fitcode_body_measurements_v1') || '{}')")
+                    assert saved_measurements.get("bodyChest") == 98, f"{label}: measured body data was not saved locally"
+                    assert saved_measurements.get("bodyWaist") is None, f"{label}: blank body measurements should remain unset"
+
                     page.locator('[data-result-sheet="places"]').click()
                     page.wait_for_selector("#outfitGrid .look-card", timeout=90000)
                     assert page.locator("#outfitGrid .look-card").count() >= 1, f"{label}: no place-based outfit cards rendered"
