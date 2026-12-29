@@ -22,6 +22,8 @@ ROOT = Path(__file__).resolve().parents[1]
 INDEX = ROOT / "index.html"
 SW = ROOT / "sw.js"
 CSS = ROOT / "assets" / "majorfit-editorial.css"
+AI_TRYON_JS = ROOT / "assets" / "majorfit-ai-tryon.js"
+AI_TRYON_CSS = ROOT / "assets" / "majorfit-ai-tryon.css"
 
 
 class AppParser(HTMLParser):
@@ -182,6 +184,29 @@ assert(products.map(x=>x.id).join(",")==="a,b,c,d,e","sorting must not mutate ca
     for required in (".mf-catalog-browser", ".mf-catalog-filter-grid", ".mf-catalog-grid", ".mf-catalog-card", "@media(max-width:600px)"):
         assert required in catalog_css, f"product browser stylesheet missing: {required}"
     assert "initCatalogBrowser();" in source
+
+    # Full-body AI try-on is a genuine remote inference flow, not the product tile board
+    # and not the local CSS overlay used by the optional personal-photo tool.
+    assert 'assets/majorfit-ai-tryon.js?v=round85' in source
+    assert 'assets/majorfit-ai-tryon.css?v=round85' in source
+    assert AI_TRYON_JS.is_file() and AI_TRYON_CSS.is_file()
+    ai_js = AI_TRYON_JS.read_text(encoding="utf-8")
+    ai_css = AI_TRYON_CSS.read_text(encoding="utf-8")
+    assert "https://monk7-vtryon-a.hf.space" in ai_js
+    assert "person_image:" in ai_js and "garment_image:" in ai_js
+    assert "category: garment.category" in ai_js
+    assert "steps: 20" in ai_js
+    assert "window.__mfAiTryOnModelImage" in ai_js
+    assert "mfAiTryOnConsent" in ai_js and "mfAiGarmentWorn" in ai_js
+    assert "mfPhotoInput" not in ai_js, "user-uploaded personal photos must not be forwarded to remote AI"
+    assert "data:image/" in ai_js
+    assert "mf-ai-tryon-frame" in ai_css and "mf-ai-tryon-button" in ai_css
+    ai_syntax = subprocess.run(["node", "--check", str(AI_TRYON_JS)], capture_output=True, text=True)
+    assert ai_syntax.returncode == 0, ai_syntax.stderr
+    assert 'id="mfAiTryOn"' in source and 'id="mfAiTryOnImage"' in source
+    assert 'id="mfAiTryOnConsent"' in source and 'id="mfAiTryOnButton"' in source
+    assert "신발은 이 무료 엔진의 지원 범위가 아니므로" in ai_js or "신발은" in source
+    assert "round85" in SW.read_text(encoding="utf-8")
 
     parser = AppParser()
     parser.feed(source)
