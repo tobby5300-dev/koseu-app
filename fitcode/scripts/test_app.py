@@ -163,7 +163,29 @@ if(!affiliate.affiliate||affiliate.url!=="https://partner.example/item"){
     assert "buy-fit-evidence" in CSS.read_text(encoding="utf-8")
     assert ".portal.hidden{display:none!important}" in CSS.read_text(encoding="utf-8")
     sw_source = SW.read_text(encoding="utf-8")
-    assert "round58" in source and "round58" in sw_source
+    assert "round81" in source and "round81" in sw_source
+    assert 'id="resultSheetTabs"' in source and 'data-result-sheet="personal"' in source
+    expected_result_sheets = {
+        "personal": "맞춤 기준",
+        "today": "오늘의 코디",
+        "places": "자리별 코디",
+        "week": "이번 주 코디 계획",
+        "tryon": "사진 입혀보기",
+        "products": "상품·가격",
+        "wardrobe": "옷장·핏 기록",
+    }
+    for key, label in expected_result_sheets.items():
+        assert f'data-result-sheet="{key}"' in source, f"missing result tab: {label}"
+    for panel_id in ("resultSheetPersonal","resultSheetToday","resultSheetPlaces","resultSheetWeek","resultSheetTryOn","resultSheetProducts","resultSheetWardrobe"):
+        assert f'id="{panel_id}"' in source, f"missing result sheet panel {panel_id}"
+    assert "function initResultSheets()" in source and "function setResultSheet(name, focusTab)" in source
+    assert "move('weeklyPlan','resultSheetWeekContent')" in source, "weekly plan must move to its own sheet"
+    assert "move('outfitSection','resultSheetPlacesContent')" in source, "place-based outfit list must have its own sheet"
+    assert "todayOutfitTarget.innerHTML = todayOutfitHtml" in source, "today's selected outfit summary must be separate from the AI image header"
+    assert "todayOutfitTarget.querySelectorAll('[data-variant-next]')" in source
+    assert "todayOutfitTarget.querySelectorAll('[data-cand-kind]')" in source
+    assert ".result-sheet-tabs" in CSS.read_text(encoding="utf-8")
+    assert ".result-sheet-panel[hidden]{display:none!important}" in CSS.read_text(encoding="utf-8")
     assert "products-ably" in sw_source and "products-temuali" in sw_source
     assert "상품별 가격·재고 실시간 검증 아님" in source
     assert "function productEvidenceText" in source and "개별 확인 기록 없음" in source
