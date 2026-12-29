@@ -427,6 +427,17 @@ def main() -> int:
                     saved_measurements = page.evaluate("() => JSON.parse(localStorage.getItem('fitcode_body_measurements_v1') || '{}')")
                     assert saved_measurements.get("bodyChest") == 98, f"{label}: measured body data was not saved locally"
                     assert saved_measurements.get("bodyWaist") is None, f"{label}: blank body measurements should remain unset"
+                    chest_summary = page.locator('#bodyRatio [data-body-measurement="bodyChest"]')
+                    assert chest_summary.locator(".br-bar-value").inner_text() == "98cm", (
+                        f"{label}: personal summary should immediately reflect the saved chest measurement"
+                    )
+                    assert chest_summary.locator(".br-bar-source").inner_text() == "실측", (
+                        f"{label}: a manually entered measurement must be labelled as measured"
+                    )
+                    hip_summary = page.locator('#bodyRatio [data-body-measurement="bodyHip"]')
+                    assert hip_summary.locator(".br-bar-source").inner_text() == "추정", (
+                        f"{label}: an unentered hip measurement must remain labelled as estimated"
+                    )
 
                     page.locator('[data-result-sheet="places"]').click()
                     page.wait_for_selector("#outfitGrid .look-card", timeout=90000)
