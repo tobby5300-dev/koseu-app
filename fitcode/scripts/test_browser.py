@@ -289,6 +289,73 @@ def main() -> int:
                     page.once("dialog", lambda dialog: dialog.accept("59000"))
                     price_button.click()
                     page.locator('[data-result-sheet="products"]').click()
+                    catalog = page.locator("#mfCatalogBrowser")
+                    assert catalog.is_visible(), f"{label}: product browser did not open in the product sheet"
+                    catalog_cards = page.locator("#mfCatalogGrid .mf-catalog-card")
+                    initial_catalog_count = catalog_cards.count()
+                    assert initial_catalog_count >= 1, f"{label}: catalogue cards were not rendered"
+                    assert "개 검색" in page.locator("#mfCatalogMeta").inner_text(), f"{label}: catalogue result count missing"
+
+                    # Search matches a real catalogue brand, and a guaranteed miss produces a clear empty state.
+                    first_catalog_brand = page.locator("#mfCatalogGrid .mf-catalog-brand").first.inner_text()
+                    page.locator("#mfCatalogSearch").fill(first_catalog_brand)
+                    assert catalog_cards.count() >= 1, f"{label}: search could not find a visible catalogue brand"
+                    page.locator("#mfCatalogSearch").fill("__majorfit_no_such_item_83__")
+                    assert catalog_cards.count() == 0, f"{label}: impossible search term returned products"
+                    assert "0개 검색" in page.locator("#mfCatalogMeta").inner_text(), f"{label}: empty search count was not announced"
+                    page.locator("#mfCatalogReset").click()
+                    assert catalog_cards.count() >= 1, f"{label}: clearing filters did not restore catalogue cards"
+
+                    page.locator("#mfCatalogGender").select_option("M")
+                    for card_index in range(catalog_cards.count()):
+                        assert "남성" in catalog_cards.nth(card_index).locator(".mf-catalog-tags").inner_text(), f"{label}: gender filter leaked a non-male product"
+                    page.locator("#mfCatalogKind").select_option("top")
+                    for card_index in range(catalog_cards.count()):
+                        assert "상의" in catalog_cards.nth(card_index).locator(".mf-catalog-tags").inner_text(), f"{label}: category filter leaked a non-top product"
+                    page.locator("#mfCatalogReset").click()
+
+                    # Sorting operates across the filtered result set, not only within the visible cards.
+                    page.locator("#mfCatalogSort").select_option("price-asc")
+                    sorted_prices = page.locator("#mfCatalogGrid .mf-catalog-price").evaluate_all(
+                        "nodes => nodes.map(el => Number((el.textContent || '').replace(/[^0-9]/g, '')))"
+                    )
+                    assert sorted_prices and sorted_prices == sorted(sorted_prices), f"{label}: ascending catalogue price sort is incorrect: {sorted_prices}"
+
+                    page.locator("#mfCatalogMinPrice").fill("10000")
+                    page.locator("#mfCatalogMaxPrice").fill("50000")
+                    range_prices = page.locator("#mfCatalogGrid .mf-catalog-price").evaluate_all(
+                        "nodes => nodes.map(el => Number((el.textContent || '').replace(/[^0-9]/g, '')))"
+                    )
+                    assert range_prices and all(10000 <= price <= 50000 for price in range_prices), f"{label}: catalogue price range filter is incorrect: {range_prices}"
+                    page.locator("#mfCatalogReset").click()
+
+                    # Seller options are discovered from the loaded catalog and keep the choice after redraw.
+                    seller = page.locator("#mfCatalogGrid .mf-catalog-tags span").first.inner_text()
+                    page.locator("#mfCatalogSite").select_option(label=seller)
+                    for card_index in range(catalog_cards.count()):
+                        assert catalog_cards.nth(card_index).locator(".mf-catalog-tags span").first.inner_text() == seller, f"{label}: seller filter leaked another storefront"
+
+                    page.locator("#mfCatalogReset").click()
+                    more_catalog = page.locator("#mfCatalogMore")
+                    assert more_catalog.is_visible(), f"{label}: large catalogue did not expose progressive loading"
+                    before_more = catalog_cards.count()
+                    more_catalog.click()
+                    assert catalog_cards.count() > before_more, f"{label}: catalogue load-more did not append the next page"
+
+                    # Favourite changes use the existing local store and toggle back without changing other entries.
+                    favourite_button = page.locator("#mfCatalogGrid [data-catalog-fav-url]").first
+                    favourite_url = favourite_button.get_attribute("data-catalog-fav-url")
+                    original_pressed = favourite_button.get_attribute("aria-pressed")
+                    original_favs = page.evaluate("JSON.parse(localStorage.getItem('fitcode_favs_v1') || '[]')")
+                    favourite_button.click()
+                    current_pressed = favourite_button.get_attribute("aria-pressed")
+                    current_favs = page.evaluate("JSON.parse(localStorage.getItem('fitcode_favs_v1') || '[]')")
+                    assert current_pressed != original_pressed, f"{label}: catalogue favourite button did not toggle"
+                    assert (favourite_url in current_favs) == (current_pressed == "true"), f"{label}: catalogue favourite did not persist locally"
+                    favourite_button.click()
+                    restored_favs = page.evaluate("JSON.parse(localStorage.getItem('fitcode_favs_v1') || '[]')")
+                    assert restored_favs == original_favs, f"{label}: toggling catalogue favourite back changed other saved favourites"
+
                     page.locator("#priceWatchPanel summary").click()
                     assert "59,000원" in page.locator("#priceWatchBody").inner_text(), f"{label}: manual price snapshot was not rendered"
                     page.wait_for_function("""() => {
