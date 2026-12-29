@@ -193,9 +193,23 @@ assert(products.map(x=>x.id).join(",")==="a,b,c,d,e","sorting must not mutate ca
     ai_js = AI_TRYON_JS.read_text(encoding="utf-8")
     ai_css = AI_TRYON_CSS.read_text(encoding="utf-8")
     assert "monk7/vtryon-a" in ai_js
-    assert "Client.connect" in ai_js and "app.predict('/health', [])" in ai_js
+    assert "Client.connect('monk7/vtryon-a')" in ai_js
+    assert "app.predict('/health', [])" in ai_js
     assert "app.predict('/tryon', [" in ai_js
     assert "modHandleFile(personFile)" in ai_js and "modHandleFile(garmentFile)" in ai_js
+    assert "import('https://cdn.jsdelivr.net/npm/@gradio/client@1.13.3/dist/index.min.js')" in ai_js
+    ordered_payload = [
+        "modHandleFile(personFile)",
+        "modHandleFile(garmentFile)",
+        "garment.category",
+        "isWorn",
+        "'majorfit-' + requestId + '-' + garment.kind",
+        "20,",
+        "2.5,",
+        "42"
+    ]
+    positions = [ai_js.index(item, ai_js.index("app.predict('/tryon', [")) for item in ordered_payload]
+    assert positions == sorted(positions), "Gradio API payload order no longer matches app.py inputs"
     assert "garment.category" in ai_js and "20," in ai_js
     assert "window.__mfAiTryOnModelImage" in ai_js
     assert "mfAiTryOnConsent" in ai_js and "mfAiGarmentWorn" in ai_js
