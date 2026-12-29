@@ -310,10 +310,10 @@ def main() -> int:
                             route.fulfill(status=200, content_type="application/json", body=json.dumps({"event_id": event_id}))
                         elif url.endswith("/gradio_api/call/validate/evt-validate-1"):
                             route.fulfill(status=200, content_type="text/event-stream",
-                                          body='event: complete\\ndata: [{"ok":true,"usable":true,"error_code":"OK","person_fraction":0.8,"has_head":true,"has_torso":true,"has_legs":true}]\\n\\n')
+                                          body='event: complete\ndata: [{"ok":true,"usable":true,"error_code":"OK","person_fraction":0.8,"has_head":true,"has_torso":true,"has_legs":true}]\n\n')
                         elif url.endswith("/gradio_api/call/validate/evt-validate-2"):
                             route.fulfill(status=200, content_type="text/event-stream",
-                                          body='event: complete\\ndata: [{"ok":true,"usable":false,"error_code":"NO_PERSON_DETECTED","person_fraction":0.12,"has_head":true,"has_torso":true,"has_legs":false}]\\n\\n')
+                                          body='event: complete\ndata: [{"ok":true,"usable":false,"error_code":"NO_PERSON_DETECTED","person_fraction":0.12,"has_head":true,"has_torso":true,"has_legs":false}]\n\n')
                         elif url.endswith("/gradio_api/call/tryon") and route.request.method == "POST":
                             mocked_ai_calls.append(("tryon", route.request.method))
                             route.fulfill(status=200, content_type="application/json", body='{"event_id":"evt-tryon"}')
