@@ -400,3 +400,43 @@ button{transition:background-color .18s ease,border-color .18s ease,color .18s e
 }
 @media(min-width:761px){.result-sheet-scroll-cue{display:none!important}}
 @media(prefers-reduced-motion:reduce){.result-sheet-panel:not([hidden]){animation:none}}
+
+
+/* MAJORFIT ROUND83 — searchable multi-store catalogue */
+.mf-catalog-browser{margin:0 0 24px;padding:clamp(16px,2.3vw,28px);border:1px solid var(--mf-border);border-radius:16px;background:var(--mf-card);color:var(--mf-ink)}
+.mf-catalog-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin:0 0 18px}
+.mf-catalog-eyebrow{margin:0 0 7px;color:var(--mf-gold);font-size:10px;font-weight:850;letter-spacing:.2em}
+.mf-catalog-heading h2{margin:0;font-size:clamp(24px,3vw,34px);line-height:1.25}
+.mf-catalog-heading p:last-child{margin:7px 0 0;color:var(--mf-body);font-size:13px}
+.mf-catalog-controls{padding:15px;border:1px solid var(--mf-border-soft);border-radius:12px;background:var(--mf-paper)}
+.mf-catalog-search-label{display:block;margin:0 0 6px;font-size:12px;font-weight:800;color:var(--mf-body)}
+.mf-catalog-controls input,.mf-catalog-controls select{width:100%;min-width:0;min-height:42px;padding:9px 11px;border:1px solid var(--mf-border);border-radius:8px;background:var(--mf-card);color:var(--mf-ink);font:inherit;font-size:13px}
+.mf-catalog-filter-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.mf-catalog-filter-grid label{display:grid;gap:5px;color:var(--mf-body);font-size:11px;font-weight:750}
+.mf-catalog-control-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px}
+.mf-catalog-control-foot p{margin:0;color:var(--mf-body);font-size:12px}
+.mf-catalog-control-foot button{flex:0 0 auto;padding:8px 12px;border:1px solid var(--mf-border);border-radius:999px;background:var(--mf-card);color:var(--mf-ink);font:inherit;font-size:11px;font-weight:750;cursor:pointer}
+.mf-catalog-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+.mf-catalog-card{min-width:0;overflow:hidden;border:1px solid var(--mf-border);border-radius:12px;background:var(--mf-card)}
+.mf-catalog-media{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:4/5;overflow:hidden;background:var(--mf-soft)}
+.mf-catalog-media img{width:100%;height:100%;object-fit:contain;display:block}
+.mf-catalog-no-image{display:flex;align-items:center;justify-content:center;width:100%;height:100%;padding:12px;color:var(--mf-muted);font-size:11px}
+.mf-catalog-card-body{display:flex;flex-direction:column;min-height:194px;padding:11px}
+.mf-catalog-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.mf-catalog-tags span{padding:3px 6px;border:1px solid var(--mf-border-soft);border-radius:999px;color:var(--mf-muted);font-size:9px;line-height:1.35}
+.mf-catalog-brand{margin:0 0 3px;color:var(--mf-gold);font-size:10px;font-weight:850}
+.mf-catalog-name{display:-webkit-box;min-height:2.7em;margin:0;overflow:hidden;color:var(--mf-ink);font-size:12px;font-weight:750;line-height:1.45;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.mf-catalog-color{margin:5px 0 0;color:var(--mf-muted);font-size:10px}
+.mf-catalog-price{display:block;margin-top:auto;padding-top:11px;color:var(--mf-ink);font-size:14px;font-weight:900;font-variant-numeric:tabular-nums}
+.mf-catalog-actions{display:flex;align-items:center;gap:6px;margin-top:9px}
+.mf-catalog-actions a,.mf-catalog-actions button{display:inline-flex;justify-content:center;align-items:center;min-height:34px;padding:7px 8px;border:1px solid var(--mf-border);border-radius:7px;background:transparent;color:var(--mf-ink);font:inherit;font-size:10px;font-weight:800;text-decoration:none;cursor:pointer}
+.mf-catalog-actions a{flex:1;background:var(--mf-ink);border-color:var(--mf-ink);color:var(--mf-card)}
+.mf-catalog-actions button[aria-pressed="true"]{background:var(--mf-gold-soft);border-color:var(--mf-gold);color:var(--mf-ink)}
+.mf-catalog-link-unavailable{color:var(--mf-muted);font-size:10px}
+.mf-catalog-empty{grid-column:1/-1;margin:0;padding:30px 12px;border:1px dashed var(--mf-border);border-radius:10px;color:var(--mf-body);font-size:13px;text-align:center}
+.mf-catalog-more{display:block;min-width:200px;margin:16px auto 0;padding:11px 18px;border:1px solid var(--mf-border);border-radius:999px;background:var(--mf-card);color:var(--mf-ink);font:inherit;font-size:12px;font-weight:850;cursor:pointer}
+.mf-catalog-more[hidden]{display:none}
+.mf-catalog-disclaimer{margin:13px 0 0;color:var(--mf-muted);font-size:10px;line-height:1.6}
+@media(max-width:900px){.mf-catalog-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.mf-catalog-filter-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.mf-catalog-browser{padding:13px;margin-bottom:18px}.mf-catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mf-catalog-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mf-catalog-controls{padding:10px}.mf-catalog-card-body{min-height:185px;padding:9px}.mf-catalog-actions{gap:5px}.mf-catalog-actions a,.mf-catalog-actions button{padding:6px 5px;font-size:9px}.mf-catalog-control-foot{align-items:flex-start}.mf-catalog-heading h2{font-size:25px}}
+@media(prefers-reduced-motion:reduce){.mf-catalog-card,.mf-catalog-more{transition:none!important}}
