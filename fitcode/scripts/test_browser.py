@@ -380,6 +380,9 @@ def main() -> int:
                         }""", timeout=15000)
                         assert_matched_product_preview(page, label, "after selecting candidate")
 
+                    # The fit comparator lives in the wardrobe sheet, so open that sheet
+                    # before interacting with the panel (it is intentionally hidden in the today sheet).
+                    page.locator('[data-result-sheet="wardrobe"]').click()
                     # A single matched body/garment measurement pair is sufficient.
                     fit_panel = page.locator("#fitComparePanel")
                     fit_panel.locator("summary").click()
