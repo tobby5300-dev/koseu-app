@@ -1,4 +1,4 @@
-/* MAJORFIT round86 — full-body AI virtual try-on using the public Leffa ZeroGPU API.
+/* MAJORFIT round87 — full-body AI virtual try-on using the public Leffa ZeroGPU API.
    Only the app's profile-matched editorial model image and selected catalogue garment images are sent.
    User-uploaded photos are never read by this module. */
 (function () {
@@ -123,8 +123,8 @@
       });
     }
     if (img) img.src = state.result || model;
-    if (img) img.alt = state.result ? 'AI가 생성한 전신 가상 착장 결과' : '성별·연령대 및 코디 상황에 맞춰 선택된 기존 룩북 전신 사진';
-    if (badge) badge.textContent = state.result ? 'AI TRY-ON RESULT' : 'PROFILE-SELECTED MODEL';
+    if (img) img.alt = state.result ? 'AI가 생성한 전신 가상 착장 결과' : '성별·연령대 구간에 맞춰 선택된 스타일 레퍼런스 이미지';
+    if (badge) badge.textContent = state.result ? 'AI TRY-ON RESULT' : 'AGE-GROUP MODEL';
     if (status) {
       status.textContent = state.status || (state.result
         ? 'AI 착장 이미지가 생성됐습니다. 실제 상품과 옷의 디테일·색상·핏은 차이가 날 수 있습니다.'

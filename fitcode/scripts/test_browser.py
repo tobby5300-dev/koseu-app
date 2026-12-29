@@ -273,7 +273,16 @@ def main() -> int:
                     page.locator("#toDetailsBtn").click()
                     page.locator("#skipDetailsBtn").click()
                     assert page.locator("#resultView").is_visible(), f"{label}: recommendation result did not open"
-                    assert page.locator("#resultSheetTabs").is_visible(), f"{label}: workbook-style result tabs are not visible"
+                    secondary_folder = page.locator("#mfSecondaryFolder")
+                    assert secondary_folder.is_visible(), f"{label}: secondary information folder is missing"
+                    assert not secondary_folder.evaluate("(el) => el.open"), f"{label}: secondary information should start collapsed"
+                    product_rail = page.locator("#heroTry .mf-product-strip")
+                    assert product_rail.is_visible(), f"{label}: horizontal selected-product rail is missing"
+                    rail_layout = product_rail.evaluate("(el) => ({flow:getComputedStyle(el).gridAutoFlow,columns:getComputedStyle(el).gridAutoColumns,scroll:el.scrollWidth,client:el.clientWidth})")
+                    assert rail_layout["flow"] == "column", f"{label}: selected products must display in one horizontal row: {rail_layout}"
+                    assert page.locator("#heroTry #mfAiTryOn").is_visible(), f"{label}: AI model must remain the focal hero"
+                    secondary_folder.locator(":scope > summary").click()
+                    assert page.locator("#resultSheetTabs").is_visible(), f"{label}: expanding secondary folder should reveal the workbook tabs"
                     scroll_cue = page.locator("#resultSheetScrollCue")
                     if label == "mobile":
                         page.wait_for_function("() => document.querySelector('#resultSheetScrollCue')?.classList.contains('is-visible')", timeout=15000)
@@ -365,7 +374,7 @@ def main() -> int:
                             """(expectedModel) => {
                               const image = document.querySelector('#heroTry #mfAiTryOnImage');
                               const badge = document.querySelector('#heroTry #mfAiTryOnImageBadge');
-                              return image && badge && badge.textContent === 'PROFILE-SELECTED MODEL' && image.src === expectedModel;
+                              return image && badge && badge.textContent === 'AGE-GROUP MODEL' && image.src === expectedModel;
                             }""",
                             arg=model_src,
                             timeout=10000,
@@ -381,7 +390,7 @@ def main() -> int:
                         """(expectedModel) => {
                           const image = document.querySelector('#heroTry #mfAiTryOnImage');
                           const badge = document.querySelector('#heroTry #mfAiTryOnImageBadge');
-                          return image && badge && badge.textContent === 'PROFILE-SELECTED MODEL' && image.src === expectedModel;
+                          return image && badge && badge.textContent === 'AGE-GROUP MODEL' && image.src === expectedModel;
                         }""",
                         arg=model_src,
                         timeout=10000,
@@ -422,7 +431,7 @@ def main() -> int:
                             """(expectedModel) => {
                               const image = document.querySelector('#heroTry #mfAiTryOnImage');
                               const badge = document.querySelector('#heroTry #mfAiTryOnImageBadge');
-                              return image && badge && badge.textContent === 'PROFILE-SELECTED MODEL' &&
+                              return image && badge && badge.textContent === 'AGE-GROUP MODEL' &&
                                 image.src === expectedModel;
                             }""",
                             arg=model_src,

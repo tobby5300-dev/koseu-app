@@ -239,8 +239,12 @@ assert(products.map(x=>x.id).join(",")==="a,b,c,d,e","sorting must not mutate ca
     assert 'id="mfAiTryOn"' in source and 'id="mfAiTryOnImage"' in source
     assert 'id="mfAiTryOnConsent"' in source and 'id="mfAiTryOnButton"' in source
     assert "신발은 이 무료 엔진의 지원 범위가 아니므로" in ai_js or "신발은" in source
-    assert "round86-state-stream" in source
-    assert "v35-round86-state-stream" in SW.read_text(encoding="utf-8")
+    assert "round87-hero-folders" in source
+    assert "v36-round87-hero-folders" in SW.read_text(encoding="utf-8")
+    assert 'id="mfSecondaryFolder"' in source and 'class="mf-secondary-folder"' in source
+    assert 'class="mf-product-strip"' in source
+    assert 'class="mf-look-folder"' in source
+    assert "AI 모델이 입은 상품" in source
 
     parser = AppParser()
     parser.feed(source)
