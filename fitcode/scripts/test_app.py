@@ -270,6 +270,15 @@ if(!overseas.includes("개인 기준 상의 L 우선 확인") || !overseas.inclu
     assert "escHtml(pick.sizeLabel)" in source, "product cards must show the unified size label"
     assert "const sizeLabel = overrideSize || pick.sizeLabel;" in source, "buy sheet must reuse the same unified size label"
 
+    # Fit feedback controls must have high-contrast labels and expose the saved choice accessibly.
+    assert ".fit-signal button[aria-pressed=\"true\"]{background:#24231f!important;color:#fff!important" in source
+    assert ".fit-signal button:focus-visible{outline:3px solid #1f5fae!important" in source
+    assert ".fit-signal-note{flex:0 0 100%;font-size:11px;line-height:1.5;color:#49443a;font-weight:650}" in source
+    assert "const sizeFitRecord = getSizeFitLogs().filter(function(row){return row.id===prod.id&&row.profileKey===currentFitProfileKey();}).slice(-1)[0];" in source
+    assert "aria-pressed=\"'+(sizeFitValue==='small'?'true':'false')+'\"" in source
+    assert "aria-pressed=\"'+(sizeFitValue==='good'?'true':'false')+'\"" in source
+    assert "aria-pressed=\"'+(sizeFitValue==='large'?'true':'false')+'\"" in source
+
     # Fresh, user-confirmed availability must influence local product recommendations only.
     availability_start = source.index("function getProductChecks()")
     availability_end = source.index("function renderProductChecks()", availability_start)
@@ -313,6 +322,43 @@ if(localProductStatusScore(product)!==0) throw new Error("corrupt local records 
     assert "+ localProductStatusScore(x)" in source, "product ranking must consume locally confirmed availability"
     assert "localProductStatusScore(x) > -100" in source, "confirmed unavailable items must leave recommendation candidates"
     assert source.count("localProductStatusScore(pr) > -100") >= 2, "manually selected or locked products must respect confirmed availability"
+
+    # Target-price alerts must only trigger on recorded prices at or below a valid target, once per distinct observation.
+    target_alert_start = source.index("function latestPriceObservation(item){")
+    target_alert_end = source.index("function priceWatchSignal(item)", target_alert_start)
+    target_alert_helpers = source[target_alert_start:target_alert_end]
+    target_alert_cases = r"""
+global.window = {};
+""" + target_alert_helpers + r"""
+const atTarget = {id:"p1",targetPrice:12000,history:[{date:"2026-12-01",price:12000}]};
+if(!priceTargetStatus(atTarget).reached) throw new Error("price equal to target must count as reached");
+const underTarget = {id:"p2",targetPrice:12000,history:[{date:"2026-12-01",price:11000}]};
+if(!priceTargetStatus(underTarget).reached) throw new Error("price below target must count as reached");
+const aboveTarget = {id:"p3",targetPrice:12000,history:[{date:"2026-12-01",price:12001}]};
+if(priceTargetStatus(aboveTarget).reached) throw new Error("price above target must not count as reached");
+if(priceTargetStatus({id:"p4",history:[{date:"2026-12-01",price:9000}]}).reached) throw new Error("missing target must not alert");
+if(priceTargetStatus({id:"p5",targetPrice:999,history:[{date:"2026-12-01",price:900}]}).reached) throw new Error("invalid target or price must not alert");
+const fallback = {id:"p6",targetPrice:8000,price:7000,history:[]};
+if(!priceTargetStatus(fallback).reached) throw new Error("legacy manually stored latest price must remain readable");
+const once = {id:"p7",targetPrice:10000,history:[{date:"2026-12-01",price:9000}]};
+if(!markPriceTargetAlert(once)) throw new Error("first qualifying observation must trigger");
+if(markPriceTargetAlert(once)) throw new Error("the same observation must not trigger twice");
+if(!markPriceTargetAlert(once,8000,"2026-12-02")) throw new Error("a new qualifying observation must trigger again");
+once.targetPrice=7500;
+if(!markPriceTargetAlert(once,7000,"2026-12-02")) throw new Error("changing the target must create a distinct alert condition");
+if(markPriceTargetAlert({id:"p8",targetPrice:10000})) throw new Error("missing observation must not trigger");
+"""
+    target_alert_test = subprocess.run(
+        ["node", "-e", target_alert_cases],
+        capture_output=True, text=True
+    )
+    assert target_alert_test.returncode == 0, target_alert_test.stderr
+    assert "function renderPriceAlertControls()" in source, "price-watch panel needs an explicit notification opt-in control"
+    assert "NotificationApi.requestPermission()" in source, "browser notification permission must only be requested from the user's click"
+    assert "data-price-alert-toggle" in source
+    assert "announcePriceTargetReached(item,value)" in source, "new manual price observations must announce target hits"
+    assert "자동 가격 수집·백그라운드 감시는 제공하지 않습니다" in source, "UI must disclose that alerts are not background price monitoring"
+    assert "targetAlertLastKey" in source, "the same target observation must not repeatedly notify"
 
     # Personal fit records must influence ranking only for the same local profile.
     fit_helper_start = source.index("const STORE_SIZE_FIT=")
