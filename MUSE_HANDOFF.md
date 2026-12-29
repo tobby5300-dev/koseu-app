@@ -110,3 +110,15 @@ The user's actual request is **not** to replace the full-body model photo with f
 - [ ] Existing recommendation, size, wardrobe, fit feedback, and privacy behaviour still works.
 
 If a product-generation tool outputs a whole replacement `index.html`, merge only the product-data delta into the current file. Never accept the generated page wholesale.
+
+## Round85 — full-body AI try-on is now the primary hero preview
+- The main hero must show one full-body human model image, not a four-tile product board. The profile-matched source image comes from the existing lookImageSrc(look, activeSeason()) routing, which already respects gender, age cohort, height band and BMI/body-shape rules.
+- The hero uses the public Leffa ZeroGPU endpoint at https://monk7-vtryon-a.hf.space. Generation is on-demand only and requires the explicit mfAiTryOnConsent checkbox. Never call the remote endpoint automatically on page load or on profile changes.
+- The current client sends only the app's selected full-body model image and catalogue garment images. It never reads or sends mfPhotoInput / mfPhotoInput2 user-uploaded photos, and it does not send the age/height/weight fields as separate request values.
+- Garment operations are sequential: top → outerwear → bottoms. The model returns one full-body generated image, displayed in #mfAiTryOnImage. Shoe images remain product-card references because this Leffa API does not support footwear try-on.
+- Exact seller item IDs, original product image URLs, seller pages, and purchase cards remain the purchase truth; generative output can alter logos, seams, colour and fit and must be described as a visual estimate only.
+- A closed '상품 사진 참고 보기' details element can show original product photos for cross-checking. These four separate photos must never be called the AI result.
+- The app displays third-party image-transfer consent, and fitcode/privacy.html discloses the external processing. The generated result is held in page memory only by this app; it is not added to localStorage. Third-party processing is still subject to Hugging Face's terms and operating policy.
+- Use anonymous/free inference only. ZeroGPU has a daily anonymous GPU quota; never add a paid token, paid inference API, or recurring GPU cost without explicit user approval.
+- Do not advertise the feature as an all-category, exact-fidelity outfit engine. Revisit footwear and true single-pass multi-reference try-on only when a free, commercially suitable, technically available model has been verified.
+- Preserve all seven result tabs, the product catalog browser, existing lookbook and wardrobe tools, editorial stylesheet, and seller purchase links.
