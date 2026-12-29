@@ -233,6 +233,43 @@ if (productGenderImageAllowed(femaleUnverified) !== true) {
     )
     assert gender_test.returncode == 0, gender_test.stderr
 
+    # Personal size references must flow into the unified product-card and buy-sheet size label.
+    size_for_start = source.index("function sizeFor(kind, ev, site) {")
+    size_for_end = source.index("\n  function personalAdvice", size_for_start)
+    size_for_helper = source[size_for_start:size_for_end]
+    size_for_cases = r"""
+const LOVED_TOPS = ["S","M","L","XL","2XL"];
+const currentProfile = {lovedTop:"M",lovedBottom:"32"};
+""" + size_for_helper + r"""
+const top = sizeFor("top",{topLabel:"100 (L)",bottomLabel:"32~33"},"무신사");
+if(!top.includes("개인 기준 상의 M 우선 확인") || !top.includes("체형 추정 100 (L)") || !top.includes("브랜드별 실측 비교")){
+  throw new Error("the usual well-fitting top size must appear beside the body estimate");
+}
+const bottom = sizeFor("bottom",{topLabel:"100 (L)",bottomLabel:"30~31"},"무신사");
+if(!bottom.includes("개인 기준 하의 32인치 우선 확인") || !bottom.includes("체형 추정 30~31인치")){
+  throw new Error("the usual well-fitting bottom size must appear beside the body estimate");
+}
+const shoes = sizeFor("shoes",{topLabel:"100 (L)",bottomLabel:"30~31"},"무신사");
+if(shoes.includes("개인 기준")) throw new Error("top/bottom preferences must not alter shoe guidance");
+currentProfile.lovedTop = "";
+currentProfile.lovedBottom = "";
+const plain = sizeFor("top",{topLabel:"105 (XL)"},"무신사");
+if(plain!=="105 (XL)") throw new Error("no saved preference must preserve the existing estimate");
+currentProfile.lovedTop = "L";
+const overseas = sizeFor("top",{topLabel:"100 (L)"},"테무");
+if(!overseas.includes("개인 기준 상의 L 우선 확인") || !overseas.includes("상세 실측·사이즈표 확인")){
+  throw new Error("overseas seller sizing caution must coexist with personal references");
+}
+"""
+    size_for_test = subprocess.run(
+        ["node", "-e", size_for_cases],
+        capture_output=True, text=True
+    )
+    assert size_for_test.returncode == 0, size_for_test.stderr
+    assert "'개인 기준 ' + personal + ' 우선 확인 · 체형 추정 ' + base" in source
+    assert "escHtml(pick.sizeLabel)" in source, "product cards must show the unified size label"
+    assert "const sizeLabel = overrideSize || pick.sizeLabel;" in source, "buy sheet must reuse the same unified size label"
+
     # Personal fit records must influence ranking only for the same local profile.
     fit_helper_start = source.index("const STORE_SIZE_FIT=")
     fit_helper_end = source.index("function renderBrandFitRecords", fit_helper_start)
