@@ -4,7 +4,6 @@
 (function () {
   'use strict';
 
-  var API = 'https://monk7-vtryon-a.hf.space';
   var state = { signature: '', result: '', busy: false, requestId: 0, status: '', modelFailed: false, controller: null };
 
   function byId(id) { return document.getElementById(id); }
@@ -136,29 +135,7 @@
         'AI 이미지는 시각적 참고용이며 상품 디테일과 실제 핏을 보증하지 않습니다.';
     }
   }
-  var gradioClientPromise = null;
-  var gradioAppPromise = null;
-  function loadGradioClient() {
-    if (!gradioClientPromise) {
-      gradioClientPromise = import('https://cdn.jsdelivr.net/npm/@gradio/client@1.13.3/dist/index.min.js')
-        .then(function (mod) {
-          if (!mod || !mod.Client || !mod.handle_file) throw new Error('Gradio 클라이언트를 불러오지 못했습니다.');
-          return mod;
-        });
-    }
-    return gradioClientPromise;
-  }
-  async function getGradioApp() {
-    if (!gradioAppPromise) {
-      gradioAppPromise = loadGradioClient().then(function (mod) {
-        return mod.Client.connect('monk7/vtryon-a');
-      }).catch(function (error) {
-        gradioAppPromise = null;
-        throw error;
-      });
-    }
-    return gradioAppPromise;
-  }
+  var API_BASE = 'https://monk7-vtryon-a.hf.space';
   async function asUploadFile(source, filename, signal) {
     var response = await fetch(source, {
       method: 'GET',
@@ -173,10 +150,80 @@
     var mime = blob.type && /^image\//i.test(blob.type) ? blob.type : 'image/jpeg';
     return new File([blob], filename, { type: mime, lastModified: Date.now() });
   }
-  function unwrapGradioData(response) {
-    var data = response && Array.isArray(response.data) ? response.data : [];
-    return data.length ? data[0] : null;
+  async function uploadGradioFile(file, signal) {
+    var form = new FormData();
+    form.append('files', file, file.name || 'majorfit-image.jpg');
+    var response = await fetch(API_BASE + '/gradio_api/upload', {
+      method: 'POST',
+      mode: 'cors',
+      credentials: 'omit',
+      cache: 'no-store',
+      body: form,
+      signal: signal
+    });
+    if (!response.ok) throw new Error('AI 서버 이미지 업로드 실패 (' + response.status + ')');
+    var paths = await response.json();
+    if (!Array.isArray(paths) || !paths[0]) throw new Error('AI 서버가 업로드 파일 경로를 반환하지 않았습니다.');
+    return { path: paths[0], meta: { _type: 'gradio.FileData' } };
   }
+  async function callGradio(apiName, data, signal) {
+    var response = await fetch(API_BASE + '/gradio_api/call/' + encodeURIComponent(apiName), {
+      method: 'POST',
+      mode: 'cors',
+      credentials: 'omit',
+      cache: 'no-store',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ data: data || [] }),
+      signal: signal
+    });
+    if (!response.ok) throw new Error('AI 서버 요청 실패 (' + response.status + ', ' + apiName + ')');
+    var started = await response.json();
+    if (!started || !started.event_id) throw new Error('AI 서버가 작업 대기열 ID를 반환하지 않았습니다.');
+    var stream = await fetch(
+      API_BASE + '/gradio_api/call/' + encodeURIComponent(apiName) + '/' + encodeURIComponent(started.event_id),
+      { method: 'GET', mode: 'cors', credentials: 'omit', cache: 'no-store', headers: { 'Accept': 'text/event-stream' }, signal: signal }
+    );
+    if (!stream.ok) throw new Error('AI 작업 결과 조회 실패 (' + stream.status + ', ' + apiName + ')');
+    var raw = await stream.text();
+    var finalData = '';
+    var eventError = '';
+    raw.split(/\r?\n\r?\n/).forEach(function (block) {
+      var eventName = '';
+      var dataLines = [];
+      block.split(/\r?\n/).forEach(function (line) {
+        if (line.indexOf('event:') === 0) eventName = line.slice(6).trim();
+        else if (line.indexOf('data:') === 0) dataLines.push(line.slice(5).trim());
+      });
+      if (eventName === 'complete') finalData = dataLines.join('\n');
+      if (eventName === 'error') eventError = dataLines.join('\n');
+    });
+    if (eventError) throw new Error('AI 작업 실패: ' + eventError);
+    if (!finalData) throw new Error('AI 서버가 완료 결과를 보내지 않았습니다.');
+    var parsed;
+    try { parsed = JSON.parse(finalData); }
+    catch (e) { throw new Error('AI 서버 결과를 해석할 수 없습니다.'); }
+    return Array.isArray(parsed) ? parsed[0] : parsed;
+  }
+
+  function personValidationMessage(validation) {
+    if (!validation || typeof validation !== 'object') {
+      return '기준 전신 사진을 확인하지 못했습니다. 머리부터 발끝까지 보이는 사진으로 다시 시도해 주세요.';
+    }
+    if (Number(validation.person_fraction || 0) < 0.05) {
+      return '사진에서 사람을 확인하지 못했습니다. 한 사람의 전신이 선명하게 보이는 사진을 선택해 주세요.';
+    }
+    if (validation.has_head === false) {
+      return '머리까지 모두 보이는 사진이 필요합니다. 얼굴과 머리 위쪽이 잘리지 않게 촬영해 주세요.';
+    }
+    if (validation.has_torso === false) {
+      return '상체가 가려지거나 잘렸습니다. 어깨와 몸통이 보이는 사진을 선택해 주세요.';
+    }
+    if (validation.has_legs === false) {
+      return '다리와 발까지 모두 보이는 전신 사진이 필요합니다. 하체가 잘리지 않게 촬영해 주세요.';
+    }
+    return '전신을 정확히 확인하지 못했습니다. 정면에서 머리부터 발끝까지 보이는 사진으로 다시 시도해 주세요.';
+  }
+
   async function createTryOn() {
     var button = byId('mfAiTryOnButton');
     var consent = byId('mfAiTryOnConsent');
@@ -201,15 +248,19 @@
     state.controller = controller;
     var timeout = controller ? window.setTimeout(function () { controller.abort(); }, 180000) : null;
     try {
-      var gradioModule = await loadGradioClient();
-      var modHandleFile = gradioModule.handle_file;
-      var app = await getGradioApp();
-      var healthResponse = await app.predict('/health', []);
-      var health = unwrapGradioData(healthResponse);
+      var health = await callGradio('health', [], controller ? controller.signal : undefined);
       if (!health || health.ready !== true) {
         throw new Error('AI 엔진이 현재 준비되지 않았습니다. 잠시 후 다시 시도해 주세요. ' + (health && health.error ? health.error : ''));
       }
       var person = model;
+      var personFile = await asUploadFile(person, 'majorfit-model.png', controller ? controller.signal : undefined);
+      var personRef = await uploadGradioFile(personFile, controller ? controller.signal : undefined);
+      state.status = '기준 전신 사진 확인 중… GPU를 사용하지 않는 사전 검사입니다.';
+      refresh();
+      var validation = await callGradio('validate', [personRef], controller ? controller.signal : undefined);
+      if (!validation || validation.usable !== true) {
+        throw new Error(personValidationMessage(validation));
+      }
       var wornControl = byId('mfAiGarmentWorn');
       var isWorn = !!(wornControl && wornControl.checked);
       for (var i = 0; i < garments.length; i += 1) {
@@ -219,19 +270,22 @@
           (garment.kind === 'bottom' ? '하의' : (garment.kind === 'outer' ? '아우터' : '상의')) +
           ' AI 착장 생성 중… 무료 GPU 대기열에 따라 시간이 걸릴 수 있습니다.';
         refresh();
-        var personFile = await asUploadFile(person, 'majorfit-model.png', controller ? controller.signal : undefined);
+        if (i > 0) {
+          personFile = await asUploadFile(person, 'majorfit-model.png', controller ? controller.signal : undefined);
+          personRef = await uploadGradioFile(personFile, controller ? controller.signal : undefined);
+        }
         var garmentFile = await asUploadFile(imageRef(garment.product.img), 'majorfit-' + garment.kind + '.jpg', controller ? controller.signal : undefined);
-        var tryOnResponse = await app.predict('/tryon', [
-          modHandleFile(personFile),
-          modHandleFile(garmentFile),
+        var garmentRef = await uploadGradioFile(garmentFile, controller ? controller.signal : undefined);
+        var result = await callGradio('tryon', [
+          personRef,
+          garmentRef,
           garment.category,
           isWorn,
           'majorfit-' + requestId + '-' + garment.kind,
           20,
           2.5,
           42
-        ]);
-        var result = unwrapGradioData(tryOnResponse);
+        ], controller ? controller.signal : undefined);
         if (!result || result.ok !== true || !result.image) {
           throw Object.assign(new Error(messageFor(result && result.error_code, result && result.message)), {
             code: result && result.error_code,

@@ -2,6 +2,7 @@
 """Real Chromium smoke tests for MAJORFIT's onboarding, wardrobe and PWA."""
 from __future__ import annotations
 
+import base64
 import http.server
 import json
 import threading
@@ -285,8 +286,71 @@ def main() -> int:
                     assert ai_button.is_disabled(), f"{label}: AI generation must be disabled until consent"
                     ai_consent.check()
                     assert ai_button.is_enabled(), f"{label}: consenting to AI processing should enable generation"
+
+                    # Mock Gradio's REST upload/queue endpoints. The real browser
+                    # flow is exercised without contacting Hugging Face or uploading images.
+                    mock_png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j2ioAAAAASUVORK5CYII="
+                    mocked_ai_calls = []
+                    validation_call_count = {"value": 0}
+                    def mock_external(route):
+                        url = route.request.url
+                        if url.endswith("/gradio_api/upload") and route.request.method == "POST":
+                            mocked_ai_calls.append(("upload", route.request.method))
+                            route.fulfill(status=200, content_type="application/json", body='["/tmp/majorfit-mock.png"]')
+                        elif url.endswith("/gradio_api/call/health") and route.request.method == "POST":
+                            mocked_ai_calls.append(("health", route.request.method))
+                            route.fulfill(status=200, content_type="application/json", body='{"event_id":"evt-health"}')
+                        elif url.endswith("/gradio_api/call/health/evt-health"):
+                            route.fulfill(status=200, content_type="text/event-stream",
+                                          body='event: complete\ndata: [{"ready":true}]\n\n')
+                        elif url.endswith("/gradio_api/call/validate") and route.request.method == "POST":
+                            validation_call_count["value"] += 1
+                            mocked_ai_calls.append(("validate", route.request.method))
+                            event_id = "evt-validate-" + str(validation_call_count["value"])
+                            route.fulfill(status=200, content_type="application/json", body=json.dumps({"event_id": event_id}))
+                        elif url.endswith("/gradio_api/call/validate/evt-validate-1"):
+                            route.fulfill(status=200, content_type="text/event-stream",
+                                          body='event: complete\\ndata: [{"ok":true,"usable":true,"error_code":"OK","person_fraction":0.8,"has_head":true,"has_torso":true,"has_legs":true}]\\n\\n')
+                        elif url.endswith("/gradio_api/call/validate/evt-validate-2"):
+                            route.fulfill(status=200, content_type="text/event-stream",
+                                          body='event: complete\\ndata: [{"ok":true,"usable":false,"error_code":"NO_PERSON_DETECTED","person_fraction":0.12,"has_head":true,"has_torso":true,"has_legs":false}]\\n\\n')
+                        elif url.endswith("/gradio_api/call/tryon") and route.request.method == "POST":
+                            mocked_ai_calls.append(("tryon", route.request.method))
+                            route.fulfill(status=200, content_type="application/json", body='{"event_id":"evt-tryon"}')
+                        elif url.endswith("/gradio_api/call/tryon/evt-tryon"):
+                            route.fulfill(status=200, content_type="text/event-stream",
+                                          body='event: complete\ndata: [{"ok":true,"image":"data:image/png;base64,' + mock_png + '"}]\n\n')
+                        elif route.request.method == "GET" and route.request.resource_type == "fetch":
+                            route.fulfill(status=200, content_type="image/png", body=base64.b64decode(mock_png))
+                        else:
+                            route.abort()
+                    page.route("https://**/*", mock_external)
+                    model_src = page.locator("#heroTry #mfAiTryOnImage").evaluate("(el) => el.src")
+                    ai_button.click()
+                    page.wait_for_function(
+                        "() => document.querySelector('#heroTry #mfAiTryOnImageBadge')?.textContent === 'AI TRY-ON RESULT'",
+                        timeout=15000,
+                    )
+                    assert ("health", "POST") in mocked_ai_calls, f"{label}: mocked Gradio health endpoint was not called"
+                    assert ("validate", "POST") in mocked_ai_calls, f"{label}: CPU-only full-body validation was not called before inference"
+                    assert ("tryon", "POST") in mocked_ai_calls, f"{label}: mocked Gradio try-on endpoint was not called"
+                    assert len([call for call in mocked_ai_calls if call[0] == "upload"]) >= 2, (
+                        f"{label}: model and garment images were not uploaded through the mocked Gradio endpoint"
+                    )
+                    assert page.locator("#heroTry #mfAiTryOnImage").evaluate("(el) => el.src.startsWith('data:image/png') && el.complete && el.naturalWidth > 0"), (
+                        f"{label}: mocked Gradio result image failed to render"
+                    )
+                    tryon_calls_before_invalid_profile = len([call for call in mocked_ai_calls if call[0] == "tryon"])
+                    ai_button.click()
+                    page.wait_for_function(
+                        "() => document.querySelector('#heroTry #mfAiTryOnStatus')?.textContent.includes('다리와 발까지')",
+                        timeout=15000,
+                    )
+                    assert len([call for call in mocked_ai_calls if call[0] == "tryon"]) == tryon_calls_before_invalid_profile, (
+                        f"{label}: invalid full-body photo must be stopped before GPU inference"
+                    )
                     ai_consent.uncheck()
-                    assert ai_button.is_disabled(), f"{label}: withdrawing consent should disable generation again"
+                    assert ai_button.is_disabled(), f"{label}: withdrawing consent should disable generation"
                     page.locator("#heroTry .mf-ai-reference-details summary").click()
                     assert page.locator('#heroTry [data-outfit-visual="matched"]').is_visible(), f"{label}: collapsed product reference images did not open"
                     assert_matched_product_preview(page, label, "initial")
@@ -304,6 +368,19 @@ def main() -> int:
                             preview.dataset.productVisualId === card.dataset.productCardId &&
                             card.dataset.productCardId !== args.beforeId;
                         }""", arg={"kind":swap_kind,"beforeId":before_swap_id}, timeout=15000)
+                        page.wait_for_function(
+                            """(expectedModel) => {
+                              const image = document.querySelector('#heroTry #mfAiTryOnImage');
+                              const badge = document.querySelector('#heroTry #mfAiTryOnImageBadge');
+                              return image && badge && badge.textContent === 'PROFILE-MATCHED MODEL' &&
+                                image.src === expectedModel;
+                            }""",
+                            arg=model_src,
+                            timeout=15000,
+                        )
+                        assert "아직 생성 전입니다" in page.locator("#heroTry #mfAiTryOnStatus").inner_text(), (
+                            f"{label}: changing a selected product did not invalidate the previous AI result"
+                        )
                         assert_matched_product_preview(page, label, "after individual item swap")
                         page.wait_for_timeout(260)  # match the app's 220ms duplicate-action guard
 
@@ -331,6 +408,25 @@ def main() -> int:
                           return p && p === c;
                         }""", timeout=15000)
                         assert_matched_product_preview(page, label, "after selecting candidate")
+
+                    # The fit comparator lives in the wardrobe sheet, so open that sheet
+                    # before interacting with the panel (it is intentionally hidden in the today sheet).
+                    page.locator('[data-result-sheet="wardrobe"]').click()
+                    # A single matched body/garment measurement pair is sufficient.
+                    fit_panel = page.locator("#fitComparePanel")
+                    fit_panel.locator("summary").click()
+                    page.locator("#bodyChest").fill("98")
+                    page.locator("#garmentChest").fill("56")
+                    page.locator("#fitCompareBtn").click()
+                    assert "가슴 여유분" in page.locator("#fitCompareResult").inner_text(), (
+                        f"{label}: chest-only fit comparison should produce a result"
+                    )
+                    assert "허리 여유분" not in page.locator("#fitCompareResult").inner_text(), (
+                        f"{label}: empty measurements should not produce fabricated fit comparisons"
+                    )
+                    saved_measurements = page.evaluate("() => JSON.parse(localStorage.getItem('fitcode_body_measurements_v1') || '{}')")
+                    assert saved_measurements.get("bodyChest") == 98, f"{label}: measured body data was not saved locally"
+                    assert saved_measurements.get("bodyWaist") is None, f"{label}: blank body measurements should remain unset"
 
                     page.locator('[data-result-sheet="places"]').click()
                     page.wait_for_selector("#outfitGrid .look-card", timeout=90000)

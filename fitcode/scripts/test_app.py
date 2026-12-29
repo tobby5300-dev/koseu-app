@@ -193,9 +193,32 @@ assert(products.map(x=>x.id).join(",")==="a,b,c,d,e","sorting must not mutate ca
     ai_js = AI_TRYON_JS.read_text(encoding="utf-8")
     ai_css = AI_TRYON_CSS.read_text(encoding="utf-8")
     assert "https://monk7-vtryon-a.hf.space" in ai_js
-    assert "person_image:" in ai_js and "garment_image:" in ai_js
-    assert "category: garment.category" in ai_js
-    assert "steps: 20" in ai_js
+    assert "/gradio_api/upload" in ai_js and "form.append('files'" in ai_js
+    assert "new File([blob]" in ai_js and "new FormData()" in ai_js
+    assert "/gradio_api/call/" in ai_js and "event_id" in ai_js
+    assert "callGradio('health', []" in ai_js
+    assert "callGradio('validate', [personRef]" in ai_js
+    assert "validation.usable !== true" in ai_js
+    assert "function personValidationMessage(validation)" in ai_js
+    assert "validation.has_legs === false" in ai_js
+    assert "기준 전신 사진 확인 중" in ai_js
+    assert "callGradio('tryon', [" in ai_js
+    assert "{ path: paths[0], meta: { _type: 'gradio.FileData' } }" in ai_js
+    assert "cdn.jsdelivr.net" not in ai_js, "do not depend on a runtime third-party JS CDN"
+    ordered_payload = [
+        "personRef",
+        "garmentRef",
+        "garment.category",
+        "isWorn",
+        "'majorfit-' + requestId + '-' + garment.kind",
+        "20,",
+        "2.5,",
+        "42"
+    ]
+    positions = [ai_js.index(item, ai_js.index("callGradio('tryon', [")) for item in ordered_payload]
+    assert positions == sorted(positions), "Gradio API payload order no longer matches app.py inputs"
+    assert "eventName === 'complete'" in ai_js and "eventName === 'error'" in ai_js
+    assert "garment.category" in ai_js and "20," in ai_js
     assert "window.__mfAiTryOnModelImage" in ai_js
     assert "mfAiTryOnConsent" in ai_js and "mfAiGarmentWorn" in ai_js
     assert "mfPhotoInput" not in ai_js, "user-uploaded personal photos must not be forwarded to remote AI"
