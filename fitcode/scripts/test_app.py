@@ -232,6 +232,60 @@ if (productGenderImageAllowed(femaleUnverified) !== true) {
         capture_output=True, text=True
     )
     assert gender_test.returncode == 0, gender_test.stderr
+
+    # Personal fit records must influence ranking only for the same local profile.
+    fit_helper_start = source.index("const STORE_SIZE_FIT=")
+    fit_helper_end = source.index("function renderBrandFitRecords", fit_helper_start)
+    fit_helpers = source[fit_helper_start:fit_helper_end]
+    fit_cases = r"""
+const store = new Map();
+global.localStorage = {
+  getItem:key => store.has(key) ? store.get(key) : null,
+  setItem:(key,value) => store.set(key,String(value)),
+  removeItem:key => store.delete(key)
+};
+global.window = {};
+const currentProfile = {gender:"M",height:175,weight:72};
+const ITEM_KO = {outer:"아우터",top:"상의",bottom:"하의",shoes:"신발"};
+""" + fit_helpers + r"""
+const key = currentFitProfileKey();
+const product = {id:"sku-1",brand:"브랜드A",kind:"top"};
+const score = p => sizeFitPersonalizationScore(p);
+const write = rows => localStorage.setItem(STORE_SIZE_FIT,JSON.stringify(rows));
+if(score(product)!==0) throw new Error("no fit records should have no effect");
+write([{id:"sku-1",brand:"브랜드A",kind:"top",fit:"good",profileKey:key}]);
+if(score(product)!==180) throw new Error("exact good-fit record must strongly promote the same SKU");
+write([{id:"sku-1",brand:"브랜드A",kind:"top",fit:"small",profileKey:key}]);
+if(score(product)!==-240) throw new Error("exact small-fit record must demote the same SKU");
+write([{id:"sku-1",brand:"브랜드A",kind:"top",fit:"large",profileKey:key}]);
+if(score(product)!==-240) throw new Error("exact large-fit record must demote the same SKU");
+write([{id:"sku-1",brand:"브랜드A",kind:"top",fit:"good",profileKey:"F-35-14"}]);
+if(score(product)!==0) throw new Error("records from another profile must not leak into recommendations");
+write([
+  {id:"other-1",brand:"브랜드A",kind:"top",fit:"small",profileKey:key},
+  {id:"other-2",brand:"브랜드A",kind:"top",fit:"small",profileKey:key}
+]);
+if(score(product)!==-48) throw new Error("repeated brand/category small-fit evidence must be applied conservatively");
+write([
+  {id:"other-1",brand:"브랜드A",kind:"top",fit:"good",profileKey:key},
+  {id:"other-2",brand:"브랜드A",kind:"top",fit:"good",profileKey:key}
+]);
+if(score(product)!==32) throw new Error("repeated brand/category good-fit evidence must be applied conservatively");
+write([{id:"other-1",brand:"브랜드A",kind:"top",fit:"small",profileKey:key}]);
+if(score(product)!==0) throw new Error("a single other-product record must not generalize to the brand");
+write([
+  {id:"other-1",brand:"브랜드A",kind:"bottom",fit:"small",profileKey:key},
+  {id:"other-2",brand:"브랜드A",kind:"bottom",fit:"small",profileKey:key}
+]);
+if(score(product)!==0) throw new Error("fit evidence must not cross item categories");
+"""
+    fit_test = subprocess.run(
+        ["node", "-e", fit_helpers + "\\n" + fit_cases],
+        capture_output=True, text=True
+    )
+    assert fit_test.returncode == 0, fit_test.stderr
+    assert "sizeFitPersonalizationScore(x)" in source
+    assert "window.__mfSizeFitPersonalizationScore" in source
     assert source.count("productGenderImageAllowed(pr)") >= 3 and source.count("productGenderImageAllowed(x)") >= 2, "manual picks, locked items and favourites must reject locally reviewed mismatches"
     assert '<option value="M" selected>남성 태그</option>' in source, "image review workbench should open on male-tagged products"
     assert "genderRank(a)-genderRank(b)" in source and "productTitleGenderConflict(b))-Number(productTitleGenderConflict(a))" in source, "image review queue must prioritize male-tagged candidates and title/tag conflicts"
