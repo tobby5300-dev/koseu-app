@@ -1111,10 +1111,13 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
 .closet-mix{margin-top:15px;padding:13px;border:1px solid var(--mf-line);border-radius:12px;background:#fff}
 .closet-mix-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .closet-mix-item{min-width:0;text-align:center}.closet-mix-item img{width:100%;height:85px;object-fit:cover;border-radius:8px;background:#f0eee8}.closet-mix-item select{width:100%;margin-top:6px;padding:7px 3px;border:1px solid var(--mf-line);border-radius:7px;background:#fff;font-size:10px}
-.fit-signal{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:7px;font-size:11px;color:var(--mf-muted)}
-.fit-signal button{padding:5px 8px;border:1px solid var(--mf-line);border-radius:999px;background:#fff;color:var(--ink);font:inherit;cursor:pointer}
-.fit-signal .active{background:#292825;color:#fff}
-.fit-signal-note{width:100%;font-size:10px;color:#8c754c}
+.fit-signal{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:9px;font-size:12px;color:#37342e}
+.fit-signal-label{flex:0 0 100%;font-size:12px;font-weight:800;color:#292621}
+.fit-signal button{min-height:36px;padding:7px 12px;border:1px solid #817866;border-radius:999px;background:#fff!important;color:#24231f!important;font:inherit;font-weight:750;cursor:pointer}
+.fit-signal button:hover{background:#f0eee8!important;border-color:#39362f!important}
+.fit-signal button[aria-pressed="true"]{background:#24231f!important;color:#fff!important;border-color:#24231f!important;box-shadow:0 0 0 2px rgba(36,35,31,.13)}
+.fit-signal button:focus-visible{outline:3px solid #1f5fae!important;outline-offset:2px}
+.fit-signal-note{flex:0 0 100%;font-size:11px;line-height:1.5;color:#49443a;font-weight:650}
 .product-check-list{display:grid;gap:8px}
 .product-check-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--mf-line)}
 .product-check-row:last-child{border-bottom:0}
@@ -4881,6 +4884,8 @@ function decadeBonus(x, p) {
       const ownedNote = owned.indexOf(x[0])!==-1 ? '<br>내 옷장 보유로 체크한 아이템이에요' : '';
       const favOn = getFavs().indexOf(prod.url) !== -1;
       const sizeHint = sizeFitHint(prod.brand,x[0]);
+      const sizeFitRecord = getSizeFitLogs().filter(function(row){return row.id===prod.id&&row.profileKey===currentFitProfileKey();}).slice(-1)[0];
+      const sizeFitValue = sizeFitRecord ? sizeFitRecord.fit : '';
       return '<article class="prod-card" role="group" aria-label="추천 상품 카드">' +
         '<button type="button" class="fav-star'+(favOn?' on':'')+'" data-fav-url="'+escHtml(prod.url)+'" aria-label="'+(favOn?'찜 해제':'찜하기')+'" aria-pressed="'+(favOn?'true':'false')+'" title="'+(favOn?'찜 해제':'찜하기')+'">'+(favOn?'★':'☆')+'</button>' +
         '<img src="'+escHtml(prod.img)+'" alt="'+escHtml(prod.brand+' '+prod.name)+'" loading="lazy" decoding="async" referrerpolicy="no-referrer">' +
@@ -4892,7 +4897,7 @@ function decadeBonus(x, p) {
           '<span class="prod-status-row"><span class="prod-unlinked" title="공식 연동 자격 미확인 · 수동 확인 큐레이션">미연동</span><span class="prod-verified" title="상품별 검증 기록을 별도로 확인합니다">개별 검증 현황</span><span class="prod-checked">카탈로그 기준일 '+fmtDateSafe(catalogueCheckedDate())+' · '+escHtml(productEvidenceText(prod))+'</span></span>' +
          '<span class="prod-meta" style="display:block">'+segmentFitLabel(prod,p)+' · 참고 사이즈 '+escHtml(pick.sizeLabel)+' (신체 치수만으로 확정되지 않으니 상세 실측 확인) · 배송비 '+(prod.shippingFee!==undefined&&prod.shippingFee!==null?won(prod.shippingFee):'미확인(합계 제외)')+' · 큐레이션 추천'+ownedNote+'</span>' +
         '<span class="price-watch-action"><button type="button" aria-label="직접 확인한 상품 가격 기록" data-price-watch-id="'+escHtml(prod.id)+'" data-price-watch-name="'+escHtml(prod.brand+' '+prod.name)+'" data-price-watch-url="'+escHtml(prod.url)+'" data-price-watch-site="'+escHtml(prod.site)+'" data-price-watch-kind="'+escHtml(x[0])+'" data-price-watch-price="'+Number(prod.price||0)+'">가격 기록</button></span>' +
-         '<span class="fit-signal"><span>실제 착용 후 핏 · 다음 추천에 반영:</span><button type="button" data-size-fit="small" data-size-fit-id="'+escHtml(prod.id)+'" data-size-fit-brand="'+escHtml(prod.brand)+'" data-size-fit-kind="'+x[0]+'" aria-label="작아요">작아요</button><button type="button" data-size-fit="good" data-size-fit-id="'+escHtml(prod.id)+'" data-size-fit-brand="'+escHtml(prod.brand)+'" data-size-fit-kind="'+x[0]+'" aria-label="잘 맞아요">잘 맞아요</button><button type="button" data-size-fit="large" data-size-fit-id="'+escHtml(prod.id)+'" data-size-fit-brand="'+escHtml(prod.brand)+'" data-size-fit-kind="'+x[0]+'" aria-label="커요">커요</button>'+(sizeHint?'<span class="fit-signal-note">'+escHtml(sizeHint)+'</span>':'')+'</span>' +
+         '<span class="fit-signal"><strong class="fit-signal-label">실제 착용 후 핏 · 다음 추천에 반영</strong><button type="button" class="fit-choice" data-size-fit="small" data-size-fit-id="'+escHtml(prod.id)+'" data-size-fit-brand="'+escHtml(prod.brand)+'" data-size-fit-kind="'+x[0]+'" aria-label="작아요" aria-pressed="'+(sizeFitValue==='small'?'true':'false')+'">작아요</button><button type="button" class="fit-choice" data-size-fit="good" data-size-fit-id="'+escHtml(prod.id)+'" data-size-fit-brand="'+escHtml(prod.brand)+'" data-size-fit-kind="'+x[0]+'" aria-label="잘 맞아요" aria-pressed="'+(sizeFitValue==='good'?'true':'false')+'">잘 맞아요</button><button type="button" class="fit-choice" data-size-fit="large" data-size-fit-id="'+escHtml(prod.id)+'" data-size-fit-brand="'+escHtml(prod.brand)+'" data-size-fit-kind="'+x[0]+'" aria-label="커요" aria-pressed="'+(sizeFitValue==='large'?'true':'false')+'">커요</button>'+(sizeHint?'<span class="fit-signal-note">'+escHtml(sizeHint)+'</span>':'')+'</span>' +
          '<span class="price-watch-action"><button type="button" aria-label="판매상태 확인 목록에 추가" data-product-check-id="'+escHtml(prod.id)+'" data-product-check-name="'+escHtml(prod.brand+' '+prod.name)+'" data-product-check-url="'+escHtml(prod.url)+'" data-product-check-site="'+escHtml(prod.site)+'" data-product-check-kind="'+x[0]+'">판매상태 확인 목록에 추가</button></span>' +
          '<span class="product-feedback" role="group" aria-label="추천 상품 피드백"><span>이 추천은 어때요?</span><button type="button" data-product-feedback="like" data-product-id="'+escHtml(prod.id)+'" data-product-brand="'+escHtml(prod.brand)+'" data-product-kind="'+x[0]+'" data-product-color="'+escHtml(prod.color)+'" aria-pressed="'+(feedbackValue(getProductFeedback()[prod.id])==='like'?'true':'false')+'">👍 좋아요</button><button type="button" data-product-feedback="dislike" data-product-id="'+escHtml(prod.id)+'" data-product-brand="'+escHtml(prod.brand)+'" data-product-kind="'+x[0]+'" data-product-color="'+escHtml(prod.color)+'" aria-pressed="'+(feedbackValue(getProductFeedback()[prod.id])==='dislike'?'true':'false')+'">👎 별로예요</button></span>' +
         '<button type="button" class="prod-buy" data-buy-kind="'+x[0]+'">'+escHtml(prod.site)+'에서 만나보기</button>' +
