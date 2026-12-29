@@ -5192,7 +5192,7 @@ function decadeBonus(x, p) {
     todayOutfitTarget.querySelectorAll('[data-variant-prev]').forEach(function(btn) {
       btn.addEventListener('click', function() { if (!outfitHistory.length || !beginOutfitAction(btn)) return; const prev = outfitHistory.pop(); outfitVariant = prev.v; itemSwap = prev.s; itemPick = prev.p; itemLock = prev.l; renderResult(); });
     });
-    todayOutfitTarget.querySelectorAll('[data-swap-kind]').forEach(function(btn) {
+    box.querySelectorAll('[data-swap-kind]').forEach(function(btn) {
       btn.addEventListener('click', function(e) {
         e.stopPropagation(); e.preventDefault();
         const k = btn.dataset.swapKind;
@@ -5211,7 +5211,7 @@ function decadeBonus(x, p) {
         if (prod && beginOutfitAction(btn)) { pushOutfitHistory(); itemPick[kind] = prod.url; delete itemLock[kind]; renderResult(); }
       });
     });
-    todayOutfitTarget.querySelectorAll('[data-lock-kind]').forEach(function(btn) {
+    box.querySelectorAll('[data-lock-kind]').forEach(function(btn) {
       btn.addEventListener('click', function(e) {
         e.stopPropagation(); e.preventDefault();
         const k = btn.dataset.lockKind;
