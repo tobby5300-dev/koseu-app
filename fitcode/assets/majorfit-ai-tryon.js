@@ -4,7 +4,6 @@
 (function () {
   'use strict';
 
-  var API = 'https://monk7-vtryon-a.hf.space';
   var state = { signature: '', result: '', busy: false, requestId: 0, status: '', modelFailed: false, controller: null };
 
   function byId(id) { return document.getElementById(id); }
