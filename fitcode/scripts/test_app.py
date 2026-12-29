@@ -163,7 +163,7 @@ if(!affiliate.affiliate||affiliate.url!=="https://partner.example/item"){
     assert "buy-fit-evidence" in CSS.read_text(encoding="utf-8")
     assert ".portal.hidden{display:none!important}" in CSS.read_text(encoding="utf-8")
     sw_source = SW.read_text(encoding="utf-8")
-    assert "round81" in source and "round81" in sw_source
+    assert "round82" in source and "round82" in sw_source
     assert 'id="resultSheetTabs"' in source and 'data-result-sheet="personal"' in source
     expected_result_sheets = {
         "personal": "맞춤 기준",
@@ -184,8 +184,13 @@ if(!affiliate.affiliate||affiliate.url!=="https://partner.example/item"){
     assert "todayOutfitTarget.innerHTML = todayOutfitHtml" in source, "today's selected outfit summary must be separate from the AI image header"
     assert "todayOutfitTarget.querySelectorAll('[data-variant-next]')" in source
     assert "todayOutfitTarget.querySelectorAll('[data-cand-kind]')" in source
-    assert ".result-sheet-tabs" in CSS.read_text(encoding="utf-8")
-    assert ".result-sheet-panel[hidden]{display:none!important}" in CSS.read_text(encoding="utf-8")
+    css_source = CSS.read_text(encoding="utf-8")
+    assert ".result-sheet-tabs" in css_source
+    assert ".result-sheet-panel[hidden]{display:none!important}" in css_source
+    assert ".result-sheet-count" in css_source and ".result-sheet-scroll-cue.is-visible" in css_source
+    assert "function refreshResultSheetCounts()" in source
+    assert "function updateResultSheetScrollCue()" in source
+    assert "scheduleResultSheetRefresh" in source
     assert "products-ably" in sw_source and "products-temuali" in sw_source
     assert "상품별 가격·재고 실시간 검증 아님" in source
     assert "function productEvidenceText" in source and "개별 확인 기록 없음" in source

@@ -364,6 +364,12 @@ button{transition:background-color .18s ease,border-color .18s ease,color .18s e
 .portal.hidden{display:none!important}
 
 
+/* MAJORFIT ROUND82 — live tab counts and mobile scroll cue */
+.result-sheet-nav-wrap{margin:0 0 16px}
+.result-sheet-tabs{margin-bottom:0}
+.result-sheet-count{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;margin-left:7px;padding:0 5px;border-radius:999px;background:#e9e5dc;color:#504a3f;font-size:10px;font-weight:850;font-variant-numeric:tabular-nums;line-height:1}
+.result-sheet-tab[aria-selected="true"] .result-sheet-count{background:#292720;color:#fff}
+.result-sheet-scroll-cue{display:none}
 /* MAJORFIT ROUND81 — workbook-style category sheets */
 .result-workspace{margin:24px 0 20px}
 .result-sheet-tabs{display:flex;align-items:stretch;gap:5px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scroll-snap-type:x proximity;padding:3px 2px 0;margin:0 0 16px;border-bottom:1px solid var(--mf-line);white-space:nowrap}
@@ -385,8 +391,12 @@ button{transition:background-color .18s ease,border-color .18s ease,color .18s e
 @keyframes resultSheetEnter{from{opacity:.55;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:600px){
   .result-workspace{margin-top:18px}
-  .result-sheet-tabs{gap:4px;margin-bottom:12px;padding-bottom:1px}
+  .result-sheet-tabs{gap:4px;margin-bottom:0;padding-bottom:1px}
   .result-sheet-tab{min-height:44px;padding:9px 13px;border-radius:8px 8px 0 0;font-size:12px}
   .result-sheet-content>.panel{margin-bottom:8px}
 }
+@media(max-width:760px){
+  .result-sheet-scroll-cue.is-visible{display:flex;justify-content:flex-end;align-items:center;min-height:16px;margin:5px 3px 0;color:#756f63;font-size:11px;font-weight:650;letter-spacing:-.01em}
+}
+@media(min-width:761px){.result-sheet-scroll-cue{display:none!important}}
 @media(prefers-reduced-motion:reduce){.result-sheet-panel:not([hidden]){animation:none}}

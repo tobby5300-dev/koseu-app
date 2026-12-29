@@ -221,6 +221,12 @@ def main() -> int:
                     page.locator("#skipDetailsBtn").click()
                     assert page.locator("#resultView").is_visible(), f"{label}: recommendation result did not open"
                     assert page.locator("#resultSheetTabs").is_visible(), f"{label}: workbook-style result tabs are not visible"
+                    scroll_cue = page.locator("#resultSheetScrollCue")
+                    if label == "mobile":
+                        page.wait_for_function("() => document.querySelector('#resultSheetScrollCue')?.classList.contains('is-visible')", timeout=15000)
+                        assert scroll_cue.is_visible(), f"{label}: horizontal tab overflow should be discoverable"
+                    else:
+                        assert not scroll_cue.is_visible(), f"{label}: scroll hint should stay hidden when tabs fit"
                     assert page.locator("#resultSheetPersonal").is_visible(), f"{label}: personalized criteria should be the default sheet"
                     assert page.locator("#profileSummaryPanel").is_visible(), f"{label}: personal body and size summary should be visible on the first sheet"
                     assert not page.locator("#resultSheetToday").is_visible(), f"{label}: today's outfit must not appear below the AI image in the personal sheet"
@@ -229,10 +235,20 @@ def main() -> int:
                     page.locator('[data-result-sheet="places"]').click()
                     page.wait_for_selector("#outfitGrid .look-card", timeout=90000)
                     assert page.locator("#outfitGrid .look-card").count() >= 1, f"{label}: no place-based outfit cards rendered"
+                    page.wait_for_function("""() => {
+                      const badge = document.querySelector('#resultTabPlaces .result-sheet-count');
+                      const count = document.querySelectorAll('#outfitGrid .look-card').length;
+                      return count > 0 && badge && Number(badge.textContent) === count;
+                    }""", timeout=15000)
                     assert page.locator("#outfitSection").is_visible(), f"{label}: place-based outfits did not open in their own sheet"
                     assert page.locator("#weeklyPlan").count() == 1 and not page.locator("#weeklyPlan").is_visible(), f"{label}: weekly plan should be separated from place-based outfits"
                     page.locator('[data-result-sheet="week"]').click()
                     assert page.locator("#weeklyPlan").is_visible(), f"{label}: weekly outfit planner did not open in its own sheet"
+                    page.wait_for_function("""() => {
+                      const badge = document.querySelector('#resultTabWeek .result-sheet-count');
+                      const count = document.querySelectorAll('#weeklyGrid .weekly-day').length;
+                      return count === 7 && badge && Number(badge.textContent) === count;
+                    }""", timeout=15000)
                     page.locator('[data-result-sheet="tryon"]').click()
                     assert page.locator("#mfTry").is_visible(), f"{label}: photo try-on did not open in its own sheet"
                     page.locator('[data-result-sheet="personal"]').click()
@@ -275,6 +291,10 @@ def main() -> int:
                     page.locator('[data-result-sheet="products"]').click()
                     page.locator("#priceWatchPanel summary").click()
                     assert "59,000원" in page.locator("#priceWatchBody").inner_text(), f"{label}: manual price snapshot was not rendered"
+                    page.wait_for_function("""() => {
+                      const badge = document.querySelector('#resultTabProducts .result-sheet-count');
+                      return badge && Number(badge.textContent) >= 1;
+                    }""", timeout=15000)
                     target_button = page.locator("[data-price-watch-target]").first
                     page.evaluate("""() => {
                       const key = 'fitcode_price_watch_v1';
