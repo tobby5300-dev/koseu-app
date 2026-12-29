@@ -5,7 +5,7 @@
   'use strict';
 
   var API = 'https://monk7-vtryon-a.hf.space';
-  var state = { signature: '', result: '', busy: false, requestId: 0, status: '', modelFailed: false };
+  var state = { signature: '', result: '', busy: false, requestId: 0, status: '', modelFailed: false, controller: null };
 
   function byId(id) { return document.getElementById(id); }
   function pick(kind) {
@@ -28,7 +28,9 @@
       var x = pick(kind);
       return kind + ':' + (x ? [x.id || '', x.img || '', x.url || ''].join('|') : '-');
     }).join('::');
-    return [modelRef(), p].join('||');
+    var plan = byId('mfAiUpperPlan') ? byId('mfAiUpperPlan').value : '';
+    var worn = byId('mfAiGarmentWorn') && byId('mfAiGarmentWorn').checked ? 'worn' : 'flat';
+    return [modelRef(), p, plan, worn].join('||');
   }
   function availableUpper() {
     return ['top', 'outer'].filter(function (kind) { return !!pick(kind); });
@@ -71,6 +73,10 @@
       state.modelFailed = false;
       state.requestId += 1;
       state.busy = false;
+      if (state.controller) {
+        try { state.controller.abort(); } catch (e) {}
+        state.controller = null;
+      }
     }
 
     var model = modelRef();
@@ -164,6 +170,7 @@
     if (button) button.disabled = true;
 
     var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    state.controller = controller;
     var timeout = controller ? window.setTimeout(function () { controller.abort(); }, 180000) : null;
     try {
       var health = await postJson('/health', {}, controller ? controller.signal : undefined);
@@ -213,6 +220,7 @@
       if (timeout) window.clearTimeout(timeout);
       if (requestId === state.requestId) {
         state.busy = false;
+        state.controller = null;
         refresh();
       }
     }
