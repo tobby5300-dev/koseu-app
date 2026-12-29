@@ -24,7 +24,7 @@ window.MAJORFIT_CONFIG = {
   //  나이·키·몸무게는 모두 빈칸("")으로 두어 예시 placeholder만 보입니다. (특정 스펙 고정 금지)
   defaults: {
     gender: "M",   // "M" 남성 / "F" 여성
-    age: "",       // 빈칸 = 선택 입력 (placeholder "예: 32")
+    age: "",       // 입력 전 빈칸 상태 — 첫 단계 필수 입력(0~99세), placeholder "예: 32"
     height: "",    // 빈칸 = 필수 입력 (placeholder "예: 175") — cm
     weight: "",    // 빈칸 = 필수 입력 (placeholder "예: 70") — kg
     season: "auto",          // "auto" = 현재 월 기준 자동 선택(12월=겨울) / "spring"·"summer"·"fall"·"winter" 고정
