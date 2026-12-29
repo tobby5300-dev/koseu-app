@@ -4964,7 +4964,7 @@ function decadeBonus(x, p) {
       '<label>종류<select id="mfCatalogKind"><option value="all">전체 종류</option><option value="outer">아우터</option><option value="top">상의</option><option value="bottom">하의</option><option value="shoes">신발</option></select></label>'+
       '<label>성별<select id="mfCatalogGender"><option value="all">전체</option><option value="M">남성</option><option value="F">여성</option></select></label>'+
       '<label>판매처<select id="mfCatalogSite"><option value="all">전체 판매처</option></select></label>'+
-      '<label>정렬<select id="mfCatalogSort"><option value="source">추천 순서</option><option value="price-asc">가격 낮은 순</option><option value="price-desc">가격 높은 순</option><option value="name">브랜드·상품명 순</option></select></label>'+
+      '<label>정렬<select id="mfCatalogSort"><option value="source">기본 순서</option><option value="price-asc">가격 낮은 순</option><option value="price-desc">가격 높은 순</option><option value="name">브랜드·상품명 순</option></select></label>'+
       '<label>최저 가격<input id="mfCatalogMinPrice" type="number" inputmode="numeric" min="0" step="1000" placeholder="제한 없음"></label>'+
       '<label>최고 가격<input id="mfCatalogMaxPrice" type="number" inputmode="numeric" min="0" step="1000" placeholder="제한 없음"></label>'+
       '</div><div class="mf-catalog-control-foot"><p id="mfCatalogMeta" role="status" aria-live="polite">상품 목록을 준비하고 있어요.</p><button type="button" id="mfCatalogReset">필터 초기화</button></div></div>'+
@@ -4991,7 +4991,9 @@ function decadeBonus(x, p) {
       const url=button.getAttribute('data-catalog-fav-url');if(!url)return;
       const favs=getFavs(),existing=favs.indexOf(url);
       if(existing>=0)favs.splice(existing,1);else favs.unshift(url);
-      setFavs(favs);const saved=existing<0;
+      setFavs(favs);
+      renderPriceWatch(); // Keep the separate saved-items/price-history panel in sync immediately.
+      const saved=existing<0;
       button.setAttribute('aria-pressed',saved?'true':'false');
       button.textContent=saved?'★ 찜 해제':'☆ 찜하기';
       toast(saved?'상품을 찜 목록에 저장했어요':'찜 목록에서 삭제했어요');
