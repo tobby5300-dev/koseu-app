@@ -6,7 +6,7 @@ the displayed price is current, or an image depicts the listed product.
 """
 from __future__ import annotations
 import argparse, json, re, sys
-from datetime import datetime
+from datetime import date, datetime, timezone, timedelta
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -29,11 +29,17 @@ def image_ref(v):
     return bool(re.match(r"^data:image/[a-zA-Z0-9.+-]+(?:;[^,]*)?,.+$",v,re.S))
 
 def valid_check_date(v):
+    """Accept ISO dates or timezone-aware ISO datetimes; reject naive/future timestamps."""
     if not isinstance(v, str) or not v.strip():
         return False
+    value = v.strip()
     try:
-        datetime.fromisoformat(v.strip().replace("Z", "+00:00"))
-        return True
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+            return date.fromisoformat(value) <= datetime.now(timezone.utc).date()
+        observed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        if observed.tzinfo is None or observed.utcoffset() is None:
+            return False
+        return observed.astimezone(timezone.utc) <= datetime.now(timezone.utc) + timedelta(minutes=5)
     except ValueError:
         return False
 
@@ -64,7 +70,7 @@ def validate(path, ids, urls):
             elif k=="season" and any(x in SEASON_ALIASES for x in v): warnings.append(f"{loc}: legacy season alias; app normalizes autumn/spring-autumn at runtime")
         for field in ("price_checked_at", "stock_checked_at", "url_checked_at", "image_checked_at"):
             if field in p and not valid_check_date(p[field]):
-                errors.append(f"{loc}: {field} must be an ISO date or datetime")
+                errors.append(f"{loc}: {field} must be a valid ISO date or timezone-aware datetime not in the future")
         if "image_match_status" in p and p["image_match_status"] not in {"unverified", "matched", "mismatch", "unclear"}:
             errors.append(f"{loc}: invalid image_match_status")
         price=p.get("price")
