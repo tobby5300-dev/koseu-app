@@ -70,7 +70,7 @@ def save_state(path,document):
     temporary.replace(path)
 
 def changed_items(all_items,state,refresh_days,now=None):
-    """Return URLs never checked or older than refresh_days; URL identity is field + exact URL."""
+    """Return URLs never checked or whose last check exceeded their status-specific retry window."""
     now=now or datetime.now(timezone.utc)
     previous=state.get("entries",{})
     due=[]
@@ -88,7 +88,14 @@ def changed_items(all_items,state,refresh_days,now=None):
                 if checked and checked.tzinfo is None: checked=None
             except ValueError:
                 checked=None
-        if checked is None or now-checked>=timedelta(days=refresh_days):
+        retry_days=refresh_days
+        if isinstance(entry,dict):
+            classification=entry.get("classification")
+            if classification in {"network_error","server_error"}:
+                retry_days=min(refresh_days,1)
+            elif classification=="blocked_or_rate_limited":
+                retry_days=min(refresh_days,7)
+        if checked is None or now-checked>=timedelta(days=retry_days):
             due.append(item)
     skipped=len(all_items)-len(due)
     return due,skipped,current
