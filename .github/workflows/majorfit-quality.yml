@@ -37,6 +37,10 @@ jobs:
           node-version: "22"
       - name: Validate all product catalogues
         run: python fitcode/scripts/validate_products.py
+      - name: Generate catalogue quality review queues
+        run: python fitcode/scripts/catalogue_quality_report.py --output catalogue-quality-report
+      - name: Run data-quality and production gender regressions
+        run: python fitcode/scripts/test_data_quality.py
       - name: Validate price history provenance
         run: python fitcode/scripts/validate_price_history.py
       - name: Check app structure and inline JavaScript syntax
@@ -47,3 +51,11 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Run mobile and desktop browser smoke tests
         run: python fitcode/scripts/test_browser.py
+      - name: Upload catalogue quality review queues
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: majorfit-catalogue-quality-report
+          path: catalogue-quality-report/
+          if-no-files-found: warn
+          retention-days: 30
