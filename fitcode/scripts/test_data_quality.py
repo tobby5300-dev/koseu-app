@@ -124,8 +124,9 @@ if (!futureText.includes("가격 확인일 오류·미래 날짜") || !futureTex
   throw new Error("future or timezone-naive evidence was not marked invalid: " + futureText);
 }
 if (productEvidenceFreshness(future, now).price !== null) throw new Error("future evidence was treated as current");
-if (productEvidenceScore(future, now) >= productEvidenceScore({}, now)) {
-  throw new Error("invalid future evidence improved recommendation score");
+const matchedWithoutDates = {image_match_status:"matched"};
+if (productEvidenceScore(future, now) !== productEvidenceScore(matchedWithoutDates, now)) {
+  throw new Error("invalid future evidence contributed to recommendation score");
 }
 """
         result = subprocess.run(["node", "-e", harness], capture_output=True, text=True)
