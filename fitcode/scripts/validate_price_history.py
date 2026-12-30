@@ -2,7 +2,7 @@
 """Validate immutable, provenance-backed MAJORFIT price/availability snapshots."""
 from __future__ import annotations
 import argparse, json, re, sys
-from datetime import datetime
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -17,7 +17,11 @@ def parse_aware_datetime(value):
         return None
     try:
         dt = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
-        return dt if dt.tzinfo is not None and dt.utcoffset() is not None else None
+        if dt.tzinfo is None or dt.utcoffset() is None:
+            return None
+        if dt.astimezone(timezone.utc) > datetime.now(timezone.utc) + timedelta(minutes=5):
+            return None
+        return dt
     except ValueError:
         return None
 
@@ -58,7 +62,7 @@ def validate_history(document, product_ids):
         if isinstance(pid, str) and pid and pid not in product_ids:
             errors.append(f"{loc}: unknown product_id {pid}")
         if parse_aware_datetime(item.get("observed_at")) is None:
-            errors.append(f"{loc}: observed_at must be ISO datetime with timezone")
+            errors.append(f"{loc}: observed_at must be a timezone-aware ISO datetime not in the future")
         if item.get("source_type") not in SOURCE_TYPES:
             errors.append(f"{loc}: invalid source_type")
         if item.get("availability") not in AVAILABILITY:
