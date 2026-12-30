@@ -356,6 +356,7 @@ assert(products.map(x=>x.id).join(",")==="a,b,c,d,e","sorting must not mutate ca
     assert "urlAge <= 7 ? 3 : urlAge <= 30 ? 0 : -2" in source
     assert "imageAge <= 180 ? 1 : imageAge <= 365 ? 0 : -1" in source
     assert "else if (match === 'unclear') score -= 8" in source
+    assert "window.__mfProductEvidenceFreshness" in source and "오래된 기록 · 재확인 필요" in source
     assert "window.__mfProductEvidenceScore" in source
     assert "locallyReviewedMismatch" in source and "localReviews[id] === 'mismatch'" in source
 
