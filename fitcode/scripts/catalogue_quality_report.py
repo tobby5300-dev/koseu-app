@@ -7,7 +7,7 @@ import csv
 import json
 import re
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -34,6 +34,47 @@ VERIFICATION_FIELDS = (
     "url_checked_at",
     "image_checked_at",
 )
+
+
+VERIFICATION_POLICY = {
+    "price_checked_at": {"fresh_days": 7, "recheck_after_days": 30},
+    "stock_checked_at": {"fresh_days": 1, "recheck_after_days": 3},
+    "url_checked_at": {"fresh_days": 7, "recheck_after_days": 30},
+    "image_checked_at": {"fresh_days": 180, "recheck_after_days": 365},
+}
+
+
+def evidence_age_days(value, today=None):
+    """Return non-negative age in days for a date or timezone-aware ISO datetime."""
+    if not isinstance(value, str) or not value.strip():
+        return None
+    source = value.strip()
+    try:
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", source):
+            observed_date = date.fromisoformat(source)
+        else:
+            observed = datetime.fromisoformat(source.replace("Z", "+00:00"))
+            if observed.tzinfo is None or observed.utcoffset() is None:
+                return None
+            observed_date = observed.astimezone(timezone.utc).date()
+        age = ((today or datetime.now(timezone.utc).date()) - observed_date).days
+        return age if age >= 0 else None
+    except ValueError:
+        return None
+
+
+def evidence_status(field, value, today=None):
+    if not isinstance(value, str) or not value.strip():
+        return "missing"
+    age = evidence_age_days(value, today=today)
+    if age is None:
+        return "invalid"
+    policy = VERIFICATION_POLICY[field]
+    if age <= policy["fresh_days"]:
+        return "fresh"
+    if age <= policy["recheck_after_days"]:
+        return "recheck"
+    return "stale"
 
 
 def load_products(paths=CATALOGUES):
@@ -66,6 +107,8 @@ def build_report(paths=CATALOGUES):
     missing_colors = []
     gender_conflicts = []
     verification_missing = Counter()
+    verification_coverage = {field: Counter() for field in VERIFICATION_FIELDS}
+    verification_refresh_queue = []
     for filename, product in rows:
         pid = str(product.get("id", ""))
         url = str(product.get("url", ""))
@@ -94,9 +137,19 @@ def build_report(paths=CATALOGUES):
                 "conflict_reason": "title gender marker contradicts catalogue gender tag",
                 "image_match_status": product.get("image_match_status", product.get("imageMatchStatus", "unverified")),
             })
+        refresh_reasons = []
         for field in VERIFICATION_FIELDS:
-            if not product.get(field):
+            status = evidence_status(field, product.get(field))
+            verification_coverage[field][status] += 1
+            if status == "missing":
                 verification_missing[field] += 1
+            elif status in {"recheck", "stale", "invalid"}:
+                refresh_reasons.append(f"{field}:{status}")
+        if refresh_reasons:
+            verification_refresh_queue.append({
+                **base,
+                "refresh_reasons": "; ".join(refresh_reasons),
+            })
     duplicate_ids = sorted(value for value, count in ids.items() if count > 1)
     duplicate_urls = sorted(value for value, count in urls.items() if count > 1)
     summary = {
@@ -110,14 +163,18 @@ def build_report(paths=CATALOGUES):
         "missing_color_count": len(missing_colors),
         "gender_title_tag_conflict_count": len(gender_conflicts),
         "verification_timestamp_missing_counts": dict(verification_missing),
+        "verification_freshness": {field: {status: verification_coverage[field].get(status, 0) for status in ("fresh", "recheck", "stale", "invalid", "missing")} for field in VERIFICATION_FIELDS},
+        "verification_refresh_queue_count": len(verification_refresh_queue),
         "important_limits": [
             "Color is never inferred from the product name or an unverified thumbnail.",
             "A title/tag gender conflict is a review signal; it does not prove which image is displayed.",
             "Missing timestamps mean no per-product verification evidence is recorded.",
+            "Freshness windows: price 7/30 days, stock 1/3 days, URL 7/30 days, image 180/365 days (fresh/recheck threshold).",
+            "Timezone-naive datetimes and future dates are invalid evidence; date-only ISO values remain supported.",
             "This report is read-only and does not modify catalogue data."
         ],
     }
-    return summary, missing_colors, gender_conflicts, duplicate_ids, duplicate_urls
+    return summary, missing_colors, gender_conflicts, duplicate_ids, duplicate_urls, verification_refresh_queue
 
 
 def write_csv(path, rows, fields):
@@ -132,7 +189,7 @@ def main():
     parser.add_argument("--output", type=Path, default=Path("catalogue-quality-report"))
     args = parser.parse_args()
     try:
-        summary, missing_colors, conflicts, duplicate_ids, duplicate_urls = build_report()
+        summary, missing_colors, conflicts, duplicate_ids, duplicate_urls, verification_refresh_queue = build_report()
     except (OSError, ValueError, json.JSONDecodeError) as exc:
         print(f"ERROR: {exc}")
         return 1
@@ -144,6 +201,8 @@ def main():
     conflict_fields = color_fields + ["conflict_reason", "image_match_status"]
     write_csv(args.output / "color-review-queue.csv", missing_colors, color_fields)
     write_csv(args.output / "gender-conflicts.csv", conflicts, conflict_fields)
+    refresh_fields = color_fields[:-1] + ["refresh_reasons"]
+    write_csv(args.output / "verification-refresh-queue.csv", verification_refresh_queue, refresh_fields)
     (args.output / "duplicate-keys.json").write_text(
         json.dumps({"duplicate_ids": duplicate_ids, "duplicate_urls": duplicate_urls}, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
@@ -152,7 +211,7 @@ def main():
         f"Catalogues: {summary['combined_products']:,} products · "
         f"missing color: {len(missing_colors):,} · "
         f"gender title/tag conflicts: {len(conflicts):,} · "
-        f"duplicate IDs/URLs: {len(duplicate_ids):,}/{len(duplicate_urls):,}"
+        f"duplicate IDs/URLs: {len(duplicate_ids):,}/{len(duplicate_urls):,} · verification refresh queue: {len(verification_refresh_queue):,}"
     )
     print(f"Read-only review queues written to: {args.output}")
     return 0
