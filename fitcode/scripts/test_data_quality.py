@@ -35,6 +35,29 @@ class DataQualityTests(unittest.TestCase):
         self.assertEqual(summary["gender_title_tag_conflict_count"], len(conflicts))
         self.assertTrue(all(row["review_status"] == "needs_visual_or_source_review" for row in missing_colors))
 
+    def test_unknown_product_colour_is_disclosed_without_inference(self):
+        source = (ROOT / "index.html").read_text(encoding="utf-8")
+        helper_start = source.index("function productColorLabel(product) {")
+        helper_end = source.index("\n  window.__mfProductColorLabel", helper_start)
+        helper = source[helper_start:helper_end]
+        harness = (
+            helper + "\n"
+            + "if (productColorLabel({color:'  네이비  '}) !== '네이비') throw new Error('known colour was altered');\n"
+            + "if (productColorLabel({color:''}) !== '색상 미확인') throw new Error('blank colour was not disclosed');\n"
+            + "if (productColorLabel({}) !== '색상 미확인') throw new Error('missing colour was not disclosed');\n"
+        )
+        result = subprocess.run(["node", "-e", harness], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for required in (
+            "escHtml(productColorLabel(x))",
+            "escHtml(productColorLabel(prod))",
+            "productColorLabel(pk.product)",
+            "productColorLabel(pick.product)",
+        ):
+            self.assertIn(required, source, f"missing colour disclosure in UI: {required}")
+        self.assertIn("const APP_VERSION = '2026-12-31 · AI88';", source)
+        self.assertIn("majorfit-2026-12-31-v37-round88-colour-disclosure", (ROOT / "sw.js").read_text(encoding="utf-8"))
+
     def test_every_real_gender_conflict_is_blocked_by_production_javascript(self):
         summary, _, conflicts, _, _ = catalogue_quality_report.build_report()
         self.assertEqual(summary["gender_title_tag_conflict_count"], len(conflicts))
