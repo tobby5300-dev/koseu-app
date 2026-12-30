@@ -349,10 +349,13 @@ assert(products.map(x=>x.id).join(",")==="a,b,c,d,e","sorting must not mutate ca
     assert ".prod-card button:focus-visible" in source
     assert "const g = p && p.gender === 'F' ? 'f' : 'm';" in source, "lookbook image gender must follow the active profile, not a template ID"
     assert "productEvidenceScore(x)" in source
-    assert "if (match === 'mismatch') score -= 100" in source
-    assert "else if (match === 'matched') score += 12" in source
+    assert "function evidenceAgeDays(value, nowMs)" in source
+    assert "function productEvidenceFreshness(prod, nowMs)" in source
+    assert "priceAge <= 7 ? 2 : priceAge <= 30 ? 0 : -2" in source
+    assert "stockAge <= 1 ? 2 : stockAge <= 3 ? 0 : -3" in source
+    assert "urlAge <= 7 ? 3 : urlAge <= 30 ? 0 : -2" in source
+    assert "imageAge <= 180 ? 1 : imageAge <= 365 ? 0 : -1" in source
     assert "else if (match === 'unclear') score -= 8" in source
-    assert "else score -= 4" in source
     assert "window.__mfProductEvidenceScore" in source
     assert "locallyReviewedMismatch" in source and "localReviews[id] === 'mismatch'" in source
 
