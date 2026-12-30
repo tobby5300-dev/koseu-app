@@ -189,7 +189,7 @@ if (productEvidenceScore(future, now) >= productEvidenceScore({}, now)) {
                 "snapshot_id": "manual-test-1",
                 "product_id": "fixture-product",
                 "seller": "무신사",
-                "observed_at": "2026-12-31T09:00:00+09:00",
+                "observed_at": "2026-12-29T09:00:00+09:00",
                 "source_type": "manual_check",
                 "source_name": "무신사",
                 "source_url": "https://shop.example/product/1",
@@ -203,6 +203,9 @@ if (productEvidenceScore(future, now) >= productEvidenceScore({}, now)) {
         invalid["snapshots"][0]["observed_at"] = "2026-12-31T09:00:00"
         errors = validate_price_history.validate_history(invalid, {"fixture-product"})
         self.assertTrue(any("timezone" in error for error in errors))
+        future = json.loads(json.dumps(valid))
+        future["snapshots"][0]["observed_at"] = "2035-01-01T09:00:00+09:00"
+        self.assertTrue(any("future" in error for error in validate_price_history.validate_history(future, {"fixture-product"})))
 
 
 if __name__ == "__main__":
