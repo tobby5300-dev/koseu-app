@@ -66,15 +66,17 @@ class DataQualityTests(unittest.TestCase):
             (("url", "https://shop.example/a"), []),
             (("img", "https://cdn.example/b"), []),
             (("url", "https://shop.example/c"), []),
+            (("url", "https://shop.example/d"), []),
         ]
         state = {"schema_version": 1, "entries": {
             audit_product_urls.state_key("url", "https://shop.example/a"): {"checked_at_utc": recent},
             audit_product_urls.state_key("img", "https://cdn.example/b"): {"checked_at_utc": stale},
+            audit_product_urls.state_key("url", "https://shop.example/d"): {"checked_at_utc": recent, "classification": "server_error"},
         }}
         due, skipped, current = audit_product_urls.changed_items(items, state, 30, now=now)
-        self.assertEqual([item[0][1] for item in due], ["https://cdn.example/b", "https://shop.example/c"])
+        self.assertEqual([item[0][1] for item in due], ["https://cdn.example/b", "https://shop.example/c", "https://shop.example/d"])
         self.assertEqual(skipped, 1)
-        self.assertEqual(len(current), 3)
+        self.assertEqual(len(current), 4)
 
     def test_url_audit_state_round_trips_atomically(self):
         with tempfile.TemporaryDirectory() as directory:
