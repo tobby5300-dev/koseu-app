@@ -3,6 +3,8 @@
 from __future__ import annotations
 import argparse, json, re, sys
 from datetime import datetime, timezone, timedelta
+
+KST = timezone(timedelta(hours=9))
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -19,7 +21,7 @@ def parse_aware_datetime(value):
         dt = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
         if dt.tzinfo is None or dt.utcoffset() is None:
             return None
-        if dt.astimezone(timezone.utc) > datetime.now(timezone.utc) + timedelta(minutes=5):
+        if dt.astimezone(KST) > datetime.now(KST) + timedelta(minutes=5):
             return None
         return dt
     except ValueError:
