@@ -27,7 +27,7 @@ MALE_TITLE = re.compile(
     re.I,
 )
 UNISEX_TITLE = re.compile(
-    r"남녀\s*공용|남여\s*공용|공용|유니섹스|\bunisex\b|men\s*(?:and|&)\s*women",
+    r"남녀\s*공용|남여\s*공용|유니섹스|\bunisex\b|men\s*(?:and|&)\s*women",
     re.I,
 )
 VERIFICATION_FIELDS = (
