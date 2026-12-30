@@ -239,7 +239,7 @@ def main() -> int:
                       unclear: window.__mfProductEvidenceText({image_match_status:'unclear'})
                     })""")
                     assert "상품 사진 미검증" in evidence_texts["unverified"], f"{label}: unverified image status was not explicit"
-                    assert "상품 사진 일치 검증 완료" in evidence_texts["matched"], f"{label}: matched image evidence label missing"
+                    assert "상품 사진 일치 확인" in evidence_texts["matched"], f"{label}: matched image evidence label missing"
                     assert "상품 사진 불일치 · 추천 제외" in evidence_texts["mismatch"], f"{label}: mismatch image warning missing"
                     assert "검토 필요" in evidence_texts["unclear"], f"{label}: unclear image review status missing"
                     evidence_scores = page.evaluate("""() => ({
@@ -254,6 +254,7 @@ def main() -> int:
                     gender_audit = page.evaluate("window.__mfProductGenderAudit()")
                     assert gender_audit.get("total", 0) == state.get("count", 0), f"{label}: gender audit did not cover the complete loaded catalogue: {gender_audit}"
                     assert not gender_audit.get("leaked"), f"{label}: gender-tag conflicts leaked through the recommendation guard: {gender_audit}"
+                    assert gender_audit.get("mixed_titles", 0) > 0 and not gender_audit.get("mixed_leaked"), f"{label}: unreviewed mixed-audience titles leaked into gendered recommendations: {gender_audit}"
                     assert page.locator("#portalView").is_visible(), f"{label}: first onboarding step is not visible"
                     hidden_state = page.locator("#detailsView").evaluate("(el) => ({className: el.className, display: getComputedStyle(el).display})")
                     assert "hidden" in hidden_state["className"].split() and hidden_state["display"] == "none", f"{label}: second step should start hidden: {hidden_state}"

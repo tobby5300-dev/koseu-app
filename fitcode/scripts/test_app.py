@@ -241,7 +241,7 @@ assert(products.map(x=>x.id).join(",")==="a,b,c,d,e","sorting must not mutate ca
     assert 'id="mfAiTryOnConsent"' in source and 'id="mfAiTryOnButton"' in source
     assert "신발은 이 무료 엔진의 지원 범위가 아니므로" in ai_js or "신발은" in source
     assert "round87-hero-folders" in source
-    assert "v37-round88-colour-disclosure" in SW.read_text(encoding="utf-8")
+    assert "v38-round89-evidence-freshness" in SW.read_text(encoding="utf-8")
     assert 'id="mfSecondaryFolder"' in source and 'class="mf-secondary-folder"' in source
     assert 'class="hero-products mf-product-strip"' in source
     assert 'class="mf-look-folder"' in source
@@ -281,7 +281,7 @@ assert(products.map(x=>x.id).join(",")==="a,b,c,d,e","sorting must not mutate ca
     assert ".portal.hidden{display:none!important}" in CSS.read_text(encoding="utf-8")
     sw_source = SW.read_text(encoding="utf-8")
     assert "round84" in source and "round84" in sw_source
-    assert "v37-round88-colour-disclosure" in sw_source, "hero layout changes must invalidate the cached app shell"
+    assert "v38-round89-evidence-freshness" in sw_source, "hero layout changes must invalidate the cached app shell"
     assert 'id="resultSheetTabs"' in source and 'data-result-sheet="personal"' in source
     expected_result_sheets = {
         "personal": "맞춤 기준",
@@ -349,10 +349,16 @@ assert(products.map(x=>x.id).join(",")==="a,b,c,d,e","sorting must not mutate ca
     assert ".prod-card button:focus-visible" in source
     assert "const g = p && p.gender === 'F' ? 'f' : 'm';" in source, "lookbook image gender must follow the active profile, not a template ID"
     assert "productEvidenceScore(x)" in source
-    assert "if (match === 'mismatch') score -= 100" in source
-    assert "else if (match === 'matched') score += 12" in source
+    assert "function evidenceAgeDays(value, nowMs)" in source
+    assert "function productEvidenceFreshness(prod, nowMs)" in source
+    assert "priceAge <= 7 ? 2 : priceAge <= 30 ? 0 : -2" in source
+    assert "stockAge <= 1 ? 2 : stockAge <= 3 ? 0 : -3" in source
+    assert "urlAge <= 7 ? 3 : urlAge <= 30 ? 0 : -2" in source
+    assert "imageAge <= 180 ? 1 : imageAge <= 365 ? 0 : -1" in source
     assert "else if (match === 'unclear') score -= 8" in source
-    assert "else score -= 4" in source
+    assert "window.__mfProductEvidenceFreshness" in source and "오래된 기록 · 재확인 필요" in source
+    assert "function productTitleGenderAmbiguous(product)" in source and "mixedTitleAudience && imageMatch !== 'matched'" in source, "mixed-audience listings must await a visual gender-image match before gendered recommendation"
+
     assert "window.__mfProductEvidenceScore" in source
     assert "locallyReviewedMismatch" in source and "localReviews[id] === 'mismatch'" in source
 
@@ -393,7 +399,7 @@ if (productGenderImageAllowed(femaleUnverified) !== true) {
 }
 """
     gender_test = subprocess.run(
-        ["node", "-e", gender_helper + "\n" + gender_cases],
+        ["node", "-e", "global.window = {localStorage:{getItem:() => null}};\n" + gender_helper + "\n" + gender_cases],
         capture_output=True, text=True
     )
     assert gender_test.returncode == 0, gender_test.stderr
@@ -584,6 +590,7 @@ if(score(product)!==0) throw new Error("fit evidence must not cross item categor
     assert "maleImageReviewPending" in source and "남성 이미지 검토 대기" in source, "ops dashboard must report unverified male image review backlog"
     assert "femaleImageReviewPending" in source and "여성 이미지 검토 대기" in source, "ops dashboard must report unverified female image review backlog"
     assert "titleGenderConflictCount" in source and "성별 제목-태그 충돌" in source, "ops dashboard must report title/catalogue gender conflicts"
+    assert "mixedGenderTitleReviewCount" in source and "혼합 성별 이미지 검토" in source, "ops dashboard must report mixed-audience image review backlog"
     assert "이미지 시각 검증 작업대" in source
     assert "majorfit_ops_image_review_v1" in source
     assert "검토 결과 JSON 내보내기" in source
