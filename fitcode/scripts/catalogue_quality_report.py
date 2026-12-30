@@ -1,0 +1,160 @@
+#!/usr/bin/env python3
+"""Produce a read-only MAJORFIT catalog quality report and human-review queues."""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import re
+from collections import Counter
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+CATALOGUES = [
+    ROOT / "data/products.json",
+    ROOT / "data/products-ably.json",
+    ROOT / "data/products-temuali.json",
+]
+FEMALE_TITLE = re.compile(
+    r"여성|여자|우먼즈|\bwomen(?:'s|s)?\b|\bwoman(?:'s)?\b|\blad(?:y|ies)\b|\bgirls?\b|키작녀|키큰녀|(^|[^가-힣])여아(?:용)?($|[^가-힣])",
+    re.I,
+)
+MALE_TITLE = re.compile(
+    r"남성|남자|맨즈|\bmen(?:'s|s)?\b|\bman(?:'s)?\b|\bboys?\b|(^|[^가-힣])남아(?:용)?($|[^가-힣])",
+    re.I,
+)
+UNISEX_TITLE = re.compile(
+    r"남녀\s*공용|남여\s*공용|유니섹스|\bunisex\b|men\s*(?:and|&)\s*women",
+    re.I,
+)
+VERIFICATION_FIELDS = (
+    "price_checked_at",
+    "stock_checked_at",
+    "url_checked_at",
+    "image_checked_at",
+)
+
+
+def load_products(paths=CATALOGUES):
+    rows = []
+    per_file = {}
+    for path in paths:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        products = data.get("products", []) if isinstance(data, dict) else data
+        per_file[path.name] = len(products)
+        for product in products:
+            if isinstance(product, dict):
+                rows.append((path.name, product))
+    return rows, per_file
+
+
+def gender_title_conflict(product):
+    gender = str(product.get("gender", "")).upper()
+    title = f"{product.get('name', '')} {product.get('brand', '')}"
+    if UNISEX_TITLE.search(title):
+        return False
+    female = bool(FEMALE_TITLE.search(title))
+    male = bool(MALE_TITLE.search(title))
+    return (gender == "M" and female) or (gender == "F" and male)
+
+
+def build_report(paths=CATALOGUES):
+    rows, per_file = load_products(paths)
+    ids = Counter()
+    urls = Counter()
+    missing_colors = []
+    gender_conflicts = []
+    verification_missing = Counter()
+    for filename, product in rows:
+        pid = str(product.get("id", ""))
+        url = str(product.get("url", ""))
+        if pid:
+            ids[pid] += 1
+        if url:
+            urls[url] += 1
+        base = {
+            "catalogue": filename,
+            "product_id": pid,
+            "gender": product.get("gender", ""),
+            "kind": product.get("kind", ""),
+            "seller": product.get("site", ""),
+            "brand": product.get("brand", ""),
+            "product_name": product.get("name", ""),
+            "price_krw": product.get("price", ""),
+            "url": url,
+        }
+        if not isinstance(product.get("color"), str) or not product.get("color", "").strip():
+            missing_colors.append({**base, "review_status": "needs_visual_or_source_review"})
+        if gender_title_conflict(product):
+            gender_conflicts.append({
+                **base,
+                "conflict_reason": "title gender marker contradicts catalogue gender tag",
+                "image_match_status": product.get("image_match_status", product.get("imageMatchStatus", "unverified")),
+            })
+        for field in VERIFICATION_FIELDS:
+            if not product.get(field):
+                verification_missing[field] += 1
+    duplicate_ids = sorted(value for value, count in ids.items() if count > 1)
+    duplicate_urls = sorted(value for value, count in urls.items() if count > 1)
+    summary = {
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
+        "catalogues": per_file,
+        "combined_products": len(rows),
+        "unique_product_ids": len(ids),
+        "unique_product_urls": len(urls),
+        "duplicate_id_count": len(duplicate_ids),
+        "duplicate_url_count": len(duplicate_urls),
+        "missing_color_count": len(missing_colors),
+        "gender_title_tag_conflict_count": len(gender_conflicts),
+        "verification_timestamp_missing_counts": dict(verification_missing),
+        "important_limits": [
+            "Color is never inferred from the product name or an unverified thumbnail.",
+            "A title/tag gender conflict is a review signal; it does not prove which image is displayed.",
+            "Missing timestamps mean no per-product verification evidence is recorded.",
+            "This report is read-only and does not modify catalogue data."
+        ],
+    }
+    return summary, missing_colors, gender_conflicts, duplicate_ids, duplicate_urls
+
+
+def write_csv(path, rows, fields):
+    with path.open("w", encoding="utf-8-sig", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields, extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Read-only MAJORFIT catalogue quality report")
+    parser.add_argument("--output", type=Path, default=Path("catalogue-quality-report"))
+    args = parser.parse_args()
+    try:
+        summary, missing_colors, conflicts, duplicate_ids, duplicate_urls = build_report()
+    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        print(f"ERROR: {exc}")
+        return 1
+    args.output.mkdir(parents=True, exist_ok=True)
+    (args.output / "catalogue-quality.json").write_text(
+        json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    color_fields = ["catalogue", "product_id", "gender", "kind", "seller", "brand", "product_name", "price_krw", "url", "review_status"]
+    conflict_fields = color_fields + ["conflict_reason", "image_match_status"]
+    write_csv(args.output / "color-review-queue.csv", missing_colors, color_fields)
+    write_csv(args.output / "gender-conflicts.csv", conflicts, conflict_fields)
+    (args.output / "duplicate-keys.json").write_text(
+        json.dumps({"duplicate_ids": duplicate_ids, "duplicate_urls": duplicate_urls}, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    print(
+        f"Catalogues: {summary['combined_products']:,} products · "
+        f"missing color: {len(missing_colors):,} · "
+        f"gender title/tag conflicts: {len(conflicts):,} · "
+        f"duplicate IDs/URLs: {len(duplicate_ids):,}/{len(duplicate_urls):,}"
+    )
+    print(f"Read-only review queues written to: {args.output}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
