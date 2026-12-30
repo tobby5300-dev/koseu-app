@@ -43,17 +43,17 @@ class DataQualityTests(unittest.TestCase):
         helper_end = source.index("\n  window.__mfProductGenderAllowed", helper_start)
         helper = source[helper_start:helper_end]
         harness = (
-            "const PRODUCT_GENDER_IMAGE_EXCLUSIONS = {};\\n"
-            "let REAL_PRODUCTS = [];\\n"
-            "global.window = {localStorage:{getItem:() => null}};\\n"
-            + helper + "\\n"
-            + "const conflicts = " + json.dumps(conflicts, ensure_ascii=False) + ";\\n"
-            + "for (const p of conflicts) {\\n"
-            + "  if (!productTitleGenderConflict(p)) throw new Error('conflict not detected: ' + p.id);\\n"
-            + "  if (productGenderImageAllowed(p)) throw new Error('gender conflict leaked: ' + p.id);\\n"
-            + "}\\n"
-            + "const validMale = {id:'valid-male',gender:'M',name:'남성 울 코트'};\\n"
-            + "if (!productGenderImageAllowed(validMale)) throw new Error('valid matching-gender item was blocked');\\n"
+            "const PRODUCT_GENDER_IMAGE_EXCLUSIONS = {};\n"
+            "let REAL_PRODUCTS = [];\n"
+            "global.window = {localStorage:{getItem:() => null}};\n"
+            + helper + "\n"
+            + "const conflicts = " + json.dumps(conflicts, ensure_ascii=False) + ";\n"
+            + "for (const p of conflicts) {\n"
+            + "  if (!productTitleGenderConflict(p)) throw new Error('conflict not detected: ' + p.id);\n"
+            + "  if (productGenderImageAllowed(p)) throw new Error('gender conflict leaked: ' + p.id);\n"
+            + "}\n"
+            + "const validMale = {id:'valid-male',gender:'M',name:'남성 울 코트'};\n"
+            + "if (!productGenderImageAllowed(validMale)) throw new Error('valid matching-gender item was blocked');\n"
         )
         result = subprocess.run(["node", "-e", harness], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -79,7 +79,7 @@ class DataQualityTests(unittest.TestCase):
     def test_url_audit_state_round_trips_atomically(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "state.json"
-            expected = {"schema_version": 1, "entries": {"url\\nhttps://example.com": {"classification": "reachable"}}}
+            expected = {"schema_version": 1, "entries": {"url\nhttps://example.com": {"classification": "reachable"}}}
             audit_product_urls.save_state(path, expected)
             self.assertEqual(audit_product_urls.load_state(path), expected)
             self.assertFalse(path.with_suffix(".json.tmp").exists())
