@@ -7,6 +7,8 @@ the displayed price is current, or an image depicts the listed product.
 from __future__ import annotations
 import argparse, json, re, sys
 from datetime import date, datetime, timezone, timedelta
+
+KST = timezone(timedelta(hours=9))
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -35,11 +37,11 @@ def valid_check_date(v):
     value = v.strip()
     try:
         if re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
-            return date.fromisoformat(value) <= datetime.now(timezone.utc).date()
+            return date.fromisoformat(value) <= datetime.now(KST).date()
         observed = datetime.fromisoformat(value.replace("Z", "+00:00"))
         if observed.tzinfo is None or observed.utcoffset() is None:
             return False
-        return observed.astimezone(timezone.utc) <= datetime.now(timezone.utc) + timedelta(minutes=5)
+        return observed.astimezone(KST) <= datetime.now(KST) + timedelta(minutes=5)
     except ValueError:
         return False
 
