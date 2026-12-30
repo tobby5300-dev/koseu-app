@@ -15,6 +15,18 @@ The report produces:
 
 The report does not modify catalogue data.
 
+## Product verification freshness
+
+The app labels individual evidence by its last verified date instead of treating any old timestamp as current:
+- Price: recent for 7 days; recheck recommended after 7 days; stale after 30 days.
+- Stock: recent for 1 day; recheck recommended after 1 day; stale after 3 days.
+- Product URL reachability: recent for 7 days; recheck recommended after 7 days; stale after 30 days.
+- Image review: recent for 180 days; recheck recommended after 180 days; stale after 365 days.
+
+All freshness dates are interpreted in Korea Standard Time. Date-only ISO values are accepted. Datetimes must include a timezone offset. Invalid or future-dated values are never treated as verification evidence. Current catalogue baseline has no product-level price, stock, URL, or image verification timestamps, so those fields correctly remain "개별 확인 기록 없음" until an observed check is recorded.
+
+The quality report includes a `verification_freshness` breakdown and `verification-refresh-queue.csv` for stale, aging, or invalid records. Missing evidence is counted separately and is not fabricated.
+
 ## Record a manually observed price or stock state
 
 Only after a person opens the exact seller product page and checks its current state:
