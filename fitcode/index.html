@@ -3592,7 +3592,7 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
     const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(source);
     const hasTimezone = /(?:Z|[+-]\d{2}:\d{2})$/i.test(source);
     if (!dateOnly && !hasTimezone) return null;
-    const timestamp = Date.parse(source);
+    const timestamp = Date.parse(dateOnly ? source + 'T00:00:00+09:00' : source);
     if (!Number.isFinite(timestamp)) return null;
     const age = Math.floor(((Number.isFinite(nowMs) ? nowMs : Date.now()) - timestamp) / 86400000);
     return age < 0 ? null : age;
