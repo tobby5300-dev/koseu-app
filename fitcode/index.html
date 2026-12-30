@@ -6782,7 +6782,7 @@ function decadeBonus(x, p) {
       }
       const total = REAL_PRODUCTS.length;
       const ids = Object.create(null), sellers = Object.create(null), matches = {matched:0,mismatch:0,unclear:0,unverified:0};
-      let duplicateIds=0, missingUrl=0, missingPrice=0, missingImage=0, invalidGender=0, maleImageReviewPending=0, femaleImageReviewPending=0, titleGenderConflictCount=0;
+      let duplicateIds=0, missingUrl=0, missingPrice=0, missingImage=0, invalidGender=0, maleImageReviewPending=0, femaleImageReviewPending=0, titleGenderConflictCount=0, mixedGenderTitleReviewCount=0;
       REAL_PRODUCTS.forEach(function(p) {
         if (p.id) { if (ids[p.id]) duplicateIds++; ids[p.id]=1; }
         if (!/^https?:\/\//i.test(p.url || '')) missingUrl++;
@@ -6795,6 +6795,7 @@ function decadeBonus(x, p) {
         if (p.gender === 'M' && p.img && (m === 'unverified' || m === 'unclear')) maleImageReviewPending++;
         if (p.gender === 'F' && p.img && (m === 'unverified' || m === 'unclear')) femaleImageReviewPending++;
         if (productTitleGenderConflict(p)) titleGenderConflictCount++;
+        if (productTitleGenderAmbiguous(p)) mixedGenderTitleReviewCount++;
       });
       const priceChecked=countField('price_checked_at','priceCheckedAt');
       const stockChecked=countField('stock_checked_at','stockCheckedAt');
@@ -6813,6 +6814,7 @@ function decadeBonus(x, p) {
         metric('남성 이미지 검토 대기',fmt(maleImageReviewPending),'남성 태그 · 이미지 미확인 또는 판정 불명'),
         metric('여성 이미지 검토 대기',fmt(femaleImageReviewPending),'여성 태그 · 이미지 미확인 또는 판정 불명'),
         metric('성별 제목-태그 충돌',fmt(titleGenderConflictCount),'명시적 성별 표현과 카탈로그 태그 충돌 · 추천 자동 제외 중'),
+        metric('혼합 성별 이미지 검토',fmt(mixedGenderTitleReviewCount),'남성·여성 대상 문구 혼재 · 이미지 일치 확인 전 성별 추천 보류'),
         metric('가격 개별 확인',fmt(priceChecked),'확인일 기록 보유'),
         metric('재고 개별 확인',fmt(stockChecked),'확인일 기록 보유'),
         metric('링크 점검일 기록',fmt(urlChecked),'실제 접속 가능 여부와 별개'),
