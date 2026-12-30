@@ -4519,36 +4519,125 @@ function decadeBonus(x, p) {
   function savePriceWatch(v){try{localStorage.setItem(STORE_PRICE_WATCH,JSON.stringify(v));}catch(e){}}
   function getPriceAlertPrefs(){try{const v=JSON.parse(localStorage.getItem(STORE_PRICE_ALERT_PREFS)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{enabled:false};}catch(e){return {enabled:false};}}
   function savePriceAlertPrefs(v){try{localStorage.setItem(STORE_PRICE_ALERT_PREFS,JSON.stringify({enabled:!!(v&&v.enabled)}));}catch(e){}}
-  function latestPriceObservation(item){
-    const rows=Array.isArray(item&&item.history)?item.history:[];
-    for(let i=rows.length-1;i>=0;i--){
-      const price=Number(rows[i]&&rows[i].price);
-      if(Number.isInteger(price)&&price>=1000&&price<=2000000)return {price:price,date:String(rows[i].date||'')};
+  const PRICE_OBSERVATION_FRESH_DAYS = 30;
+  function kstTodayDate(nowMs) {
+    const instant = Number.isFinite(nowMs) ? nowMs : Date.now();
+    return new Date(instant + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  }
+  function validKstDateOnly(value, nowMs) {
+    const source = String(value || '').trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(source)) return false;
+    const timestamp = Date.parse(source + 'T00:00:00Z');
+    if (!Number.isFinite(timestamp)) return false;
+    if (new Date(timestamp).toISOString().slice(0, 10) !== source) return false;
+    return source <= kstTodayDate(nowMs);
+  }
+  function priceObservationAgeDays(value, nowMs) {
+    if (!validKstDateOnly(value, nowMs)) return null;
+    const observed = Date.parse(String(value) + 'T00:00:00Z');
+    const today = Date.parse(kstTodayDate(nowMs) + 'T00:00:00Z');
+    return Math.floor((today - observed) / 86400000);
+  }
+  function priceHistoryAudit(item, nowMs) {
+    const raw = Array.isArray(item && item.history) ? item.history : [];
+    const rows = [], seen = Object.create(null);
+    let invalidCount = 0, duplicateCount = 0;
+    raw.forEach(function(row, index) {
+      const price = Number(row && row.price);
+      const date = String(row && row.date || '').trim();
+      const ageDays = priceObservationAgeDays(date, nowMs);
+      if (!Number.isInteger(price) || price < 1000 || price > 2000000 || ageDays === null) {
+        invalidCount++;
+        return;
+      }
+      const key = date + '|' + price;
+      if (seen[key]) {
+        duplicateCount++;
+        return;
+      }
+      seen[key] = true;
+      rows.push({price:price, date:date, ageDays:ageDays, originalIndex:index});
+    });
+    rows.sort(function(a, b) {
+      return a.date.localeCompare(b.date) || a.originalIndex - b.originalIndex;
+    });
+    return {rows:rows, invalidCount:invalidCount, duplicateCount:duplicateCount};
+  }
+  function normalizePriceHistory(item, nowMs) {
+    return priceHistoryAudit(item, nowMs).rows;
+  }
+  function latestPriceObservation(item, nowMs) {
+    const audit = priceHistoryAudit(item, nowMs);
+    const rows = audit.rows;
+    if (rows.length) {
+      const last = rows[rows.length - 1];
+      return {
+        price:last.price,
+        date:last.date,
+        ageDays:last.ageDays,
+        isFresh:last.ageDays <= PRICE_OBSERVATION_FRESH_DAYS,
+        status:last.ageDays <= PRICE_OBSERVATION_FRESH_DAYS ? 'fresh' : 'stale',
+        source:'manual_history',
+        invalidCount:audit.invalidCount,
+        duplicateCount:audit.duplicateCount
+      };
     }
-    const fallback=Number(item&&item.price);
-    return Number.isInteger(fallback)&&fallback>=1000&&fallback<=2000000?{price:fallback,date:''}:{price:0,date:''};
+    const fallback = Number(item && item.price);
+    const validFallback = Number.isInteger(fallback) && fallback >= 1000 && fallback <= 2000000;
+    return {
+      price:validFallback ? fallback : 0,
+      date:'',
+      ageDays:null,
+      isFresh:false,
+      status:validFallback ? 'unknown' : 'missing',
+      source:validFallback ? 'legacy_undated' : 'none',
+      invalidCount:audit.invalidCount,
+      duplicateCount:audit.duplicateCount
+    };
   }
-  function priceTargetStatus(item,priceOverride){
-    const target=Number(item&&item.targetPrice);
-    const observation=latestPriceObservation(item);
-    const price=priceOverride===undefined?observation.price:Number(priceOverride);
-    const validTarget=Number.isInteger(target)&&target>=1000&&target<=2000000;
-    const validPrice=Number.isInteger(price)&&price>=1000&&price<=2000000;
-    return {target:validTarget?target:0,price:validPrice?price:0,reached:!!(validTarget&&validPrice&&price<=target),date:observation.date};
+  function priceTargetStatus(item, priceOverride, dateOverride, nowMs) {
+    const target = Number(item && item.targetPrice);
+    const observation = latestPriceObservation(item, nowMs);
+    const price = priceOverride === undefined ? observation.price : Number(priceOverride);
+    const date = dateOverride === undefined ? observation.date : String(dateOverride || '');
+    const ageDays = priceObservationAgeDays(date, nowMs);
+    const fresh = ageDays !== null && ageDays <= PRICE_OBSERVATION_FRESH_DAYS;
+    const validTarget = Number.isInteger(target) && target >= 1000 && target <= 2000000;
+    const validPrice = Number.isInteger(price) && price >= 1000 && price <= 2000000;
+    return {
+      target:validTarget ? target : 0,
+      price:validPrice ? price : 0,
+      reached:!!(validTarget && validPrice && fresh && price <= target),
+      date:date,
+      ageDays:ageDays,
+      isFresh:fresh,
+      observationStatus:ageDays === null ? (date ? 'invalid' : 'unknown') : fresh ? 'fresh' : 'stale'
+    };
   }
-  function markPriceTargetAlert(item,priceOverride,dateOverride){
-    const status=priceTargetStatus(item,priceOverride);
-    if(!status.reached)return false;
-    const observation=latestPriceObservation(item);
-    const date=dateOverride===undefined?observation.date:String(dateOverride||'');
-    const key=[String(item.id||item.name||''),status.target,date,status.price].join('|');
-    if(item.targetAlertLastKey===key)return false;
-    item.targetAlertLastKey=key;
+  function markPriceTargetAlert(item, priceOverride, dateOverride, nowMs) {
+    const status = priceTargetStatus(item, priceOverride, dateOverride, nowMs);
+    if (!status.reached) return false;
+    const key = [String(item.id || item.name || ''), status.target, status.date, status.price].join('|');
+    if (item.targetAlertLastKey === key) return false;
+    item.targetAlertLastKey = key;
     return true;
   }
-  window.__mfPriceTargetStatus=function(item,price){return priceTargetStatus(item||{},price);};
-  window.__mfMarkPriceTargetAlert=function(item,price,date){return markPriceTargetAlert(item||{},price,date);};
-  function announcePriceTargetReached(item,price){
+  window.__mfPriceTargetStatus = function(item, price, date, nowMs) {
+    return priceTargetStatus(item || {}, price, date, nowMs);
+  };
+  window.__mfMarkPriceTargetAlert = function(item, price, date, nowMs) {
+    return markPriceTargetAlert(item || {}, price, date, nowMs);
+  };
+  window.__mfPriceHistoryAudit = function(item, nowMs) {
+    const audit = priceHistoryAudit(item || {}, nowMs);
+    return {
+      valid_count:audit.rows.length,
+      invalid_count:audit.invalidCount,
+      duplicate_count:audit.duplicateCount,
+      latest:latestPriceObservation(item || {}, nowMs)
+    };
+  };
+    function announcePriceTargetReached(item,price){
     const amount=Number(price)||latestPriceObservation(item).price;
     const message=(item.name||'상품')+' 가격이 목표가 '+won(Number(item.targetPrice))+' 이하로 기록됐어요. 직접 확인한 가격 '+won(amount)+'입니다.';
     toast(message);
@@ -4593,22 +4682,71 @@ function decadeBonus(x, p) {
       });
     });
   }
-  function priceWatchSignal(item){
-    const history=Array.isArray(item.history)?item.history:[];
-    const rows=history.map(function(v){return {price:Number(v.price)||0,date:String(v.date||'')};}).filter(function(v){return v.price>0;});
-    if(rows.length<3)return {label:'관측 데이터 부족',detail:'3회 이상 가격 기록 필요',tone:'neutral'};
-    const dates=rows.map(function(v){return Date.parse(v.date+'T00:00:00Z');}).filter(Number.isFinite);
-    const span=dates.length>1?(Math.max.apply(null,dates)-Math.min.apply(null,dates))/86400000:0;
-    if(span<7)return {label:'관측 기간 부족',detail:'7일 이상 기록 필요',tone:'neutral'};
-    const last=rows[rows.length-1].price,low=Math.min.apply(null,rows.map(function(v){return v.price;}));
-    if(last<=low*1.03)return {label:'기록상 최저가권',detail:'이 상품의 직접 기록 중 최저가 대비 3% 이내',tone:'down'};
-    const prior=rows.slice(-3,-1).map(function(v){return v.price;});
-    const baseline=prior.reduce(function(a,b){return a+b;},0)/prior.length;
-    const change=(last-baseline)/baseline;
-    if(change<=-0.03)return {label:'최근 하락',detail:'직전 2회 관측 평균보다 '+Math.abs(change*100).toFixed(1)+'% 낮음',tone:'down'};
-    if(change>=0.03)return {label:'최근 상승',detail:'직전 2회 관측 평균보다 '+(change*100).toFixed(1)+'% 높음',tone:'up'};
-    return {label:'추이 보합',detail:'직전 관측값과 큰 차이 없음',tone:'neutral'};
+  function priceWatchSignal(item, nowMs) {
+    const audit = priceHistoryAudit(item || {}, nowMs);
+    const rows = audit.rows;
+    const rejectedNote = audit.invalidCount
+      ? ' · 잘못된 날짜·가격 ' + audit.invalidCount + '회 제외'
+      : '';
+    if (!rows.length) {
+      return {
+        label:audit.invalidCount ? '확인 기록 점검 필요' : '관측 데이터 부족',
+        detail:audit.invalidCount
+          ? '유효한 날짜와 가격이 있는 직접 기록이 없습니다.' + rejectedNote
+          : '3회 이상 날짜가 확인된 가격 기록 필요',
+        tone:'neutral',
+        status:audit.invalidCount ? 'invalid' : 'missing'
+      };
+    }
+    const latest = rows[rows.length - 1];
+    if (latest.ageDays > PRICE_OBSERVATION_FRESH_DAYS) {
+      return {
+        label:'가격 재확인 필요',
+        detail:'마지막 직접 확인 ' + latest.date + ' · ' + latest.ageDays + '일 경과. 판매처에서 다시 확인해 기록해 주세요.' + rejectedNote,
+        tone:'neutral',
+        status:'stale',
+        latestDate:latest.date,
+        ageDays:latest.ageDays
+      };
+    }
+    if (rows.length < 3) {
+      return {
+        label:'관측 데이터 부족',
+        detail:'3회 이상 가격 기록 필요 · 유효 기록 ' + rows.length + '회' + rejectedNote,
+        tone:'neutral',
+        status:'fresh',
+        latestDate:latest.date,
+        ageDays:latest.ageDays
+      };
+    }
+    const span = rows[rows.length - 1].ageDays < 0
+      ? 0
+      : (Date.parse(latest.date + 'T00:00:00Z') - Date.parse(rows[0].date + 'T00:00:00Z')) / 86400000;
+    if (span < 7) {
+      return {
+        label:'관측 기간 부족',
+        detail:'7일 이상 기록 필요 · 현재 ' + span + '일' + rejectedNote,
+        tone:'neutral',
+        status:'fresh',
+        latestDate:latest.date,
+        ageDays:latest.ageDays
+      };
+    }
+    const last = latest.price;
+    const low = Math.min.apply(null, rows.map(function(v) { return v.price; }));
+    if (last <= low * 1.03) {
+      return {label:'기록상 최저가권',detail:'이 상품의 유효 직접 기록 중 최저가 대비 3% 이내' + rejectedNote,tone:'down',status:'fresh',latestDate:latest.date,ageDays:latest.ageDays};
+    }
+    const prior = rows.slice(-3, -1).map(function(v) { return v.price; });
+    const baseline = prior.reduce(function(a, b) { return a + b; }, 0) / prior.length;
+    const change = baseline > 0 ? (last - baseline) / baseline : 0;
+    if (change <= -0.03) return {label:'최근 하락',detail:'직전 2회 유효 관측 평균보다 '+Math.abs(change*100).toFixed(1)+'% 낮음'+rejectedNote,tone:'down',status:'fresh',latestDate:latest.date,ageDays:latest.ageDays};
+    if (change >= 0.03) return {label:'최근 상승',detail:'직전 2회 유효 관측 평균보다 '+(change*100).toFixed(1)+'% 높음'+rejectedNote,tone:'up',status:'fresh',latestDate:latest.date,ageDays:latest.ageDays};
+    return {label:'추이 보합',detail:'직전 유효 관측값과 큰 차이 없음'+rejectedNote,tone:'neutral',status:'fresh',latestDate:latest.date,ageDays:latest.ageDays};
   }
+  window.__mfPriceWatchSignal = function(item, nowMs) {
+    return priceWatchSignal(item || {}, nowMs);
+  };
   function priceWatchSellerComparisons(items){
     const groups={};
     items.forEach(function(item){
