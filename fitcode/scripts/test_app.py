@@ -424,12 +424,12 @@ if (productGenderImageAllowed(femaleUnverified) !== true) {
                     "image_match_status": product.get("image_match_status", product.get("imageMatchStatus", ""))
                 })
     assert real_gender_conflicts, "expected real catalogue title/tag conflicts to exercise the production guard"
-    catalogue_guard_harness = "const PRODUCT_GENDER_IMAGE_EXCLUSIONS = {};\\nlet REAL_PRODUCTS = [];\\nglobal.window = {localStorage:{getItem:() => null}};\\n" + gender_helper + "\\n" + (
-        "const realConflicts = " + json.dumps(real_gender_conflicts, ensure_ascii=False) + ";\\n"
-        "for (const product of realConflicts) {\\n"
-        "  if (!productTitleGenderConflict(product)) throw new Error('real catalogue conflict was not detected: ' + product.id);\\n"
-        "  if (productGenderImageAllowed(product)) throw new Error('real catalogue gender conflict leaked into recommendations: ' + product.id);\\n"
-        "}\\n"
+    catalogue_guard_harness = "const PRODUCT_GENDER_IMAGE_EXCLUSIONS = {};\nlet REAL_PRODUCTS = [];\nglobal.window = {localStorage:{getItem:() => null}};\n" + gender_helper + "\n" + (
+        "const realConflicts = " + json.dumps(real_gender_conflicts, ensure_ascii=False) + ";\n"
+        "for (const product of realConflicts) {\n"
+        "  if (!productTitleGenderConflict(product)) throw new Error('real catalogue conflict was not detected: ' + product.id);\n"
+        "  if (productGenderImageAllowed(product)) throw new Error('real catalogue gender conflict leaked into recommendations: ' + product.id);\n"
+        "}\n"
     )
     catalogue_guard_test = subprocess.run(
         ["node", "-e", catalogue_guard_harness],
