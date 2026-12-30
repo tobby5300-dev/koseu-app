@@ -89,6 +89,8 @@ def build_report(paths=CATALOGUES):
         if gender_title_conflict(product):
             gender_conflicts.append({
                 **base,
+                "id": pid,
+                "name": product.get("name", ""),
                 "conflict_reason": "title gender marker contradicts catalogue gender tag",
                 "image_match_status": product.get("image_match_status", product.get("imageMatchStatus", "unverified")),
             })
