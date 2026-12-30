@@ -93,7 +93,7 @@ jobs:
           if [ "$CHANGED_ONLY" = "true" ]; then
             ARGS+=(--changed-only --refresh-days 30 --state-file .cache/majorfit-url-audit-state.json)
           fi
-          python fitcode/scripts/audit_product_urls.py ${ARGS[@]}
+          python fitcode/scripts/audit_product_urls.py "${ARGS[@]}"
       - name: Save incremental URL audit state
         if: always() && hashFiles('.cache/majorfit-url-audit-state.json') != ''
         uses: actions/cache/save@v4
