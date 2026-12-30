@@ -12,7 +12,7 @@ The report produces:
 - catalogue-quality.json: catalogue totals, duplicate checks, colour gaps, gender-title/tag conflicts, and missing per-product verification timestamps.
 - color-review-queue.csv: products whose colour is blank. Verify the seller's product page or inspect a confirmed product photo before entering a colour; never infer a colour from a product name alone.
 - gender-conflicts.csv: title/tag conflicts to inspect. The app's production guard should keep these records out of the contradictory gender profile until the catalogue record is reviewed.
-- mixed-gender-review.csv: titles without a shared-use marker that contain both male and female audience terms. These are treated as ambiguous rather than definite tag errors, but their image is held out of gendered recommendations until the image review state is explicitly marked matched.
+- mixed-gender-review.csv: titles without an explicit 남녀공용 or unisex marker that contain both male and female audience terms. A generic '공용' token alone is not enough to override a one-sided gender marker. These are treated as ambiguous rather than definite tag errors, but their image is held out of gendered recommendations until the image review state is explicitly marked matched.
 
 The report does not modify catalogue data.
 
