@@ -1591,7 +1591,7 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
   const STORE_PROFILE = 'fitcode_profile_v2';
   /* GEMINI_REVIEW_V29: 데이터 파일 캐시 무력화용 버전 쿼리. 데이터 갱신 배포 때 이 값만 올린다. */
   const DATA_VERSION = '2026-12-29-catalog83';
-  const APP_VERSION = '2026-12-29 · AI85';
+  const APP_VERSION = '2026-12-31 · AI88';
   const STORE_WARDROBE = 'fitcode_wardrobe_v1';
 
   const SEASONS = ['spring', 'summer', 'fall', 'winter'];
@@ -2979,7 +2979,7 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
     const mixGrid=WARDROBE_ITEMS.map(function(it){
       const choices=items.filter(function(x){return x.kind===it.id;});
       const chosen=choices.filter(function(x){return x.id===mix[it.id];})[0]||choices[0];
-      const options='<option value="">선택 안 함</option>'+choices.map(function(x){return '<option value="'+escHtml(x.id)+'">'+escHtml(x.name)+(x.color?' · '+escHtml(x.color):'')+'</option>';}).join('');
+      const options='<option value="">선택 안 함</option>'+choices.map(function(x){return '<option value="'+escHtml(x.id)+'">'+escHtml(x.name)+(x.color?' · '+escHtml(x.color):' · 색상 미확인')+'</option>';}).join('');
       return '<div class="closet-mix-item">'+(chosen&&chosen.photo?'<img src="'+chosen.photo+'" alt="'+escHtml(chosen.name)+'">':'<div class="closet-placeholder">'+({outer:'🧥',top:'👕',bottom:'👖',shoes:'👟'}[it.id])+'</div>')+'<small>'+it.label+'</small><select data-closet-mix="'+it.id+'" aria-label="'+it.label+' 조합 선택">'+options+'</select></div>';
     }).join('');
     const closetCards=items.length?'<div class="closet-items">'+items.map(function(x){
@@ -3520,6 +3520,11 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
     '29cm-4278754': 'WOMEN title marker conflicts with gender=M metadata',
     'wconcept-304472210': 'female product title conflicts with gender=M metadata'
   };
+  function productColorLabel(product) {
+    const value = product && typeof product.color === 'string' ? product.color.trim() : '';
+    return value || '색상 미확인';
+  }
+  window.__mfProductColorLabel = function(product) { return productColorLabel(product); };
   function productTitleGenderConflict(product) {
     if (!product) return false;
     const gender = String(product.gender || '').toUpperCase();
@@ -4416,7 +4421,7 @@ function decadeBonus(x, p) {
     sheet.innerHTML =
       '<img src="'+escHtml(x.img)+'" alt="'+escHtml(x.brand+' '+x.name)+'" decoding="async" referrerpolicy="no-referrer">' +
       '<p class="buy-q">'+'이 상품은 '+escHtml(x.site)+'에서 만나보실 수 있습니다. 연결해 드릴까요?</p>' +
-      '<p class="buy-meta"><span class="'+srcClass(x.site)+'">'+escHtml(x.site)+'</span> '+escHtml(x.brand)+'<br>'+escHtml(x.name)+'<br><strong>'+won(x.price)+'</strong> ('+fmtDateSafe(catalogueCheckedDate())+' 카탈로그 기준 가격 · 변동 가능) · 배송비 '+(x.shippingFee!==undefined&&x.shippingFee!==null?won(x.shippingFee):'미확인')+' · 색상 '+escHtml(x.color)+'<br>공식 연동이 아닌 수동 확인 큐레이션 정보입니다.</p>' +      '<p class="buy-fit-evidence">'+escHtml(fitEvidenceText)+'</p>' +
+      '<p class="buy-meta"><span class="'+srcClass(x.site)+'">'+escHtml(x.site)+'</span> '+escHtml(x.brand)+'<br>'+escHtml(x.name)+'<br><strong>'+won(x.price)+'</strong> ('+fmtDateSafe(catalogueCheckedDate())+' 카탈로그 기준 가격 · 변동 가능) · 배송비 '+(x.shippingFee!==undefined&&x.shippingFee!==null?won(x.shippingFee):'미확인')+' · 색상 '+escHtml(window.__mfProductColorLabel(x))+'<br>공식 연동이 아닌 수동 확인 큐레이션 정보입니다.</p>' +      '<p class="buy-fit-evidence">'+escHtml(fitEvidenceText)+'</p>' +
       (fitHint?'<p class="buy-meta">핏 참고: '+escHtml(fitHint)+'</p>':'') +
       '<div class="buy-size">참고 사이즈입니다. 신체 치수만으로 착용감·사이즈가 확정되지 않습니다<br><b>'+escHtml(sizeLabel)+'</b><br>결제창에 정보를 대신 입력해 드리지는 못합니다. 사이트에서 위 사이즈를 선택해 주세요.</div>' +
       '<button type="button" class="buy-copy" id="buyCopy">사이즈와 상품 정보 복사해 두기</button>' +
@@ -5204,7 +5209,7 @@ function decadeBonus(x, p) {
         '<span class="prod-body" style="display:block">' +
         '<span class="prod-top"><span class="prod-kind">'+x[1]+'</span><span class="'+srcClass(prod.site)+'">'+escHtml(prod.site)+'</span></span>' +
         '<span class="prod-name" style="display:block">'+escHtml(prod.name)+'</span>' +
-        '<span class="prod-brand" style="display:block">'+escHtml(prod.brand)+' · '+escHtml(prod.color)+'</span>' +
+        '<span class="prod-brand" style="display:block">'+escHtml(prod.brand)+' · '+escHtml(window.__mfProductColorLabel(prod))+'</span>' +
          '<span class="prod-price" style="display:block"><span class="price-caption">카탈로그 기준</span> '+won(prod.price)+(prod.priceNote?' <small>('+escHtml(prod.priceNote)+')</small>':'')+'</span>' +
           '<span class="prod-status-row"><span class="prod-unlinked" title="공식 연동 자격 미확인 · 수동 확인 큐레이션">미연동</span><span class="prod-verified" title="상품별 검증 기록을 별도로 확인합니다">개별 검증 현황</span><span class="prod-checked">카탈로그 기준일 '+fmtDateSafe(catalogueCheckedDate())+' · '+escHtml(productEvidenceText(prod))+'</span></span>' +
          '<span class="prod-meta" style="display:block">'+segmentFitLabel(prod,p)+' · 참고 사이즈 '+escHtml(pick.sizeLabel)+' (신체 치수만으로 확정되지 않으니 상세 실측 확인) · 배송비 '+(prod.shippingFee!==undefined&&prod.shippingFee!==null?won(prod.shippingFee):'미확인(합계 제외)')+' · 큐레이션 추천'+ownedNote+'</span>' +
@@ -5237,7 +5242,7 @@ function decadeBonus(x, p) {
       }).join('') + '</div>' : '<div class="cand-box"><p class="cand-title">옷장 우선 코디</p><p class="cand-sub">추천 품목을 모두 내 옷장에서 구성했어요. 새로 구매할 상품은 없습니다.</p></div>';
     const candHtmlFinal = !purchaseDefs.length ? candHtml : (REAL_PRODUCTS.length ? candHtml : '<div class="cand-box"><p class="cand-title">새로 구매할 후보 상품</p><p class="cand-sub">상품 데이터를 불러오면 옷장에 없는 품목만 보여 드려요.</p></div>');
     const cardsFinal = !purchaseDefs.length ? '<p class="hero-note">이번 코디는 내 옷장 아이템으로 완성했어요. 새 구매가 필요한 품목이 없습니다.</p>' : (cards || (REAL_PRODUCTS.length ? '' : '<p class="hero-note">상품 카드는 상품 데이터를 불러오면 표시돼요.</p>'));
-    const pickedColors = defs.map(function(x){ const cp=closetPicks[x[0]]; if(cp&&cp.color)return x[1]+' '+cp.color; const pk = heroPicks[x[0]]; return pk ? x[1] + ' ' + pk.product.color : ''; }).filter(Boolean).join(' · ');
+    const pickedColors = defs.map(function(x){ const cp=closetPicks[x[0]]; if(cp&&cp.color)return x[1]+' '+cp.color; const pk = heroPicks[x[0]]; return pk ? x[1] + ' ' + window.__mfProductColorLabel(pk.product) : ''; }).filter(Boolean).join(' · ');
     const adviceLines = personalAdvice(p, d, look);
     const advice = adviceLines.slice(0,2).map(function(l){ return '<p>'+l+'</p>'; }).join('') +
       (adviceLines.length>2 ? '<details><summary>왜 어울리는지 더 보기</summary>' + adviceLines.slice(2).map(function(l){ return '<p>'+l+'</p>'; }).join('') + '</details>' : '');
@@ -7016,7 +7021,7 @@ function decadeBonus(x, p) {
     var pk=picks();
     box.innerHTML=KINDS.map(function(k){
       var pick=pk[k[0]];
-      return '<button type="button" class="mf-chip'+(state[k[0]].on&&pick?' on':'')+'" data-mf-kind="'+k[0]+'"'+(pick?'':' disabled')+'>'+k[1]+(pick?' · '+pick.product.color:'')+'</button>';
+      return '<button type="button" class="mf-chip'+(state[k[0]].on&&pick?' on':'')+'" data-mf-kind="'+k[0]+'"'+(pick?'':' disabled')+'>'+k[1]+(pick?' · '+window.__mfProductColorLabel(pick.product):'')+'</button>';
     }).join('');
     box.querySelectorAll('[data-mf-kind]').forEach(function(b){
       b.addEventListener('click',function(){

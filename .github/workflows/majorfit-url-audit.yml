@@ -19,15 +19,20 @@ on:
   workflow_dispatch:
     inputs:
       limit:
-        description: "Unique URLs to check (0 = all product and external image URLs)"
+        description: "Maximum URLs to check (0 = all due URLs in changed-only mode, or all URLs in full mode)"
         required: false
         default: "0"
         type: string
       offset:
-        description: "Starting URL offset (used for rotating daily batches)"
+        description: "Starting offset within the due URL batch"
         required: false
         default: "0"
         type: string
+      changed_only:
+        description: "Check only unseen or expired URLs using the persisted audit cache"
+        required: false
+        default: true
+        type: boolean
 
 permissions:
   contents: read
@@ -48,48 +53,53 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Run low-rate URL audit
+      - name: Restore incremental URL audit state
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache/majorfit-url-audit-state.json
+          key: majorfit-url-audit-state-${{ github.repository_id }}-${{ github.run_id }}
+          restore-keys: |
+            majorfit-url-audit-state-${{ github.repository_id }}-
+      - name: Run low-rate incremental URL audit
         env:
           EVENT_NAME: ${{ github.event_name }}
           INPUT_LIMIT: ${{ inputs.limit }}
           INPUT_OFFSET: ${{ inputs.offset }}
+          INPUT_CHANGED_ONLY: ${{ inputs.changed_only }}
         run: |
           if [ "$EVENT_NAME" = "schedule" ]; then
             LIMIT=500
-            TOTAL_URLS=$(python - <<'PY'
-          import json
-          from pathlib import Path
-          urls = set()
-          for path in (Path("fitcode/data/products.json"), Path("fitcode/data/products-ably.json"), Path("fitcode/data/products-temuali.json")):
-              data = json.loads(path.read_text(encoding="utf-8"))
-              products = data.get("products", []) if isinstance(data, dict) else data
-              for product in products:
-                  if isinstance(product, dict):
-                      for field in ("url", "img"):
-                          value = product.get(field)
-                          if isinstance(value, str) and value.startswith("https://"):
-                              urls.add((field, value))
-          print(len(urls))
-          PY
-            )
-            BATCH_COUNT=$(( (TOTAL_URLS + LIMIT - 1) / LIMIT ))
-            DAY_INDEX=$(($(date -u +%s) / 86400))
-            OFFSET=$(( (DAY_INDEX % BATCH_COUNT) * LIMIT ))
-          elif [ "$EVENT_NAME" = "workflow_dispatch" ]; then
-            LIMIT="${INPUT_LIMIT:-0}"
-            OFFSET="${INPUT_OFFSET:-0}"
-          elif [ "$EVENT_NAME" = "pull_request" ]; then
-            # A PR that changes catalogue data or the audit itself gets a full,
-            # conservative reachability pass before it can be considered ready.
-            LIMIT=0
             OFFSET=0
-          else
-            # First push after enabling the audit runs a safe 500-URL sample,
-            # never the full catalogue by accident.
+            CHANGED_ONLY=true
+          elif [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            LIMIT="$INPUT_LIMIT"
+            OFFSET="$INPUT_OFFSET"
+            [ -n "$LIMIT" ] || LIMIT=0
+            [ -n "$OFFSET" ] || OFFSET=0
+            CHANGED_ONLY="$INPUT_CHANGED_ONLY"
+            [ "$CHANGED_ONLY" = "false" ] || CHANGED_ONLY=true
+          elif [ "$EVENT_NAME" = "pull_request" ]; then
+            # Review a bounded due batch; subsequent scheduled runs continue the queue.
             LIMIT=500
             OFFSET=0
+            CHANGED_ONLY=true
+          else
+            LIMIT=500
+            OFFSET=0
+            CHANGED_ONLY=true
           fi
-          python fitcode/scripts/audit_product_urls.py --limit "$LIMIT" --offset "$OFFSET" --workers 10 --timeout 8 --host-delay 1 --output url-audit-report
+
+          ARGS=(--limit "$LIMIT" --offset "$OFFSET" --workers 10 --timeout 8 --host-delay 1 --output url-audit-report)
+          if [ "$CHANGED_ONLY" = "true" ]; then
+            ARGS+=(--changed-only --refresh-days 30 --state-file .cache/majorfit-url-audit-state.json)
+          fi
+          python fitcode/scripts/audit_product_urls.py "${ARGS[@]}"
+      - name: Save incremental URL audit state
+        if: always() && hashFiles('.cache/majorfit-url-audit-state.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/majorfit-url-audit-state.json
+          key: majorfit-url-audit-state-${{ github.repository_id }}-${{ github.run_id }}
       - name: Add audit summary
         if: always()
         run: |
