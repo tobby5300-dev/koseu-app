@@ -399,7 +399,7 @@ if (productGenderImageAllowed(femaleUnverified) !== true) {
 }
 """
     gender_test = subprocess.run(
-        ["node", "-e", gender_helper + "\n" + gender_cases],
+        ["node", "-e", "global.window = {localStorage:{getItem:() => null}};\n" + gender_helper + "\n" + gender_cases],
         capture_output=True, text=True
     )
     assert gender_test.returncode == 0, gender_test.stderr
