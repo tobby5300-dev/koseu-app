@@ -93,13 +93,20 @@ def load_products(paths=CATALOGUES):
 
 
 def gender_title_conflict(product):
+    """Only flag a one-sided title marker that contradicts the gender tag."""
     gender = str(product.get("gender", "")).upper()
     title = f"{product.get('name', '')} {product.get('brand', '')}"
     if UNISEX_TITLE.search(title):
         return False
     female = bool(FEMALE_TITLE.search(title))
     male = bool(MALE_TITLE.search(title))
-    return (gender == "M" and female) or (gender == "F" and male)
+    return (gender == "M" and female and not male) or (gender == "F" and male and not female)
+
+
+def gender_title_ambiguous(product):
+    """Mixed male/female listing copy needs an image review before gendered use."""
+    title = f"{product.get('name', '')} {product.get('brand', '')}"
+    return not UNISEX_TITLE.search(title) and bool(FEMALE_TITLE.search(title)) and bool(MALE_TITLE.search(title))
 
 
 def build_report(paths=CATALOGUES):
@@ -108,6 +115,7 @@ def build_report(paths=CATALOGUES):
     urls = Counter()
     missing_colors = []
     gender_conflicts = []
+    mixed_gender_titles = []
     verification_missing = Counter()
     verification_coverage = {field: Counter() for field in VERIFICATION_FIELDS}
     verification_refresh_queue = []
@@ -139,6 +147,14 @@ def build_report(paths=CATALOGUES):
                 "conflict_reason": "title gender marker contradicts catalogue gender tag",
                 "image_match_status": product.get("image_match_status", product.get("imageMatchStatus", "unverified")),
             })
+        if gender_title_ambiguous(product):
+            mixed_gender_titles.append({
+                **base,
+                "id": pid,
+                "name": product.get("name", ""),
+                "review_reason": "title targets both male and female audiences; hold from gendered recommendations until image match is reviewed",
+                "image_match_status": product.get("image_match_status", product.get("imageMatchStatus", "unverified")),
+            })
         refresh_reasons = []
         for field in VERIFICATION_FIELDS:
             status = evidence_status(field, product.get(field))
@@ -164,19 +180,21 @@ def build_report(paths=CATALOGUES):
         "duplicate_url_count": len(duplicate_urls),
         "missing_color_count": len(missing_colors),
         "gender_title_tag_conflict_count": len(gender_conflicts),
+        "mixed_gender_title_review_count": len(mixed_gender_titles),
         "verification_timestamp_missing_counts": dict(verification_missing),
         "verification_freshness": {field: {status: verification_coverage[field].get(status, 0) for status in ("fresh", "recheck", "stale", "invalid", "missing")} for field in VERIFICATION_FIELDS},
         "verification_refresh_queue_count": len(verification_refresh_queue),
         "important_limits": [
             "Color is never inferred from the product name or an unverified thumbnail.",
-            "A title/tag gender conflict is a review signal; it does not prove which image is displayed.",
+            "A one-sided title/tag gender conflict is a definite review signal; it does not prove which image is displayed.",
+            "Mixed male/female listing titles are a separate ambiguity class and stay out of gendered recommendations until a human confirms the image match.",
             "Missing timestamps mean no per-product verification evidence is recorded.",
             "Freshness windows: price 7/30 days, stock 1/3 days, URL 7/30 days, image 180/365 days (fresh/recheck threshold).",
             "Timezone-naive datetimes and future dates are invalid evidence; date-only ISO values remain supported.",
             "This report is read-only and does not modify catalogue data."
         ],
     }
-    return summary, missing_colors, gender_conflicts, duplicate_ids, duplicate_urls, verification_refresh_queue
+    return summary, missing_colors, gender_conflicts, duplicate_ids, duplicate_urls, verification_refresh_queue, mixed_gender_titles
 
 
 def write_csv(path, rows, fields):
@@ -191,7 +209,7 @@ def main():
     parser.add_argument("--output", type=Path, default=Path("catalogue-quality-report"))
     args = parser.parse_args()
     try:
-        summary, missing_colors, conflicts, duplicate_ids, duplicate_urls, verification_refresh_queue = build_report()
+        summary, missing_colors, conflicts, duplicate_ids, duplicate_urls, verification_refresh_queue, mixed_gender_titles = build_report()
     except (OSError, ValueError, json.JSONDecodeError) as exc:
         print(f"ERROR: {exc}")
         return 1
@@ -203,6 +221,8 @@ def main():
     conflict_fields = color_fields + ["conflict_reason", "image_match_status"]
     write_csv(args.output / "color-review-queue.csv", missing_colors, color_fields)
     write_csv(args.output / "gender-conflicts.csv", conflicts, conflict_fields)
+    mixed_fields = color_fields[:-1] + ["review_reason", "image_match_status"]
+    write_csv(args.output / "mixed-gender-review.csv", mixed_gender_titles, mixed_fields)
     refresh_fields = color_fields[:-1] + ["refresh_reasons"]
     write_csv(args.output / "verification-refresh-queue.csv", verification_refresh_queue, refresh_fields)
     (args.output / "duplicate-keys.json").write_text(
@@ -213,7 +233,7 @@ def main():
         f"Catalogues: {summary['combined_products']:,} products · "
         f"missing color: {len(missing_colors):,} · "
         f"gender title/tag conflicts: {len(conflicts):,} · "
-        f"duplicate IDs/URLs: {len(duplicate_ids):,}/{len(duplicate_urls):,} · verification refresh queue: {len(verification_refresh_queue):,}"
+        f"duplicate IDs/URLs: {len(duplicate_ids):,}/{len(duplicate_urls):,} · verification refresh queue: {len(verification_refresh_queue):,} · mixed-gender image review: {len(mixed_gender_titles):,}"
     )
     print(f"Read-only review queues written to: {args.output}")
     return 0
