@@ -2979,7 +2979,7 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
     const mixGrid=WARDROBE_ITEMS.map(function(it){
       const choices=items.filter(function(x){return x.kind===it.id;});
       const chosen=choices.filter(function(x){return x.id===mix[it.id];})[0]||choices[0];
-      const options='<option value="">선택 안 함</option>'+choices.map(function(x){return '<option value="'+escHtml(x.id)+'">'+escHtml(x.name)+(x.color?' · '+escHtml(x.color):'')+'</option>';}).join('');
+      const options='<option value="">선택 안 함</option>'+choices.map(function(x){return '<option value="'+escHtml(x.id)+'">'+escHtml(x.name)+(x.color?' · '+escHtml(x.color):' · 색상 미확인')+'</option>';}).join('');
       return '<div class="closet-mix-item">'+(chosen&&chosen.photo?'<img src="'+chosen.photo+'" alt="'+escHtml(chosen.name)+'">':'<div class="closet-placeholder">'+({outer:'🧥',top:'👕',bottom:'👖',shoes:'👟'}[it.id])+'</div>')+'<small>'+it.label+'</small><select data-closet-mix="'+it.id+'" aria-label="'+it.label+' 조합 선택">'+options+'</select></div>';
     }).join('');
     const closetCards=items.length?'<div class="closet-items">'+items.map(function(x){
