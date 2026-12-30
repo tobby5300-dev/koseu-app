@@ -10,6 +10,7 @@ import argparse, concurrent.futures, csv, json, threading, time, urllib.error, u
 from concurrent.futures import FIRST_COMPLETED, wait
 from collections import Counter, defaultdict, deque
 from pathlib import Path
+from datetime import datetime, timezone, timedelta
 from urllib.parse import urlsplit
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -50,6 +51,47 @@ def select_batch(items,limit,offset):
     start=offset % len(items)
     if not limit or limit>=len(items): return items[start:]+items[:start]
     return items[start:min(start+limit,len(items))]
+
+def state_key(field,url):
+    return field + "\n" + url
+
+def load_state(path):
+    if not path.exists():
+        return {"schema_version":1,"entries":{}}
+    document=json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(document,dict) or document.get("schema_version")!=1 or not isinstance(document.get("entries"),dict):
+        raise ValueError(f"invalid URL audit state file: {path}")
+    return document
+
+def save_state(path,document):
+    path.parent.mkdir(parents=True,exist_ok=True)
+    temporary=path.with_suffix(path.suffix+".tmp")
+    temporary.write_text(json.dumps(document,ensure_ascii=False,separators=(",",":"))+"\n",encoding="utf-8")
+    temporary.replace(path)
+
+def changed_items(all_items,state,refresh_days,now=None):
+    """Return URLs never checked or older than refresh_days; URL identity is field + exact URL."""
+    now=now or datetime.now(timezone.utc)
+    previous=state.get("entries",{})
+    due=[]
+    current=set()
+    for item in all_items:
+        (field,url),_refs=item
+        key=state_key(field,url)
+        current.add(key)
+        entry=previous.get(key)
+        checked=None
+        if isinstance(entry,dict):
+            value=entry.get("checked_at_utc")
+            try:
+                checked=datetime.fromisoformat(value.replace("Z","+00:00")) if isinstance(value,str) else None
+                if checked and checked.tzinfo is None: checked=None
+            except ValueError:
+                checked=None
+        if checked is None or now-checked>=timedelta(days=refresh_days):
+            due.append(item)
+    skipped=len(all_items)-len(due)
+    return due,skipped,current
 
 def classify(code,method="HEAD"):
     # Some image CDNs reject even a one-byte Range GET with 501; that says
@@ -127,10 +169,13 @@ def main():
     ap.add_argument("--workers",type=int,default=10)
     ap.add_argument("--limit",type=int,default=0,help="0 checks all unique product and external image URLs")
     ap.add_argument("--offset",type=int,default=0,help="rotating start offset for scheduled batches")
+    ap.add_argument("--changed-only",action="store_true",help="check only URLs not previously checked or older than --refresh-days")
+    ap.add_argument("--refresh-days",type=int,default=30,help="recheck previously seen URLs after this many days")
+    ap.add_argument("--state-file",type=Path,default=Path(".cache/majorfit-url-audit-state.json"),help="persistent JSON state used by changed-only audits")
     ap.add_argument("--host-delay",type=float,default=1.0,help="minimum seconds between requests to the same host")
     ap.add_argument("--output",type=Path,default=Path("url-audit-report"))
     a=ap.parse_args()
-    if not 1<=a.workers<=20 or not 2<=a.timeout<=30 or not 0.2<=a.host_delay<=10 or a.limit<0 or a.offset<0: ap.error("workers 1..20, timeout 2..30, host-delay 0.2..10 and non-negative limit/offset required")
+    if not 1<=a.workers<=20 or not 2<=a.timeout<=30 or not 0.2<=a.host_delay<=10 or a.limit<0 or a.offset<0 or a.refresh_days<1: ap.error("workers 1..20, timeout 2..30, host-delay 0.2..10, refresh-days >=1 and non-negative limit/offset required")
     unique={}
     for file in FILES:
         data=json.loads(file.read_text(encoding="utf-8")); products=data.get("products",[]) if isinstance(data,dict) else data
@@ -141,11 +186,33 @@ def main():
                 if isinstance(u,str) and u.startswith("https://"):
                     unique.setdefault((field,u),[]).append({"catalogue":file.name,"id":p.get("id",""),"site":p.get("site",""),"name":p.get("name","")})
     all_items=list(unique.items())
-    items=select_batch(all_items,a.limit,a.offset)
+    state=load_state(a.state_file) if a.changed_only else {"schema_version":1,"entries":{}}
+    if a.changed_only:
+        eligible,skipped_cached,current_keys=changed_items(all_items,state,a.refresh_days)
+        items=select_batch(eligible,a.limit,a.offset)
+    else:
+        eligible=all_items
+        skipped_cached=0
+        current_keys={state_key(field,url) for (field,url),_refs in all_items}
+        items=select_batch(all_items,a.limit,a.offset)
     rows=audit_batch(items,a.workers,a.timeout,a.host_delay)
+    if a.changed_only or a.state_file.exists():
+        entries=state.get("entries",{})
+        # Keep only URLs still present in the current catalogues; removed URLs do not accumulate forever.
+        entries={key:value for key,value in entries.items() if key in current_keys}
+        checked_at=datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00","Z")
+        for row in rows:
+            entries[state_key(row["field"],row["url"])]={
+                "checked_at_utc":checked_at,
+                "status":row["status"],
+                "classification":row["classification"],
+                "method":row["method"],
+                "final_url":row["final_url"]
+            }
+        save_state(a.state_file,{"schema_version":1,"entries":entries})
     a.output.mkdir(parents=True,exist_ok=True)
     counts=Counter(x["classification"] for x in rows)
-    payload={"generated_at_utc":time.strftime("%Y-%m-%dT%H:%M:%SZ",time.gmtime()),"unique_urls_checked":len(rows),"unique_urls_in_catalogues":len(unique),"batch_offset":a.offset,"host_delay_seconds":a.host_delay,"scope":"HTTP reachability only; no price, inventory, terms, or visual-match verification","summary":dict(counts),"results":rows}
+    payload={"generated_at_utc":time.strftime("%Y-%m-%dT%H:%M:%SZ",time.gmtime()),"unique_urls_checked":len(rows),"eligible_urls":len(eligible),"skipped_cached_fresh_urls":skipped_cached,"unique_urls_in_catalogues":len(unique),"batch_offset":a.offset,"changed_only":a.changed_only,"refresh_days":a.refresh_days,"state_entries":len(state.get("entries",{})) if a.changed_only or a.state_file.exists() else 0,"host_delay_seconds":a.host_delay,"scope":"HTTP reachability only; no price, inventory, terms, or visual-match verification","summary":dict(counts),"results":rows}
     (a.output/"url-audit.json").write_text(json.dumps(payload,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     with (a.output/"url-audit.csv").open("w",encoding="utf-8-sig",newline="") as f:
         w=csv.DictWriter(f,fieldnames=["field","url","status","classification","method","final_url","elapsed_seconds","reference_count"]);w.writeheader()
@@ -162,7 +229,7 @@ def main():
         "seller_classification_counts":[{"seller":seller,"classification":classification,"count":count} for (seller,classification),count in sorted(seller_counts.items())],
         "note":"URL reachability only. No price, stock, product identity, or visual image match is verified. Catalogue files are not modified."
     },ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    print(f"Checked {len(rows):,}/{len(unique):,} unique URLs from offset {a.offset:,}: {dict(counts)}")
+    print(f"Checked {len(rows):,}/{len(unique):,} unique URLs; {len(eligible):,} due, {skipped_cached:,} cached-fresh: {dict(counts)}")
     print("403/429 are blocked/rate-limited, not proof of dead links.")
     return 0
 if __name__=="__main__": raise SystemExit(main())
