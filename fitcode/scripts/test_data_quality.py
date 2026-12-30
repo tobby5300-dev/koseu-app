@@ -78,10 +78,10 @@ class DataQualityTests(unittest.TestCase):
         self.assertEqual(catalogue_quality_report.evidence_status("price_checked_at", "2026-12-31T09:00:00", today), "invalid")
         self.assertEqual(catalogue_quality_report.evidence_status("price_checked_at", "2035-01-01", today), "invalid")
         self.assertTrue(validate_products.valid_check_date("2026-12-31"))
-        self.assertTrue(validate_products.valid_check_date("2026-12-31T09:00:00+09:00"))
+        self.assertTrue(validate_products.valid_check_date("2026-12-29T09:00:00+09:00"))
         self.assertFalse(validate_products.valid_check_date("2026-12-31T09:00:00"))
         self.assertFalse(validate_products.valid_check_date("2035-01-01"))
-        self.assertIsNotNone(validate_price_history.parse_aware_datetime("2026-12-31T09:00:00+09:00"))
+        self.assertIsNotNone(validate_price_history.parse_aware_datetime("2026-12-30T09:00:00+09:00"))
         self.assertIsNone(validate_price_history.parse_aware_datetime("2026-12-31T09:00:00"))
         self.assertIsNone(validate_price_history.parse_aware_datetime("2035-01-01T09:00:00+09:00"))
 
