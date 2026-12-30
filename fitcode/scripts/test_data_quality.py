@@ -42,17 +42,18 @@ class DataQualityTests(unittest.TestCase):
         helper = source[helper_start:helper_end]
         harness = (
             helper + "\n"
-            + "if (productColorLabel({color:'  네이비  '}) !== '네이비') throw new Error('known colour was altered');\n"
-            + "if (productColorLabel({color:''}) !== '색상 미확인') throw new Error('blank colour was not disclosed');\n"
-            + "if (productColorLabel({}) !== '색상 미확인') throw new Error('missing colour was not disclosed');\n"
+            + "global.window = {}; window.__mfProductColorLabel = function(product) { return productColorLabel(product); };\n"
+            + "if (window.__mfProductColorLabel({color:'  네이비  '}) !== '네이비') throw new Error('known colour was altered');\n"
+            + "if (window.__mfProductColorLabel({color:''}) !== '색상 미확인') throw new Error('blank colour was not disclosed');\n"
+            + "if (window.__mfProductColorLabel({}) !== '색상 미확인') throw new Error('missing colour was not disclosed');\n"
         )
         result = subprocess.run(["node", "-e", harness], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         for required in (
-            "escHtml(productColorLabel(x))",
-            "escHtml(productColorLabel(prod))",
-            "productColorLabel(pk.product)",
-            "productColorLabel(pick.product)",
+            "escHtml(window.__mfProductColorLabel(x))",
+            "escHtml(window.__mfProductColorLabel(prod))",
+            "window.__mfProductColorLabel(pk.product)",
+            "window.__mfProductColorLabel(pick.product)",
         ):
             self.assertIn(required, source, f"missing colour disclosure in UI: {required}")
         self.assertIn("const APP_VERSION = '2026-12-31 · AI88';", source)
