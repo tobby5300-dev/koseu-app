@@ -7,7 +7,9 @@ import csv
 import json
 import re
 from collections import Counter
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timezone, timedelta
+
+KST = timezone(timedelta(hours=9))
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -56,8 +58,8 @@ def evidence_age_days(value, today=None):
             observed = datetime.fromisoformat(source.replace("Z", "+00:00"))
             if observed.tzinfo is None or observed.utcoffset() is None:
                 return None
-            observed_date = observed.astimezone(timezone.utc).date()
-        age = ((today or datetime.now(timezone.utc).date()) - observed_date).days
+            observed_date = observed.astimezone(KST).date()
+        age = ((today or datetime.now(KST).date()) - observed_date).days
         return age if age >= 0 else None
     except ValueError:
         return None
