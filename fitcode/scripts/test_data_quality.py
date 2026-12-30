@@ -62,8 +62,8 @@ class DataQualityTests(unittest.TestCase):
             "window.__mfProductColorLabel(pick.product)",
         ):
             self.assertIn(required, source, f"missing colour disclosure in UI: {required}")
-        self.assertIn("const APP_VERSION = '2026-12-31 · AI88';", source)
-        self.assertIn("majorfit-2026-12-31-v37-round88-colour-disclosure", (ROOT / "sw.js").read_text(encoding="utf-8"))
+        self.assertIn("const APP_VERSION = '2026-12-31 · AI89';", source)
+        self.assertIn("majorfit-2026-12-31-v38-round89-evidence-freshness", (ROOT / "sw.js").read_text(encoding="utf-8"))
 
     def test_evidence_freshness_thresholds_and_invalid_dates(self):
         from datetime import date
@@ -73,7 +73,7 @@ class DataQualityTests(unittest.TestCase):
         self.assertEqual(catalogue_quality_report.evidence_status("price_checked_at", "2026-11-01", today), "stale")
         self.assertEqual(catalogue_quality_report.evidence_status("stock_checked_at", "2026-12-30", today), "fresh")
         self.assertEqual(catalogue_quality_report.evidence_status("stock_checked_at", "2026-12-27", today), "stale")
-        self.assertEqual(catalogue_quality_report.evidence_status("url_checked_at", "2026-12-01T09:00:00+09:00", today), "recheck")
+        self.assertEqual(catalogue_quality_report.evidence_status("url_checked_at", "2026-12-02T09:00:00+09:00", today), "recheck")
         self.assertEqual(catalogue_quality_report.evidence_status("image_checked_at", "2025-01-01", today), "stale")
         self.assertEqual(catalogue_quality_report.evidence_status("price_checked_at", "2026-12-31T09:00:00", today), "invalid")
         self.assertEqual(catalogue_quality_report.evidence_status("price_checked_at", "2035-01-01", today), "invalid")
