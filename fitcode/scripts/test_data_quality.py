@@ -24,7 +24,7 @@ import validate_products
 class DataQualityTests(unittest.TestCase):
     def test_full_catalogue_audit_is_read_only_and_reports_known_gaps(self):
         before = {path: hashlib.sha256(path.read_bytes()).hexdigest() for path in catalogue_quality_report.CATALOGUES}
-        summary, missing_colors, conflicts, duplicate_ids, duplicate_urls, verification_refresh_queue = catalogue_quality_report.build_report()
+        summary, missing_colors, conflicts, duplicate_ids, duplicate_urls, verification_refresh_queue, mixed_gender_titles = catalogue_quality_report.build_report()
         after = {path: hashlib.sha256(path.read_bytes()).hexdigest() for path in catalogue_quality_report.CATALOGUES}
         self.assertEqual(before, after, "quality report must never edit catalogue files")
         self.assertEqual(summary["combined_products"], sum(summary["catalogues"].values()))
@@ -35,6 +35,7 @@ class DataQualityTests(unittest.TestCase):
         self.assertEqual(summary["missing_color_count"], len(missing_colors))
         self.assertEqual(summary["gender_title_tag_conflict_count"], len(conflicts))
         self.assertEqual(summary["verification_refresh_queue_count"], len(verification_refresh_queue))
+        self.assertEqual(summary["mixed_gender_title_review_count"], len(mixed_gender_titles))
         for field, buckets in summary["verification_freshness"].items():
             self.assertEqual(sum(buckets.values()), summary["combined_products"], field)
             self.assertEqual(buckets["missing"], summary["combined_products"], field)
@@ -133,7 +134,7 @@ if (productEvidenceScore(future, now) !== productEvidenceScore(matchedWithoutDat
         self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_every_real_gender_conflict_is_blocked_by_production_javascript(self):
-        summary, _, conflicts, _, _, _ = catalogue_quality_report.build_report()
+        summary, _, conflicts, _, _, _, mixed_gender_titles = catalogue_quality_report.build_report()
         self.assertEqual(summary["gender_title_tag_conflict_count"], len(conflicts))
         source = (ROOT / "index.html").read_text(encoding="utf-8")
         helper_start = source.index("function productTitleGenderConflict(product) {")
@@ -148,6 +149,14 @@ if (productEvidenceScore(future, now) !== productEvidenceScore(matchedWithoutDat
             + "for (const p of conflicts) {\n"
             + "  if (!productTitleGenderConflict(p)) throw new Error('conflict not detected: ' + p.id);\n"
             + "  if (productGenderImageAllowed(p)) throw new Error('gender conflict leaked: ' + p.id);\n"
+            + "}\n"
+            + "const mixedTitles = " + json.dumps(mixed_gender_titles, ensure_ascii=False) + ";\n"
+            + "for (const p of mixedTitles) {\n"
+            + "  if (!productTitleGenderAmbiguous(p)) throw new Error('mixed title not detected: ' + p.id);\n"
+            + "  if (productTitleGenderConflict(p)) throw new Error('mixed title counted as one-sided conflict: ' + p.id);\n"
+            + "  if (productGenderImageAllowed(p)) throw new Error('unreviewed mixed-audience image leaked: ' + p.id);\n"
+            + "  const reviewed = {...p,image_match_status:'matched'}; REAL_PRODUCTS=[reviewed];\n"
+            + "  if (!productGenderImageAllowed(reviewed)) throw new Error('reviewed matching image remained blocked: ' + p.id);\n"
             + "}\n"
             + "const validMale = {id:'valid-male',gender:'M',name:'남성 울 코트'};\n"
             + "if (!productGenderImageAllowed(validMale)) throw new Error('valid matching-gender item was blocked');\n"
