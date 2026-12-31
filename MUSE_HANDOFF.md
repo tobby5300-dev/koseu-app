@@ -142,4 +142,5 @@ If a product-generation tool outputs a whole replacement `index.html`, merge onl
 - Purchase totals and seller comparisons use only dated checkout totals that are valid and no more than 30 days old. Choose the newest valid checkout date, not merely the last array entry, because locally stored or restored records may be out of order.
 - Keep the user's manual price, checkout, target-price and monthly-budget records in browser localStorage. This is not automatic price collection, a live price feed, or a guaranteed alert service.
 - Regression tests: `fitcode/scripts/test_price_observations.py`, executed by `.github/workflows/majorfit-quality.yml`. Keep fixed-clock boundary tests for KST date handling, malformed/future dates, stale records, duplicate history, target alerts and unordered checkout rows.
+- The service-worker cache key is bumped to `majorfit-2026-12-31-v39-round91-price-trust` so clients fetch the updated HTML. Keep this cache version in sync with future front-end changes.
 - This round does not change product catalogues, recommendation ranking data, AI try-on requests, the seven result sheets, image-consent rules, or the editorial homepage.
