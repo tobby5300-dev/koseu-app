@@ -495,29 +495,32 @@ if(localProductStatusScore(product)!==0) throw new Error("corrupt local records 
     assert source.count("localProductStatusScore(pr) > -100") >= 2, "manually selected or locked products must respect confirmed availability"
 
     # Target-price alerts must only trigger on recorded prices at or below a valid target, once per distinct observation.
-    target_alert_start = source.index("function latestPriceObservation(item){")
-    target_alert_end = source.index("function priceWatchSignal(item)", target_alert_start)
+    target_alert_start = source.index("const PRICE_OBSERVATION_FRESH_DAYS = 30;")
+    target_alert_end = source.index("function priceWatchSellerComparisons(items)", target_alert_start)
     target_alert_helpers = source[target_alert_start:target_alert_end]
     target_alert_cases = r"""
 global.window = {};
 """ + target_alert_helpers + r"""
+const fixedNow = Date.parse("2026-12-31T03:00:00.000Z");
 const atTarget = {id:"p1",targetPrice:12000,history:[{date:"2026-12-01",price:12000}]};
-if(!priceTargetStatus(atTarget).reached) throw new Error("price equal to target must count as reached");
+if(!priceTargetStatus(atTarget,undefined,undefined,fixedNow).reached) throw new Error("fresh price equal to target must count as reached");
 const underTarget = {id:"p2",targetPrice:12000,history:[{date:"2026-12-01",price:11000}]};
-if(!priceTargetStatus(underTarget).reached) throw new Error("price below target must count as reached");
+if(!priceTargetStatus(underTarget,undefined,undefined,fixedNow).reached) throw new Error("fresh price below target must count as reached");
 const aboveTarget = {id:"p3",targetPrice:12000,history:[{date:"2026-12-01",price:12001}]};
-if(priceTargetStatus(aboveTarget).reached) throw new Error("price above target must not count as reached");
-if(priceTargetStatus({id:"p4",history:[{date:"2026-12-01",price:9000}]}).reached) throw new Error("missing target must not alert");
-if(priceTargetStatus({id:"p5",targetPrice:999,history:[{date:"2026-12-01",price:900}]}).reached) throw new Error("invalid target or price must not alert");
+if(priceTargetStatus(aboveTarget,undefined,undefined,fixedNow).reached) throw new Error("price above target must not count as reached");
+if(priceTargetStatus({id:"p4",history:[{date:"2026-12-01",price:9000}]},undefined,undefined,fixedNow).reached) throw new Error("missing target must not alert");
+if(priceTargetStatus({id:"p5",targetPrice:999,history:[{date:"2026-12-01",price:900}]},undefined,undefined,fixedNow).reached) throw new Error("invalid target or price must not alert");
 const fallback = {id:"p6",targetPrice:8000,price:7000,history:[]};
-if(!priceTargetStatus(fallback).reached) throw new Error("legacy manually stored latest price must remain readable");
+if(priceTargetStatus(fallback,undefined,undefined,fixedNow).reached) throw new Error("undated legacy prices must not trigger a target alert");
+const stale = {id:"p6b",targetPrice:8000,history:[{date:"2026-11-30",price:7000}]};
+if(priceTargetStatus(stale,undefined,undefined,fixedNow).reached) throw new Error("stale prices must not trigger a target alert");
 const once = {id:"p7",targetPrice:10000,history:[{date:"2026-12-01",price:9000}]};
-if(!markPriceTargetAlert(once)) throw new Error("first qualifying observation must trigger");
-if(markPriceTargetAlert(once)) throw new Error("the same observation must not trigger twice");
-if(!markPriceTargetAlert(once,8000,"2026-12-02")) throw new Error("a new qualifying observation must trigger again");
+if(!markPriceTargetAlert(once,undefined,undefined,fixedNow)) throw new Error("first fresh qualifying observation must trigger");
+if(markPriceTargetAlert(once,undefined,undefined,fixedNow)) throw new Error("the same observation must not trigger twice");
+if(!markPriceTargetAlert(once,8000,"2026-12-02",fixedNow)) throw new Error("a new fresh qualifying observation must trigger again");
 once.targetPrice=7500;
-if(!markPriceTargetAlert(once,7000,"2026-12-02")) throw new Error("changing the target must create a distinct alert condition");
-if(markPriceTargetAlert({id:"p8",targetPrice:10000})) throw new Error("missing observation must not trigger");
+if(!markPriceTargetAlert(once,7000,"2026-12-02",fixedNow)) throw new Error("changing the target must create a distinct alert condition");
+if(markPriceTargetAlert({id:"p8",targetPrice:10000},undefined,undefined,fixedNow)) throw new Error("missing observation must not trigger");
 """
     target_alert_test = subprocess.run(
         ["node", "-e", target_alert_cases],
