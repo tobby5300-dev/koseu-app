@@ -45,7 +45,9 @@ jobs:
         run: python fitcode/scripts/validate_price_history.py
       - name: Check app structure and inline JavaScript syntax
         run: python fitcode/scripts/test_app.py
-      - name: Test price observation freshness and checkout ordering\n        run: python fitcode/scripts/test_price_observations.py\n      - name: Install Playwright browser
+      - name: Test price observation freshness and checkout ordering
+        run: python fitcode/scripts/test_price_observations.py
+      - name: Install Playwright browser
         run: |
           python -m pip install playwright
           python -m playwright install --with-deps chromium
