@@ -4773,17 +4773,37 @@ function decadeBonus(x, p) {
     const observation=latestPriceObservation(item);
     return observation.isFresh ? observation.price : 0;
   }
-  function latestFreshCheckout(item, nowMs){
-    const rows=Array.isArray(item&&item.checkoutHistory)?item.checkoutHistory:[];
-    for(let i=rows.length-1;i>=0;i--){
-      const row=rows[i]||{}, date=String(row.date||'');
-      const age=priceObservationAgeDays(date,nowMs);
-      const total=Number(row.totalPrice);
-      if(age!==null&&age<=PRICE_OBSERVATION_FRESH_DAYS&&Number.isInteger(total)&&total>=1000&&total<=2000000){
-        return {date:date,totalPrice:total,itemPrice:Number(row.itemPrice)||0,shippingFee:Number(row.shippingFee)||0,discount:Number(row.discount)||0,ageDays:age};
+  function latestFreshCheckout(item, nowMs) {
+    const rows = Array.isArray(item && item.checkoutHistory) ? item.checkoutHistory : [];
+    let latest = null;
+    rows.forEach(function(row, index) {
+      row = row || {};
+      const date = String(row.date || '');
+      const age = priceObservationAgeDays(date, nowMs);
+      const total = Number(row.totalPrice);
+      if (age === null || age > PRICE_OBSERVATION_FRESH_DAYS ||
+          !Number.isInteger(total) || total < 1000 || total > 2000000) return;
+      if (!latest || date > latest.date || (date === latest.date && index > latest.index)) {
+        latest = {
+          index:index,
+          date:date,
+          totalPrice:total,
+          itemPrice:Number(row.itemPrice) || 0,
+          shippingFee:Number(row.shippingFee) || 0,
+          discount:Number(row.discount) || 0,
+          ageDays:age
+        };
       }
-    }
-    return null;
+    });
+    if (!latest) return null;
+    return {
+      date:latest.date,
+      totalPrice:latest.totalPrice,
+      itemPrice:latest.itemPrice,
+      shippingFee:latest.shippingFee,
+      discount:latest.discount,
+      ageDays:latest.ageDays
+    };
   }
   const STORE_MONTHLY_PURCHASE_LIMIT='fitcode_monthly_purchase_limit_v1';
   function getMonthlyPurchaseLimit(){
