@@ -64,7 +64,7 @@ class DataQualityTests(unittest.TestCase):
         ):
             self.assertIn(required, source, f"missing colour disclosure in UI: {required}")
         self.assertIn("const APP_VERSION = '2026-12-31 · AI89';", source)
-        self.assertIn("majorfit-2026-12-31-v38-round89-evidence-freshness", (ROOT / "sw.js").read_text(encoding="utf-8"))
+        self.assertIn("majorfit-2026-12-31-v39-round91-price-trust", (ROOT / "sw.js").read_text(encoding="utf-8"))
 
     def test_evidence_freshness_thresholds_and_invalid_dates(self):
         from datetime import date

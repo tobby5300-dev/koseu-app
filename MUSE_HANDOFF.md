@@ -131,3 +131,16 @@ If a product-generation tool outputs a whole replacement `index.html`, merge onl
 - The AI provider must remain free/no-token by default. Leffa's public ZeroGPU endpoint is quota-limited; it supports sequential upper/lower garments but not footwear. Do not describe this as unlimited free service, exact product fidelity, or complete footwear try-on. BFL FLUX VTO is multi-reference but paid and must not be wired in without explicit approval.
 - The Size Korea 8th-survey 3D shapes are not bundled or redistributed. The public 3D search requires login and the portal's terms prohibit unauthorized commercial use/redistribution; obtain written permission before using those assets in MAJORFIT.
 - Preserve the seven tabs, seller product cards and external link actions, consent gate, local profile-data handling, and editorial visual system.
+
+
+## Round91 — dated price observation trust and purchase planning
+- Price records are manual, device-local observations only; do not introduce scraping, background monitoring, server uploads, or paid APIs as part of this feature.
+- Accept only integer prices from 1,000 to 2,000,000 KRW with a valid `YYYY-MM-DD` date interpreted in Korea Standard Time. Reject malformed dates, impossible calendar dates, future dates, and date-time strings.
+- A manual observation is fresh for 30 calendar days inclusive. An undated legacy price may be shown as unverified context but must not be used in purchase estimates, target-price alerts, or buy-timing signals.
+- Duplicate same-product observations with the same date and price are counted once. Invalid and duplicate rows are disclosed in the record audit; do not silently promote them to fresh evidence.
+- Purchase timing signals require at least three valid observations across at least seven days, and a stale latest observation suppresses the timing signal until the user records a fresh price.
+- Purchase totals and seller comparisons use only dated checkout totals that are valid and no more than 30 days old. Choose the newest valid checkout date, not merely the last array entry, because locally stored or restored records may be out of order.
+- Keep the user's manual price, checkout, target-price and monthly-budget records in browser localStorage. This is not automatic price collection, a live price feed, or a guaranteed alert service.
+- Regression tests: `fitcode/scripts/test_price_observations.py`, executed by `.github/workflows/majorfit-quality.yml`. Keep fixed-clock boundary tests for KST date handling, malformed/future dates, stale records, duplicate history, target alerts and unordered checkout rows.
+- The service-worker cache key is bumped to `majorfit-2026-12-31-v39-round91-price-trust` so clients fetch the updated HTML. Keep this cache version in sync with future front-end changes.
+- This round does not change product catalogues, recommendation ranking data, AI try-on requests, the seven result sheets, image-consent rules, or the editorial homepage.
