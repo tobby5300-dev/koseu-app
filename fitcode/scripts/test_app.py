@@ -241,7 +241,7 @@ assert(products.map(x=>x.id).join(",")==="a,b,c,d,e","sorting must not mutate ca
     assert 'id="mfAiTryOnConsent"' in source and 'id="mfAiTryOnButton"' in source
     assert "신발은 이 무료 엔진의 지원 범위가 아니므로" in ai_js or "신발은" in source
     assert "round87-hero-folders" in source
-    assert "v38-round89-evidence-freshness" in SW.read_text(encoding="utf-8")
+    assert "v39-round91-price-trust" in SW.read_text(encoding="utf-8")
     assert 'id="mfSecondaryFolder"' in source and 'class="mf-secondary-folder"' in source
     assert 'class="hero-products mf-product-strip"' in source
     assert 'class="mf-look-folder"' in source
@@ -281,7 +281,7 @@ assert(products.map(x=>x.id).join(",")==="a,b,c,d,e","sorting must not mutate ca
     assert ".portal.hidden{display:none!important}" in CSS.read_text(encoding="utf-8")
     sw_source = SW.read_text(encoding="utf-8")
     assert "round84" in source and "round84" in sw_source
-    assert "v38-round89-evidence-freshness" in sw_source, "hero layout changes must invalidate the cached app shell"
+    assert "v39-round91-price-trust" in sw_source, "hero layout changes must invalidate the cached app shell"
     assert 'id="resultSheetTabs"' in source and 'data-result-sheet="personal"' in source
     expected_result_sheets = {
         "personal": "맞춤 기준",
