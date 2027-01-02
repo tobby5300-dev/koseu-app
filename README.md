@@ -2,7 +2,7 @@
 
 ## MAJORFIT Style — 무료 퍼스널 스타일 웹앱
 
-**[MAJORFIT Style 바로 체험하기](https://tobby5300-dev.github.io/koseu-app/fitcode/)** · [서비스 사용 가이드](https://tobby5300-dev.github.io/koseu-app/fitcode/guide.html) · [사용자 피드백](https://github.com/tobby5300-dev/koseu-app/issues/new?template=majorfit-feedback.yml)
+**[MAJORFIT 공개 베타 소개](https://tobby5300-dev.github.io/koseu-app/fitcode/beta.html)** · [MAJORFIT Style 바로 체험하기](https://tobby5300-dev.github.io/koseu-app/fitcode/)** · [서비스 사용 가이드](https://tobby5300-dev.github.io/koseu-app/fitcode/guide.html) · [사용자 피드백](https://github.com/tobby5300-dev/koseu-app/issues/new?template=majorfit-feedback.yml)
 
 체형·취향·예산과 이미 가진 옷을 함께 고려해 코디를 찾고, 실제 판매 상품과 브랜드별 사이즈·핏 참고 정보를 연결하는 한국어 웹 서비스입니다.
 
