@@ -142,7 +142,7 @@ If a product-generation tool outputs a whole replacement `index.html`, merge onl
 - Purchase totals and seller comparisons use only dated checkout totals that are valid and no more than 30 days old. Choose the newest valid checkout date, not merely the last array entry, because locally stored or restored records may be out of order.
 - Keep the user's manual price, checkout, target-price and monthly-budget records in browser localStorage. This is not automatic price collection, a live price feed, or a guaranteed alert service.
 - Regression tests: `fitcode/scripts/test_price_observations.py`, executed by `.github/workflows/majorfit-quality.yml`. Keep fixed-clock boundary tests for KST date handling, malformed/future dates, stale records, duplicate history, target alerts and unordered checkout rows.
-- The service-worker cache key is bumped to `majorfit-2027-01-02-v40-round92-trend-sync` so clients fetch the updated HTML. Keep this cache version in sync with future front-end changes.
+- The service-worker cache key is bumped to `majorfit-2027-01-02-v41-round93-launch-copy` so clients fetch the updated HTML. Keep this cache version in sync with future front-end changes.
 - This round does not change product catalogues, recommendation ranking data, AI try-on requests, the seven result sheets, image-consent rules, or the editorial homepage.
 
 
@@ -155,5 +155,13 @@ If a product-generation tool outputs a whole replacement `index.html`, merge onl
 - The try-on client builds one snapshot at the start of a render and keeps using it through all sequential garment steps. Existing product/profile/plan signature checks still cancel stale work; a changed product ID or image source invalidates the old result.
 - No additional API, scraping, paid GPU, token, background service, analytics upload or personal-photo transfer was introduced. Existing explicit AI image-transfer consent remains mandatory. The app still never forwards mfPhotoInput/mfPhotoInput2 user-uploaded photos to Leffa.
 - Tests: fitcode/scripts/test_trend_sync.js, run by majorfit-quality.yml, covers trend freshness, invalid/future dates, score reasons, immutable slot snapshots, selected upper plan, exact product references, shoe reference-only handling, SKU/image invalidation and unsafe image rejection.
-- DATA_VERSION and the PWA shell cache are bumped to 2027-01-02-round92-trend-sync and majorfit-2027-01-02-v40-round92-trend-sync.
+- DATA_VERSION and the PWA shell cache are bumped to 2027-01-02-round92-trend-sync and majorfit-2027-01-02-v41-round93-launch-copy.
 - This round does not change product catalogue files, the editorial hero, the seven result tabs, or the no-paid-services policy.
+
+
+## Round93 — public launch copy and share-preview clarity
+- Updated the portal headline to the agreed MAJORFIT positioning, “나를 가장 잘 아는 AI 스타일리스트”, and made the subheading explain body/preferences/budget/wardrobe plus real-product linking in one sentence.
+- Rewrote page description and Open Graph/Twitter share metadata around the concrete user value: body-aware outfits, real products, wardrobe use and fit records. Existing 1200×630 social preview image is unchanged pending a branded creative review.
+- Added app regression assertions for the hero value proposition, social metadata, app version and service-worker cache version.
+- No catalogue, personal data, AI model, API, analytics collection, paid service or layout structure changed. No social account posts were published by this PR.
+- DATA_VERSION is 2027-01-02-round93-launch-copy; app version is 2027-01-02 · AI93; service-worker cache is majorfit-2027-01-02-v41-round93-launch-copy.
