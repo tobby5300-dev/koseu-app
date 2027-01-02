@@ -10,7 +10,7 @@
     return String(value);
   }
   function normalize(value) {
-    return text(value).toLowerCase().replace(/[\s·/,_-]+/g, '').replace(/[()[\]{}.,:;'"!?]/g, '');
+    return text(value).toLowerCase().replace(/[\s·\/, _-]+/g, '').replace(/[\(\)\[\]\{\}\.,:;'"!?]/g, '');
   }
   function parseKstDate(value) {
     var raw = String(value || '');
@@ -42,7 +42,7 @@
   }
   function list(value) {
     if (Array.isArray(value)) return value.map(text).filter(Boolean);
-    if (typeof value === 'string') return value.split(/[·,/|+]+/).map(function (item) { return item.trim(); }).filter(Boolean);
+    if (typeof value === 'string') return value.split(/[·,\/|+]+/).map(function (item) { return item.trim(); }).filter(Boolean);
     return [];
   }
   function productText(product) {
