@@ -63,8 +63,8 @@ class DataQualityTests(unittest.TestCase):
             "window.__mfProductColorLabel(pick.product)",
         ):
             self.assertIn(required, source, f"missing colour disclosure in UI: {required}")
-        self.assertIn("const APP_VERSION = '2027-01-02 · AI92';", source)
-        self.assertIn("majorfit-2027-01-02-v40-round92-trend-sync", (ROOT / "sw.js").read_text(encoding="utf-8"))
+        self.assertIn("const APP_VERSION = '2027-01-02 · AI93';", source)
+        self.assertIn("majorfit-2027-01-02-v41-round93-launch-copy", (ROOT / "sw.js").read_text(encoding="utf-8"))
 
     def test_evidence_freshness_thresholds_and_invalid_dates(self):
         from datetime import date
