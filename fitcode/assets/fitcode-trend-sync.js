@@ -34,6 +34,7 @@
     return { status: 'fresh', ageDays: age, updatedAt: updatedAt };
   }
   function bucketKey(value, min, max) {
+    if (value === null || value === undefined || value === '') return '';
     var number = Number(value);
     if (!Number.isFinite(number)) return '';
     var low = Math.max(min, Math.min(max, Math.floor(number / 5) * 5));
@@ -112,7 +113,7 @@
       if (!reasons.some(function (reason) { return reason.indexOf('컬러') !== -1; })) reasons.push('시즌 컬러: ' + seasonColors.join(', '));
     }
     var avoid = ageBucket && ageBucket.avoid;
-    if (avoid && normalize(avoid).split(/[·,/]+/).some(function (term) {
+    if (avoid && list(avoid).map(normalize).some(function (term) {
       return term.length > 2 && haystack.indexOf(term) !== -1;
     })) {
       score -= 4;
