@@ -40,34 +40,55 @@
       measurements: measurements
     });
   }
-  function currentSignature() {
+  function selectedPlan() {
+    var select = byId('mfAiUpperPlan');
+    if (select && select.value) return select.value;
+    var upper = availableUpper();
+    return upper.length > 1 ? 'layered' : (upper[0] || '');
+  }
+  function fallbackSlotSignature() {
     var kinds = ['top', 'outer', 'bottom', 'shoes'];
-    var p = kinds.map(function (kind) {
+    return kinds.map(function (kind) {
       var x = pick(kind);
       return kind + ':' + (x ? [x.id || '', x.img || '', x.url || ''].join('|') : '-');
     }).join('::');
-    var plan = byId('mfAiUpperPlan') ? byId('mfAiUpperPlan').value : '';
+  }
+  function buildPipeline() {
+    var api = window.MAJORFIT_TREND_SYNC;
+    if (api && typeof api.buildTryOnPipeline === 'function') {
+      return api.buildTryOnPipeline(window.__mfHeroPicks || {}, selectedPlan(), { imageResolver: imageRef });
+    }
+    return {
+      upperPlan: selectedPlan(), signature: fallbackSlotSignature(),
+      garments: selectedGarmentsLegacy(), referenceOnly: []
+    };
+  }
+  function signatureFor(pipeline) {
     var worn = byId('mfAiGarmentWorn') && byId('mfAiGarmentWorn').checked ? 'worn' : 'flat';
-    return [modelRef(), profileFingerprint(), p, plan, worn].join('||');
+    return [modelRef(), profileFingerprint(), pipeline.signature || fallbackSlotSignature(), pipeline.upperPlan || '', worn].join('||');
+  }
+  function currentSignature() {
+    return signatureFor(buildPipeline());
   }
   function availableUpper() {
     return ['top', 'outer'].filter(function (kind) { return !!pick(kind); });
   }
   function planKinds() {
-    var up = availableUpper();
-    var select = byId('mfAiUpperPlan');
-    var plan = select ? select.value : (up.length ? up[0] : '');
+    var plan = selectedPlan();
     if (plan === 'layered') return ['top', 'outer'].filter(function (k) { return !!pick(k); });
     if (plan === 'top' || plan === 'outer') return pick(plan) ? [plan] : [];
     return [];
   }
-  function selectedGarments() {
+  function selectedGarmentsLegacy() {
     var list = planKinds().map(function (kind) {
       return { kind: kind, category: 'upper', product: pick(kind) };
     });
     var bottom = pick('bottom');
     if (bottom) list.push({ kind: 'bottom', category: 'lower', product: bottom });
     return list.filter(function (x) { return x.product && imageRef(x.product.img); });
+  }
+  function selectedGarments() {
+    return buildPipeline().garments || [];
   }
   function messageFor(code, message) {
     var map = {
@@ -83,7 +104,8 @@
   function refresh() {
     var root = byId('mfAiTryOn');
     if (!root) return;
-    var signature = currentSignature();
+    var pipeline = buildPipeline();
+    var signature = signatureFor(pipeline);
     if (signature !== state.signature) {
       state.signature = signature;
       state.result = '';
@@ -104,7 +126,7 @@
     var consent = byId('mfAiTryOnConsent');
     var button = byId('mfAiTryOnButton');
     var status = byId('mfAiTryOnStatus');
-    var garments = selectedGarments();
+    var garments = pipeline.garments || [];
 
     if (img && !img.dataset.fallbackBound) {
       img.dataset.fallbackBound = '1';
@@ -303,10 +325,11 @@
       return;
     }
     var model = modelRef();
-    var garments = selectedGarments();
+    var pipeline = buildPipeline();
+    var garments = pipeline.garments || [];
     if (!model || !garments.length || state.busy) return;
 
-    var signature = currentSignature();
+    var signature = signatureFor(pipeline);
     state.signature = signature;
     state.busy = true;
     state.status = '무료 GPU 상태를 확인하고 있습니다…';
