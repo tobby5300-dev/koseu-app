@@ -30,6 +30,10 @@ class PublicDiscoveryTests(unittest.TestCase):
     def test_homepage_links_to_guide_without_changing_core_flow(self):
         home = (ROOT / "index.html").read_text(encoding="utf-8")
         self.assertIn('href="guide.html"', home)
+        self.assertIn('id="portalShareBtn"', home)
+        self.assertIn("navigator.share", home)
+        self.assertIn("navigator.clipboard.writeText", home)
+        self.assertIn("MAJORFIT Style | 나를 가장 잘 아는 AI 스타일리스트", home)
         self.assertIn("나를 가장 잘 아는<br><span>AI 스타일리스트</span>", home)
         self.assertIn('id="toDetailsBtn"', home)
         self.assertIn('data-result-sheet="personal"', home)
