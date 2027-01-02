@@ -1532,8 +1532,11 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
         <a href="privacy.html">개인정보 안내</a>
         <span aria-hidden="true">·</span>
         <button class="link-btn clear-storage-btn" id="clearStorageBtn" type="button">저장값 삭제</button>
+        <span aria-hidden="true">·</span>
+        <a href="https://github.com/tobby5300-dev/koseu-app/issues/new?template=majorfit-feedback.yml" target="_blank" rel="noopener noreferrer" aria-label="공개 GitHub 피드백 작성">서비스 피드백</a>
       </div>
       <p>입력한 정보(성별·나이·키·몸무게·상세 선택·옷장 체크·찜)는 이 브라우저(기기) 안에만 저장되며 서버로 전송되지 않습니다.</p>
+      <p>서비스 피드백은 공개 GitHub 이슈로 등록되어 다른 이용자도 볼 수 있습니다. 개인정보·키·몸무게·사진은 적지 마세요.</p>
       <p>추천 코디와 사이즈는 일반적인 기준을 바탕으로 한 참고 정보이며, 실제 상품의 실측 사이즈표를 함께 확인해 주세요.</p>
       <p>‘나와 비슷한 체형의 스타일 참고’의 수치는 공개 프로필 기준입니다. 본인·소속사에서 정정·삭제를 요청하시면 48시간 내 반영 또는 삭제합니다. (<a href="https://github.com/tobby5300-dev/koseu-app/issues" target="_blank" rel="noopener noreferrer">요청 창구</a>)</p>
       <p>© 메이저핏 MAJORFIT</p>
@@ -1591,8 +1594,8 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
   const DEFAULTS = Object.assign({ gender: 'M', age: '', height: '', weight: '', season: 'auto', taste: 'minimal', budgetTier: 'auto' }, CFG.defaults || {});
   const STORE_PROFILE = 'fitcode_profile_v2';
   /* GEMINI_REVIEW_V29: 데이터 파일 캐시 무력화용 버전 쿼리. 데이터 갱신 배포 때 이 값만 올린다. */
-  const DATA_VERSION = '2027-01-02-round93-launch-copy';
-  const APP_VERSION = '2027-01-02 · AI93';
+  const DATA_VERSION = '2027-01-02-round94-free-feedback';
+  const APP_VERSION = '2027-01-02 · AI94';
   const STORE_WARDROBE = 'fitcode_wardrobe_v1';
 
   const SEASONS = ['spring', 'summer', 'fall', 'winter'];
