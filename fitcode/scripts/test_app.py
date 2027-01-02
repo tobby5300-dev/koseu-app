@@ -977,6 +977,70 @@ if(score(product)!==0) throw new Error("fit evidence must not cross item categor
         except ApprovalError as error:
             assert "not pending" in str(error)
 
+    # Exercise the live gender guard with representative metadata and review states.
+    gender_guard_start = source.index("const PRODUCT_GENDER_IMAGE_EXCLUSIONS")
+    gender_guard_end = source.index("\n  window.__mfProductGenderAllowed", gender_guard_start)
+    gender_guard = source[gender_guard_start:gender_guard_end]
+    # Ensure the same guard is applied to recommendation, manual-pick, lock, and favourite paths.
+    required_gender_paths = {
+        "recommendation candidates": "x.kind===kind && x.gender===p.gender && productGenderImageAllowed(x)",
+        "manual item picks": "pr.url === url && pr.kind === x[0] && pr.gender === p.gender && productGenderImageAllowed(pr)",
+        "locked item picks": "pr.url === url && pr.kind === x[0] && pr.gender === p.gender && productGenderImageAllowed(pr)",
+        "favourite rendering": "pr.url === u && productGenderImageAllowed(pr)",
+        "favourite opening": "x.url === btn.dataset.favOpen && productGenderImageAllowed(x)",
+    }
+    for path_name, expression in required_gender_paths.items():
+        assert expression in source, f"gender guard missing from {path_name}"
+    gender_cases = [
+        {"product": {"id": "m-female-title", "gender": "M", "name": "여성용 니트"}, "expected": False},
+        {"product": {"id": "f-male-title", "gender": "F", "name": "남성용 셔츠"}, "expected": False},
+        {"product": {"id": "m-unisex", "gender": "M", "name": "남녀공용 맨투맨"}, "expected": True},
+        {"product": {"id": "m-valid", "gender": "M", "name": "남성용 셔츠"}, "expected": True},
+        {"product": {"id": "f-valid", "gender": "F", "name": "여성용 니트"}, "expected": True},
+        {"product": {"id": "image-mismatch", "gender": "M", "name": "남성용 셔츠", "image_match_status": "mismatch"}, "expected": False},
+        {"product": {"id": "zigzag-173855135", "gender": "M", "name": "남성용 셔츠"}, "expected": False},
+    ]
+    # Feed every explicitly gender-conflicting real catalogue record through the same JS guard.
+    female_title = re.compile(r"여성|여자|우먼즈|\bwomen(?:'s|s)?\b|\bwoman(?:'s)?\b|\blad(?:y|ies)\b|\bgirls?\b|키작녀|키큰녀|여아", re.I)
+    male_title = re.compile(r"남성|남자|맨즈|\bmen(?:'s|s)?\b|\bman(?:'s)?\b|\bboys?\b|남아", re.I)
+    unisex_title = re.compile(r"남녀공용|남여공용|공용|유니섹스|\bunisex\b|men\s*(?:and|&)\s*women", re.I)
+    real_conflicts = []
+    for catalogue_name in ("products.json", "products-ably.json", "products-temuali.json"):
+        catalogue = json.loads((ROOT / "data" / catalogue_name).read_text(encoding="utf-8"))
+        products = catalogue.get("products", []) if isinstance(catalogue, dict) else catalogue
+        for product in products:
+            if not isinstance(product, dict):
+                continue
+            name = f"{product.get('name', '')} {product.get('brand', '')}"
+            gender = str(product.get("gender", "")).upper()
+            conflict = not unisex_title.search(name) and (
+                (gender == "M" and female_title.search(name) and not male_title.search(name))
+                or (gender == "F" and male_title.search(name) and not female_title.search(name))
+            )
+            if conflict:
+                real_conflicts.append(product)
+                gender_cases.append({
+                    "product": {"id": product.get("id", ""), "gender": gender, "name": name,
+                                "image_match_status": product.get("image_match_status", product.get("imageMatchStatus", ""))},
+                    "expected": False,
+                })
+    assert real_conflicts, "expected at least one real catalogue gender-conflict regression case"
+
+    gender_harness = """
+let reviewValue = "{}";
+const window = { localStorage: { getItem: () => reviewValue } };
+""" + gender_guard + """
+const cases = JSON.parse(process.argv[2]);
+for (const item of cases) {
+  reviewValue = JSON.stringify(item.review || {});
+  const actual = productGenderImageAllowed(item.product);
+  if (actual !== item.expected) {
+    throw new Error("gender guard mismatch for " + item.product.id + ": expected " + item.expected + ", got " + actual);
+  }
+}
+"""
+    gender_cases.append({"product": {"id": "locally-reviewed", "gender": "M", "name": "남성용 셔츠"}, "review": {"locally-reviewed": "mismatch"}, "expected": False})
+
     node = subprocess.run(["node", "--version"], capture_output=True, text=True)
     if node.returncode == 0:
         checked = 0
@@ -989,7 +1053,12 @@ if(score(product)!==0) throw new Error("fit evidence must not cross item categor
                 result = subprocess.run(["node", "--check", handle.name], capture_output=True, text=True)
             assert result.returncode == 0, result.stderr
             checked += 1
-        print(f"PASS: HTML ids, two-step onboarding, feature guards, assets and {checked} inline JS block(s)")
+        with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as handle:
+            handle.write(gender_harness)
+            handle.flush()
+            result = subprocess.run(["node", handle.name, json.dumps(gender_cases, ensure_ascii=False)], capture_output=True, text=True)
+        assert result.returncode == 0, result.stderr
+        print(f"PASS: HTML ids, two-step onboarding, feature guards, assets, {checked} inline JS block(s), and {len(gender_cases)} gender-guard cases")
     else:
         print("PASS: HTML ids, two-step onboarding, feature guards and assets (Node.js unavailable; JS syntax check skipped)")
     return 0
