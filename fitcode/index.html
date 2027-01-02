@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>MAJORFIT 메이저핏 | 퍼스널 스타일 큐레이션 · 핏 & 사이즈 가이드</title>
-<meta name="description" content="체형과 취향, 예산을 함께 고려해 나에게 어울리는 스타일과 여러 판매처의 상품 정보를 제안하는 퍼스널 패션 스타일 플랫폼.">
+<title>MAJORFIT 메이저핏 | 나를 가장 잘 아는 AI 스타일리스트 · 체형 맞춤 코디</title>
+<meta name="description" content="키·몸무게·취향·예산과 보유 옷을 바탕으로 코디와 실제 판매 상품을 추천하고, 브랜드별 사이즈·핏 기록까지 돕는 퍼스널 스타일 서비스.">
 <meta name="keywords" content="코디 추천, 남자 코디, 여자 코디, 키 190 코디, 장신 코디, 사이즈 추천, 핏 가이드, 무신사 코디, 쿠팡 코디, 계절 코디, PWA">
 <meta name="author" content="MAJORFIT">
 <meta name="robots" content="index, follow">
@@ -14,16 +14,16 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="메이저핏 MAJORFIT">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:title" content="MAJORFIT 메이저핏 | 퍼스널 스타일 큐레이션">
-<meta property="og:description" content="나의 체형과 취향, 옷장과 예산을 이해하는 퍼스널 스타일 큐레이션.">
+<meta property="og:title" content="MAJORFIT 메이저핏 | 나를 가장 잘 아는 AI 스타일리스트">
+<meta property="og:description" content="체형·취향·예산에 맞춘 코디부터 실제 상품, 옷장 활용과 핏 기록까지. 내 스타일을 더 정확하게 찾아보세요.">
 <meta property="og:url" content="https://tobby5300-dev.github.io/koseu-app/fitcode/">
 <meta property="og:image" content="https://tobby5300-dev.github.io/koseu-app/fitcode/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="MAJORFIT — 퍼스널 스타일 큐레이션">
+<meta property="og:image:alt" content="MAJORFIT — 나를 가장 잘 아는 AI 스타일리스트">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="MAJORFIT 메이저핏 | 퍼스널 스타일 큐레이션">
-<meta name="twitter:description" content="나의 체형과 취향, 옷장과 예산을 이해하는 퍼스널 스타일 큐레이션.">
+<meta name="twitter:title" content="MAJORFIT 메이저핏 | 나를 가장 잘 아는 AI 스타일리스트">
+<meta name="twitter:description" content="체형·취향·예산에 맞춘 코디부터 실제 상품, 옷장 활용과 핏 기록까지. 내 스타일을 더 정확하게 찾아보세요.">
 <meta name="twitter:image" content="https://tobby5300-dev.github.io/koseu-app/fitcode/og-image.png">
 <!-- PWA -->
 <link rel="manifest" href="manifest.json">
@@ -1150,8 +1150,8 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
     <div class="portal-brandline"><img class="portal-logo" src="assets/logo-majorfit.png" alt="메이저핏 MAJORFIT" width="512" height="96"></div>
     <section class="portal-intake portal-first-intake" aria-labelledby="portalIntakeTitle">
       <p class="portal-eyebrow">MAJORFIT · PERSONAL STYLE</p>
-      <h1 class="portal-greet portal-first-title" id="portalIntakeTitle">나에게 맞는 스타일을<br><span>간단하게 시작하세요.</span></h1>
-      <p class="portal-greet-sub portal-first-sub">기본 정보만 입력하면 맞춤 코디를 준비합니다.</p>
+      <h1 class="portal-greet portal-first-title" id="portalIntakeTitle">나를 가장 잘 아는<br><span>AI 스타일리스트</span></h1>
+      <p class="portal-greet-sub portal-first-sub">체형·취향·예산과 내 옷장을 고려해 코디와 실제 상품을 연결합니다.</p>
       <div class="portal-first-form">
         <div class="portal-first-gender">
           <span class="portal-choice-title">성별</span>
@@ -1591,8 +1591,8 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
   const DEFAULTS = Object.assign({ gender: 'M', age: '', height: '', weight: '', season: 'auto', taste: 'minimal', budgetTier: 'auto' }, CFG.defaults || {});
   const STORE_PROFILE = 'fitcode_profile_v2';
   /* GEMINI_REVIEW_V29: 데이터 파일 캐시 무력화용 버전 쿼리. 데이터 갱신 배포 때 이 값만 올린다. */
-  const DATA_VERSION = '2027-01-02-round92-trend-sync';
-  const APP_VERSION = '2027-01-02 · AI92';
+  const DATA_VERSION = '2027-01-02-round93-launch-copy';
+  const APP_VERSION = '2027-01-02 · AI93';
   const STORE_WARDROBE = 'fitcode_wardrobe_v1';
 
   const SEASONS = ['spring', 'summer', 'fall', 'winter'];
