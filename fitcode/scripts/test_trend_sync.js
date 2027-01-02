@@ -24,6 +24,10 @@ assert.equal(stale.score, 0, 'stale trend data must not influence ranking');
 assert.equal(stale.freshness, 'stale');
 assert.equal(sync.getTrendFreshness({ updated_at: '2027-02-31' }, { nowMs }).status, 'invalid');
 assert.equal(sync.getTrendFreshness({ updated_at: '2027-01-03' }, { nowMs }).status, 'future');
+const noAge = sync.scoreTrendProduct(product, trendData, {
+  season: 'winter', gender: 'M', age: null, height: null, kind: 'outer', nowMs
+});
+assert.equal(noAge.score, 13, 'missing age/height must not fall into the 0-4 bucket; only season and season-color signals apply');
 const picks = {
   outer: { product: product },
   top: { product: { id: 'top-1', kind: 'top', name: '니트', img: 'https://cdn.example.test/top.webp', url: 'https://shop.example.test/top' } },
