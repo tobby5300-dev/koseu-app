@@ -242,7 +242,7 @@ assert(products.map(x=>x.id).join(",")==="a,b,c,d,e","sorting must not mutate ca
     assert 'id="mfAiTryOnConsent"' in source and 'id="mfAiTryOnButton"' in source
     assert "신발은 이 무료 엔진의 지원 범위가 아니므로" in ai_js or "신발은" in source
     assert "round87-hero-folders" in source
-    assert "v41-round93-launch-copy" in SW.read_text(encoding="utf-8")
+    assert "v42-round94-free-feedback" in SW.read_text(encoding="utf-8")
     assert 'id="mfSecondaryFolder"' in source and 'class="mf-secondary-folder"' in source
     assert 'class="hero-products mf-product-strip"' in source
     assert 'class="mf-look-folder"' in source
@@ -256,11 +256,23 @@ assert(products.map(x=>x.id).join(",")==="a,b,c,d,e","sorting must not mutate ca
         'content="MAJORFIT Style · 메이저핏"',
         '나를 가장 잘 아는 AI 스타일리스트',
         '체형·취향·예산에 맞춘 코디부터 실제 상품, 옷장 활용과 핏 기록까지.',
-        '2027-01-02 · AI93',
-        '2027-01-02-round93-launch-copy',
+        '2027-01-02 · AI94',
+        '2027-01-02-round94-free-feedback',
     ):
         assert required in source, f"launch value proposition or share metadata missing: {required}"
-    assert 'v41-round93-launch-copy' in SW.read_text(encoding="utf-8")
+    assert 'v42-round94-free-feedback' in SW.read_text(encoding="utf-8")
+
+    # Public feedback must clearly disclose visibility and avoid requesting personal/body data.
+    feedback_url = "https://github.com/tobby5300-dev/koseu-app/issues/new?template=majorfit-feedback.yml"
+    assert feedback_url in source and "서비스 피드백" in source
+    assert "공개 GitHub 이슈" in source and "개인정보·키·몸무게·사진은 적지 마세요." in source
+    feedback_template = ROOT.parent / ".github" / "ISSUE_TEMPLATE" / "majorfit-feedback.yml"
+    assert feedback_template.is_file(), "public feedback issue form template is missing"
+    feedback_text = feedback_template.read_text(encoding="utf-8")
+    for field in ("used_features", "outfit_match", "product_info", "size_fit", "feedback_detail", "priorities", "revisit"):
+        assert f"id: {field}" in feedback_text, f"feedback form field missing: {field}"
+    assert "이 글은 공개 GitHub 이슈로 등록되어 누구나 볼 수 있습니다." in feedback_text
+    assert "키·몸무게" in feedback_text and "사진" in feedback_text
 
     parser = AppParser()
     parser.feed(source)
@@ -296,7 +308,7 @@ assert(products.map(x=>x.id).join(",")==="a,b,c,d,e","sorting must not mutate ca
     assert ".portal.hidden{display:none!important}" in CSS.read_text(encoding="utf-8")
     sw_source = SW.read_text(encoding="utf-8")
     assert "round84" in source and "round84" in sw_source
-    assert "v41-round93-launch-copy" in sw_source, "hero layout changes must invalidate the cached app shell"
+    assert "v42-round94-free-feedback" in sw_source, "hero layout changes must invalidate the cached app shell"
     assert 'id="resultSheetTabs"' in source and 'data-result-sheet="personal"' in source
     expected_result_sheets = {
         "personal": "맞춤 기준",

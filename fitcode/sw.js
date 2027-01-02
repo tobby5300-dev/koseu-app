@@ -1,6 +1,6 @@
 /* 메이저핏 MAJORFIT — 경량 Service Worker (오프라인/홈 화면 앱 지원) */
 /* round84 → round85: drop stale shell cache before loading the AI try-on assets. */
-const CACHE = 'majorfit-2027-01-02-v41-round93-launch-copy';
+const CACHE = 'majorfit-2027-01-02-v42-round94-free-feedback';
 const ASSETS = [
   './',
   './index.html',

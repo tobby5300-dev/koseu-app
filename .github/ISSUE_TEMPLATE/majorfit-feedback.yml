@@ -1,0 +1,92 @@
+name: MAJORFIT Style 사용자 피드백
+description: 추천 코디, 실제 상품, 사이즈·핏과 사용 경험을 알려 주세요.
+title: "[MAJORFIT 피드백] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        의견을 보내 주셔서 감사합니다.
+        **이 글은 공개 GitHub 이슈로 등록되어 누구나 볼 수 있습니다.**
+        이름, 이메일, 전화번호, 성별, 나이, 키·몸무게, 사진, 주문번호 등 개인정보나 신체정보는 적지 마세요.
+  - type: checkboxes
+    id: used_features
+    attributes:
+      label: 사용해 본 기능
+      description: 해당하는 항목을 모두 선택해 주세요.
+      options:
+        - label: 맞춤 기준 입력 및 코디 추천
+        - label: 상황별 코디
+        - label: 예산별 실제 상품 추천
+        - label: 내 옷장 활용
+        - label: 브랜드·사이즈·핏 정보
+        - label: 사진 위 착장 미리보기
+        - label: AI 가상 착장
+  - type: dropdown
+    id: outfit_match
+    attributes:
+      label: 추천 코디가 체형과 취향에 잘 맞았나요?
+      options:
+        - "1 - 전혀 맞지 않음"
+        - "2 - 별로 맞지 않음"
+        - "3 - 보통"
+        - "4 - 잘 맞음"
+        - "5 - 매우 잘 맞음"
+    validations:
+      required: true
+  - type: dropdown
+    id: product_info
+    attributes:
+      label: 실제 상품 정보가 선택에 도움이 되었나요?
+      options:
+        - "1 - 전혀 도움 안 됨"
+        - "2 - 별로 도움 안 됨"
+        - "3 - 보통"
+        - "4 - 도움 됨"
+        - "5 - 매우 도움 됨"
+        - "사용하지 않음"
+    validations:
+      required: true
+  - type: dropdown
+    id: size_fit
+    attributes:
+      label: 사이즈와 핏 정보가 구매 판단에 도움이 되었나요?
+      options:
+        - "1 - 전혀 도움 안 됨"
+        - "2 - 별로 도움 안 됨"
+        - "3 - 보통"
+        - "4 - 도움 됨"
+        - "5 - 매우 도움 됨"
+        - "사용하지 않음"
+    validations:
+      required: true
+  - type: textarea
+    id: feedback_detail
+    attributes:
+      label: 불편했던 점, 오류 또는 개선 의견
+      description: 사용 중 겪은 문제나 더 좋아졌으면 하는 점을 구체적으로 적어 주세요. 개인정보나 신체정보는 적지 마세요.
+      placeholder: 예) 추천 결과에서 원하는 스타일이 보이지 않았어요.
+      render: text
+    validations:
+      required: false
+  - type: checkboxes
+    id: priorities
+    attributes:
+      label: 가장 먼저 개선되었으면 하는 항목
+      description: 해당하는 항목을 모두 선택해 주세요.
+      options:
+        - label: 체형 분석과 코디 추천 정확도
+        - label: 실제 상품의 최신성·가격·재고 안내
+        - label: 브랜드별 사이즈와 핏 정확도
+        - label: 화면 구성과 사용 편의성
+        - label: AI 착장 미리보기 품질과 속도
+        - label: 저장·공유·재방문 기능
+  - type: dropdown
+    id: revisit
+    attributes:
+      label: 앞으로도 MAJORFIT Style을 다시 사용하실 생각이 있나요?
+      options:
+        - 예
+        - 상황에 따라 사용
+        - 아니요
+    validations:
+      required: true
