@@ -184,3 +184,9 @@ If a product-generation tool outputs a whole replacement `index.html`, merge onl
 - Added `fitcode/scripts/test_public_discovery.py` and wired it into `.github/workflows/majorfit-quality.yml` to validate canonical/meta/social tags, honest disclosures, homepage navigation, sitemap URL uniqueness and robots linkage.
 - This is an organic-discovery improvement, not a promise of ranking or indexing. Search Console ownership verification is still a manual owner step; do not claim that a sitemap submission or indexing request occurred.
 - No analytics, cookies, trackers, external SEO SaaS, paid APIs, ads, paid browser automation, or personal-data collection were added. Preserve the existing catalogue and privacy boundaries.
+
+
+## Round95 — organic discovery and repository entry point
+- The root `README.md` now introduces the public MAJORFIT Style web app first, with direct links to the live app, the Korean usage guide, and the public feedback form.
+- The prior Koseu FastAPI/SQLite project documentation remains below the MAJORFIT section and is not deleted.
+- Keep the README honest about size recommendations and catalogue price/stock limitations. Do not add invented user counts, testimonials, conversion rates, rankings, or endorsements.
