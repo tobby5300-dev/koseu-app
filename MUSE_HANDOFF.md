@@ -166,3 +166,12 @@ If a product-generation tool outputs a whole replacement `index.html`, merge onl
 - No catalogue, personal data, AI model, API, analytics collection, paid service or layout structure changed. No social account posts were published by this PR.
 - DATA_VERSION is 2027-01-02-round93-launch-copy; app version is 2027-01-02 · AI93; service-worker cache is majorfit-2027-01-02-v41-round93-launch-copy.
 - Public sharing metadata uses `MAJORFIT Style` as a fashion-category descriptor to distinguish the service from unrelated fitness and other same-name results. Do not claim trademark availability; check KIPRIS by relevant NICE classes before commercial brand expansion.
+
+
+## Round94 — free, public feedback channel
+- The site footer includes a clearly labeled "서비스 피드백" link to `.github/ISSUE_TEMPLATE/majorfit-feedback.yml` through the repository's public Issues page.
+- This channel is intentionally public: a submitted report is visible to visitors and may be indexed. The form warns users not to submit names, contact details, age, sex, height, weight, photos, order IDs or other personal data. Do not describe this channel as private or anonymous.
+- The form collects feature usage, perceived outfit match, product-information usefulness, fit-information usefulness, free-text friction reports, improvement priorities and reuse intent. It does not request account credentials or body measurements.
+- This is a no-cost fallback that uses the existing GitHub connection, not TinyFish metered browser automation. Never change the GitHub account identity to work around a separate automation-wallet balance.
+- DATA_VERSION is `2027-01-02-round94-free-feedback`; app version is `2027-01-02 · AI94`; service-worker cache is `majorfit-2027-01-02-v42-round94-free-feedback`.
+- Preserve the existing product catalogue, AI try-on/privacy consent, seven result sheets, wardrobe data, editorial layout, and all no-paid-service constraints.
