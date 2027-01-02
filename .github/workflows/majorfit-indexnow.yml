@@ -30,6 +30,7 @@ jobs:
           import json
           import subprocess
           import sys
+          import time
           import urllib.error
           import urllib.request
 
@@ -60,6 +61,27 @@ jobs:
           if not urls:
               print("No changed HTML pages; nothing to submit.")
               sys.exit(0)
+
+          # The Pages deploy and this workflow can start at the same time.
+          # Verify the public key file before notifying search engines.
+          key_ready = False
+          for attempt in range(12):
+              try:
+                  with urllib.request.urlopen(KEY_LOCATION, timeout=15) as response:
+                      published_key = response.read().decode("utf-8").strip()
+                  if published_key != KEY:
+                      raise RuntimeError("Published IndexNow key file does not match.")
+                  key_ready = True
+                  break
+              except Exception as error:
+                  if attempt == 11:
+                      print(f"IndexNow key file is not ready: {error}")
+                      sys.exit(1)
+                  print(f"Waiting for Pages key file (attempt {attempt + 1}/12).")
+                  time.sleep(10)
+
+          if not key_ready:
+              sys.exit("IndexNow key file verification failed.")
 
           payload = {
               "host": HOST,
