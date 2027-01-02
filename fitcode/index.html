@@ -138,6 +138,10 @@
     text-decoration: none; font-weight: 600;
   }
   .portal-line:hover { text-decoration: underline; }
+  .portal-help-links { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:10px; margin-top:14px; font-size:13px; }
+  .portal-help-links a { color:var(--ink-3); font-weight:650; text-decoration:none; }
+  .portal-help-links a:hover { color:var(--ink); text-decoration:underline; }
+  .portal-help-links span { color:var(--ink-3); }
 
   /* ───────────────── 결과 화면 ───────────────── */
   .r-header {
@@ -1179,7 +1183,11 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
         <p class="input-error" id="inAgeError" role="alert"></p><p class="input-error" id="inHeightError" role="alert"></p><p class="input-error" id="inWeightError" role="alert"></p>
         <button class="cta-btn" id="toDetailsBtn" type="button">다음 <span aria-hidden="true">→</span></button>
         <p class="portal-privacy-line"><span>필수 정보만 입력 · 회원가입 불필요</span><span>체형 정보는 이 기기에서만 처리</span></p>
-        <a class="portal-line" href="privacy.html">개인정보 처리 안내</a>
+        <nav class="portal-help-links" aria-label="서비스 안내">
+          <a href="guide.html">서비스 소개 · 사용 방법</a>
+          <span aria-hidden="true">·</span>
+          <a href="privacy.html">개인정보 처리 안내</a>
+        </nav>
       </div>
     </section>
   </div>
@@ -1529,6 +1537,8 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
 
  class="site-foot">
       <div class="foot-links">
+        <a href="guide.html">서비스 소개</a>
+        <span aria-hidden="true">·</span>
         <a href="privacy.html">개인정보 안내</a>
         <span aria-hidden="true">·</span>
         <button class="link-btn clear-storage-btn" id="clearStorageBtn" type="button">저장값 삭제</button>
