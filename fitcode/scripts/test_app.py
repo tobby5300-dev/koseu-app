@@ -252,6 +252,8 @@ assert(products.map(x=>x.id).join(",")==="a,b,c,d,e","sorting must not mutate ca
     for required in (
         'id="portalIntakeTitle">나를 가장 잘 아는<br><span>AI 스타일리스트</span>',
         '체형·취향·예산과 내 옷장을 고려해 코디와 실제 상품을 연결합니다.',
+        '<title>MAJORFIT Style | 메이저핏 체형 맞춤 AI 스타일리스트</title>',
+        'content="MAJORFIT Style · 메이저핏"',
         '나를 가장 잘 아는 AI 스타일리스트',
         '체형·취향·예산에 맞춘 코디부터 실제 상품, 옷장 활용과 핏 기록까지.',
         '2027-01-02 · AI93',
