@@ -142,5 +142,18 @@ If a product-generation tool outputs a whole replacement `index.html`, merge onl
 - Purchase totals and seller comparisons use only dated checkout totals that are valid and no more than 30 days old. Choose the newest valid checkout date, not merely the last array entry, because locally stored or restored records may be out of order.
 - Keep the user's manual price, checkout, target-price and monthly-budget records in browser localStorage. This is not automatic price collection, a live price feed, or a guaranteed alert service.
 - Regression tests: `fitcode/scripts/test_price_observations.py`, executed by `.github/workflows/majorfit-quality.yml`. Keep fixed-clock boundary tests for KST date handling, malformed/future dates, stale records, duplicate history, target alerts and unordered checkout rows.
-- The service-worker cache key is bumped to `majorfit-2026-12-31-v39-round91-price-trust` so clients fetch the updated HTML. Keep this cache version in sync with future front-end changes.
+- The service-worker cache key is bumped to `majorfit-2027-01-02-v40-round92-trend-sync` so clients fetch the updated HTML. Keep this cache version in sync with future front-end changes.
 - This round does not change product catalogues, recommendation ranking data, AI try-on requests, the seven result sheets, image-consent rules, or the editorial homepage.
+
+
+## Round92 — Gemini-inspired trend scoring and immutable try-on binding
+- Added fitcode/assets/fitcode-trend-sync.js as a local, dependency-free helper exposing scoreTrendProduct(), bindLookSlots(), and buildTryOnPipeline().
+- scoreTrendProduct() adds a bounded, explainable trend relevance score from the already-curated data/trends.json season, age-band, height-band and color fields. It only affects ranking when updated_at is a valid KST date no more than 30 days old; missing, malformed, future or stale trend data contributes zero.
+- Trend scoring remains a small ranking signal and does not override gender, occasion, body/fit, budget, product-evidence, personal-feedback or availability constraints. Existing catalogues are not altered.
+- bindLookSlots() creates a frozen snapshot of selected outer/top/bottom/shoes products, preserving exact catalogue IDs, image sources and seller URLs without mutating heroPicks.
+- buildTryOnPipeline() creates the matching frozen Leffa request snapshot. Only selected top/outer/bottom garments with valid image sources are inference steps; shoes remain reference-only purchase items because the current free Leffa endpoint does not support footwear.
+- The try-on client builds one snapshot at the start of a render and keeps using it through all sequential garment steps. Existing product/profile/plan signature checks still cancel stale work; a changed product ID or image source invalidates the old result.
+- No additional API, scraping, paid GPU, token, background service, analytics upload or personal-photo transfer was introduced. Existing explicit AI image-transfer consent remains mandatory. The app still never forwards mfPhotoInput/mfPhotoInput2 user-uploaded photos to Leffa.
+- Tests: fitcode/scripts/test_trend_sync.js, run by majorfit-quality.yml, covers trend freshness, invalid/future dates, score reasons, immutable slot snapshots, selected upper plan, exact product references, shoe reference-only handling, SKU/image invalidation and unsafe image rejection.
+- DATA_VERSION and the PWA shell cache are bumped to 2027-01-02-round92-trend-sync and majorfit-2027-01-02-v40-round92-trend-sync.
+- This round does not change product catalogue files, the editorial hero, the seven result tabs, or the no-paid-services policy.
