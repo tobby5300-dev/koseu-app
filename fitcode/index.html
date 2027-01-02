@@ -138,6 +138,12 @@
     text-decoration: none; font-weight: 600;
   }
   .portal-line:hover { text-decoration: underline; }
+  .portal-help-links { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:10px; margin-top:14px; font-size:13px; }
+  .portal-help-links a { color:var(--ink-3); font-weight:650; text-decoration:none; }
+  .portal-help-links a:hover { color:var(--ink); text-decoration:underline; }
+  .portal-help-links span { color:var(--ink-3); }
+  .portal-help-links button { border:0; padding:0; background:transparent; color:var(--ink-3); font:inherit; font-weight:650; cursor:pointer; }
+  .portal-help-links button:hover { color:var(--ink); text-decoration:underline; }
 
   /* ───────────────── 결과 화면 ───────────────── */
   .r-header {
@@ -1179,7 +1185,13 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
         <p class="input-error" id="inAgeError" role="alert"></p><p class="input-error" id="inHeightError" role="alert"></p><p class="input-error" id="inWeightError" role="alert"></p>
         <button class="cta-btn" id="toDetailsBtn" type="button">다음 <span aria-hidden="true">→</span></button>
         <p class="portal-privacy-line"><span>필수 정보만 입력 · 회원가입 불필요</span><span>체형 정보는 이 기기에서만 처리</span></p>
-        <a class="portal-line" href="privacy.html">개인정보 처리 안내</a>
+        <nav class="portal-help-links" aria-label="서비스 안내">
+          <a href="guide.html">서비스 소개 · 사용 방법</a>
+          <span aria-hidden="true">·</span>
+          <button id="portalShareBtn" type="button">친구에게 공유</button>
+          <span aria-hidden="true">·</span>
+          <a href="privacy.html">개인정보 처리 안내</a>
+        </nav>
       </div>
     </section>
   </div>
@@ -1529,6 +1541,8 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
 
  class="site-foot">
       <div class="foot-links">
+        <a href="guide.html">서비스 소개</a>
+        <span aria-hidden="true">·</span>
         <a href="privacy.html">개인정보 안내</a>
         <span aria-hidden="true">·</span>
         <button class="link-btn clear-storage-btn" id="clearStorageBtn" type="button">저장값 삭제</button>
@@ -7354,5 +7368,34 @@ function decadeBonus(x, p) {
 })();
 </script>
 <script src="assets/majorfit-ai-tryon.js?v=round87-hero-folders" defer></script>
+<script>
+(function(){
+  var button = document.getElementById('portalShareBtn');
+  if (!button) return;
+  var originalLabel = button.textContent;
+  button.addEventListener('click', async function(){
+    var shareData = {
+      title: 'MAJORFIT Style | 나를 가장 잘 아는 AI 스타일리스트',
+      text: '체형·취향·예산과 내 옷장을 고려해 나에게 맞는 코디와 실제 상품을 찾아보세요.',
+      url: new URL('./', window.location.href).href
+    };
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(shareData.url);
+        button.textContent = '링크를 복사했어요';
+        window.setTimeout(function(){ button.textContent = originalLabel; }, 2200);
+      } else {
+        window.prompt('아래 링크를 복사해 공유해 주세요.', shareData.url);
+      }
+    } catch (error) {
+      if (!error || error.name !== 'AbortError') {
+        window.prompt('아래 링크를 복사해 공유해 주세요.', shareData.url);
+      }
+    }
+  });
+})();
+</script>
 </body>
 </html>

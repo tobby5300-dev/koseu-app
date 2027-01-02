@@ -175,3 +175,18 @@ If a product-generation tool outputs a whole replacement `index.html`, merge onl
 - This is a no-cost fallback that uses the existing GitHub connection, not TinyFish metered browser automation. Never change the GitHub account identity to work around a separate automation-wallet balance.
 - DATA_VERSION is `2027-01-02-round94-free-feedback`; app version is `2027-01-02 · AI94`; service-worker cache is `majorfit-2027-01-02-v42-round94-free-feedback`.
 - Preserve the existing product catalogue, AI try-on/privacy consent, seven result sheets, wardrobe data, editorial layout, and all no-paid-service constraints.
+
+
+## Round95 — organic discovery and service guide
+- Added `fitcode/guide.html`, a crawlable, Korean-language public guide describing the real profile-to-outfit flow, wardrobe use, product/fit references, privacy controls, and the limits of size, live price/stock, and free AI try-on.
+- Added guide links from the existing first-screen helper links and site footer without changing the editorial hero, intake steps, product data, recommendation logic, AI try-on consent, or the seven result sheets.
+- Updated `fitcode/sitemap.xml` with the homepage and the guide, both using the actual release date 2027-01-02. `robots.txt` already points to that sitemap and remains unchanged.
+- Added `fitcode/scripts/test_public_discovery.py` and wired it into `.github/workflows/majorfit-quality.yml` to validate canonical/meta/social tags, honest disclosures, homepage navigation, sitemap URL uniqueness and robots linkage.
+- This is an organic-discovery improvement, not a promise of ranking or indexing. Search Console ownership verification is still a manual owner step; do not claim that a sitemap submission or indexing request occurred.
+- No analytics, cookies, trackers, external SEO SaaS, paid APIs, ads, paid browser automation, or personal-data collection were added. Preserve the existing catalogue and privacy boundaries.
+
+
+## Round95 — organic discovery and repository entry point
+- The root `README.md` now introduces the public MAJORFIT Style web app first, with direct links to the live app, the Korean usage guide, and the public feedback form.
+- The prior Koseu FastAPI/SQLite project documentation remains below the MAJORFIT section and is not deleted.
+- Keep the README honest about size recommendations and catalogue price/stock limitations. Do not add invented user counts, testimonials, conversion rates, rankings, or endorsements.

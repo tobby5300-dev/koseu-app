@@ -45,6 +45,8 @@ jobs:
         run: python fitcode/scripts/validate_price_history.py
       - name: Check app structure and inline JavaScript syntax
         run: python fitcode/scripts/test_app.py
+      - name: Test public discovery guide, sitemap and internal links
+        run: python fitcode/scripts/test_public_discovery.py
       - name: Test price observation freshness and checkout ordering
         run: python fitcode/scripts/test_price_observations.py
       - name: Test trend scoring and immutable try-on product snapshots
