@@ -165,3 +165,4 @@ If a product-generation tool outputs a whole replacement `index.html`, merge onl
 - Added app regression assertions for the hero value proposition, social metadata, app version and service-worker cache version.
 - No catalogue, personal data, AI model, API, analytics collection, paid service or layout structure changed. No social account posts were published by this PR.
 - DATA_VERSION is 2027-01-02-round93-launch-copy; app version is 2027-01-02 · AI93; service-worker cache is majorfit-2027-01-02-v41-round93-launch-copy.
+- Public sharing metadata uses `MAJORFIT Style` as a fashion-category descriptor to distinguish the service from unrelated fitness and other same-name results. Do not claim trademark availability; check KIPRIS by relevant NICE classes before commercial brand expansion.
