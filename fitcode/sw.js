@@ -1,6 +1,6 @@
 /* 메이저핏 MAJORFIT — 경량 Service Worker (오프라인/홈 화면 앱 지원) */
 /* round84 → round85: drop stale shell cache before loading the AI try-on assets. */
-const CACHE = 'majorfit-2026-12-31-v39-round91-price-trust';
+const CACHE = 'majorfit-2027-01-02-v40-round92-trend-sync';
 const ASSETS = [
   './',
   './index.html',
@@ -67,6 +67,7 @@ const ASSETS = [
   './assets/majorfit-editorial.css',
   './assets/majorfit-ai-tryon.css',
   './assets/majorfit-ai-tryon.js',
+  './assets/fitcode-trend-sync.js',
   './assets/hero-fashion-editorial.webp',
   './assets/looks/fall-f-daily.webp',
   './assets/looks/fall-f-date.webp',

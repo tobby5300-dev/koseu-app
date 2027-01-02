@@ -1581,6 +1581,7 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
 
 
 <script src="config.js"></script>
+<script src="assets/fitcode-trend-sync.js?v=round92-trend-sync"></script>
 <script>
 (function() {
   'use strict';
@@ -1590,8 +1591,8 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
   const DEFAULTS = Object.assign({ gender: 'M', age: '', height: '', weight: '', season: 'auto', taste: 'minimal', budgetTier: 'auto' }, CFG.defaults || {});
   const STORE_PROFILE = 'fitcode_profile_v2';
   /* GEMINI_REVIEW_V29: 데이터 파일 캐시 무력화용 버전 쿼리. 데이터 갱신 배포 때 이 값만 올린다. */
-  const DATA_VERSION = '2026-12-29-catalog83';
-  const APP_VERSION = '2026-12-31 · AI89';
+  const DATA_VERSION = '2027-01-02-round92-trend-sync';
+  const APP_VERSION = '2027-01-02 · AI92';
   const STORE_WARDROBE = 'fitcode_wardrobe_v1';
 
   const SEASONS = ['spring', 'summer', 'fall', 'winter'];
@@ -3225,7 +3226,13 @@ body{background:var(--mf-paper);color:var(--mf-ink)}
     const segCount = (trendData.age_buckets && trendData.height_buckets) ? ' · 구간 데이터 v2(나이 ' + (Object.keys(trendData.age_buckets.m).length + Object.keys(trendData.age_buckets.f).length) + '구간·키 ' + (Object.keys(trendData.height_buckets.m).length + Object.keys(trendData.height_buckets.f).length) + '구간)' : '';
     const siteCounts = {}; REAL_PRODUCTS.forEach(function(x){ siteCounts[x.site] = (siteCounts[x.site]||0)+1; });
     const siteText = Object.keys(siteCounts).map(function(k){ return k+' '+siteCounts[k]+'개'; }).join(' · ');
-    el.innerHTML = '<strong>트렌드 기준 ' + upd + '</strong> · 자동 갱신이 아니라 기준일에 확인해 수동 반영한 트렌드 큐레이션 데이터예요 · 현재 상품 출처: ' + siteText + ' (공식 연동이 아니라 확인일 기준 수동 큐레이션이에요) · ' + SEASON_KO[season] + ' 컬러: ' + s.colors.join(' · ') + ' / 아이템: ' + s.items.join(' · ') + note + segCount;
+    const trendFreshness = window.MAJORFIT_TREND_SYNC
+      ? window.MAJORFIT_TREND_SYNC.getTrendFreshness(trendData)
+      : { status: 'unknown' };
+    const scoreNote = trendFreshness.status === 'fresh'
+      ? ' · 계절·연령·키 구간 신호를 추천 점수에 제한적으로 반영'
+      : ' · 트렌드 기준일이 오래되었거나 확인되지 않아 추천 점수 반영을 보류';
+    el.innerHTML = '<strong>트렌드 기준 ' + upd + '</strong> · 자동 갱신이 아니라 기준일에 확인해 수동 반영한 트렌드 큐레이션 데이터예요 · 현재 상품 출처: ' + siteText + ' (공식 연동이 아니라 확인일 기준 수동 큐레이션이에요) · ' + SEASON_KO[season] + ' 컬러: ' + s.colors.join(' · ') + ' / 아이템: ' + s.items.join(' · ') + note + segCount + scoreNote;
     el.classList.remove('hidden');
   }
   function loadTrends() {
@@ -4332,8 +4339,15 @@ function decadeBonus(x, p) {
       }).catch(function(){});
   }
   function productScore(x, p, look, target, tierKey) {
+    const trend = window.MAJORFIT_TREND_SYNC
+      ? window.MAJORFIT_TREND_SYNC.scoreTrendProduct(x, trendData, {
+          season: activeSeason(), gender: p.gender, age: p.age, height: p.height,
+          kind: x.kind, occ: look.occ
+        }).score
+      : 0;
     return weatherScore(x) + ageScore(x,p) + bodyScore(x,p) * 3 + occScore(x, look.occ) + decadeBonus(x, p)
-      + fitScore(x, p, look.occ) * 2 + heightScore(x, p) * 2 + trendKeywordScore(x) + segmentScore(x, p) + ageBestScore(x, p) + ageBand5Score(x, p) + budgetScore(x, tierKey, target)
+      + fitScore(x, p, look.occ) * 2 + heightScore(x, p) * 2 + trendKeywordScore(x) + trend
+      + segmentScore(x, p) + ageBestScore(x, p) + ageBand5Score(x, p) + budgetScore(x, tierKey, target)
       + lookScore(x, look) + productFeedbackScore(x) + productEvidenceScore(x) + sizeFitPersonalizationScore(x) + localProductStatusScore(x);
   }
   function candidatesFor(kind, p, look, target, tierKey) {
