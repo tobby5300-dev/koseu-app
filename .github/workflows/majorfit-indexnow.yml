@@ -1,0 +1,108 @@
+name: MAJORFIT IndexNow notifications
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "fitcode/*.html"
+      - "fitcode/**/*.html"
+      - "fitcode/sitemap.xml"
+
+permissions:
+  contents: read
+
+jobs:
+  notify-search-engines:
+    name: Notify Naver and Bing about changed pages
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Submit changed MAJORFIT pages to IndexNow
+        env:
+          GIT_BEFORE: ${{ github.event.before }}
+          GIT_AFTER: ${{ github.sha }}
+        run: |
+          python - <<'PY'
+          import json
+          import subprocess
+          import sys
+          import time
+          import urllib.error
+          import urllib.request
+
+          KEY = "7f3c9a2d5e614b8c9d0f2a6e4b1c7d83"
+          HOST = "tobby5300-dev.github.io"
+          BASE = "https://tobby5300-dev.github.io/koseu-app/fitcode/"
+          KEY_LOCATION = BASE + KEY + ".txt"
+
+          before = __import__("os").environ["GIT_BEFORE"]
+          after = __import__("os").environ["GIT_AFTER"]
+          if not before or set(before) == {"0"}:
+              print("No previous commit SHA; skip this notification.")
+              sys.exit(0)
+
+          changed = subprocess.check_output(
+              ["git", "diff", "--name-only", before, after],
+              text=True,
+          ).splitlines()
+
+          urls = []
+          for path in changed:
+              if not path.startswith("fitcode/") or not path.endswith(".html"):
+                  continue
+              relative = path[len("fitcode/"):]
+              urls.append(BASE if relative == "index.html" else BASE + relative)
+
+          urls = sorted(set(urls))
+          if not urls:
+              print("No changed HTML pages; nothing to submit.")
+              sys.exit(0)
+
+          # The Pages deploy and this workflow can start at the same time.
+          # Verify the public key file before notifying search engines.
+          key_ready = False
+          for attempt in range(12):
+              try:
+                  with urllib.request.urlopen(KEY_LOCATION, timeout=15) as response:
+                      published_key = response.read().decode("utf-8").strip()
+                  if published_key != KEY:
+                      raise RuntimeError("Published IndexNow key file does not match.")
+                  key_ready = True
+                  break
+              except Exception as error:
+                  if attempt == 11:
+                      print(f"IndexNow key file is not ready: {error}")
+                      sys.exit(1)
+                  print(f"Waiting for Pages key file (attempt {attempt + 1}/12).")
+                  time.sleep(10)
+
+          if not key_ready:
+              sys.exit("IndexNow key file verification failed.")
+
+          payload = {
+              "host": HOST,
+              "key": KEY,
+              "keyLocation": KEY_LOCATION,
+              "urlList": urls,
+          }
+          request = urllib.request.Request(
+              "https://api.indexnow.org/indexnow",
+              data=json.dumps(payload).encode("utf-8"),
+              headers={"Content-Type": "application/json; charset=utf-8"},
+              method="POST",
+          )
+          try:
+              with urllib.request.urlopen(request, timeout=30) as response:
+                  print(f"IndexNow response: HTTP {response.status}")
+                  print(f"Submitted {len(urls)} changed MAJORFIT page(s).")
+                  if response.status not in (200, 202):
+                      sys.exit(1)
+          except urllib.error.HTTPError as error:
+              print(f"IndexNow rejected the request: HTTP {error.code}")
+              print(error.read().decode("utf-8", errors="replace"))
+              sys.exit(1)
+          PY

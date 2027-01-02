@@ -190,3 +190,11 @@ If a product-generation tool outputs a whole replacement `index.html`, merge onl
 - The root `README.md` now introduces the public MAJORFIT Style web app first, with direct links to the live app, the Korean usage guide, and the public feedback form.
 - The prior Koseu FastAPI/SQLite project documentation remains below the MAJORFIT section and is not deleted.
 - Keep the README honest about size recommendations and catalogue price/stock limitations. Do not add invented user counts, testimonials, conversion rates, rankings, or endorsements.
+
+
+## Round96 — public beta launch and free search discovery
+- Keep `fitcode/beta.html` as the shareable MAJORFIT public beta landing page. It is separate from the core app and links to app start, the service guide, privacy information and public feedback.
+- Keep the beta page in `fitcode/sitemap.xml`, linked from the guide and featured in the root README.
+- Keep `fitcode/7f3c9a2d5e614b8c9d0f2a6e4b1c7d83.txt` and `.github/workflows/majorfit-indexnow.yml`. The text file is a public IndexNow verification key (not a password or private credential). The workflow uses its exact key location to notify participating search engines about changed HTML pages under the MAJORFIT path. Do not relocate the key file unless the workflow's keyLocation is updated too.
+- IndexNow notifications do not guarantee indexing and do not include Google. Never claim a URL is indexed just because a submission was accepted.
+- No paid ads, APIs, browser automation, or private user-data collection are part of this round.
